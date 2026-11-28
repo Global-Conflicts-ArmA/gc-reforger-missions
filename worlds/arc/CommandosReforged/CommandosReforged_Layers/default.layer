@@ -301,9 +301,10 @@ GC_LobbyGameMode GC_MigratedMission : "{81102165D77F87F3}worlds/arc/CommandosRef
   }
   GC_PeakFactionPopulationComponent "{53B82B94DD54C221}" {
   }
-  SCR_PlayersRestrictionZoneManagerComponent "{0AC8137EAF3AFD3C}" {
-  }
 
+  GC_LobbyFreezeComponent "{E81E75BC287148D0}" {
+   m_iAuthoredCountdownSeconds 300
+  }
   GC_LobbyManager "{6A137A39106A4973}" {
    m_aMissionFlags + {
     GC_MissionFlag "{CBCB88A7A0CCF217}" {
@@ -503,17 +504,6 @@ GC_LobbyGameMode GC_MigratedMission : "{81102165D77F87F3}worlds/arc/CommandosRef
       }
      }
     }
-    GC_Event "{9AFC9F0D03D8F1DD}" {
-     m_sName "Release staging zones"
-     m_aActions {
-      GC_DeleteEntitiesAction "{174551C82A4EAC82}" {
-       m_aEntities {
-        "GC_MigrationStartingZone1"
-        "GC_MigrationStartingZone2"
-       }
-      }
-     }
-    }
    }
   }
  }
@@ -523,23 +513,4 @@ GC_LobbyGameMode GC_MigratedMission : "{81102165D77F87F3}worlds/arc/CommandosRef
 Vehicle Mi8MT_armed1_Comandos1 : "{405EE651B23BF8AE}worlds/arc/CommandosReforged/Prefabs/Mi8MT_armed1_Comandos.et" {
  coords 1391.602 36.85 2676.979
  angles 0 -104.036 0
-}
-SCR_EditorRestrictionZoneEntity GC_MigrationStartingZone1 : "{6144B0BE2EAC6897}PrefabsEditable/RestrictionZone/E_EditorRestrictionZoneMedium.et" {
- coords 3268.057 2.186 2870.736
-}
-SCR_EditorRestrictionZoneEntity GC_MigrationStartingZone2 : "{B2A519402E9AC209}PrefabsEditable/RestrictionZone/E_EditorRestrictionZoneLarge.et" {
- coords 1356.416 44.761 2725.343
- m_fWarnRadius 1000
- m_fZoneRadius 1700
- m_fZoneTeleportedRadius 1700
- {
-  GenericEntity {
-   ID "59D673B36B893D84"
-   components {
-    SCR_CustomAreaMeshComponent "{59D673B22B1EBC57}" {
-     m_fRadius 900
-    }
-   }
-  }
- }
 }

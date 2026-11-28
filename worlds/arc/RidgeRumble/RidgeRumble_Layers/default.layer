@@ -28,8 +28,6 @@ GC_LobbyGameMode GC_MigratedMission : "{E7FE58BB79CD6737}worlds/arc/RidgeRumble/
  components {
   GC_PeakFactionPopulationComponent "{74A76D5D6EE1FFE8}" {
   }
-  SCR_PlayersRestrictionZoneManagerComponent "{7D8DFD34635F4AA8}" {
-  }
   GC_LobbyFreezeComponent "{E81E75BC287148D0}" {
    m_iAuthoredCountdownSeconds 180
   }
@@ -246,22 +244,6 @@ GC_LobbyGameMode GC_MigratedMission : "{E7FE58BB79CD6737}worlds/arc/RidgeRumble/
       }
      }
     }
-    GC_Event "{C4C26F8FFDC5E36A}" {
-     m_sName "Release staging zones"
-     m_aConditions {
-      GC_TimerCondition "{BDD02676D772C067}" {
-       m_fSeconds 180
-      }
-     }
-     m_aActions {
-      GC_DeleteEntitiesAction "{1702D16A138C869F}" {
-       m_aEntities {
-        "GC_MigrationStartingZone1"
-        "GC_MigrationStartingZone2"
-       }
-      }
-     }
-    }
    }
   }
  }
@@ -299,16 +281,7 @@ GC_LobbyGameMode GC_MigratedMission : "{E7FE58BB79CD6737}worlds/arc/RidgeRumble/
   }
  }
 }
-SCR_EditorRestrictionZoneEntity GC_MigrationStartingZone1 : "{6144B0BE2EAC6897}PrefabsEditable/RestrictionZone/E_EditorRestrictionZoneMedium.et" {
- coords 2432.974 12.964 3130.256
-}
 GC_RadiusAreaEntity GC_MigrationArea_US_CAP : "{2C4447C53A1E450B}Prefabs/Logic/Mission/RadiusArea.et" {
  coords 2617.774 102.49 2615.537
  m_fRadius 25
-}
-SCR_EditorRestrictionZoneEntity GC_MigrationStartingZone2 : "{B2A519402E9AC209}PrefabsEditable/RestrictionZone/E_EditorRestrictionZoneLarge.et" {
- coords 2608.12 104.078 2593.325
- m_fWarnRadius 135
- m_fZoneRadius 160
- m_fZoneTeleportedRadius 155
 }

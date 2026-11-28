@@ -5,9 +5,10 @@ GC_LobbyGameMode GC_MigratedMission : "{819CC30023BA938D}worlds/StatusRed/GetToT
   }
   GC_PeakFactionPopulationComponent "{34F66B82DE7E1C1A}" {
   }
-  SCR_PlayersRestrictionZoneManagerComponent "{45778F22936242A8}" {
-  }
 
+  GC_LobbyFreezeComponent "{E81E75BC287148D0}" {
+   m_iAuthoredCountdownSeconds 60
+  }
   GC_LobbyManager "{6A137A39106A4973}" {
    m_aMissionEvents + {
     GC_Event "{23DFC52E2E1E4E10}" {
@@ -288,17 +289,6 @@ GC_LobbyGameMode GC_MigratedMission : "{819CC30023BA938D}worlds/StatusRed/GetToT
       }
      }
     }
-    GC_Event "{5C925855929299CB}" {
-     m_sName "Release staging zones"
-     m_aActions {
-      GC_DeleteEntitiesAction "{E073019749348C18}" {
-       m_aEntities {
-        "BluforSetupZone"
-        "OpforSetupZone"
-       }
-      }
-     }
-    }
    }
   }
  }
@@ -341,12 +331,6 @@ GC_RadiusAreaEntity GC_MigrationArea_FLAG_BLUFOR_CAPTURED : "{2C4447C53A1E450B}P
 GC_RadiusAreaEntity GC_MigrationArea_FLAG_OPFOR_CAPTURED : "{2C4447C53A1E450B}Prefabs/Logic/Mission/RadiusArea.et" {
  coords 5917.214 148.461 6332.738
  m_fRadius 30
-}
-SCR_EditorRestrictionZoneEntity BluforSetupZone : "{B2A519402E9AC209}PrefabsEditable/RestrictionZone/E_EditorRestrictionZoneLarge.et" {
- coords 6179.738 97.044 5716.532
-}
-SCR_EditorRestrictionZoneEntity OpforSetupZone : "{B2A519402E9AC209}PrefabsEditable/RestrictionZone/E_EditorRestrictionZoneLarge.et" {
- coords 5391.213 87.447 6407.583
 }
 GenericEntity MarkerOBJ : "{924D4B5FA0B24B22}Prefabs/Logic/Mission/MapMarker.et" {
  components {

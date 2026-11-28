@@ -5,8 +5,6 @@ GC_LobbyGameMode GC_MigratedMission : "{1A0E2A11D502F94F}worlds/arc/PirateRadio/
  components {
   GC_PeakFactionPopulationComponent "{B9A73F955692E9EB}" {
   }
-  SCR_PlayersRestrictionZoneManagerComponent "{593875A38DAD548F}" {
-  }
   GC_LobbyFreezeComponent "{E81E75BC287148D0}" {
    m_iAuthoredCountdownSeconds 180
   }
@@ -233,22 +231,6 @@ GC_LobbyGameMode GC_MigratedMission : "{1A0E2A11D502F94F}worlds/arc/PirateRadio/
       }
      }
     }
-    GC_Event "{06B3B9F665964E41}" {
-     m_sName "Release staging zones"
-     m_aConditions {
-      GC_TimerCondition "{5872F2908EDA8E83}" {
-       m_fSeconds 180
-      }
-     }
-     m_aActions {
-      GC_DeleteEntitiesAction "{3F521CFB736036F8}" {
-       m_aEntities {
-        "GC_MigrationStartingZone1"
-        "GC_MigrationStartingZone2"
-       }
-      }
-     }
-    }
    }
   }
  }
@@ -271,9 +253,6 @@ GC_LobbyGameMode GC_MigratedMission : "{1A0E2A11D502F94F}worlds/arc/PirateRadio/
   }
  }
 }
-SCR_EditorRestrictionZoneEntity GC_MigrationStartingZone1 : "{6144B0BE2EAC6897}PrefabsEditable/RestrictionZone/E_EditorRestrictionZoneMedium.et" {
- coords 2692.503 59.851 4248.62
-}
 GC_RadiusAreaEntity GC_MigrationArea_OBJ_1_CAP : "{2C4447C53A1E450B}Prefabs/Logic/Mission/RadiusArea.et" {
  coords 1329.77 72.335 4912.095
  m_fRadius 10
@@ -281,10 +260,4 @@ GC_RadiusAreaEntity GC_MigrationArea_OBJ_1_CAP : "{2C4447C53A1E450B}Prefabs/Logi
 GC_RadiusAreaEntity GC_MigrationArea_OBJ_2_CAP : "{2C4447C53A1E450B}Prefabs/Logic/Mission/RadiusArea.et" {
  coords 1000.34 69.169 4996.113
  m_fRadius 15
-}
-SCR_EditorRestrictionZoneEntity GC_MigrationStartingZone2 : "{B2A519402E9AC209}PrefabsEditable/RestrictionZone/E_EditorRestrictionZoneLarge.et" {
- coords 1264.334 67.838 4902.631
- m_fWarnRadius 350
- m_fZoneRadius 400
- m_fZoneTeleportedRadius 420
 }
