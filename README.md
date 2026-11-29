@@ -21,8 +21,13 @@ mission-specific scripts/configuration. Vehicle, weapon and unit overrides belon
 to GC Units; shared systems belong to GC Core. The relocated Core mission data
 retains its GUIDs. Update all three Dev checkouts together.
 
-This project declares Core, Units and Lobby Dev, its terrain library, and the
-TilW framework still used by legacy mission data. The relocated legacy TilW
-mission-framework/controller presets remain compatibility resources; they are
-not the supported GC Lobby mode. GC Lobby and Core do not depend on TilW.
-GC Workshop is the full collection and is never a dependency of Missions.
+Open GC Workshop for authoring. GC Missions Dev declares the base game, Core Dev
+and Lobby Dev. The server selects a mission from this shared addon using its
+existing header GUID. For each reviewed header, `m_aRuntimeAddonIds` lists the
+providers of the saved world, layers and nested assets, including Units for
+shared loadouts. Script-selected equipment and frameworks also need explicit
+requirements. Refresh these lists after changing the mission or its loadouts.
+
+Race Day Kunar and Ruha include Units for their playable groups and low-ejection
+motorbikes. Kunar selects Kunar Province and Ruha selects Ruha and WCS Little
+Birds. See the [launcher and authoring commands](https://github.com/burn0ut7/gc-lobby/blob/main/external/source/mission-launcher/README.md).
