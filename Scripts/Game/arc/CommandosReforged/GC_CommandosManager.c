@@ -262,7 +262,7 @@ class GC_CommandosManager : SCR_BaseGameModeComponent
 	protected void RpcDo_ShowCompletion(string message)
 	{
 		if (GetInstance() == this)
-			SCR_HintManagerComponent.ShowCustomHint(message, "Objective Completed", 15);
+			GC_LobbyPlayerController.ShowLocalFrameworkMessage("Objective Completed", message, false, GC_EAdminMessageAudience.ALL_PLAYERS);
 	}
 
 	//------------------------------------------------------------------------------------------------
