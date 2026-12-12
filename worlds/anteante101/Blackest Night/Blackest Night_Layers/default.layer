@@ -1,0 +1,220 @@
+SCR_AIWorld GC_MissionAIWorld : "{70CCCF16487C927F}Prefabs/AI/SCR_AIWorld_Eden.et" {
+ coords 0 0 0
+}
+GC_LobbyGameMode GC_LobbyGameMode : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_LobbyGameMode.et" {
+ components {
+  GC_LobbyManager "{6A137A39106A4973}" {
+   m_aMissionEvents {
+    GC_RandomEventGroup "{6B0B7B677CC6A5CA}" {
+     m_aConditions {
+      GC_TimerCondition "{6B187A111317B2C1}" {
+       m_fSeconds 600
+       m_fRandomMaxSeconds 900
+      }
+     }
+     m_aEvents {
+      GC_Event "{6B0B7B67886496FB}" {
+       m_sName "terrorist"
+       m_aActions {
+        GC_SpawnAction "{6B0B7B6618583603}" {
+         m_Spawn GC_AIGroupSpawn "{6B0B7B661A3B338F}" {
+          m_sPrefab "{DB3D2D4FC5922C6A}Prefabs/Groups/INDFOR/AmbientPatrols/Group_FIA_PartisanTeam_NotSpawned.et"
+          m_sLocation "FIA"
+          m_aWaypoints {
+           "RUSSIAN"
+          }
+         }
+        }
+        GC_MessageAction "{6B0B7B66227214DB}" {
+         m_fActionDelay 2
+         m_sTitle "Breaking! Local terrorists have begun their assault!"
+         m_sMessage "Focus on the completion of the task and your survival"
+        }
+       }
+      }
+     }
+    }
+    GC_Event "{6B187A1362C9CBB5}" {
+     m_sName "QRF"
+     m_aConditions {
+      GC_CasualtiesCondition "{6B187A136BF98A4F}" {
+       m_aFactions {
+        "US"
+       }
+       m_iCount AI
+       m_fCasualtyRatio 0.6
+      }
+     }
+     m_aActions {
+      GC_SpawnAction "{6B187A1382D799CA}" {
+       m_Spawn GC_CrewedVehicleSpawn "{6B187A13856CA50A}" {
+        m_sPrefab "{03708F7E58BB7A54}Prefabs/Vehicles/Wheeled/M998/M1151/M2HB/GC_M1151_armed_M2HB.et"
+        m_sLocation "QRF"
+        m_aCrewGroups {
+         GC_SpawnCrewGroup "{6B187A10A4603BD8}" {
+          m_aWaypoints {
+           "defend"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+    GC_Event "{6B187A10C905BE37}" {
+     m_sName "QRF2"
+     m_aConditions {
+      GC_CasualtiesCondition "{6B187A10C905BE96}" {
+       m_aFactions {
+        "US"
+       }
+       m_iCount AI
+       m_fCasualtyRatio 0.6
+      }
+     }
+     m_aActions {
+      GC_SpawnAction "{6B187A10C905BEA9}" {
+       m_fActionDelay 0.4
+       m_Spawn GC_CrewedVehicleSpawn "{6B187A10C905BEAB}" {
+        m_sPrefab "{03708F7E58BB7A54}Prefabs/Vehicles/Wheeled/M998/M1151/M2HB/GC_M1151_armed_M2HB.et"
+        m_sLocation "QRF2"
+        m_aCrewGroups {
+         GC_SpawnCrewGroup "{6B187A10C905BEAD}" {
+          m_aWaypoints {
+           "defend"
+          }
+          m_fWaypointDelay 1
+         }
+        }
+       }
+      }
+     }
+    }
+    GC_Event "{6B187A19D3FDD035}" {
+     m_aConditions {
+      GC_CasualtiesCondition "{6B187A19F3BFD0D1}" {
+       m_aFactions {
+        "us"
+       }
+       m_iCount AI
+       m_fCasualtyRatio 0.9
+      }
+     }
+     m_aActions {
+      GC_EndMissionAction "{6B187A19D663A4E3}" {
+       m_fActionDelay 0.3
+       m_iResult "Faction victory"
+       m_aWinningFactions {
+        "USSR"
+       }
+       m_sMessage "Town captured, well done!"
+      }
+     }
+    }
+    GC_Event "{6B187A1E05E752F2}" {
+     m_aConditions {
+      GC_CasualtiesCondition "{6B187A1E0754B1A6}" {
+       m_aFactions {
+        "USSR"
+       }
+       m_fCasualtyRatio 0.9
+      }
+     }
+     m_aActions {
+      GC_EndMissionAction "{6B187A1E14505136}" {
+       m_fActionDelay 0.1
+       m_iResult "Faction defeat"
+       m_aWinningFactions {
+        "USSR"
+       }
+       m_sMessage "Too many casulties, mission failed."
+      }
+     }
+    }
+    GC_Event "{6B187A1FC71D4920}" {
+     m_aConditions {
+      GC_TimerCondition "{6B187A1FD7299C8E}" {
+       m_fSeconds 2700
+       m_fRandomMaxSeconds 2700
+      }
+     }
+     m_aActions {
+      GC_EndMissionAction "{6B187A1FD2804773}" {
+       m_fActionDelay 0.2
+       m_iResult "Mission failed"
+       m_aWinningFactions {
+        "USSR"
+       }
+       m_sMessage "We have taken too long,mission failed."
+      }
+     }
+    }
+   }
+   m_aBriefings {
+    GC_Briefing "{6B187A19A058488B}" {
+     m_sContent "A night attack on the town of Meaux by VDV with CAS support"
+    }
+    GC_Briefing "{6B187A1E5B23F03E}" {
+     m_iOrder 1
+     m_sTitle "SITUATION"
+     m_sContent "Town of Meaux has been captured recently by US forces and their presence is hampering our goals for the near future.We must destroy the US forces there."
+    }
+    GC_Briefing "{6B187A1ED0FA95BE}" {
+     m_iOrder 2
+     m_sTitle "Friendly forces"
+     m_sContent "A VDV HQ and squad element with a MI24 helicopter on standby."
+    }
+    GC_Briefing "{6B187A1EF176C0EC}" {
+     m_iOrder 3
+     m_sTitle "Enemy forces"
+     m_sContent "80s US infantry with LAVs and a QRF on standby of unknown composition."
+    }
+    GC_Briefing "{6B187A1F3E02720F}" {
+     m_iOrder 4
+     m_sTitle "IND forces"
+     m_sContent "Intel gathering has suggested that local FIA partisan groups may assault on the town as well.Unknown time but we are free to engage at them if needed."
+    }
+    GC_Briefing "{6B187A1F874CEDCD}" {
+     m_iOrder 5
+     m_sTitle "Mission notes"
+     m_sContent "US 90% casualty - Victory"\
+     "USSR 90% casualty - Defeat"\
+     "45 min pass - Defeat"
+    }
+   }
+  }
+  SCR_TimeAndWeatherHandlerComponent "{6B71E9A8B1A8C501}" {
+   m_iStartingHours 23
+   m_bRandomStartingWeather 1
+   m_fFogAmount 0.351
+   m_fFogHeightDensity 0.497
+  }
+ }
+ coords 0 0 0
+}
+GC_AOLimitEntity : "{8F470B543A20D944}Prefabs/Logic/Mission/AOLimit.et" {
+ components {
+  GC_MapShapeComponent "{8F470B543A20D964}" {
+   m_bEnabled 1
+   m_bAutoFrameMap 1
+   m_LineColor 0 0 0 0
+   m_bInvertFill 1
+   m_FillColor 0 0 0 0.663
+  }
+ }
+ coords 4532.668 20.352 10372.984
+ Points {
+  ShapePoint "{6B187A1821A3F238}" {
+   Position -855.041 0 122.16
+  }
+  ShapePoint "{6B187A182308BAAB}" {
+   Position 1437.623 -0 242.227
+  }
+  ShapePoint "{6B187A182C512EB6}" {
+   Position 1336.048 0 -6790.515
+  }
+  ShapePoint "{6B187A182EE7513C}" {
+   Position -512.4 -0 -6922.947
+  }
+ }
+}
