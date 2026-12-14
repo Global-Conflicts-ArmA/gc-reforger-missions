@@ -1,0 +1,1135 @@
+SCR_AIWorld GC_MissionAIWorld : "{672531FAC0834C06}Prefabs/AI/SCR_AIWorld_Cain.et" {
+ coords 0 0 0
+}
+GC_LobbyGameMode GC_LobbyGameMode : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_LobbyGameMode.et" {
+ components {
+  GC_LobbyManager "{6A137A39106A4973}" {
+   m_aMissionEvents + {
+    GC_Event "{F1387DAD443F6E61}" {
+     m_sName "obj_area_entered"
+     m_aConditions {
+      GC_GameModeStateCondition "{0612868C38123855}" {
+       m_eGameModeState 1
+      }
+      GC_AreaCondition "{23C5D4F2C0B29F65}" {
+       m_sArea "OBJ_Area"
+       m_Targets GC_CharacterAreaTargets "{B2AC324EB3B6F3AE}" {
+        m_iWho 0
+        m_aFactions {
+         "US"
+        }
+       }
+      }
+     }
+     m_aActions {
+      GC_AssignWaypointsAction "{6C7E1C2B2D2ECCC0}" {
+       m_sGroupName "AFRF_Patrol_AO"
+       m_aWaypoints {
+        "WP_OBJ_Reinforce_1"
+       }
+       m_bReplaceExisting 1
+      }
+      GC_AssignWaypointsAction "{903F8E156F542ED2}" {
+       m_sGroupName "AFRF_Patrol_Forward"
+       m_aWaypoints {
+        "WP_OBJ_Reinforce_2"
+       }
+       m_bReplaceExisting 1
+      }
+      GC_MessageAction "{F61DEC1F5E832B67}" {
+       m_sTitle "RangerRaid"
+       m_sMessage "Rangers entered OBJ area"
+       m_iDelivery 2
+      }
+     }
+    }
+    GC_RandomEventGroup "{CDE911C5D7F1BF35}" {
+     m_sName "qrf_direction"
+     m_aConditions {
+      GC_GameModeStateCondition "{87BC9075FCC1A98B}" {
+       m_eGameModeState 1
+      }
+      GC_MissionEventCondition "{C954CAAE39B9DA3B}" {
+       m_sEventName "obj_area_entered"
+      }
+     }
+     m_iPickCount 1
+     m_aEvents {
+      GC_Event "{735FD74FE6559073}" {
+       m_sName "qrf_n"
+       m_Advanced GC_EventOptions "{FA4DC31DF7FBB22F}" {
+        m_fDelay 45
+       }
+       m_aActions {
+        GC_SpawnAction "{F23F367B549C743C}" {
+         m_Spawn GC_CrewedVehicleSpawn "{F50460E898D0B982}" {
+          m_sPrefab "{21A567BC1D858352}Prefabs/Vehicles/Wheeled/BTR70/GC_BTR80A_AFRF.et"
+          m_sLocation "QRF_N_Veh1"
+          m_sEntityName "AFRF_QRF_N_BTR1"
+          m_aCrewGroups {
+           GC_SpawnCrewGroup "{D302226A14818915}" {
+            m_bPassengers 0
+            m_sGroupName "AFRF_QRF_N_Crew1"
+            m_aCharacters {
+             "{B8CA27B63D8CF68C}worlds/Wade/Prefabs/AFRF/Characters/Character_AFRF_Crew.et" "" "{B8CA27B63D8CF68C}worlds/Wade/Prefabs/AFRF/Characters/Character_AFRF_Crew.et"
+            }
+            m_aWaypoints {
+             "WP_QRF_N_Dismount1"
+            }
+            m_bKeepGunnersSeated 1
+           }
+           GC_SpawnCrewGroup "{1B21423300F76AF7}" {
+            m_bDriver 0
+            m_bGunners 0
+            m_aCharacters {
+             "{CD00E8A79780C23F}worlds/Wade/Prefabs/AFRF/Characters/Character_AFRF_SL.et" "{5F1FD4B6560E0541}worlds/Wade/Prefabs/AFRF/Characters/Character_AFRF_AR.et" "{69956551CFD42EAE}worlds/Wade/Prefabs/AFRF/Characters/Character_AFRF_AT.et" "{ECC0A8723D4514D1}worlds/Wade/Prefabs/AFRF/Characters/Character_AFRF_AAT.et" "{C7D7D5AA85390C7C}worlds/Wade/Prefabs/AFRF/Characters/Character_AFRF_GL.et" "{5A008D575844E34F}worlds/Wade/Prefabs/AFRF/Characters/Character_AFRF_Medic.et" "{FDDA6E7792480E95}worlds/Wade/Prefabs/AFRF/Characters/Character_AFRF_Marksman.et" "{C2BF3E4438CB2245}worlds/Wade/Prefabs/AFRF/Characters/Character_AFRF_Rifleman.et"
+            }
+            m_sGroupName "AFRF_QRF_N_Squad1"
+           }
+          }
+         }
+        }
+        GC_SpawnAction "{0181EA85654A9566}" {
+         m_fActionDelay 3
+         m_Spawn GC_CrewedVehicleSpawn "{226125C08BC73527}" {
+          m_sPrefab "{21A567BC1D858352}Prefabs/Vehicles/Wheeled/BTR70/GC_BTR80A_AFRF.et"
+          m_sLocation "QRF_N_Veh2"
+          m_sEntityName "AFRF_QRF_N_BTR2"
+          m_aCrewGroups {
+           GC_SpawnCrewGroup "{5D37BB785591265C}" {
+            m_bPassengers 0
+            m_sGroupName "AFRF_QRF_N_Crew2"
+            m_aCharacters {
+             "{B8CA27B63D8CF68C}worlds/Wade/Prefabs/AFRF/Characters/Character_AFRF_Crew.et" "" "{B8CA27B63D8CF68C}worlds/Wade/Prefabs/AFRF/Characters/Character_AFRF_Crew.et"
+            }
+            m_aWaypoints {
+             "WP_QRF_N_Dismount2"
+            }
+            m_bKeepGunnersSeated 1
+           }
+           GC_SpawnCrewGroup "{4848587D66CA226C}" {
+            m_bDriver 0
+            m_bGunners 0
+            m_aCharacters {
+             "{CD00E8A79780C23F}worlds/Wade/Prefabs/AFRF/Characters/Character_AFRF_SL.et" "{5F1FD4B6560E0541}worlds/Wade/Prefabs/AFRF/Characters/Character_AFRF_AR.et" "{69956551CFD42EAE}worlds/Wade/Prefabs/AFRF/Characters/Character_AFRF_AT.et" "{ECC0A8723D4514D1}worlds/Wade/Prefabs/AFRF/Characters/Character_AFRF_AAT.et" "{C7D7D5AA85390C7C}worlds/Wade/Prefabs/AFRF/Characters/Character_AFRF_GL.et" "{5A008D575844E34F}worlds/Wade/Prefabs/AFRF/Characters/Character_AFRF_Medic.et" "{FDDA6E7792480E95}worlds/Wade/Prefabs/AFRF/Characters/Character_AFRF_Marksman.et" "{C2BF3E4438CB2245}worlds/Wade/Prefabs/AFRF/Characters/Character_AFRF_Rifleman.et"
+            }
+            m_sGroupName "AFRF_QRF_N_Squad2"
+           }
+          }
+         }
+        }
+        GC_SpawnAction "{152FB316A5AF95BF}" {
+         m_fActionDelay 6
+         m_Spawn GC_CrewedVehicleSpawn "{1D56489B25D888E2}" {
+          m_sPrefab "{21A567BC1D858352}Prefabs/Vehicles/Wheeled/BTR70/GC_BTR80A_AFRF.et"
+          m_sLocation "QRF_N_Veh3"
+          m_sEntityName "AFRF_QRF_N_BTR3"
+          m_aCrewGroups {
+           GC_SpawnCrewGroup "{A4D42AC72E90BB64}" {
+            m_bPassengers 0
+            m_sGroupName "AFRF_QRF_N_Crew3"
+            m_aCharacters {
+             "{B8CA27B63D8CF68C}worlds/Wade/Prefabs/AFRF/Characters/Character_AFRF_Crew.et" "" "{B8CA27B63D8CF68C}worlds/Wade/Prefabs/AFRF/Characters/Character_AFRF_Crew.et"
+            }
+            m_aWaypoints {
+             "WP_QRF_N_Dismount3"
+            }
+            m_bKeepGunnersSeated 1
+           }
+           GC_SpawnCrewGroup "{BCD6213BBBB7C7BE}" {
+            m_bDriver 0
+            m_bGunners 0
+            m_aCharacters {
+             "{CD00E8A79780C23F}worlds/Wade/Prefabs/AFRF/Characters/Character_AFRF_SL.et" "{5F1FD4B6560E0541}worlds/Wade/Prefabs/AFRF/Characters/Character_AFRF_AR.et" "{69956551CFD42EAE}worlds/Wade/Prefabs/AFRF/Characters/Character_AFRF_AT.et" "{ECC0A8723D4514D1}worlds/Wade/Prefabs/AFRF/Characters/Character_AFRF_AAT.et" "{C7D7D5AA85390C7C}worlds/Wade/Prefabs/AFRF/Characters/Character_AFRF_GL.et" "{5A008D575844E34F}worlds/Wade/Prefabs/AFRF/Characters/Character_AFRF_Medic.et" "{FDDA6E7792480E95}worlds/Wade/Prefabs/AFRF/Characters/Character_AFRF_Marksman.et" "{C2BF3E4438CB2245}worlds/Wade/Prefabs/AFRF/Characters/Character_AFRF_Rifleman.et"
+            }
+            m_sGroupName "AFRF_QRF_N_Squad3"
+           }
+          }
+         }
+        }
+        GC_MessageAction "{FB800CE1089B862F}" {
+         m_sTitle "RangerRaid"
+         m_sMessage "QRF spawned from N"
+         m_iDelivery 2
+        }
+       }
+      }
+      GC_Event "{6BC2737460114698}" {
+       m_sName "qrf_s"
+       m_Advanced GC_EventOptions "{B576B604F49B1E7F}" {
+        m_fDelay 45
+       }
+       m_aActions {
+        GC_SpawnAction "{16737881DF41D098}" {
+         m_Spawn GC_CrewedVehicleSpawn "{511709F5010B5FA3}" {
+          m_sPrefab "{21A567BC1D858352}Prefabs/Vehicles/Wheeled/BTR70/GC_BTR80A_AFRF.et"
+          m_sLocation "QRF_S_Veh1"
+          m_sEntityName "AFRF_QRF_S_BTR1"
+          m_aCrewGroups {
+           GC_SpawnCrewGroup "{EDC6B8E0FF3CFD30}" {
+            m_bPassengers 0
+            m_sGroupName "AFRF_QRF_S_Crew1"
+            m_aCharacters {
+             "{B8CA27B63D8CF68C}worlds/Wade/Prefabs/AFRF/Characters/Character_AFRF_Crew.et" "" "{B8CA27B63D8CF68C}worlds/Wade/Prefabs/AFRF/Characters/Character_AFRF_Crew.et"
+            }
+            m_aWaypoints {
+             "WP_QRF_S_Dismount1"
+            }
+            m_bKeepGunnersSeated 1
+           }
+           GC_SpawnCrewGroup "{BB5FA322D2166398}" {
+            m_bDriver 0
+            m_bGunners 0
+            m_aCharacters {
+             "{CD00E8A79780C23F}worlds/Wade/Prefabs/AFRF/Characters/Character_AFRF_SL.et" "{5F1FD4B6560E0541}worlds/Wade/Prefabs/AFRF/Characters/Character_AFRF_AR.et" "{69956551CFD42EAE}worlds/Wade/Prefabs/AFRF/Characters/Character_AFRF_AT.et" "{ECC0A8723D4514D1}worlds/Wade/Prefabs/AFRF/Characters/Character_AFRF_AAT.et" "{C7D7D5AA85390C7C}worlds/Wade/Prefabs/AFRF/Characters/Character_AFRF_GL.et" "{5A008D575844E34F}worlds/Wade/Prefabs/AFRF/Characters/Character_AFRF_Medic.et" "{FDDA6E7792480E95}worlds/Wade/Prefabs/AFRF/Characters/Character_AFRF_Marksman.et" "{C2BF3E4438CB2245}worlds/Wade/Prefabs/AFRF/Characters/Character_AFRF_Rifleman.et"
+            }
+            m_sGroupName "AFRF_QRF_S_Squad1"
+           }
+          }
+         }
+        }
+        GC_SpawnAction "{2BBF727E4DCB6FA8}" {
+         m_fActionDelay 3
+         m_Spawn GC_CrewedVehicleSpawn "{805FDFC537CE026B}" {
+          m_sPrefab "{21A567BC1D858352}Prefabs/Vehicles/Wheeled/BTR70/GC_BTR80A_AFRF.et"
+          m_sLocation "QRF_S_Veh2"
+          m_sEntityName "AFRF_QRF_S_BTR2"
+          m_aCrewGroups {
+           GC_SpawnCrewGroup "{2C85FBCAFDA0FC2E}" {
+            m_bPassengers 0
+            m_sGroupName "AFRF_QRF_S_Crew2"
+            m_aCharacters {
+             "{B8CA27B63D8CF68C}worlds/Wade/Prefabs/AFRF/Characters/Character_AFRF_Crew.et" "" "{B8CA27B63D8CF68C}worlds/Wade/Prefabs/AFRF/Characters/Character_AFRF_Crew.et"
+            }
+            m_aWaypoints {
+             "WP_QRF_S_Dismount2"
+            }
+            m_bKeepGunnersSeated 1
+           }
+           GC_SpawnCrewGroup "{3ACF93369BA4FB38}" {
+            m_bDriver 0
+            m_bGunners 0
+            m_aCharacters {
+             "{CD00E8A79780C23F}worlds/Wade/Prefabs/AFRF/Characters/Character_AFRF_SL.et" "{5F1FD4B6560E0541}worlds/Wade/Prefabs/AFRF/Characters/Character_AFRF_AR.et" "{69956551CFD42EAE}worlds/Wade/Prefabs/AFRF/Characters/Character_AFRF_AT.et" "{ECC0A8723D4514D1}worlds/Wade/Prefabs/AFRF/Characters/Character_AFRF_AAT.et" "{C7D7D5AA85390C7C}worlds/Wade/Prefabs/AFRF/Characters/Character_AFRF_GL.et" "{5A008D575844E34F}worlds/Wade/Prefabs/AFRF/Characters/Character_AFRF_Medic.et" "{FDDA6E7792480E95}worlds/Wade/Prefabs/AFRF/Characters/Character_AFRF_Marksman.et" "{C2BF3E4438CB2245}worlds/Wade/Prefabs/AFRF/Characters/Character_AFRF_Rifleman.et"
+            }
+            m_sGroupName "AFRF_QRF_S_Squad2"
+           }
+          }
+         }
+        }
+        GC_SpawnAction "{24CC60F29D3842EE}" {
+         m_fActionDelay 6
+         m_Spawn GC_CrewedVehicleSpawn "{D3E6715C85A331CD}" {
+          m_sPrefab "{21A567BC1D858352}Prefabs/Vehicles/Wheeled/BTR70/GC_BTR80A_AFRF.et"
+          m_sLocation "QRF_S_Veh3"
+          m_sEntityName "AFRF_QRF_S_BTR3"
+          m_aCrewGroups {
+           GC_SpawnCrewGroup "{BB63C0AE6B5654D6}" {
+            m_bPassengers 0
+            m_sGroupName "AFRF_QRF_S_Crew3"
+            m_aCharacters {
+             "{B8CA27B63D8CF68C}worlds/Wade/Prefabs/AFRF/Characters/Character_AFRF_Crew.et" "" "{B8CA27B63D8CF68C}worlds/Wade/Prefabs/AFRF/Characters/Character_AFRF_Crew.et"
+            }
+            m_aWaypoints {
+             "WP_QRF_S_Dismount3"
+            }
+            m_bKeepGunnersSeated 1
+           }
+           GC_SpawnCrewGroup "{168C31262C51EFD6}" {
+            m_bDriver 0
+            m_bGunners 0
+            m_aCharacters {
+             "{CD00E8A79780C23F}worlds/Wade/Prefabs/AFRF/Characters/Character_AFRF_SL.et" "{5F1FD4B6560E0541}worlds/Wade/Prefabs/AFRF/Characters/Character_AFRF_AR.et" "{69956551CFD42EAE}worlds/Wade/Prefabs/AFRF/Characters/Character_AFRF_AT.et" "{ECC0A8723D4514D1}worlds/Wade/Prefabs/AFRF/Characters/Character_AFRF_AAT.et" "{C7D7D5AA85390C7C}worlds/Wade/Prefabs/AFRF/Characters/Character_AFRF_GL.et" "{5A008D575844E34F}worlds/Wade/Prefabs/AFRF/Characters/Character_AFRF_Medic.et" "{FDDA6E7792480E95}worlds/Wade/Prefabs/AFRF/Characters/Character_AFRF_Marksman.et" "{C2BF3E4438CB2245}worlds/Wade/Prefabs/AFRF/Characters/Character_AFRF_Rifleman.et"
+            }
+            m_sGroupName "AFRF_QRF_S_Squad3"
+           }
+          }
+         }
+        }
+        GC_MessageAction "{83DBAEED30AA369F}" {
+         m_sTitle "RangerRaid"
+         m_sMessage "QRF spawned from S"
+         m_iDelivery 2
+        }
+       }
+      }
+     }
+    }
+    GC_Event "{0BA38B578E49D8EB}" {
+     m_sName "qrf_n_dismount_1"
+     m_aConditions {
+      GC_GameModeStateCondition "{94F8ADBD55CE9B0C}" {
+       m_eGameModeState 1
+      }
+      GC_MissionEventCondition "{9495955BBAFA89F8}" {
+       m_sEventName "qrf_n"
+      }
+      GC_ConditionGroup "{C73E7ED5C349707B}" {
+       m_iMatch 1
+       m_aConditions {
+        GC_AreaCondition "{D0E63AF6D2EBB15B}" {
+         m_sArea "QRF_N_DismountArea1"
+         m_Targets GC_NamedAreaTargets "{E2B4C035F0A85894}" {
+          m_aNames {
+           "AFRF_QRF_N_BTR1"
+          }
+         }
+        }
+        GC_AIGroupCondition "{B5FF77D5D3FB9783}" {
+         m_sGroup "AFRF_QRF_N_Squad1"
+         m_eMode 2
+        }
+        GC_AIGroupCondition "{B40C365BCD2FB067}" {
+         m_sGroup "AFRF_QRF_N_Crew1"
+         m_eMode 2
+        }
+       }
+      }
+     }
+     m_aActions {
+      GC_AssignWaypointsAction "{ECA317B5C852CA19}" {
+       m_sGroupName "AFRF_QRF_N_Squad1"
+       m_aWaypoints {
+        "WP_QRF_N_GetOut" "WP_QRF_SAD"
+       }
+       m_bReplaceExisting 1
+      }
+      GC_MessageAction "{4EC773C14B822153}" {
+       m_sTitle "RangerRaid"
+       m_sMessage "QRF N squad 1 dismounting"
+       m_iDelivery 2
+      }
+     }
+    }
+    GC_Event "{9C01D97C523C1394}" {
+     m_sName "qrf_n_reposition_1"
+     m_aConditions {
+      GC_GameModeStateCondition "{38C1E7306049C9A4}" {
+       m_eGameModeState 1
+      }
+      GC_MissionEventCondition "{AF733F040B0D6621}" {
+       m_sEventName "qrf_n_dismount_1"
+      }
+     }
+     m_Advanced GC_EventOptions "{4D07F2D89864F7D3}" {
+      m_fDelay 45
+     }
+     m_aActions {
+      GC_AssignWaypointsAction "{E0545E2886B8177E}" {
+       m_sGroupName "AFRF_QRF_N_Crew1"
+       m_aWaypoints {
+        "WP_QRF_N_SBF1"
+       }
+       m_bReplaceExisting 1
+      }
+      GC_MessageAction "{A7937B93E755373C}" {
+       m_sTitle "RangerRaid"
+       m_sMessage "QRF N BTR 1 moving to WP_QRF_N_SBF1"
+       m_iDelivery 2
+      }
+     }
+    }
+    GC_Event "{09A56F9B7E74986B}" {
+     m_sName "qrf_n_dismount_2"
+     m_aConditions {
+      GC_GameModeStateCondition "{627D0C7965BD76EB}" {
+       m_eGameModeState 1
+      }
+      GC_MissionEventCondition "{7A4F6E13617CD3A8}" {
+       m_sEventName "qrf_n"
+      }
+      GC_ConditionGroup "{3E1F5FA4E16CB128}" {
+       m_iMatch 1
+       m_aConditions {
+        GC_AreaCondition "{382F6E387B563D40}" {
+         m_sArea "QRF_N_DismountArea2"
+         m_Targets GC_NamedAreaTargets "{82A47E58B6A8BE13}" {
+          m_aNames {
+           "AFRF_QRF_N_BTR2"
+          }
+         }
+        }
+        GC_AIGroupCondition "{CFAEFE64817777C7}" {
+         m_sGroup "AFRF_QRF_N_Squad2"
+         m_eMode 2
+        }
+        GC_AIGroupCondition "{6BF907BC255D1135}" {
+         m_sGroup "AFRF_QRF_N_Crew2"
+         m_eMode 2
+        }
+       }
+      }
+     }
+     m_aActions {
+      GC_AssignWaypointsAction "{890AB723B00FB237}" {
+       m_sGroupName "AFRF_QRF_N_Squad2"
+       m_aWaypoints {
+        "WP_QRF_N_GetOut" "WP_QRF_SAD"
+       }
+       m_bReplaceExisting 1
+      }
+      GC_MessageAction "{C9D5E242CC080788}" {
+       m_sTitle "RangerRaid"
+       m_sMessage "QRF N squad 2 dismounting"
+       m_iDelivery 2
+      }
+     }
+    }
+    GC_Event "{07E1BBE9F48486AA}" {
+     m_sName "qrf_n_reposition_2"
+     m_aConditions {
+      GC_GameModeStateCondition "{1BC34473E9A55667}" {
+       m_eGameModeState 1
+      }
+      GC_MissionEventCondition "{B069BAE9FA4A1F7D}" {
+       m_sEventName "qrf_n_dismount_2"
+      }
+     }
+     m_Advanced GC_EventOptions "{3AA4C7586B909A84}" {
+      m_fDelay 45
+     }
+     m_aActions {
+      GC_AssignWaypointsAction "{D49ABA50FE873269}" {
+       m_sGroupName "AFRF_QRF_N_Crew2"
+       m_aWaypoints {
+        "WP_QRF_N_SBF2"
+       }
+       m_bReplaceExisting 1
+      }
+      GC_MessageAction "{20C9FEE6127F308D}" {
+       m_sTitle "RangerRaid"
+       m_sMessage "QRF N BTR 2 moving to WP_QRF_N_SBF2"
+       m_iDelivery 2
+      }
+     }
+    }
+    GC_Event "{1D455208DEF68FA5}" {
+     m_sName "qrf_n_dismount_3"
+     m_aConditions {
+      GC_GameModeStateCondition "{A33D22996BE60D10}" {
+       m_eGameModeState 1
+      }
+      GC_MissionEventCondition "{39EC9710ED215ABD}" {
+       m_sEventName "qrf_n"
+      }
+      GC_ConditionGroup "{3AC6D000736CA470}" {
+       m_iMatch 1
+       m_aConditions {
+        GC_AreaCondition "{E27C4E0A9A1FC164}" {
+         m_sArea "QRF_N_DismountArea3"
+         m_Targets GC_NamedAreaTargets "{68ECD83058AF999E}" {
+          m_aNames {
+           "AFRF_QRF_N_BTR3"
+          }
+         }
+        }
+        GC_AIGroupCondition "{49FC35B294E30332}" {
+         m_sGroup "AFRF_QRF_N_Squad3"
+         m_eMode 2
+        }
+        GC_AIGroupCondition "{9FFB902A9DD81414}" {
+         m_sGroup "AFRF_QRF_N_Crew3"
+         m_eMode 2
+        }
+       }
+      }
+     }
+     m_aActions {
+      GC_AssignWaypointsAction "{578E5C62A27EAF43}" {
+       m_sGroupName "AFRF_QRF_N_Squad3"
+       m_aWaypoints {
+        "WP_QRF_N_GetOut" "WP_QRF_SAD"
+       }
+       m_bReplaceExisting 1
+      }
+      GC_MessageAction "{228FBB14E7A17984}" {
+       m_sTitle "RangerRaid"
+       m_sMessage "QRF N squad 3 dismounting"
+       m_iDelivery 2
+      }
+     }
+    }
+    GC_Event "{8160A86253035FAE}" {
+     m_sName "qrf_n_reposition_3"
+     m_aConditions {
+      GC_GameModeStateCondition "{B4FC1294A99C2DF6}" {
+       m_eGameModeState 1
+      }
+      GC_MissionEventCondition "{9350970456AD393D}" {
+       m_sEventName "qrf_n_dismount_3"
+      }
+     }
+     m_Advanced GC_EventOptions "{1E5568CD5C7A67EA}" {
+      m_fDelay 45
+     }
+     m_aActions {
+      GC_AssignWaypointsAction "{AAE71C3699E05D01}" {
+       m_sGroupName "AFRF_QRF_N_Crew3"
+       m_aWaypoints {
+        "WP_QRF_N_Cutoff"
+       }
+       m_bReplaceExisting 1
+      }
+      GC_MessageAction "{5B0F50997BDEDBE9}" {
+       m_sTitle "RangerRaid"
+       m_sMessage "QRF N BTR 3 moving to WP_QRF_N_Cutoff"
+       m_iDelivery 2
+      }
+     }
+    }
+    GC_Event "{D8F719677533EA88}" {
+     m_sName "qrf_s_dismount_1"
+     m_aConditions {
+      GC_GameModeStateCondition "{1D59C126CEADB694}" {
+       m_eGameModeState 1
+      }
+      GC_MissionEventCondition "{4E5E685296B94F9F}" {
+       m_sEventName "qrf_s"
+      }
+      GC_ConditionGroup "{62664C9A2D206D51}" {
+       m_iMatch 1
+       m_aConditions {
+        GC_AreaCondition "{196EC843243E42CF}" {
+         m_sArea "QRF_S_DismountArea1"
+         m_Targets GC_NamedAreaTargets "{4DF8A49F21F95BC3}" {
+          m_aNames {
+           "AFRF_QRF_S_BTR1"
+          }
+         }
+        }
+        GC_AIGroupCondition "{0BA673DCF8CC5021}" {
+         m_sGroup "AFRF_QRF_S_Squad1"
+         m_eMode 2
+        }
+        GC_AIGroupCondition "{F1D777ADF2468563}" {
+         m_sGroup "AFRF_QRF_S_Crew1"
+         m_eMode 2
+        }
+       }
+      }
+     }
+     m_aActions {
+      GC_AssignWaypointsAction "{D66C2091981A1F09}" {
+       m_sGroupName "AFRF_QRF_S_Squad1"
+       m_aWaypoints {
+        "WP_QRF_S_GetOut" "WP_QRF_SAD"
+       }
+       m_bReplaceExisting 1
+      }
+      GC_MessageAction "{5FB395D28E6DFC8E}" {
+       m_sTitle "RangerRaid"
+       m_sMessage "QRF S squad 1 dismounting"
+       m_iDelivery 2
+      }
+     }
+    }
+    GC_Event "{C6B7498E76854C79}" {
+     m_sName "qrf_s_reposition_1"
+     m_aConditions {
+      GC_GameModeStateCondition "{B894E62F27DF8AE0}" {
+       m_eGameModeState 1
+      }
+      GC_MissionEventCondition "{C44D235080DB01B9}" {
+       m_sEventName "qrf_s_dismount_1"
+      }
+     }
+     m_Advanced GC_EventOptions "{BCF77E4A47BCD671}" {
+      m_fDelay 45
+     }
+     m_aActions {
+      GC_AssignWaypointsAction "{4E53D34F14AD8284}" {
+       m_sGroupName "AFRF_QRF_S_Crew1"
+       m_aWaypoints {
+        "WP_QRF_S_SBF1"
+       }
+       m_bReplaceExisting 1
+      }
+      GC_MessageAction "{F5EE9AB24C9D8F4A}" {
+       m_sTitle "RangerRaid"
+       m_sMessage "QRF S BTR 1 moving to WP_QRF_S_SBF1"
+       m_iDelivery 2
+      }
+     }
+    }
+    GC_Event "{47CAB4F0C265582C}" {
+     m_sName "qrf_s_dismount_2"
+     m_aConditions {
+      GC_GameModeStateCondition "{E3BD9CF284A18C36}" {
+       m_eGameModeState 1
+      }
+      GC_MissionEventCondition "{19AAA7A6B5808050}" {
+       m_sEventName "qrf_s"
+      }
+      GC_ConditionGroup "{8794A029C686E7CA}" {
+       m_iMatch 1
+       m_aConditions {
+        GC_AreaCondition "{1200ABF52947A769}" {
+         m_sArea "QRF_S_DismountArea2"
+         m_Targets GC_NamedAreaTargets "{5EFA74D87F32B15F}" {
+          m_aNames {
+           "AFRF_QRF_S_BTR2"
+          }
+         }
+        }
+        GC_AIGroupCondition "{407AAC391D1071D8}" {
+         m_sGroup "AFRF_QRF_S_Squad2"
+         m_eMode 2
+        }
+        GC_AIGroupCondition "{64BFE232A206A492}" {
+         m_sGroup "AFRF_QRF_S_Crew2"
+         m_eMode 2
+        }
+       }
+      }
+     }
+     m_aActions {
+      GC_AssignWaypointsAction "{463EAB89B3C17109}" {
+       m_sGroupName "AFRF_QRF_S_Squad2"
+       m_aWaypoints {
+        "WP_QRF_S_GetOut" "WP_QRF_SAD"
+       }
+       m_bReplaceExisting 1
+      }
+      GC_MessageAction "{C12BBAB700A7BDDD}" {
+       m_sTitle "RangerRaid"
+       m_sMessage "QRF S squad 2 dismounting"
+       m_iDelivery 2
+      }
+     }
+    }
+    GC_Event "{7F11CA29E5C048D8}" {
+     m_sName "qrf_s_reposition_2"
+     m_aConditions {
+      GC_GameModeStateCondition "{A1F6D3BFE73E8A93}" {
+       m_eGameModeState 1
+      }
+      GC_MissionEventCondition "{B9E5745D1D7CB582}" {
+       m_sEventName "qrf_s_dismount_2"
+      }
+     }
+     m_Advanced GC_EventOptions "{4D9FAEF4EF387B49}" {
+      m_fDelay 45
+     }
+     m_aActions {
+      GC_AssignWaypointsAction "{30C4B3EBB0AA82DD}" {
+       m_sGroupName "AFRF_QRF_S_Crew2"
+       m_aWaypoints {
+        "WP_QRF_S_SBF2"
+       }
+       m_bReplaceExisting 1
+      }
+      GC_MessageAction "{C82C206C1417B3F5}" {
+       m_sTitle "RangerRaid"
+       m_sMessage "QRF S BTR 2 moving to WP_QRF_S_SBF2"
+       m_iDelivery 2
+      }
+     }
+    }
+    GC_Event "{CD465EE7AD85598D}" {
+     m_sName "qrf_s_dismount_3"
+     m_aConditions {
+      GC_GameModeStateCondition "{D246FCE7577728F9}" {
+       m_eGameModeState 1
+      }
+      GC_MissionEventCondition "{4D3E7CBE7EE3CCA0}" {
+       m_sEventName "qrf_s"
+      }
+      GC_ConditionGroup "{5AEA0AD24DABC4EA}" {
+       m_iMatch 1
+       m_aConditions {
+        GC_AreaCondition "{706F553256B5812B}" {
+         m_sArea "QRF_S_DismountArea3"
+         m_Targets GC_NamedAreaTargets "{44BE084381331968}" {
+          m_aNames {
+           "AFRF_QRF_S_BTR3"
+          }
+         }
+        }
+        GC_AIGroupCondition "{16FFDE6E47D5AFD4}" {
+         m_sGroup "AFRF_QRF_S_Squad3"
+         m_eMode 2
+        }
+        GC_AIGroupCondition "{B16586592FA02AAE}" {
+         m_sGroup "AFRF_QRF_S_Crew3"
+         m_eMode 2
+        }
+       }
+      }
+     }
+     m_aActions {
+      GC_AssignWaypointsAction "{35021A4F8B89715A}" {
+       m_sGroupName "AFRF_QRF_S_Squad3"
+       m_aWaypoints {
+        "WP_QRF_S_GetOut" "WP_QRF_SAD"
+       }
+       m_bReplaceExisting 1
+      }
+      GC_MessageAction "{914B8B72B6FEA13E}" {
+       m_sTitle "RangerRaid"
+       m_sMessage "QRF S squad 3 dismounting"
+       m_iDelivery 2
+      }
+     }
+    }
+    GC_Event "{93B1BCC1E814EA30}" {
+     m_sName "qrf_s_reposition_3"
+     m_aConditions {
+      GC_GameModeStateCondition "{9EFD671A8F73A554}" {
+       m_eGameModeState 1
+      }
+      GC_MissionEventCondition "{734BF9D652D97E2A}" {
+       m_sEventName "qrf_s_dismount_3"
+      }
+     }
+     m_Advanced GC_EventOptions "{F9CD7D2A0D0602C6}" {
+      m_fDelay 45
+     }
+     m_aActions {
+      GC_AssignWaypointsAction "{4CD22F706711DA08}" {
+       m_sGroupName "AFRF_QRF_S_Crew3"
+       m_aWaypoints {
+        "WP_QRF_S_Cutoff"
+       }
+       m_bReplaceExisting 1
+      }
+      GC_MessageAction "{A28A27E91A7DEB92}" {
+       m_sTitle "RangerRaid"
+       m_sMessage "QRF S BTR 3 moving to WP_QRF_S_Cutoff"
+       m_iDelivery 2
+      }
+     }
+    }
+    GC_RandomEventGroup "{D1299CEAE6C3B4D0}" {
+     m_sName "cmd_node_position"
+     m_iPickCount 1
+     m_aEvents {
+      GC_Event "{F591AFA5746DF926}" {
+       m_sName "cmd_node_pos_1"
+       m_aActions {
+        GC_DeleteEntitiesAction "{EE4D6D48AC7D7C26}" {
+         m_aEntities {
+          "OBJ_CommandNode_2" "OBJ_CommandNode_3" "OBJ_CommandNode_4" "OBJ_CommandNode_5"
+         }
+        }
+        GC_MessageAction "{C853A1E0896E42F9}" {
+         m_sTitle "RangerRaid"
+         m_sMessage "Command node at position 1"
+         m_iDelivery 2
+        }
+       }
+      }
+      GC_Event "{7FD0A9CD77FF687F}" {
+       m_sName "cmd_node_pos_2"
+       m_aActions {
+        GC_DeleteEntitiesAction "{B2A91CDC7B214EEC}" {
+         m_aEntities {
+          "OBJ_CommandNode_1" "OBJ_CommandNode_3" "OBJ_CommandNode_4" "OBJ_CommandNode_5"
+         }
+        }
+        GC_MessageAction "{DFBAAD4E1844BBC5}" {
+         m_sTitle "RangerRaid"
+         m_sMessage "Command node at position 2"
+         m_iDelivery 2
+        }
+       }
+      }
+      GC_Event "{8D40F65EFE054976}" {
+       m_sName "cmd_node_pos_3"
+       m_aActions {
+        GC_DeleteEntitiesAction "{25D89EF0D00780B8}" {
+         m_aEntities {
+          "OBJ_CommandNode_1" "OBJ_CommandNode_2" "OBJ_CommandNode_4" "OBJ_CommandNode_5"
+         }
+        }
+        GC_MessageAction "{1733558B271C202D}" {
+         m_sTitle "RangerRaid"
+         m_sMessage "Command node at position 3"
+         m_iDelivery 2
+        }
+       }
+      }
+      GC_Event "{A597AAEBEBB5223C}" {
+       m_sName "cmd_node_pos_4"
+       m_aActions {
+        GC_DeleteEntitiesAction "{D2BE0D4F247C89F5}" {
+         m_aEntities {
+          "OBJ_CommandNode_1" "OBJ_CommandNode_2" "OBJ_CommandNode_3" "OBJ_CommandNode_5"
+         }
+        }
+        GC_MessageAction "{EA98456C9276C0CD}" {
+         m_sTitle "RangerRaid"
+         m_sMessage "Command node at position 4"
+         m_iDelivery 2
+        }
+       }
+      }
+      GC_Event "{0D8437B21DE98C35}" {
+       m_sName "cmd_node_pos_5"
+       m_aActions {
+        GC_DeleteEntitiesAction "{54BB8CDA09EB73BA}" {
+         m_aEntities {
+          "OBJ_CommandNode_1" "OBJ_CommandNode_2" "OBJ_CommandNode_3" "OBJ_CommandNode_4"
+         }
+        }
+        GC_MessageAction "{CF4C9557AB78658A}" {
+         m_sTitle "RangerRaid"
+         m_sMessage "Command node at position 5"
+         m_iDelivery 2
+        }
+       }
+      }
+     }
+    }
+    GC_Event "{F8C97DB98B5E17BB}" {
+     m_sName "cmd_node_destroyed_1"
+     m_aConditions {
+      GC_GameModeStateCondition "{52572BD80F43CFF8}" {
+       m_eGameModeState 1
+      }
+      GC_MissionEventCondition "{2F6F77AF70878B1C}" {
+       m_sEventName "cmd_node_pos_1"
+      }
+      GC_EntityDamageCondition "{C55E42E19515E941}" {
+       m_sEntityName "OBJ_CommandNode_1"
+      }
+     }
+     m_aActions {
+      GC_MessageAction "{2227A6D61A5453C8}" {
+       m_sTitle "RangerRaid"
+       m_sMessage "Command node 1 destroyed"
+       m_iDelivery 2
+      }
+     }
+    }
+    GC_Event "{7784055E43A1B427}" {
+     m_sName "cmd_node_destroyed_2"
+     m_aConditions {
+      GC_GameModeStateCondition "{206ED5B800A109F4}" {
+       m_eGameModeState 1
+      }
+      GC_MissionEventCondition "{FA65E71044C0CBC7}" {
+       m_sEventName "cmd_node_pos_2"
+      }
+      GC_EntityDamageCondition "{F05919C8B0311EE3}" {
+       m_sEntityName "OBJ_CommandNode_2"
+      }
+     }
+     m_aActions {
+      GC_MessageAction "{A111C4685D31EE32}" {
+       m_sTitle "RangerRaid"
+       m_sMessage "Command node 2 destroyed"
+       m_iDelivery 2
+      }
+     }
+    }
+    GC_Event "{468B118C90F1D59E}" {
+     m_sName "cmd_node_destroyed_3"
+     m_aConditions {
+      GC_GameModeStateCondition "{5B411ECBAC091B1F}" {
+       m_eGameModeState 1
+      }
+      GC_MissionEventCondition "{30CC51EEC7E5CCB6}" {
+       m_sEventName "cmd_node_pos_3"
+      }
+      GC_EntityDamageCondition "{0612603269B9B8B3}" {
+       m_sEntityName "OBJ_CommandNode_3"
+      }
+     }
+     m_aActions {
+      GC_MessageAction "{B4AA4886C325867A}" {
+       m_sTitle "RangerRaid"
+       m_sMessage "Command node 3 destroyed"
+       m_iDelivery 2
+      }
+     }
+    }
+    GC_Event "{8E9A8C8302A8B19F}" {
+     m_sName "cmd_node_destroyed_4"
+     m_aConditions {
+      GC_GameModeStateCondition "{55AE76339B4CDAAD}" {
+       m_eGameModeState 1
+      }
+      GC_MissionEventCondition "{9EED2A525BC48A39}" {
+       m_sEventName "cmd_node_pos_4"
+      }
+      GC_EntityDamageCondition "{4419245067058E62}" {
+       m_sEntityName "OBJ_CommandNode_4"
+      }
+     }
+     m_aActions {
+      GC_MessageAction "{DD2527BC33EDDFFD}" {
+       m_sTitle "RangerRaid"
+       m_sMessage "Command node 4 destroyed"
+       m_iDelivery 2
+      }
+     }
+    }
+    GC_Event "{0C01BA245F667B65}" {
+     m_sName "cmd_node_destroyed_5"
+     m_aConditions {
+      GC_GameModeStateCondition "{08BD10A974A8624C}" {
+       m_eGameModeState 1
+      }
+      GC_MissionEventCondition "{3C811E98653F5ACD}" {
+       m_sEventName "cmd_node_pos_5"
+      }
+      GC_EntityDamageCondition "{B8A40079A8771491}" {
+       m_sEntityName "OBJ_CommandNode_5"
+      }
+     }
+     m_aActions {
+      GC_MessageAction "{1F0A88B1EF65D317}" {
+       m_sTitle "RangerRaid"
+       m_sMessage "Command node 5 destroyed"
+       m_iDelivery 2
+      }
+     }
+    }
+    GC_Event "{60C41D503D88BD0F}" {
+     m_sName "command_node_destroyed"
+     m_aConditions {
+      GC_GameModeStateCondition "{8D319FCF19B2B9D8}" {
+       m_eGameModeState 1
+      }
+      GC_ConditionGroup "{9A5F8E189AFD0788}" {
+       m_iMatch 1
+       m_aConditions {
+        GC_MissionEventCondition "{CD311F30E4D8AFC4}" {
+         m_sEventName "cmd_node_destroyed_1"
+        }
+        GC_MissionEventCondition "{B5586DBD0BD8F7BA}" {
+         m_sEventName "cmd_node_destroyed_2"
+        }
+        GC_MissionEventCondition "{F5B6CA9166EC7A71}" {
+         m_sEventName "cmd_node_destroyed_3"
+        }
+        GC_MissionEventCondition "{26D40BEFB69D6571}" {
+         m_sEventName "cmd_node_destroyed_4"
+        }
+        GC_MissionEventCondition "{BE58A02076C3289B}" {
+         m_sEventName "cmd_node_destroyed_5"
+        }
+       }
+      }
+     }
+     m_aActions {
+      GC_MessageAction "{B5951728D9FFAC6E}" {
+       m_sTitle "RangerRaid"
+       m_sMessage "Command node destroyed"
+       m_iDelivery 2
+      }
+     }
+    }
+    GC_Event "{5F3C1C19E53A76AA}" {
+     m_sName "radio_nets"
+     m_aConditions {
+      GC_GameModeStateCondition "{1442DA5E7D83A771}" {
+       m_eGameModeState 1
+      }
+     }
+     m_Advanced GC_EventOptions "{DA12A7CCB57881F6}" {
+      m_fDelay 3
+     }
+     m_aActions {
+      GC_CustomScriptAction "{7AEF1F93DCA1113F}" {
+       m_Script WADE_RR_RadioNetsScript "{623A6C95030740C2}" {
+       }
+      }
+     }
+    }
+    GC_Event "{8B38E4EEAADC9CFF}" {
+     m_sName "exfil_complete"
+     m_aConditions {
+      GC_GameModeStateCondition "{1DCCFD0A4444B2C7}" {
+       m_eGameModeState 1
+      }
+      GC_MissionEventCondition "{9930E8EE69B5F5B0}" {
+       m_sEventName "command_node_destroyed"
+      }
+      GC_AreaCondition "{0A70C45C2B210AEE}" {
+       m_sArea "EXFIL_Area"
+       m_Targets GC_CharacterAreaTargets "{ED68AACE703DC5B3}" {
+        m_iWho 0
+        m_aFactions {
+         "US"
+        }
+       }
+       m_Requirement GC_LivingProportion "{91CEAD7BF2A20789}" {
+        m_fRequiredProportion 0.9
+       }
+      }
+     }
+     m_aActions {
+      GC_MessageAction "{CD94185456CBC8CB}" {
+       m_sTitle "Exfil complete"
+       m_sMessage "All friendly elements have extracted west of the 069 road."
+      }
+      GC_EndMissionAction "{075485B49DE0B0D0}" {
+       m_iResult 1
+       m_aWinningFactions {
+        "US"
+       }
+       m_sMessage "Command node destroyed and the platoon extracted. Raid successful."
+      }
+     }
+    }
+    GC_Event "{84581E7331CA95C2}" {
+     m_sName "ranger_casualties_50"
+     m_aConditions {
+      GC_GameModeStateCondition "{2F696FEE52BF1797}" {
+       m_eGameModeState 1
+      }
+      GC_CasualtiesCondition "{0C5031C0010FAF97}" {
+       m_aFactions {
+        "US"
+       }
+       m_iCount 0
+       m_fCasualtyRatio 0.5
+      }
+     }
+     m_aActions {
+      GC_MessageAction "{97F7E6617333592C}" {
+       m_sTitle "Platoon casualties"
+       m_sMessage "Rangers have taken 50% casualties. Consider breaking contact."
+       m_aFactions {
+        "US"
+       }
+      }
+     }
+    }
+    GC_Event "{BC7EE4F83CD91530}" {
+     m_sName "ranger_casualties_90"
+     m_aConditions {
+      GC_GameModeStateCondition "{274EB0F903D1EF0E}" {
+       m_eGameModeState 1
+      }
+      GC_CasualtiesCondition "{2E50B3E43F2B0127}" {
+       m_aFactions {
+        "US"
+       }
+       m_iCount 0
+       m_fCasualtyRatio 0.9
+      }
+     }
+     m_aActions {
+      GC_EndMissionAction "{E6C48768556E42CB}" {
+       m_iResult 1
+       m_aWinningFactions {
+        "RHS_AFRF"
+       }
+       m_sMessage "Ranger platoon combat ineffective. Raid failed."
+      }
+     }
+    }
+    GC_Event "{EE9C8DC24D3BA6AF}" {
+     m_sName "afrf_casualties_80"
+     m_aConditions {
+      GC_GameModeStateCondition "{5276636891C56844}" {
+       m_eGameModeState 1
+      }
+      GC_CasualtiesCondition "{14FEE8B0A07C5F0A}" {
+       m_aFactions {
+        "RHS_AFRF"
+       }
+       m_iCount 1
+       m_fCasualtyRatio 0.8
+      }
+     }
+     m_aActions {
+      GC_MessageAction "{72A77BCF8CBD6278}" {
+       m_sTitle "Enemy broken"
+       m_sMessage "The Russian garrison has taken heavy losses."
+       m_aFactions {
+        "US"
+       }
+      }
+     }
+    }
+    GC_Event "{1241327B4FB1BA22}" {
+     m_sName "time_warning (60 min)"
+     m_aConditions {
+      GC_GameModeStateCondition "{5A0A3D2270462377}" {
+       m_eGameModeState 1
+      }
+     }
+     m_Advanced GC_EventOptions "{1DC28B7B05DC0C41}" {
+      m_fDelay 3600
+     }
+     m_aActions {
+      GC_MessageAction "{B334A31801BD1049}" {
+       m_sTitle "Time check"
+       m_sMessage "30 minutes remain to complete the raid and extract."
+       m_aFactions {
+        "US"
+       }
+      }
+     }
+    }
+    GC_Event "{B06E25FB78DE7DED}" {
+     m_sName "time_limit (90 min)"
+     m_aConditions {
+      GC_GameModeStateCondition "{FD561D085EFEEDA4}" {
+       m_eGameModeState 1
+      }
+     }
+     m_Advanced GC_EventOptions "{8BDE16CC696663A3}" {
+      m_fDelay 5400
+     }
+     m_aActions {
+      GC_EndMissionAction "{BA3B7D621CACB0E0}" {
+       m_iResult 1
+       m_aWinningFactions {
+        "RHS_AFRF"
+       }
+       m_sMessage "Time limit reached before the platoon extracted."
+      }
+     }
+    }
+   }
+   m_aBriefings {
+    GC_Briefing "{7655B8D14135956C}" {
+     m_iOrder 0
+     m_sTitle "I. Situation"
+     m_sContent "<h1>Situation</h1><p>A Russian motor rifle company (AFRF) has occupied the Ugoldar military base on the north coast of Cain. A mobile command node, a <b>Ural command vehicle</b>, is coordinating Russian forces across the island. It is parked out of sight somewhere among the base buildings.</p><p>Ugoldar base: <marker name=\"Marker_Objective\"><color rgba=\"235,80,80,255\"><b>grid 075 049</b></color></marker>. Exfil line: <marker name=\"Marker_Exfil_Line\"><color rgba=\"120,190,255,255\"><b>069 road</b></color></marker>. Exact node position unknown.</p>"
+    }
+    GC_Briefing "{ADF4A16A2A0306BD}" {
+     m_iOrder 1
+     m_sTitle "II. Enemy Forces"
+     m_sContent "<h1>Enemy forces</h1><h2>Garrison</h2><p>Two rifle squads hold the north and central compounds. Two PKP teams cover the open ground west of the base and the southern approach. One squad patrols the AO around the base; another pushes west toward the high ground.</p><h2>Mechanized reserve</h2><p>A platoon on <b>BTR-80A</b> can reach the base along the MSR, either down the north coast road or up from Ugoldar town. Expect a response once the base is hit.</p><p>Likely avenues: <marker name=\"Marker_QRF_North\"><color rgba=\"235,80,80,255\"><b>north, grid 077 054</b></color></marker> or <marker name=\"Marker_QRF_South\"><color rgba=\"235,80,80,255\"><b>south, grid 069 041</b></color></marker></p>"
+    }
+    GC_Briefing "{698BD51754AAC46C}" {
+     m_iOrder 2
+     m_sTitle "III. Friendly Forces"
+     m_sContent "<h1>Friendly forces</h1><p><b>1st Platoon, A Company, 1/75th Ranger Regiment (you):</b> PHQ, three rifle squads and a weapons squad.</p><p>Staging: <marker name=\"Marker_RangerStart\"><color rgba=\"120,190,255,255\"><b>ORP, grid 057 048</b></color></marker>, on the hilltop 1.8 km west of the OBJ.</p>"
+    }
+    GC_Briefing "{6E322E8E1EE37FF0}" {
+     m_iOrder 3
+     m_sTitle "IV. Mission"
+     m_sContent "<h1>Mission</h1><p><b>1st Platoon raids the Ugoldar military base to destroy the Russian command node, then exfils west across the 069 road, NLT 90 minutes.</b></p><p>Objective: <marker name=\"Marker_Objective\"><color rgba=\"235,80,80,255\"><b>grid 075 049</b></color></marker>. Exfil: <marker name=\"Marker_Exfil_Line\"><color rgba=\"120,190,255,255\"><b>west of the 069 road</b></color></marker></p>"
+    }
+    GC_Briefing "{5389BA6606C311C7}" {
+     m_iOrder 4
+     m_sTitle "V. Execution"
+     m_sContent "<h1>Execution</h1><h2>Concept of the operation</h2><p>1. Move from the ORP and isolate the OBJ. Weapons squad sets a support-by-fire position.<br/>2. Clear the base and find the command node (Ural command vehicle). It is hidden among the buildings inside the red circle. Destroy it with AT or demo and confirm the kill yourselves.<br/>3. Break contact and exfil west across the north-south road at grid 069.</p><h2>Coordinating instructions</h2><p>PHQ follows 2nd squad. JTAC is attached to PHQ.</p><p>Route: <marker name=\"Marker_RangerStart\"><color rgba=\"120,190,255,255\"><b>ORP</b></color></marker> to <marker name=\"Marker_Objective\"><color rgba=\"235,80,80,255\"><b>OBJ</b></color></marker> to <marker name=\"Marker_Exfil_Line\"><color rgba=\"120,190,255,255\"><b>exfil line</b></color></marker></p>"
+    }
+    GC_Briefing "{3627FCF72A94A2CF}" {
+     m_iOrder 5
+     m_sTitle "VI. Sustainment / Comms"
+     m_sContent "<h1>Sustainment</h1><p>Basic load per Ranger. Platoon medic is with PHQ.</p><h1>Command and signal</h1><img resource=\"{2FBD8DA665FB8AF1}UI/Textures/VON/ANPRC68-100px_UI.edds\" width=\"64\"/><p><b>48.0 MHz</b>  Platoon net. PL, PSG, squad leaders and team leaders (PRC-152)<br/><b>48.0 MHz</b>  PHQ (PRC-68)<br/><b>49.0 MHz</b>  1st Squad<br/><b>50.0 MHz</b>  2nd Squad<br/><b>51.0 MHz</b>  3rd Squad<br/><b>52.0 MHz</b>  Weapons Squad</p><p>Radios are set automatically when the match starts: your PRC-68 on your squad net, and leaders' PRC-152 on the platoon net.</p>"
+    }
+    GC_Briefing "{ECF1FFF724B27AE8}" {
+     m_iOrder 6
+     m_sTitle "Mission Notes"
+     m_sContent "<h1>Mission notes</h1><h2>Win</h2><p>Command node destroyed, <b>then</b> 90% of living Rangers west of the 069 road.</p><h2>Lose</h2><p>90% Ranger casualties, or 90 minutes elapse.</p>"
+    }
+   }
+  }
+ }
+ coords 0 0 0
+ {
+  PerceptionManager {
+   ID "A79C4E0A43DEB826"
+   Flags 0x200003 0
+  }
+ }
+}
