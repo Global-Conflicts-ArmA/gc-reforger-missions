@@ -32,7 +32,6 @@ class GC_BrusselsRespawnsExhausted : GC_MissionScript
 class GC_BrusselsGroup
 {
 	AIGroup m_Group;
-	int m_iWave;
 	int m_iReserved;
 	int m_iCreated;
 	int m_iLastOrder;
@@ -70,7 +69,6 @@ class GC_BrusselsSiege : GC_MissionScript
 	protected int m_iSerial;
 	protected int m_iWave;
 	protected int m_iCommitted;
-	protected int m_iWaveEnd;
 	protected int m_iNextWave;
 	protected int m_iNextVehicle;
 	protected int m_iRemaining;
@@ -163,7 +161,6 @@ class GC_BrusselsSiege : GC_MissionScript
 				occupied++;
 		}
 
-		int survivors;
 		for (int i = m_aGroups.Count() - 1; i >= 0; i--)
 		{
 			GC_BrusselsGroup record = m_aGroups[i];
@@ -190,14 +187,9 @@ class GC_BrusselsSiege : GC_MissionScript
 			if (now - record.m_iCreated >= 60)
 				pending = 0;
 			occupied += pending;
-			if (record.m_iWave == m_iWave)
-				survivors += living + pending;
 			if (!living && !pending)
 				m_aGroups.Remove(i);
 		}
-
-		if (m_iRemaining == 0 && m_iNextWave == 0 && (survivors * 4 <= m_iCommitted || now >= m_iWaveEnd))
-			m_iNextWave = now + Math.RandomIntInclusive(15, 40);
 
 		if (now >= m_iNextVehicle && occupied + 3 + m_iRemaining * SQUAD_SIZE <= AI_LIMIT)
 		{
@@ -211,8 +203,9 @@ class GC_BrusselsSiege : GC_MissionScript
 		}
 
 		int capacity = (AI_LIMIT - occupied) / SQUAD_SIZE;
-		if (m_iNextWave > 0 && now >= m_iNextWave && capacity >= 4)
-			BeginWave(now, Math.Min(capacity, Math.RandomIntInclusive(4, 6)));
+		// Reinforce as soon as a whole squad fits, even if earlier waves are intact.
+		if (m_iRemaining == 0 && now >= m_iNextWave && capacity > 0)
+			BeginWave(now, Math.Min(capacity, Math.RandomIntInclusive(4, 6)), occupied);
 
 		if (m_iRemaining > 0 && capacity > 0 && now >= m_iNextGroup)
 			SendGroup(now);
@@ -255,7 +248,7 @@ class GC_BrusselsSiege : GC_MissionScript
 	}
 
 	//------------------------------------------------------------------------------------------------
-	protected bool Deploy(GC_PrefabSpawn spawn, string groupName, vector pos, int now, int wave, int count)
+	protected bool Deploy(GC_PrefabSpawn spawn, string groupName, vector pos, int now, int count)
 	{
 		pos[1] = GetGame().GetWorld().GetSurfaceY(pos[0], pos[2]) + 0.25;
 		m_Entry.SetOrigin(pos);
@@ -269,7 +262,6 @@ class GC_BrusselsSiege : GC_MissionScript
 
 		GC_BrusselsGroup record = new GC_BrusselsGroup();
 		record.m_Group = AIGroup.Cast(GetGame().GetWorld().FindEntityByName(groupName));
-		record.m_iWave = wave;
 		record.m_iReserved = count;
 		record.m_iCreated = now;
 		m_aGroups.Insert(record);
@@ -277,17 +269,16 @@ class GC_BrusselsSiege : GC_MissionScript
 	}
 
 	//------------------------------------------------------------------------------------------------
-	protected void BeginWave(int now, int count)
+	protected void BeginWave(int now, int count, int occupied)
 	{
 		m_iWave++;
 		m_iSector = Math.RandomInt(0, 6);
-		PrintFormat("Brussels Farm | Wave %1 begins at %2s, sector %3, groups %4", m_iWave, now, m_iSector, count);
+		PrintFormat("Brussels Farm | Wave %1 begins at %2s, sector %3, groups %4, AI living or reserved %5/%6", m_iWave, now, m_iSector, count, occupied, AI_LIMIT);
 		m_iBend = Math.RandomIntInclusive(1, 3);
 		if (Math.RandomFloat01() < 0.5)
 			m_iBend = -m_iBend;
 		m_iRemaining = count;
 		m_iCommitted = 0;
-		m_iNextWave = 0;
 		m_iNextGroup = now;
 		m_iMisses = 0;
 		m_fFront = -(count - 1) * 42 + Math.RandomFloat(-20, 20);
@@ -377,7 +368,7 @@ class GC_BrusselsSiege : GC_MissionScript
 			// A common turn direction keeps adjacent groups from crossing each other.
 			int bend = (route + 36 + m_iBend) % 36;
 			spawn.m_aWaypoints = {"Cover" + route.ToString(), "Approach" + bend.ToString(), "SweepFarm"};
-			if (!Deploy(spawn, spawn.m_sEntityName, pos, now, m_iWave, SQUAD_SIZE))
+			if (!Deploy(spawn, spawn.m_sEntityName, pos, now, SQUAD_SIZE))
 				break;
 
 			m_iCommitted += SQUAD_SIZE;
@@ -385,7 +376,8 @@ class GC_BrusselsSiege : GC_MissionScript
 			m_iMisses = 0;
 			m_fFront += Math.RandomFloat(68, 102);
 			m_iNextGroup = now + Math.RandomIntInclusive(6, 14);
-			m_iWaveEnd = now + Math.RandomIntInclusive(200, 290);
+			if (m_iRemaining == 0)
+				m_iNextWave = now + Math.RandomIntInclusive(20, 30);
 			PrintFormat("Brussels Farm | Wave %1, %2s, entry %3, cover %4, approach %5, committed %6", m_iWave, now, pos, route, bend, m_iCommitted);
 			return;
 		}
@@ -399,7 +391,7 @@ class GC_BrusselsSiege : GC_MissionScript
 			if (m_fFront > 340)
 			{
 				m_iRemaining = 0;
-				m_iWaveEnd = now + 180;
+				m_iNextWave = now + 5;
 			}
 		}
 	}
@@ -440,7 +432,7 @@ class GC_BrusselsSiege : GC_MissionScript
 		spawn.m_sPrefab = m_sScout;
 		if (Math.RandomFloat01() < 0.18)
 			spawn.m_sPrefab = m_sArmor;
-		if (!Deploy(spawn, crew.m_sGroupName, pos, now, -1, 3))
+		if (!Deploy(spawn, crew.m_sGroupName, pos, now, 3))
 			return false;
 		PrintFormat("Brussels Farm | Patrol at %1s, entry %2", now, pos);
 		return true;
