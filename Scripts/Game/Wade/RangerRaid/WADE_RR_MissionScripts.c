@@ -6,7 +6,7 @@ class WADE_RR_RadioNetsScript : GC_MissionScript
 	[Attribute("48000", UIWidgets.EditBox, "Platoon net in kHz, set on every PRC-152.")]
 	protected int m_iPlatoonFrequency;
 
-	[Attribute("US", UIWidgets.EditBox, "Faction whose playable groups are tuned.")]
+	[Attribute("RHS_USAF", UIWidgets.EditBox, "Faction whose playable groups are tuned.")]
 	protected string m_sFactionKey;
 
 	protected static ref array<IEntity> s_aTuned;
@@ -96,5 +96,100 @@ class WADE_RR_RadioNetsScript : GC_MissionScript
 		}
 
 		return tuned > 0;
+	}
+}
+
+//! Ranger Raid: puts guards up in towers. Groups and their members spawn on the ground, so once
+//! the members exist each listed group's members are lifted by the platform height above the
+//! group's position and turned to its heading. Author each group at the foot of its tower (the
+//! tower's origin) and give it a small Defend waypoint at the platform.
+[BaseContainerProps(), BaseContainerCustomStringTitleField("Ranger Raid tower guards")]
+class WADE_RR_TowerGuardScript : GC_MissionScript
+{
+	[Attribute("", UIWidgets.EditBox, "Names of the AI groups to place. Author each group at the foot of its tower, facing out.")]
+	protected ref array<string> m_aGroupNames;
+
+	[Attribute("3.5", UIWidgets.EditBox, "Platform height above the group's position, in metres.", params: "0 50")]
+	protected float m_fPlatformHeight;
+
+	[Attribute("1", UIWidgets.EditBox, "Sideways spacing between members of one group, in metres.", params: "0 5")]
+	protected float m_fSpacing;
+
+	protected static ref array<string> s_aPending;
+	protected static float s_fSpacing;
+	protected static float s_fPlatformHeight;
+	protected static int s_iTries;
+
+	protected static const int MAX_TRIES = 30;
+
+	//------------------------------------------------------------------------------------------------
+	override bool Run(GC_LobbyManager manager)
+	{
+		if (!m_aGroupNames || m_aGroupNames.IsEmpty())
+			return false;
+
+		s_aPending = {};
+		s_aPending.Copy(m_aGroupNames);
+		s_fSpacing = m_fSpacing;
+		s_fPlatformHeight = m_fPlatformHeight;
+		s_iTries = 0;
+		GetGame().GetCallqueue().Remove(PlaceAll);
+		PlaceAll();
+		if (!s_aPending.IsEmpty())
+			GetGame().GetCallqueue().CallLater(PlaceAll, 1000, true);
+
+		return true;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected static void PlaceAll()
+	{
+		s_iTries++;
+		for (int i = s_aPending.Count() - 1; i >= 0; i--)
+		{
+			if (Place(s_aPending[i]))
+				s_aPending.Remove(i);
+		}
+
+		if (s_aPending.IsEmpty() || s_iTries >= MAX_TRIES)
+		{
+			GetGame().GetCallqueue().Remove(PlaceAll);
+			foreach (string missing : s_aPending)
+				PrintFormat("WADE_RR | Tower guard group %1 not found or empty", missing, level: LogLevel.WARNING);
+		}
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! True once the group's members are on their platform.
+	protected static bool Place(string groupName)
+	{
+		AIGroup group = AIGroup.Cast(GetGame().GetWorld().FindEntityByName(groupName));
+		if (!group)
+			return false;
+
+		array<AIAgent> agents = {};
+		group.GetAgents(agents);
+		if (agents.IsEmpty())
+			return false;
+
+		vector mat[4];
+		group.GetWorldTransform(mat);
+		vector side = mat[0];
+		for (int i; i < agents.Count(); i++)
+		{
+			BaseGameEntity character = BaseGameEntity.Cast(agents[i].GetControlledEntity());
+			if (!character)
+				continue;
+
+			vector placed[4];
+			placed[0] = mat[0];
+			placed[1] = mat[1];
+			placed[2] = mat[2];
+			placed[3] = mat[3] + side * (s_fSpacing * (i - (agents.Count() - 1) * 0.5));
+			placed[3][1] = placed[3][1] + s_fPlatformHeight;
+			character.Teleport(placed);
+		}
+
+		return true;
 	}
 }
