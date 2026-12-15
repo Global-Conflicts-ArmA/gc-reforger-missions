@@ -1,59 +1,9 @@
 SCR_AIWorld FarmNavigation : "{CFDC9C151CAB3F8D}Prefabs/AI/SCR_AIWorld_BelleauWood.et" {
  coords 0 0 0
 }
-SCR_LoadoutManager FarmLoadouts : "{AA4E7419A1FF65B0}Prefabs/MP/Managers/Loadouts/LoadoutManager_Base.et" {
- coords 6865 127.4 6863
-}
 GC_LobbyGameMode FarmDefense : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_LobbyGameMode.et" {
  components {
-  SCR_TimeAndWeatherHandlerComponent "{6B71E9A8B1A8C501}" {
-   m_bRandomStartingWeather 1
-   m_bRandomWeatherChanges 1
-  }
-  SCR_MapMarkerManagerComponent "{5D32E876D3886A72}" {
-   m_sMarkerCfgPath "{BE1FA9183217BE03}worlds/Burn0ut7/BrusselsFarm/BrusselsMarkers.conf"
-  }
   GC_LobbyManager "{6A137A39106A4973}" {
-   m_aBriefings {
-    GC_Briefing "{BE1FA91832170001}" {
-     m_iOrder 0
-     m_sTitle "Summary"
-     m_sContent "Defend Brussels Farm against Russian forces for 40 minutes. All three CDF squads share 10 respawns."
-     m_eAudience 1
-    }
-    GC_Briefing "{BE1FA91832170002}" {
-     m_iOrder 1
-     m_sTitle "Situation"
-     m_sContent "At dawn, a local farmer used his tractor to tow our lead ambulance out of a ditch. The evacuation convoy is still crawling down the only road out of Belleau Wood, and Brussels Farm overlooks it. The farmer wants his tractor back by lunch."
-     m_aFactionKeys {
-      "GC_CDF"
-     }
-    }
-    GC_Briefing "{BE1FA91832170003}" {
-     m_iOrder 2
-     m_sTitle "Enemy Forces"
-     m_sContent "Russian VDV infantry supported by GAZ vehicles and BTRs. Indirect fire expected."
-     m_aFactionKeys {
-      "GC_CDF"
-     }
-    }
-    GC_Briefing "{BE1FA91832170004}" {
-     m_iOrder 3
-     m_sTitle "Friendly Forces"
-     m_sContent "Three squads of CDF infantry."
-     m_aFactionKeys {
-      "GC_CDF"
-     }
-    }
-    GC_Briefing "{BE1FA91832170005}" {
-     m_iOrder 4
-     m_sTitle "Mission"
-     m_sContent "Hold out for 40 minutes. Russian forces must hold Brussels Farm uncontested for three continuous minutes to capture it. Enter the farm or drive them all out to reset the timer. We also lose if all CDF players die with no respawns left."
-     m_aFactionKeys {
-      "GC_CDF"
-     }
-    }
-   }
    m_aMissionEvents {
     GC_Event "{BE1FA91832170008}" {
      m_sName "Begin siege"
@@ -97,7 +47,7 @@ GC_LobbyGameMode FarmDefense : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_LobbyGameM
       }
       GC_AreaCondition "{BE1FA91832170013}" {
        m_Targets GC_CharacterAreaTargets "{BE1FA91832170014}" {
-        m_iWho 2
+        m_iWho "Players and AI"
         m_aFactions {
          "RHS_AFRF"
         }
@@ -109,15 +59,15 @@ GC_LobbyGameMode FarmDefense : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_LobbyGameM
        m_Capture GC_AreaCaptureOptions "{BE1FA91832170016}" {
         m_fSeconds 180
         m_bUseElapsedTime 1
-        m_iInterruption 2
+        m_iInterruption Reset
         m_bSkipDiscovery 1
         m_Messages GC_CaptureMessages "{BE1FA9183217C109}" {
          m_sLocation "Brussels Farm"
+         m_sCaptured "Russian forces have captured %2 after three minutes of uncontested control."
          m_sCapturing "Russian forces are capturing %2. Get inside the farm within three minutes to stop them."
          m_sCaptureInterrupted "Capture of %2 stopped. The three-minute timer has reset."
-         m_sCaptured "Russian forces have captured %2 after three minutes of uncontested control."
-         m_sLosing ""
          m_sLost ""
+         m_sLosing ""
          m_sLossInterrupted ""
         }
        }
@@ -125,7 +75,7 @@ GC_LobbyGameMode FarmDefense : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_LobbyGameM
      }
      m_aActions {
       GC_EndMissionAction "{BE1FA91832170017}" {
-       m_iResult 4
+       m_iResult "Mission failed"
        m_sCountdownTitle "Farm captured"
        m_sMessage "Russian forces captured Brussels Farm after holding it uncontested for three minutes."
       }
@@ -148,43 +98,76 @@ GC_LobbyGameMode FarmDefense : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_LobbyGameM
         "GC_CDF"
        }
        m_Count GC_AreaCount "{BE1FA9183217C107}" {
-        m_iComparison 2
+        m_iComparison Equal
        }
       }
      }
      m_aActions {
       GC_EndMissionAction "{BE1FA9183217C108}" {
-       m_iResult 4
+       m_iResult "Mission failed"
        m_sCountdownTitle "Garrison lost"
        m_sMessage "The last CDF defender has fallen. No respawns remain."
       }
      }
     }
    }
+   m_aBriefings {
+    GC_Briefing "{BE1FA91832170001}" {
+     m_iOrder 0
+     m_sTitle "Summary"
+     m_sContent "Defend Brussels Farm against Russian forces for 40 minutes. All three CDF squads share 10 respawns."
+     m_eAudience LISTED_AND_UNASSIGNED
+    }
+    GC_Briefing "{BE1FA91832170002}" {
+     m_iOrder 1
+     m_sTitle "Situation"
+     m_sContent "At dawn, a local farmer used his tractor to tow our lead ambulance out of a ditch. The evacuation convoy is still crawling down the only road out of Belleau Wood, and Brussels Farm overlooks it. The farmer wants his tractor back by lunch."
+     m_aFactionKeys {
+      "GC_CDF"
+     }
+    }
+    GC_Briefing "{BE1FA91832170003}" {
+     m_iOrder 2
+     m_sTitle "Enemy Forces"
+     m_sContent "Russian VDV infantry supported by GAZ vehicles and BTRs. Indirect fire expected."
+     m_aFactionKeys {
+      "GC_CDF"
+     }
+    }
+    GC_Briefing "{BE1FA91832170004}" {
+     m_iOrder 3
+     m_sTitle "Friendly Forces"
+     m_sContent "Three squads of CDF infantry."
+     m_aFactionKeys {
+      "GC_CDF"
+     }
+    }
+    GC_Briefing "{BE1FA91832170005}" {
+     m_iOrder 4
+     m_sTitle "Mission"
+     m_sContent "Hold out for 40 minutes. Russian forces must hold Brussels Farm uncontested for three continuous minutes to capture it. Enter the farm or drive them all out to reset the timer. We also lose if all CDF players die with no respawns left."
+     m_aFactionKeys {
+      "GC_CDF"
+     }
+    }
+   }
+  }
+  SCR_MapMarkerManagerComponent "{5D32E876D3886A72}" {
+   m_sMarkerCfgPath "{BE1FA9183217BE03}worlds/Burn0ut7/BrusselsFarm/BrusselsMarkers.conf"
+  }
+  SCR_TimeAndWeatherHandlerComponent "{6B71E9A8B1A8C501}" {
+   m_bRandomStartingDaytimeRange 1
+   m_iRangeHoursStart 6
+   m_iRangeHoursEnd 17
+   m_bRandomStartingWeather 1
+   m_bRandomWeatherChanges 1
   }
  }
  coords 6865 127.4 6863
  {
-  PerceptionManager {
+  PerceptionManager "6B1E56EB28C57E94" {
    ID "A79C4E0A43DEB826"
-   Flags 2097155
-  }
- }
-}
-GC_PolygonAreaEntity FarmGrounds : "{EF63655250F54CCF}Prefabs/Logic/Mission/PolygonArea.et" {
- coords 6865 127.4 6863
- Points {
-  ShapePoint "{BE1FA91832170018}" {
-   Position -60 0 -60
-  }
-  ShapePoint "{BE1FA91832170019}" {
-   Position 60 0 -60
-  }
-  ShapePoint "{BE1FA9183217001A}" {
-   Position 60 0 60
-  }
-  ShapePoint "{BE1FA9183217001B}" {
-   Position -60 0 60
+   Flags 0x200003 0
   }
  }
 }
@@ -221,8 +204,8 @@ GC_AOLimitEntity FarmAO : "{8F470B543A20D944}Prefabs/Logic/Mission/AOLimit.et" {
   GC_MapShapeComponent "{8F470B543A20D964}" {
    m_bEnabled 1
    m_bAutoFrameMap 1
-   m_bFactionColor 0
    m_LineColor 0 0 0 1
+   m_bFactionColor 0
    m_bFillEnabled 0
   }
  }
@@ -249,10 +232,30 @@ GenericEntity FarmStores : "{924D4B5FA0B24B22}Prefabs/Logic/Mission/MapMarker.et
  components {
   GC_BriefingMarkerComponent "{00C8292F836D4D6F}" {
    m_sQuadName "flag-3"
-   m_Color 0.06 0.34 0.1 1
    m_fSize 22
+   m_Color 0.06 0.34 0.1 1
    m_sDescription "Stores"
   }
  }
  coords 6876 127.4 6858
+}
+SCR_LoadoutManager FarmLoadouts : "{AA4E7419A1FF65B0}Prefabs/MP/Managers/Loadouts/LoadoutManager_Base.et" {
+ coords 6865 127.4 6863
+}
+GC_PolygonAreaEntity FarmGrounds : "{EF63655250F54CCF}Prefabs/Logic/Mission/PolygonArea.et" {
+ coords 6865 127.4 6863
+ Points {
+  ShapePoint "{BE1FA91832170018}" {
+   Position -60 0 -60
+  }
+  ShapePoint "{BE1FA91832170019}" {
+   Position 60 0 -60
+  }
+  ShapePoint "{BE1FA9183217001A}" {
+   Position 60 0 60
+  }
+  ShapePoint "{BE1FA9183217001B}" {
+   Position -60 0 60
+  }
+ }
 }
