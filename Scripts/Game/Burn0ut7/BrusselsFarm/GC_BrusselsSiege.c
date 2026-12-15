@@ -1,0 +1,469 @@
+[BaseContainerProps()]
+class GC_BrusselsDeadline : GC_MissionScript
+{
+	static const int DURATION = 2400;
+
+	[Attribute("0")]
+	bool m_bBefore;
+
+	//------------------------------------------------------------------------------------------------
+	override bool Run(GC_LobbyManager manager)
+	{
+		return (manager.GetPhaseElapsedSeconds() < DURATION) == m_bBefore;
+	}
+}
+
+//! Reservations cover group members that the engine has not registered yet.
+class GC_BrusselsGroup
+{
+	AIGroup m_Group;
+	int m_iWave;
+	int m_iReserved;
+	int m_iCreated;
+	int m_iLastOrder;
+	ref map<IEntity, ref GC_BrusselsProgress> m_mMembers = new map<IEntity, ref GC_BrusselsProgress>();
+}
+
+class GC_BrusselsProgress
+{
+	vector m_vLast;
+	int m_iSince;
+	bool m_bRetried;
+}
+
+[BaseContainerProps()]
+class GC_BrusselsSiege : GC_MissionScript
+{
+	[Attribute("", UIWidgets.ResourceNamePicker, "Eight-member assault group", "et")]
+	ResourceName m_sInfantry;
+	[Attribute("", UIWidgets.ResourceNamePicker, "Patrol", "et")]
+	ResourceName m_sScout;
+	[Attribute("", UIWidgets.ResourceNamePicker, "Rare patrol", "et")]
+	ResourceName m_sArmor;
+	[Attribute("", UIWidgets.ResourceNamePicker, "Vehicle crew", "et")]
+	ResourceName m_sCrew;
+	[Attribute("", UIWidgets.ResourceNamePicker, "Barrage effect", "et")]
+	ResourceName m_sRound;
+
+	protected static const int SETUP_SECONDS = 240;
+	protected static const int AI_LIMIT = 100;
+	protected static const int SQUAD_SIZE = 8;
+	protected GC_LobbyManager m_Manager;
+	protected IEntity m_Entry;
+	protected vector m_vFarm;
+	protected ref array<ref GC_BrusselsGroup> m_aGroups = {};
+	protected int m_iSerial;
+	protected int m_iWave;
+	protected int m_iCommitted;
+	protected int m_iWaveEnd;
+	protected int m_iNextWave;
+	protected int m_iNextVehicle;
+	protected int m_iRemaining;
+	protected int m_iNextGroup;
+	protected int m_iSector;
+	protected float m_fFront;
+	protected int m_iMisses;
+	protected int m_iBend;
+	protected int m_iRespawn;
+	protected int m_iNextCheck;
+	protected int m_iNextBarrage;
+	protected int m_iNextImpact;
+	protected int m_iBarrageEnd;
+	protected vector m_vSector;
+
+	//------------------------------------------------------------------------------------------------
+	override bool Run(GC_LobbyManager manager)
+	{
+		m_Entry = GetGame().GetWorld().FindEntityByName("FarmEntry");
+		IEntity grounds = GetGame().GetWorld().FindEntityByName("FarmGrounds");
+		if (!grounds || !m_Entry || !Replication.IsServer() || manager.GetLobbyPhase() != SCR_EGameModeState.GAME)
+			return false;
+
+		m_Manager = manager;
+		m_vFarm = grounds.GetOrigin();
+		m_iNextWave = SETUP_SECONDS + Math.RandomIntInclusive(0, 15);
+		m_iNextVehicle = SETUP_SECONDS + Math.RandomIntInclusive(60, 210);
+		m_iNextBarrage = 1200;
+		m_iRespawn = 45;
+		GetGame().GetCallqueue().Remove(Tick);
+		GetGame().GetCallqueue().CallLater(Tick, 1000, true);
+		return true;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void Tick()
+	{
+		if (!Replication.IsServer() || !m_Manager || m_Manager != GC_LobbyManager.GetManager() || !m_Entry
+			|| m_Manager.GetLobbyPhase() != SCR_EGameModeState.GAME || m_Manager.GetEndingRemaining() > 0)
+		{
+			GetGame().GetCallqueue().Remove(Tick);
+			return;
+		}
+
+		int now = m_Manager.GetPhaseElapsedSeconds();
+		if (now >= GC_BrusselsDeadline.DURATION)
+		{
+			GetGame().GetCallqueue().Remove(Tick);
+			return;
+		}
+
+		if (now >= m_iRespawn)
+		{
+			m_iRespawn = now + 45;
+			if (m_Manager.GC_GetFactionRespawnTickets("GC_CDF") > 0)
+				m_Manager.GC_QueueRespawnWave({"GC_CDF"}, 0, true, true);
+		}
+
+		if (now >= SETUP_SECONDS && now >= m_iNextCheck && GetGame().GetAIWorld())
+		{
+			m_iNextCheck = now + 5;
+			UpdateWaves(now);
+		}
+		if (now >= 1200)
+			UpdateBarrage(now);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected bool Alive(IEntity entity)
+	{
+		SCR_ChimeraCharacter character = SCR_ChimeraCharacter.Cast(entity);
+		return character && character.GetCharacterController() && !character.GetCharacterController().IsDead();
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void UpdateWaves(int now)
+	{
+		array<AIAgent> agents = {};
+		GetGame().GetAIWorld().GetAIAgents(agents);
+		int occupied;
+		foreach (AIAgent agent : agents)
+		{
+			if (agent && Alive(agent.GetControlledEntity()) && GetGame().GetPlayerManager().GetPlayerIdFromControlledEntity(agent.GetControlledEntity()) <= 0)
+				occupied++;
+		}
+
+		int survivors;
+		for (int i = m_aGroups.Count() - 1; i >= 0; i--)
+		{
+			GC_BrusselsGroup record = m_aGroups[i];
+			if (!record.m_Group)
+			{
+				m_aGroups.Remove(i);
+				continue;
+			}
+			agents.Clear();
+			record.m_Group.GetAgents(agents);
+			int living = 0;
+			foreach (AIAgent member : agents)
+			{
+				if (!member)
+					continue;
+				IEntity unit = member.GetControlledEntity();
+				if (!Alive(unit))
+					continue;
+				living++;
+				CheckMovement(unit, record, now);
+			}
+
+			int pending = Math.Max(0, record.m_iReserved - record.m_mMembers.Count());
+			if (now - record.m_iCreated >= 60)
+				pending = 0;
+			occupied += pending;
+			if (record.m_iWave == m_iWave)
+				survivors += living + pending;
+			if (!living && !pending)
+				m_aGroups.Remove(i);
+		}
+
+		if (m_iRemaining == 0 && m_iNextWave == 0 && (survivors * 4 <= m_iCommitted || now >= m_iWaveEnd))
+			m_iNextWave = now + Math.RandomIntInclusive(15, 40);
+
+		if (now >= m_iNextVehicle && occupied + 3 + m_iRemaining * SQUAD_SIZE <= AI_LIMIT)
+		{
+			if (Patrol(now))
+			{
+				occupied += 3;
+				m_iNextVehicle = now + Math.RandomIntInclusive(210, 420);
+			}
+			else
+				m_iNextVehicle = now + 30;
+		}
+
+		int capacity = (AI_LIMIT - occupied) / SQUAD_SIZE;
+		if (m_iNextWave > 0 && now >= m_iNextWave && capacity >= 4)
+			BeginWave(now, Math.Min(capacity, Math.RandomIntInclusive(4, 6)));
+
+		if (m_iRemaining > 0 && capacity > 0 && now >= m_iNextGroup)
+			SendGroup(now);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void CheckMovement(IEntity unit, GC_BrusselsGroup record, int now)
+	{
+		vector pos = unit.GetOrigin();
+		GC_BrusselsProgress progress = record.m_mMembers.Get(unit);
+		if (!progress)
+		{
+			progress = new GC_BrusselsProgress();
+			record.m_mMembers.Set(unit, progress);
+		}
+
+		// A stationary defender of captured ground is still participating.
+		if (vector.DistanceXZ(pos, m_vFarm) < 95 || vector.DistanceXZ(pos, progress.m_vLast) > 12
+			|| GetGame().GetPlayerManager().GetPlayerIdFromControlledEntity(unit) > 0)
+		{
+			progress.m_iSince = now;
+			progress.m_vLast = pos;
+			progress.m_bRetried = false;
+			return;
+		}
+
+		if (now - progress.m_iSince >= 180)
+		{
+			SCR_EntityHelper.DeleteEntityAndChildren(unit);
+		}
+		else if (!progress.m_bRetried && now - progress.m_iSince >= 90)
+		{
+			progress.m_bRetried = true;
+			if (now - record.m_iLastOrder >= 60)
+			{
+				GC_WaypointOrders.Apply(record.m_Group, {"FarmGate", "SweepFarm"}, true);
+				record.m_iLastOrder = now;
+			}
+		}
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected bool Deploy(GC_PrefabSpawn spawn, string groupName, vector pos, int now, int wave, int count)
+	{
+		pos[1] = GetGame().GetWorld().GetSurfaceY(pos[0], pos[2]) + 0.25;
+		m_Entry.SetOrigin(pos);
+		vector facing = (m_vFarm - pos).VectorToAngles();
+		m_Entry.SetYawPitchRoll(Vector(facing[0], 0, 0));
+		if (!m_Manager.GC_SpawnFromMissionAnchor(spawn, m_Entry))
+		{
+			PrintFormat("Brussels Farm | Spawn failed %1 at %2", spawn.m_sPrefab, pos, level: LogLevel.WARNING);
+			return false;
+		}
+
+		GC_BrusselsGroup record = new GC_BrusselsGroup();
+		record.m_Group = AIGroup.Cast(GetGame().GetWorld().FindEntityByName(groupName));
+		record.m_iWave = wave;
+		record.m_iReserved = count;
+		record.m_iCreated = now;
+		m_aGroups.Insert(record);
+		return true;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void BeginWave(int now, int count)
+	{
+		m_iWave++;
+		m_iSector = Math.RandomInt(0, 6);
+		m_iBend = Math.RandomIntInclusive(1, 3);
+		if (Math.RandomFloat01() < 0.5)
+			m_iBend = -m_iBend;
+		m_iRemaining = count;
+		m_iCommitted = 0;
+		m_iNextWave = 0;
+		m_iNextGroup = now;
+		m_iMisses = 0;
+		m_fFront = -(count - 1) * 42 + Math.RandomFloat(-20, 20);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected bool Concealed(vector pos, bool vehicle, array<IEntity> viewers)
+	{
+		BaseWorld world = GetGame().GetWorld();
+		if (ChimeraWorldUtils.TryGetWaterSurfaceSimple(GetGame().GetWorld(), pos))
+			return false;
+
+		float height = 2.2;
+		float width = 3;
+		if (vehicle)
+		{
+			height = 3.5;
+			width = 4.5;
+		}
+
+		TraceBox box = new TraceBox();
+		box.Start = pos;
+		box.Mins = Vector(-width, 0.1, -width);
+		box.Maxs = Vector(width, height, width);
+		box.Flags = TraceFlags.ENTS;
+		box.LayerMask = EPhysicsLayerDefs.Projectile;
+		if (world.TracePosition(box, null) < 0 || box.TraceEnt)
+			return false;
+
+		TraceParam ray = new TraceParam();
+		ray.Flags = TraceFlags.WORLD | TraceFlags.ENTS;
+		ray.LayerMask = EPhysicsLayerDefs.Projectile;
+		ray.End = pos + vector.Up * height;
+		ray.Start = m_vFarm + vector.Up * 4;
+		if (world.TraceMove(ray, null) >= 1)
+			return false;
+		foreach (IEntity viewer : viewers)
+		{
+			ray.Start = viewer.GetOrigin() + vector.Up * 1.8;
+			ray.Exclude = viewer;
+			if (world.TraceMove(ray, null) >= 1)
+				return false;
+		}
+		return true;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void GetViewers(array<IEntity> viewers)
+	{
+		PlayerManager players = GetGame().GetPlayerManager();
+		array<int> ids = {};
+		players.GetPlayers(ids);
+		foreach (int id : ids)
+		{
+			IEntity body = GC_LobbyPlayerController.ResolvePlayingCharacter(players, id);
+			if (Alive(body))
+				viewers.Insert(body);
+		}
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void SendGroup(int now)
+	{
+		// Keep one bearing per wave. Each squad has its own depth, frontage and approach.
+		float angle = m_iSector * Math.PI2 / 6;
+		vector outward = Vector(Math.Sin(angle), 0, Math.Cos(angle));
+		vector side = Vector(outward[2], 0, -outward[0]);
+		array<IEntity> viewers = {};
+		GetViewers(viewers);
+		m_iNextGroup = now + 5;
+		for (int attempt; attempt < 16; attempt++)
+		{
+			float depth = Math.RandomFloat(505, 735);
+			if (m_iMisses > 0)
+				depth = Math.RandomFloat(560, 810);
+			vector pos = m_vFarm + outward * depth + side * (m_fFront + Math.RandomFloat(-6, 6));
+			pos[1] = GetGame().GetWorld().GetSurfaceY(pos[0], pos[2]);
+			if (!Concealed(pos, false, viewers))
+				continue;
+
+			GC_AIGroupSpawn spawn = new GC_AIGroupSpawn();
+			spawn.m_sPrefab = m_sInfantry;
+			m_iSerial++;
+			spawn.m_sEntityName = "FarmAssault" + m_iSerial.ToString();
+			int strip = Math.Round(m_fFront / 65);
+			int route = (m_iSector * 6 + 36 + strip) % 36;
+			// A common turn direction keeps adjacent groups from crossing each other.
+			int bend = (route + 36 + m_iBend) % 36;
+			spawn.m_aWaypoints = {"Cover" + route.ToString(), "Approach" + bend.ToString(), "SweepFarm"};
+			if (!Deploy(spawn, spawn.m_sEntityName, pos, now, m_iWave, SQUAD_SIZE))
+				break;
+
+			m_iCommitted += SQUAD_SIZE;
+			m_iRemaining--;
+			m_iMisses = 0;
+			m_fFront += Math.RandomFloat(68, 102);
+			m_iNextGroup = now + Math.RandomIntInclusive(6, 14);
+			m_iWaveEnd = now + Math.RandomIntInclusive(200, 290);
+			PrintFormat("Brussels Farm | Wave %1, %2s, entry %3, cover %4, approach %5, committed %6", m_iWave, now, pos, route, bend, m_iCommitted);
+			return;
+		}
+
+		// Never reveal a spawn to satisfy the timer. Try another strip on this front.
+		m_iMisses++;
+		if (m_iMisses >= 3)
+		{
+			m_fFront += 65;
+			m_iMisses = 0;
+			if (m_fFront > 340)
+			{
+				m_iRemaining = 0;
+				m_iWaveEnd = now + 180;
+			}
+		}
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected bool Patrol(int now)
+	{
+		// Village road, bridge approach, southern forest track, eastern field and southern road.
+		array<vector> roads = {"5960 0 6917", "7190 0 7674", "7330 0 6030", "7700 0 7032", "6719 0 5985"};
+		array<IEntity> viewers = {};
+		GetViewers(viewers);
+		vector pos;
+		bool found;
+		int start = Math.RandomInt(0, roads.Count());
+		for (int i; i < roads.Count(); i++)
+		{
+			pos = roads[(start + i) % roads.Count()];
+			pos[1] = GetGame().GetWorld().GetSurfaceY(pos[0], pos[2]);
+			if (Concealed(pos, true, viewers))
+			{
+				found = true;
+				break;
+			}
+		}
+		if (!found)
+			return false;
+
+		GC_SpawnCrewGroup crew = new GC_SpawnCrewGroup();
+		m_iSerial++;
+		crew.m_sGroupName = "FarmPatrol" + m_iSerial.ToString();
+		crew.m_bPassengers = false;
+		crew.m_bKeepGunnersSeated = true;
+		crew.m_aCharacters = {m_sCrew, m_sCrew, m_sCrew};
+		crew.m_aWaypoints = {"FarmGate", "SweepFarm"};
+		crew.m_fWaypointDelay = 3;
+		GC_CrewedVehicleSpawn spawn = new GC_CrewedVehicleSpawn();
+		spawn.m_aCrewGroups = {crew};
+		spawn.m_sPrefab = m_sScout;
+		if (Math.RandomFloat01() < 0.18)
+			spawn.m_sPrefab = m_sArmor;
+		if (!Deploy(spawn, crew.m_sGroupName, pos, now, -1, 3))
+			return false;
+		PrintFormat("Brussels Farm | Patrol at %1s, entry %2", now, pos);
+		return true;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void UpdateBarrage(int now)
+	{
+		if (now >= m_iNextBarrage)
+		{
+			float fraction = (now - 1200) / 1200.0;
+			float angle = Math.RandomFloat(0, Math.PI2);
+			m_vSector = m_vFarm + Vector(Math.Sin(angle), 0, Math.Cos(angle)) * (152 - 110 * fraction);
+			m_iBarrageEnd = now + 30;
+			m_iNextImpact = now;
+			m_iNextBarrage = now + Math.RandomIntInclusive(120, 360);
+		}
+
+		if (now >= m_iBarrageEnd || now < m_iNextImpact)
+			return;
+
+		m_iNextImpact = now + Math.RandomIntInclusive(3, 5);
+		vector target = m_vSector + Vector(Math.RandomFloat(-23, 23), 0, Math.RandomFloat(-23, 23));
+		if (vector.DistanceXZ(target, m_vFarm) < 32)
+			target = m_vSector;
+		target[1] = GetGame().GetWorld().GetSurfaceY(target[0], target[2]);
+		Resource projectile = Resource.Load(m_sRound);
+		if (!projectile || !projectile.IsValid())
+			return;
+
+		EntitySpawnParams params = new EntitySpawnParams();
+		params.TransformMode = ETransformMode.WORLD;
+		params.Transform[3] = target + vector.Up * 100;
+		SCR_Math3D.LookAt(params.Transform[3], target, vector.Up, params.Transform);
+		IEntity shell = GetGame().SpawnEntityPrefab(projectile, GetGame().GetWorld(), params);
+		if (!shell)
+			return;
+		ProjectileMoveComponent movement = ProjectileMoveComponent.Cast(shell.FindComponent(ProjectileMoveComponent));
+		if (movement)
+		{
+			movement.Launch(-vector.Up, vector.Zero, 0.25, shell, null, null, null, null);
+			if (now == m_iBarrageEnd - 30)
+				PrintFormat("Brussels Farm | Barrage started at %1s, sector %2, next at %3s", now, m_vSector, m_iNextBarrage);
+		}
+		else
+			SCR_EntityHelper.DeleteEntityAndChildren(shell);
+	}
+}
