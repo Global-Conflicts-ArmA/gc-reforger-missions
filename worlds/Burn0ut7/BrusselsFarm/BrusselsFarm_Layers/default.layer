@@ -48,7 +48,7 @@ GC_LobbyGameMode FarmDefense : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_LobbyGameM
     GC_Briefing "{BE1FA91832170005}" {
      m_iOrder 4
      m_sTitle "Mission"
-     m_sContent "Defend Brussels Farm for 40 minutes. Keep defenders at the farm to prevent its capture."
+     m_sContent "Hold out for 40 minutes. Russian forces must hold Brussels Farm uncontested for three continuous minutes to capture it. Enter the farm or drive them all out to reset the timer. We also lose if all CDF players die with no respawns left."
      m_aFactionKeys {
       "GC_CDF"
      }
@@ -88,7 +88,7 @@ GC_LobbyGameMode FarmDefense : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_LobbyGameM
      }
     }
     GC_Event "{BE1FA91832170010}" {
-     m_sName "Farm abandoned"
+     m_sName "Farm captured"
      m_aConditions {
       GC_CustomScriptCondition "{BE1FA91832170011}" {
        m_Script GC_BrusselsDeadline "{BE1FA91832170012}" {
@@ -97,25 +97,66 @@ GC_LobbyGameMode FarmDefense : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_LobbyGameM
       }
       GC_AreaCondition "{BE1FA91832170013}" {
        m_Targets GC_CharacterAreaTargets "{BE1FA91832170014}" {
+        m_iWho 2
         m_aFactions {
-         "GC_CDF"
+         "RHS_AFRF"
         }
        }
        m_sArea "FarmGrounds"
-       m_Requirement GC_AreaCount "{BE1FA91832170015}" {
-        m_iComparison 2
+       m_Requirement GC_LocalFactionShare "{BE1FA91832170015}" {
+        m_fRequiredShare 1
        }
        m_Capture GC_AreaCaptureOptions "{BE1FA91832170016}" {
-        m_fSeconds 90
+        m_fSeconds 180
+        m_bUseElapsedTime 1
         m_iInterruption 2
         m_bSkipDiscovery 1
+        m_Messages GC_CaptureMessages "{BE1FA9183217C109}" {
+         m_sLocation "Brussels Farm"
+         m_sCapturing "Russian forces are capturing %2. Get inside the farm within three minutes to stop them."
+         m_sCaptureInterrupted "Capture of %2 stopped. The three-minute timer has reset."
+         m_sCaptured "Russian forces have captured %2 after three minutes of uncontested control."
+         m_sLosing ""
+         m_sLost ""
+         m_sLossInterrupted ""
+        }
        }
       }
      }
      m_aActions {
       GC_EndMissionAction "{BE1FA91832170017}" {
        m_iResult 4
-       m_sMessage "No defenders held Brussels Farm for the last 90 seconds. The garrison has fallen."
+       m_sCountdownTitle "Farm captured"
+       m_sMessage "Russian forces captured Brussels Farm after holding it uncontested for three minutes."
+      }
+     }
+    }
+    GC_Event "{BE1FA9183217C101}" {
+     m_sName "Garrison eliminated"
+     m_aConditions {
+      GC_CustomScriptCondition "{BE1FA9183217C102}" {
+       m_Script GC_BrusselsDeadline "{BE1FA9183217C103}" {
+        m_bBefore 1
+       }
+      }
+      GC_CustomScriptCondition "{BE1FA9183217C104}" {
+       m_Script GC_BrusselsRespawnsExhausted "{BE1FA9183217C105}" {
+       }
+      }
+      GC_LivingCharactersCondition "{BE1FA9183217C106}" {
+       m_aFactions {
+        "GC_CDF"
+       }
+       m_Count GC_AreaCount "{BE1FA9183217C107}" {
+        m_iComparison 2
+       }
+      }
+     }
+     m_aActions {
+      GC_EndMissionAction "{BE1FA9183217C108}" {
+       m_iResult 4
+       m_sCountdownTitle "Garrison lost"
+       m_sMessage "The last CDF defender has fallen. No respawns remain."
       }
      }
     }

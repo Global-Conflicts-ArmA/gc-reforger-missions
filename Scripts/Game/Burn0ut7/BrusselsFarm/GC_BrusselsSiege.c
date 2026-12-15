@@ -13,6 +13,21 @@ class GC_BrusselsDeadline : GC_MissionScript
 	}
 }
 
+[BaseContainerProps()]
+class GC_BrusselsRespawnsExhausted : GC_MissionScript
+{
+	//------------------------------------------------------------------------------------------------
+	override bool Run(GC_LobbyManager manager)
+	{
+		// The first condition sample precedes the Begin siege ticket grant.
+		if (manager.GetPhaseElapsedSeconds() <= 0)
+			return false;
+
+		// A wave reserves its last ticket before it finishes spawning the player.
+		return manager.GC_GetFactionRespawnTickets("GC_CDF") == 0 && !manager.GC_IsRespawnWavePending();
+	}
+}
+
 //! Reservations cover group members that the engine has not registered yet.
 class GC_BrusselsGroup
 {
@@ -100,7 +115,7 @@ class GC_BrusselsSiege : GC_MissionScript
 	protected void Tick()
 	{
 		if (!Replication.IsServer() || !m_Manager || m_Manager != GC_LobbyManager.GetManager() || !m_Entry
-			|| m_Manager.GetLobbyPhase() != SCR_EGameModeState.GAME || m_Manager.GetEndingRemaining() > 0)
+			|| m_Manager.GetLobbyPhase() != SCR_EGameModeState.GAME)
 		{
 			GetGame().GetCallqueue().Remove(Tick);
 			return;
