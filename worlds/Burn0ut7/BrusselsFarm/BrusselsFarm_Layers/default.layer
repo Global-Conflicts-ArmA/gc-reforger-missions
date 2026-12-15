@@ -1,8 +1,18 @@
 SCR_AIWorld FarmNavigation : "{CFDC9C151CAB3F8D}Prefabs/AI/SCR_AIWorld_BelleauWood.et" {
  coords 0 0 0
 }
+SCR_LoadoutManager FarmLoadouts : "{AA4E7419A1FF65B0}Prefabs/MP/Managers/Loadouts/LoadoutManager_Base.et" {
+ coords 6865 127.4 6863
+}
 GC_LobbyGameMode FarmDefense : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_LobbyGameMode.et" {
  components {
+  SCR_TimeAndWeatherHandlerComponent "{6B71E9A8B1A8C501}" {
+   m_bRandomStartingWeather 1
+   m_bRandomWeatherChanges 1
+  }
+  SCR_MapMarkerManagerComponent "{5D32E876D3886A72}" {
+   m_sMarkerCfgPath "{BE1FA9183217BE03}worlds/Burn0ut7/BrusselsFarm/BrusselsMarkers.conf"
+  }
   GC_LobbyManager "{6A137A39106A4973}" {
    m_aBriefings {
     GC_Briefing "{BE1FA91832170001}" {
@@ -21,7 +31,7 @@ GC_LobbyGameMode FarmDefense : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_LobbyGameM
     GC_Briefing "{BE1FA91832170003}" {
      m_iOrder 3
      m_sTitle "Enemy Forces"
-     m_sContent "Russian infantry can approach from any direction, including ground they just vacated. Watch for independent vehicle patrols and expect indirect fire in the second half."
+     m_sContent "Russian VDV infantry can approach from any direction, including ground they just vacated. Watch for independent vehicle patrols and expect indirect fire in the second half."
      m_aFactionKeys {
       "GC_CDF"
      }
@@ -29,7 +39,7 @@ GC_LobbyGameMode FarmDefense : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_LobbyGameM
     GC_Briefing "{BE1FA91832170004}" {
      m_iOrder 4
      m_sTitle "Friendly Forces"
-     m_sContent "Three seven-person squads start in the yard. Four heavy machine guns and two automatic grenade launchers cover the perimeter. Reserve ammunition, anti-vehicle rounds and medical stores are beside the yard marker."
+     m_sContent "Three seven-person CDF airborne squads start in the yard. The crates beside the yard marker hold three heavy machine guns and three automatic grenade launchers, reserve ammunition and medical supplies."
      m_aFactionKeys {
       "GC_CDF"
      }
@@ -53,7 +63,7 @@ GC_LobbyGameMode FarmDefense : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_LobbyGameM
     GC_Briefing "{BE1FA91832170007}" {
      m_iOrder 7
      m_sTitle "Mission Notes"
-     m_sContent "The 40-minute clock starts at Match. You have four minutes to prepare before attackers can spawn. You can move anywhere inside the black AO line from the start. Return within 20 seconds if you cross it. Leaving the farm objective empty for 90 consecutive seconds loses the mission, even with tickets left. The deadline wins a tie.<br/><br/>Every 45 seconds, claimed casualties return to their original positions while the ten shared tickets last. Late joiners can use normal squad JIP after two minutes.<br/><br/>From minute 20, short barrages hit one sector at a time, starting outside and creeping closer. Move clear of the first impacts. The result starts the standard two-minute countdown."
+     m_sContent "The 40-minute clock starts at Match. The setup countdown lasts four minutes. The first wave starts when it reaches zero. Weather varies each match. You can move anywhere inside the black AO line from the start. Return within 20 seconds if you cross it. Leaving the farm objective empty for 90 consecutive seconds loses the mission, even with tickets left. The deadline wins a tie.<br/><br/>Every 45 seconds, claimed casualties return to their original positions while the ten shared tickets last. Late joiners can use normal squad JIP after two minutes.<br/><br/>From minute 20, short barrages hit one sector at a time, starting outside and creeping closer. Move clear of the first impacts. The result starts the standard two-minute countdown."
      m_aFactionKeys {
       "GC_CDF"
      }
@@ -69,7 +79,7 @@ GC_LobbyGameMode FarmDefense : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_LobbyGameM
       }
       GC_CustomScriptAction "{BE1FA9183217000A}" {
        m_Script GC_BrusselsSiege "{BE1FA9183217000B}" {
-        m_sInfantry "{4090BCC2DFA7066B}Prefabs/Groups/OPFOR/Russia/2020/AFRF_MotorRifles_2010s/AFRF_MotRifles_2020_RifleSquad.et"
+        m_sInfantry "{BE1FA9183217BE02}worlds/Burn0ut7/BrusselsFarm/BrusselsVDV.et"
         m_sScout "{1C41EF46A9A977D0}Prefabs/Vehicles/Wheeled/TIGR/AGS/GAZ_TIGR_v2_AGS17.et"
         m_sArmor "{21A567BC1D858352}Prefabs/Vehicles/Wheeled/BTR70/GC_BTR80A_AFRF.et"
         m_sCrew "{0848BAB1B94FCBBA}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/Character_RHS_RF_MSV_VKPO_DS_Crew.et"
@@ -150,6 +160,34 @@ GC_PolygonAreaEntity FarmGrounds : "{EF63655250F54CCF}Prefabs/Logic/Mission/Poly
   ShapePoint "{BE1FA9183217001B}" {
    Position -60 0 60
   }
+ }
+}
+GC_SetupZoneEntity FarmPreparation : "{6A4D831C2E5079B3}Prefabs/Logic/Mission/SetupZone.et" {
+ components {
+  GC_BoundaryWallComponent "{6A4D831C2E5079C0}" {
+   m_bEnabled 0
+  }
+ }
+ coords 6865 127.4 6863
+ Points {
+  ShapePoint "{BE1FA9183217B01C}" {
+   Position -600 0 -600
+  }
+  ShapePoint "{BE1FA9183217B01D}" {
+   Position 600 0 -600
+  }
+  ShapePoint "{BE1FA9183217B01E}" {
+   Position 600 0 600
+  }
+  ShapePoint "{BE1FA9183217B01F}" {
+   Position -600 0 600
+  }
+ }
+ m_fDuration 240
+ m_fGraceSeconds 300
+ m_bSafeStart 0
+ m_aFactionKeys {
+  "GC_CDF"
  }
 }
 GC_AOLimitEntity FarmAO : "{8F470B543A20D944}Prefabs/Logic/Mission/AOLimit.et" {

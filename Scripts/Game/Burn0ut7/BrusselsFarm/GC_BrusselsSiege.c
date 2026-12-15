@@ -34,7 +34,7 @@ class GC_BrusselsProgress
 [BaseContainerProps()]
 class GC_BrusselsSiege : GC_MissionScript
 {
-	[Attribute("", UIWidgets.ResourceNamePicker, "Eight-member assault group", "et")]
+	[Attribute("", UIWidgets.ResourceNamePicker, "Six-member VDV assault group", "et")]
 	ResourceName m_sInfantry;
 	[Attribute("", UIWidgets.ResourceNamePicker, "Patrol", "et")]
 	ResourceName m_sScout;
@@ -47,7 +47,7 @@ class GC_BrusselsSiege : GC_MissionScript
 
 	protected static const int SETUP_SECONDS = 240;
 	protected static const int AI_LIMIT = 100;
-	protected static const int SQUAD_SIZE = 8;
+	protected static const int SQUAD_SIZE = 6;
 	protected GC_LobbyManager m_Manager;
 	protected IEntity m_Entry;
 	protected vector m_vFarm;
@@ -81,7 +81,7 @@ class GC_BrusselsSiege : GC_MissionScript
 
 		m_Manager = manager;
 		m_vFarm = grounds.GetOrigin();
-		m_iNextWave = SETUP_SECONDS + Math.RandomIntInclusive(0, 15);
+		m_iNextWave = SETUP_SECONDS;
 		m_iNextVehicle = SETUP_SECONDS + Math.RandomIntInclusive(60, 210);
 		m_iNextBarrage = 1200;
 		m_iRespawn = 45;
@@ -260,6 +260,7 @@ class GC_BrusselsSiege : GC_MissionScript
 	{
 		m_iWave++;
 		m_iSector = Math.RandomInt(0, 6);
+		PrintFormat("Brussels Farm | Wave %1 begins at %2s, sector %3, groups %4", m_iWave, now, m_iSector, count);
 		m_iBend = Math.RandomIntInclusive(1, 3);
 		if (Math.RandomFloat01() < 0.5)
 			m_iBend = -m_iBend;
@@ -336,10 +337,10 @@ class GC_BrusselsSiege : GC_MissionScript
 		array<IEntity> viewers = {};
 		GetViewers(viewers);
 		m_iNextGroup = now + 5;
-		for (int attempt; attempt < 16; attempt++)
+		for (int attempt; attempt < 32; attempt++)
 		{
 			float depth = Math.RandomFloat(505, 735);
-			if (m_iMisses > 0)
+			if (m_iMisses > 0 || attempt >= 16)
 				depth = Math.RandomFloat(560, 810);
 			vector pos = m_vFarm + outward * depth + side * (m_fFront + Math.RandomFloat(-6, 6));
 			pos[1] = GetGame().GetWorld().GetSurfaceY(pos[0], pos[2]);
@@ -465,5 +466,16 @@ class GC_BrusselsSiege : GC_MissionScript
 		}
 		else
 			SCR_EntityHelper.DeleteEntityAndChildren(shell);
+	}
+}
+
+// The static leader-change event can outlive its original world in Workbench.
+[BaseContainerProps()]
+class GC_BrusselsLeaderMarker : SCR_MapMarkerEntrySquadLeader
+{
+	protected override void OnPlayerLeaderChanged(int groupID, int playerId)
+	{
+		if (m_GroupsManager && m_GroupsManager == SCR_GroupsManagerComponent.GetInstance())
+			super.OnPlayerLeaderChanged(groupID, playerId);
 	}
 }
