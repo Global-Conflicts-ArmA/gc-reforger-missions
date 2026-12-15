@@ -169,14 +169,17 @@ class WADE_RR_BaseLifeScript : GC_MissionScript
 			return 0;
 
 		s_aShelters = {};
-		GetGame().GetWorld().QueryEntitiesBySphere(m_vBaseCenter + Vector(0, GetGame().GetWorld().GetSurfaceY(m_vBaseCenter[0], m_vBaseCenter[2]), 0),
-			m_fBaseRadius, CollectShelter, null, EQueryEntitiesFlags.STATIC);
+		vector center = OnSurface(m_vBaseCenter);
+		vector extent = Vector(m_fBaseRadius, m_fBaseRadius, m_fBaseRadius);
+		GetGame().GetWorld().QueryEntitiesByAABB(center - extent, center + extent, CollectShelter, null, EQueryEntitiesFlags.STATIC);
 
 		int parked;
 		foreach (IEntity building : s_aShelters)
 		{
 			if (parked >= m_iMaxParked)
 				break;
+			if (!building || vector.DistanceSq(center, building.GetOrigin()) > m_fBaseRadius * m_fBaseRadius)
+				continue;
 			EntityPrefabData data = building.GetPrefabData();
 			if (!data)
 				continue;

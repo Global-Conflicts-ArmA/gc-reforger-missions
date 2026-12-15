@@ -1,66 +1,16 @@
 SCR_AIWorld FarmNavigation : "{CFDC9C151CAB3F8D}Prefabs/AI/SCR_AIWorld_BelleauWood.et" {
  coords 0 0 0
 }
-SCR_LoadoutManager FarmLoadouts : "{AA4E7419A1FF65B0}Prefabs/MP/Managers/Loadouts/LoadoutManager_Base.et" {
- coords 6865 127.4 6863
-}
 GC_LobbyGameMode FarmDefense : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_LobbyGameMode.et" {
  components {
-  SCR_TimeAndWeatherHandlerComponent "{6B71E9A8B1A8C501}" {
-   m_bRandomStartingWeather 1
-   m_bRandomWeatherChanges 1
-  }
-  SCR_MapMarkerManagerComponent "{5D32E876D3886A72}" {
-   m_sMarkerCfgPath "{BE1FA9183217BE03}worlds/Burn0ut7/BrusselsFarm/BrusselsMarkers.conf"
-  }
   GC_LobbyManager "{6A137A39106A4973}" {
-   m_aBriefings {
-    GC_Briefing "{BE1FA91832170001}" {
-     m_iOrder 0
-     m_sTitle "Summary"
-     m_sContent "Defend Brussels Farm against Russian forces for 40 minutes. All three CDF squads share 10 respawns."
-     m_eAudience 1
-    }
-    GC_Briefing "{BE1FA91832170002}" {
-     m_iOrder 1
-     m_sTitle "Situation"
-     m_sContent "At dawn, a local farmer used his tractor to tow our lead ambulance out of a ditch. The evacuation convoy is still crawling down the only road out of Belleau Wood, and Brussels Farm overlooks it. The farmer wants his tractor back by lunch."
-     m_aFactionKeys {
-      "GC_CDF"
-     }
-    }
-    GC_Briefing "{BE1FA91832170003}" {
-     m_iOrder 2
-     m_sTitle "Enemy Forces"
-     m_sContent "Russian VDV infantry supported by GAZ vehicles and BTRs. Indirect fire expected."
-     m_aFactionKeys {
-      "GC_CDF"
-     }
-    }
-    GC_Briefing "{BE1FA91832170004}" {
-     m_iOrder 3
-     m_sTitle "Friendly Forces"
-     m_sContent "Three squads of CDF infantry."
-     m_aFactionKeys {
-      "GC_CDF"
-     }
-    }
-    GC_Briefing "{BE1FA91832170005}" {
-     m_iOrder 4
-     m_sTitle "Mission"
-     m_sContent "Defend Brussels Farm for 40 minutes. Keep defenders at the farm to prevent its capture."
-     m_aFactionKeys {
-      "GC_CDF"
-     }
-    }
-   }
    m_aMissionEvents {
     GC_Event "{BE1FA91832170008}" {
      m_sName "Begin siege"
      m_aActions {
       GC_RespawnTicketsAction "{BE1FA91832170009}" {
        m_sFaction "GC_CDF"
-       m_iAmount 10
+       m_iAmount 20
       }
       GC_CustomScriptAction "{BE1FA9183217000A}" {
        m_Script GC_BrusselsSiege "{BE1FA9183217000B}" {
@@ -88,7 +38,7 @@ GC_LobbyGameMode FarmDefense : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_LobbyGameM
      }
     }
     GC_Event "{BE1FA91832170010}" {
-     m_sName "Farm abandoned"
+     m_sName "Farm captured"
      m_aConditions {
       GC_CustomScriptCondition "{BE1FA91832170011}" {
        m_Script GC_BrusselsDeadline "{BE1FA91832170012}" {
@@ -97,55 +47,337 @@ GC_LobbyGameMode FarmDefense : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_LobbyGameM
       }
       GC_AreaCondition "{BE1FA91832170013}" {
        m_Targets GC_CharacterAreaTargets "{BE1FA91832170014}" {
+        m_iWho "Players and AI"
         m_aFactions {
-         "GC_CDF"
+         "RHS_AFRF"
         }
        }
        m_sArea "FarmGrounds"
-       m_Requirement GC_AreaCount "{BE1FA91832170015}" {
-        m_iComparison 2
+       m_Requirement GC_LocalFactionShare "{BE1FA91832170015}" {
+        m_fRequiredShare 1
        }
        m_Capture GC_AreaCaptureOptions "{BE1FA91832170016}" {
-        m_fSeconds 90
-        m_iInterruption 2
+        m_fSeconds 180
+        m_bUseElapsedTime 1
+        m_iInterruption Reset
         m_bSkipDiscovery 1
+        m_Messages GC_CaptureMessages "{BE1FA9183217C109}" {
+         m_sLocation "Brussels Farm"
+         m_sCaptured "Russian forces have captured %2 after three minutes of uncontested control."
+         m_sCapturing "Russian forces are capturing %2. Get inside the farm within three minutes to stop them."
+         m_sCaptureInterrupted "Capture of %2 stopped. The three-minute timer has reset."
+         m_sLost ""
+         m_sLosing ""
+         m_sLossInterrupted ""
+        }
        }
       }
      }
      m_aActions {
       GC_EndMissionAction "{BE1FA91832170017}" {
-       m_iResult 4
-       m_sMessage "No defenders held Brussels Farm for the last 90 seconds. The garrison has fallen."
+       m_iResult "Mission failed"
+       m_sCountdownTitle "Farm captured"
+       m_sMessage "Russian forces captured Brussels Farm after holding it uncontested for three minutes."
+      }
+     }
+    }
+    GC_Event "{BE1FA9183217C101}" {
+     m_sName "Garrison eliminated"
+     m_aConditions {
+      GC_CustomScriptCondition "{BE1FA9183217C102}" {
+       m_Script GC_BrusselsDeadline "{BE1FA9183217C103}" {
+        m_bBefore 1
+       }
+      }
+      GC_CustomScriptCondition "{BE1FA9183217C104}" {
+       m_Script GC_BrusselsRespawnsExhausted "{BE1FA9183217C105}" {
+       }
+      }
+      GC_LivingCharactersCondition "{BE1FA9183217C106}" {
+       m_aFactions {
+        "GC_CDF"
+       }
+       m_Count GC_AreaCount "{BE1FA9183217C107}" {
+        m_iComparison Equal
+       }
+      }
+     }
+     m_aActions {
+      GC_EndMissionAction "{BE1FA9183217C108}" {
+       m_iResult "Mission failed"
+       m_sCountdownTitle "Garrison lost"
+       m_sMessage "The last CDF defender has fallen. No respawns remain."
       }
      }
     }
    }
+   m_aBriefings {
+    GC_Briefing "{BE1FA91832170001}" {
+     m_iOrder 0
+     m_sTitle "Summary"
+     m_sContent "Defend Brussels Farm against Russian forces for 40 minutes. All three CDF squads share 20 respawns."
+     m_eAudience LISTED_AND_UNASSIGNED
+    }
+    GC_Briefing "{BE1FA91832170002}" {
+     m_iOrder 1
+     m_sTitle "Situation"
+     m_sContent "Brussels Farm is our outpost on the front line. Ukrainian forces have begun their assault, and the garrison must hold until relief arrives."
+     m_aFactionKeys {
+      "GC_CDF"
+     }
+    }
+    GC_Briefing "{BE1FA91832170003}" {
+     m_iOrder 2
+     m_sTitle "Enemy Forces"
+     m_sContent "Russian VDV infantry supported by GAZ vehicles and BTRs. Indirect fire expected."
+     m_aFactionKeys {
+      "GC_CDF"
+     }
+    }
+    GC_Briefing "{BE1FA91832170004}" {
+     m_iOrder 3
+     m_sTitle "Friendly Forces"
+     m_sContent "Three squads of CDF infantry."
+     m_aFactionKeys {
+      "GC_CDF"
+     }
+    }
+    GC_Briefing "{BE1FA91832170005}" {
+     m_iOrder 4
+     m_sTitle "Mission"
+     m_sContent "Hold out for 40 minutes. Russian forces must hold Brussels Farm uncontested for three continuous minutes to capture it. Enter the farm or drive them all out to reset the timer. We also lose if all CDF players die with no respawns left."
+     m_aFactionKeys {
+      "GC_CDF"
+     }
+    }
+   }
+  }
+  SCR_MapMarkerManagerComponent "{5D32E876D3886A72}" {
+   m_sMarkerCfgPath "{BE1FA9183217BE03}worlds/Burn0ut7/BrusselsFarm/BrusselsMarkers.conf"
+  }
+  SCR_TimeAndWeatherHandlerComponent "{6B71E9A8B1A8C501}" {
+   m_bRandomStartingDaytime 1
+   m_bRandomStartingDaytimeRange 1
+   m_iRangeHoursStart 6
+   m_iRangeHoursEnd 17
+   m_iRangeMinutesEnd 59
+   m_bRandomStartingWeather 1
+   m_bRandomWeatherChanges 1
   }
  }
  coords 6865 127.4 6863
  {
-  PerceptionManager {
+  PerceptionManager "6B1E56EB28C57E94" {
    ID "A79C4E0A43DEB826"
-   Flags 2097155
+   Flags 0x200003 0
   }
  }
 }
-GC_PolygonAreaEntity FarmGrounds : "{EF63655250F54CCF}Prefabs/Logic/Mission/PolygonArea.et" {
- coords 6865 127.4 6863
- Points {
-  ShapePoint "{BE1FA91832170018}" {
-   Position -60 0 -60
-  }
-  ShapePoint "{BE1FA91832170019}" {
-   Position 60 0 -60
-  }
-  ShapePoint "{BE1FA9183217001A}" {
-   Position 60 0 60
-  }
-  ShapePoint "{BE1FA9183217001B}" {
-   Position -60 0 60
-  }
+$grp StaticModelEntity : "{19D504D46A48529A}Prefabs/Structures/Military/Fortifications/Trenches/ACE_TrenchSegment_01_short.et" {
+ ACE_TrenchSegment_01_short_1 {
+  Flags 0 0x80000
+  coords 6927.578 127.791 6883.699
+  angles 0 -88.899 0
  }
+ ACE_TrenchSegment_01_short_2 {
+  Flags 0 0x80000
+  coords 6927.264 127.581 6879.388
+  angles 0 -88.899 0
+ }
+ ACE_TrenchSegment_01_short_3 {
+  Flags 0 0x80000
+  coords 6926.755 127.575 6874.825
+  angles 0 -88.899 0
+ }
+ ACE_TrenchSegment_01_short_4 {
+  Flags 0 0x80000
+  coords 6926.386 127.653 6870.784
+  angles 0 -88.899 0
+ }
+ ACE_TrenchSegment_01_short_5 {
+  Flags 0 0x80000
+  coords 6925.566 127.78 6860.862
+  angles 0 -88.899 0
+ }
+ ACE_TrenchSegment_01_short_6 {
+  Flags 0 0x80000
+  coords 6925.134 127.78 6856.566
+  angles 0 -88.899 0
+ }
+ ACE_TrenchSegment_01_short_7 {
+  Flags 0 0x80000
+  coords 6924.84 127.78 6852.118
+  angles 0 -88.899 0
+ }
+ ACE_TrenchSegment_01_short_8 {
+  Flags 0 0x80000
+  coords 6924.419 127.78 6848.092
+  angles 0 -88.899 0
+ }
+ ACE_TrenchSegment_01_short_9 {
+  Flags 0 0x80000
+  coords 6923.985 127.78 6844.228
+  angles 0 -88.899 0
+ }
+ ACE_TrenchSegment_01_short_10 {
+  Flags 0 0x80000
+  coords 6920.288 127.619 6815.994
+  angles 0 -88.899 0
+ }
+ ACE_TrenchSegment_01_short_11 {
+  Flags 0 0x80000
+  coords 6912.608 127.703 6815.983
+  angles 0 2.618 0
+ }
+ ACE_TrenchSegment_01_short_12 {
+  Flags 0 0x80000
+  coords 6908.441 127.703 6816.374
+  angles 0 2.618 0
+ }
+ ACE_TrenchSegment_01_short_13 {
+  Flags 0 0x80000
+  coords 6890.819 127.849 6818.079
+  angles 0 2.618 0
+ }
+ ACE_TrenchSegment_01_short_14 {
+  Flags 0 0x80000
+  coords 6886.737 127.849 6818.446
+  angles 0 2.618 0
+ }
+ ACE_TrenchSegment_01_short_15 {
+  Flags 0 0x80000
+  coords 6882.103 127.849 6818.687
+  angles 0 2.618 0
+ }
+ ACE_TrenchSegment_01_short_16 {
+  Flags 0 0x80000
+  coords 6877.267 127.849 6818.707
+  angles 0 2.618 0
+ }
+ ACE_TrenchSegment_01_short_17 {
+  Flags 0 0x80000
+  coords 6854.342 127.605 6822.975
+  angles 0 32.048 0
+ }
+ ACE_TrenchSegment_01_short_18 {
+  Flags 0 0x80000
+  coords 6850.43 127.636 6825.702
+  angles 0 32.048 0
+ }
+ ACE_TrenchSegment_01_short_19 {
+  Flags 0 0x80000
+  coords 6846.461 127.667 6827.587
+  angles 0 22.044 0
+ }
+ ACE_TrenchSegment_01_short_20 {
+  Flags 0 0x80000
+  coords 6823.034 127.783 6872.738
+  angles 0 84.495 0
+ }
+ ACE_TrenchSegment_01_short_21 {
+  Flags 0 0x80000
+  coords 6825.42 127.791 6890.267
+  angles 0 108.395 0
+ }
+ ACE_TrenchSegment_01_short_22 {
+  Flags 0 0x80000
+  coords 6827.375 127.817 6893.409
+  angles 0 118.734 0
+ }
+ ACE_TrenchSegment_01_short_23 {
+  Flags 0 0x80000
+  coords 6834.142 127.633 6900.585
+  angles 0 -175.431 0
+ }
+ ACE_TrenchSegment_01_short_24 {
+  Flags 0 0x80000
+  coords 6837.392 127.455 6900.25
+  angles 0 -175.431 0
+ }
+ ACE_TrenchSegment_01_short_25 {
+  Flags 0 0x80000
+  coords 6841.149 127.522 6899.87
+  angles 0 -175.431 0
+ }
+ ACE_TrenchSegment_01_short_26 {
+  Flags 0 0x80000
+  coords 6845.105 127.566 6899.687
+  angles 0 176.064 0
+ }
+ ACE_TrenchSegment_01_short_27 {
+  Flags 0 0x80000
+  coords 6892.039 127.406 6894.925
+  angles 0 -175.431 0
+ }
+ ACE_TrenchSegment_01_short_28 {
+  Flags 0 0x80000
+  coords 6896.036 127.406 6894.542
+  angles 0 -175.431 0
+ }
+ ACE_TrenchSegment_01_short_29 {
+  Flags 0 0x80000
+  coords 6899.955 127.406 6894.025
+  angles 0 -175.431 0
+ }
+ ACE_TrenchSegment_01_short_30 {
+  Flags 0 0x80000
+  coords 6904.18 127.57 6893.444
+  angles 0 -175.431 0
+ }
+ ACE_TrenchSegment_01_short_31 {
+  Flags 0 0x80000
+  coords 6908.605 127.589 6892.957
+  angles 0 -175.431 0
+ }
+ ACE_TrenchSegment_01_short_32 {
+  Flags 0 0x80000
+  coords 6918.853 127.406 6891.68
+  angles 0 -175.431 0
+ }
+ ACE_TrenchSegment_01_short_33 {
+  Flags 0 0x80000
+  coords 6922.044 127.406 6891.153
+  angles 0 -175.431 0
+ }
+ ACE_TrenchSegment_01_short_34 {
+  Flags 0 0x80000
+  coords 6850.781 126.665 6798.136
+  angles 0 -167.582 0
+ }
+ ACE_TrenchSegment_01_short_35 {
+  Flags 0 0x80000
+  coords 6843.117 126.975 6799.645
+  angles 0 -172.244 0
+ }
+ ACE_TrenchSegment_01_short_36 {
+  Flags 0 0x80000
+  coords 6871.367 126.738 6800.59
+  angles 0 -172.662 0
+ }
+ ACE_TrenchSegment_01_short_37 {
+  Flags 0 0x80000
+  coords 6867.624 126.698 6800.529
+  angles 0 170.552 0
+ }
+ ACE_TrenchSegment_01_short_38 {
+  Flags 0 0x80000
+  coords 6886.234 126.944 6796.576
+  angles 0 102.521 0
+ }
+ ACE_TrenchSegment_01_short_39 {
+  Flags 0 0x80000
+  coords 6858.731 126.702 6798.582
+  angles 0 165.234 0
+ }
+ ACE_TrenchSegment_01_short_40 {
+  Flags 0 0x80000
+  coords 6915.568 127.526 6892.248
+  angles 0 -166.406 0
+ }
+}
+GenericEntity : "{627A868E7B5D3914}Prefabs/Compositions/Slotted/SlotFlatSmall/Bunker_S_FIA_01.et" {
+ coords 6843.579 127.358 6839.895
+ angles 0 -171.253 0
 }
 GC_SetupZoneEntity FarmPreparation : "{6A4D831C2E5079B3}Prefabs/Logic/Mission/SetupZone.et" {
  components {
@@ -175,13 +407,49 @@ GC_SetupZoneEntity FarmPreparation : "{6A4D831C2E5079B3}Prefabs/Logic/Mission/Se
   "GC_CDF"
  }
 }
+GenericEntity : "{76D4FE49EA6C57F4}Prefabs/Compositions/Slotted/SlotFlatLarge/LivingArea_L_Conflict_US_01.et" {
+ coords 6909.344 127.406 6858.442
+ angles 0 -86.622 0
+}
+GenericEntity : "{77F90F896D5145C8}Prefabs/Compositions/Slotted/SlotFlatSmall/LivingArea_S_US_01.et" {
+ coords 6829.357 127.536 6867.52
+ angles 0 96.752 0
+}
+GenericEntity : "{7C85836D444E3797}Prefabs/Compositions/Slotted/SlotRoadMedium/Checkpoint_M_USSR_01.et" {
+ coords 6831.178 125.505 6811.136
+ angles 0 -144.862 0
+ {
+  StaticModelEntity {
+   ID "5CC6B4BB10618F68"
+   coords -3.6 0.53 -4.181
+   angles 0 40.995 0
+  }
+  StaticModelEntity {
+   ID "5CC6B4BB10618F70"
+   coords 4.317 -0.534 4.452
+  }
+  StaticModelEntity {
+   ID "5CC6B4BB10618F8C"
+   coords -4 0.527 -2.891
+   angles 0 -9.302 0
+  }
+  StaticModelEntity {
+   ID "5CC6B4BB10618FCD"
+   coords 4.1 -0.403 3.638
+  }
+  StaticModelEntity {
+   ID "5CC6B4BB10618FD8"
+   coords 4.17 -0.213 2.138
+  }
+ }
+}
 GC_AOLimitEntity FarmAO : "{8F470B543A20D944}Prefabs/Logic/Mission/AOLimit.et" {
  components {
   GC_MapShapeComponent "{8F470B543A20D964}" {
    m_bEnabled 1
    m_bAutoFrameMap 1
-   m_bFactionColor 0
    m_LineColor 0 0 0 1
+   m_bFactionColor 0
    m_bFillEnabled 0
   }
  }
@@ -208,10 +476,62 @@ GenericEntity FarmStores : "{924D4B5FA0B24B22}Prefabs/Logic/Mission/MapMarker.et
  components {
   GC_BriefingMarkerComponent "{00C8292F836D4D6F}" {
    m_sQuadName "flag-3"
-   m_Color 0.06 0.34 0.1 1
    m_fSize 22
+   m_Color 0.06 0.34 0.1 1
    m_sDescription "Stores"
   }
  }
  coords 6876 127.4 6858
+}
+GenericEntity : "{9F35A268E0DD98A4}Prefabs/Props/Military/Fuel/MobileWaterTank_US_01_fuel.et" {
+ coords 6844.854 127.406 6873.125
+}
+SCR_LoadoutManager FarmLoadouts : "{AA4E7419A1FF65B0}Prefabs/MP/Managers/Loadouts/LoadoutManager_Base.et" {
+ coords 6865 127.4 6863
+}
+GenericEntity : "{CF4F7AEE0BFA7B25}Prefabs/Props/Military/Compositions/US/Antenna_01_US.et" {
+ coords 6885.752 127.406 6827.728
+}
+$grp GenericEntity : "{DFBF655559915333}Prefabs/Compositions/Slotted/SlotFlatSmall/GuardTower_S_USSR_01.et" {
+ {
+  coords 6826.465 127.463 6855.233
+  angles 0 -77.962 0
+ }
+ {
+  coords 6833.504 127.534 6895.174
+  angles 0 -56.65 0
+ }
+ {
+  coords 6869.135 127.669 6823.833
+  angles 0 178.955 0
+ }
+ {
+  coords 6916.109 127.474 6821.02
+  angles 0 95.966 0
+ }
+ {
+  coords 6923.959 127.406 6888.869
+  angles 0 95.966 0
+ }
+ {
+  coords 6858.82 127.944 6894.113
+  angles 0 6.615 0
+ }
+}
+GC_PolygonAreaEntity FarmGrounds : "{EF63655250F54CCF}Prefabs/Logic/Mission/PolygonArea.et" {
+ coords 6865 127.4 6863
+ Points {
+  ShapePoint "{BE1FA91832170018}" {
+   Position -60 0 -60
+  }
+  ShapePoint "{BE1FA91832170019}" {
+   Position 60 0 -60
+  }
+  ShapePoint "{BE1FA9183217001A}" {
+   Position 60 0 60
+  }
+  ShapePoint "{BE1FA9183217001B}" {
+   Position -60 0 60
+  }
+ }
 }
