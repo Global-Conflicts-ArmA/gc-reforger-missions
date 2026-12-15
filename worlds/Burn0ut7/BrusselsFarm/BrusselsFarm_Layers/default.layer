@@ -1,0 +1,217 @@
+SCR_AIWorld FarmNavigation : "{CFDC9C151CAB3F8D}Prefabs/AI/SCR_AIWorld_BelleauWood.et" {
+ coords 0 0 0
+}
+SCR_LoadoutManager FarmLoadouts : "{AA4E7419A1FF65B0}Prefabs/MP/Managers/Loadouts/LoadoutManager_Base.et" {
+ coords 6865 127.4 6863
+}
+GC_LobbyGameMode FarmDefense : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_LobbyGameMode.et" {
+ components {
+  SCR_TimeAndWeatherHandlerComponent "{6B71E9A8B1A8C501}" {
+   m_bRandomStartingWeather 1
+   m_bRandomWeatherChanges 1
+  }
+  SCR_MapMarkerManagerComponent "{5D32E876D3886A72}" {
+   m_sMarkerCfgPath "{BE1FA9183217BE03}worlds/Burn0ut7/BrusselsFarm/BrusselsMarkers.conf"
+  }
+  GC_LobbyManager "{6A137A39106A4973}" {
+   m_aBriefings {
+    GC_Briefing "{BE1FA91832170001}" {
+     m_iOrder 0
+     m_sTitle "Summary"
+     m_sContent "Defend Brussels Farm against Russian forces for 40 minutes. All three CDF squads share 10 respawns."
+     m_eAudience 1
+    }
+    GC_Briefing "{BE1FA91832170002}" {
+     m_iOrder 1
+     m_sTitle "Situation"
+     m_sContent "At dawn, a local farmer used his tractor to tow our lead ambulance out of a ditch. The evacuation convoy is still crawling down the only road out of Belleau Wood, and Brussels Farm overlooks it. The farmer wants his tractor back by lunch."
+     m_aFactionKeys {
+      "GC_CDF"
+     }
+    }
+    GC_Briefing "{BE1FA91832170003}" {
+     m_iOrder 2
+     m_sTitle "Enemy Forces"
+     m_sContent "Russian VDV infantry supported by GAZ vehicles and BTRs. Indirect fire expected."
+     m_aFactionKeys {
+      "GC_CDF"
+     }
+    }
+    GC_Briefing "{BE1FA91832170004}" {
+     m_iOrder 3
+     m_sTitle "Friendly Forces"
+     m_sContent "Three squads of CDF infantry."
+     m_aFactionKeys {
+      "GC_CDF"
+     }
+    }
+    GC_Briefing "{BE1FA91832170005}" {
+     m_iOrder 4
+     m_sTitle "Mission"
+     m_sContent "Defend Brussels Farm for 40 minutes. Keep defenders at the farm to prevent its capture."
+     m_aFactionKeys {
+      "GC_CDF"
+     }
+    }
+   }
+   m_aMissionEvents {
+    GC_Event "{BE1FA91832170008}" {
+     m_sName "Begin siege"
+     m_aActions {
+      GC_RespawnTicketsAction "{BE1FA91832170009}" {
+       m_sFaction "GC_CDF"
+       m_iAmount 10
+      }
+      GC_CustomScriptAction "{BE1FA9183217000A}" {
+       m_Script GC_BrusselsSiege "{BE1FA9183217000B}" {
+        m_sInfantry "{BE1FA9183217BE02}worlds/Burn0ut7/BrusselsFarm/BrusselsVDV.et"
+        m_sScout "{1C41EF46A9A977D0}Prefabs/Vehicles/Wheeled/TIGR/AGS/GAZ_TIGR_v2_AGS17.et"
+        m_sArmor "{21A567BC1D858352}Prefabs/Vehicles/Wheeled/BTR70/GC_BTR80A_AFRF.et"
+        m_sCrew "{0848BAB1B94FCBBA}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/Character_RHS_RF_MSV_VKPO_DS_Crew.et"
+        m_sRound "{98EC9C526AFBA282}Prefabs/Weapons/Ammo/Ammo_Shell_82mm_HE_O832DU.et"
+       }
+      }
+     }
+    }
+    GC_Event "{BE1FA9183217000C}" {
+     m_sName "Relief arrives"
+     m_aConditions {
+      GC_CustomScriptCondition "{BE1FA9183217000D}" {
+       m_Script GC_BrusselsDeadline "{BE1FA9183217000E}" {
+       }
+      }
+     }
+     m_aActions {
+      GC_EndMissionAction "{BE1FA9183217000F}" {
+       m_sMessage "Relief has reached Brussels Farm. The garrison held for forty minutes."
+      }
+     }
+    }
+    GC_Event "{BE1FA91832170010}" {
+     m_sName "Farm abandoned"
+     m_aConditions {
+      GC_CustomScriptCondition "{BE1FA91832170011}" {
+       m_Script GC_BrusselsDeadline "{BE1FA91832170012}" {
+        m_bBefore 1
+       }
+      }
+      GC_AreaCondition "{BE1FA91832170013}" {
+       m_Targets GC_CharacterAreaTargets "{BE1FA91832170014}" {
+        m_aFactions {
+         "GC_CDF"
+        }
+       }
+       m_sArea "FarmGrounds"
+       m_Requirement GC_AreaCount "{BE1FA91832170015}" {
+        m_iComparison 2
+       }
+       m_Capture GC_AreaCaptureOptions "{BE1FA91832170016}" {
+        m_fSeconds 90
+        m_iInterruption 2
+        m_bSkipDiscovery 1
+       }
+      }
+     }
+     m_aActions {
+      GC_EndMissionAction "{BE1FA91832170017}" {
+       m_iResult 4
+       m_sMessage "No defenders held Brussels Farm for the last 90 seconds. The garrison has fallen."
+      }
+     }
+    }
+   }
+  }
+ }
+ coords 6865 127.4 6863
+ {
+  PerceptionManager {
+   ID "A79C4E0A43DEB826"
+   Flags 2097155
+  }
+ }
+}
+GC_PolygonAreaEntity FarmGrounds : "{EF63655250F54CCF}Prefabs/Logic/Mission/PolygonArea.et" {
+ coords 6865 127.4 6863
+ Points {
+  ShapePoint "{BE1FA91832170018}" {
+   Position -60 0 -60
+  }
+  ShapePoint "{BE1FA91832170019}" {
+   Position 60 0 -60
+  }
+  ShapePoint "{BE1FA9183217001A}" {
+   Position 60 0 60
+  }
+  ShapePoint "{BE1FA9183217001B}" {
+   Position -60 0 60
+  }
+ }
+}
+GC_SetupZoneEntity FarmPreparation : "{6A4D831C2E5079B3}Prefabs/Logic/Mission/SetupZone.et" {
+ components {
+  GC_BoundaryWallComponent "{6A4D831C2E5079C0}" {
+   m_bEnabled 0
+  }
+ }
+ coords 6865 127.4 6863
+ Points {
+  ShapePoint "{BE1FA9183217B01C}" {
+   Position -600 0 -600
+  }
+  ShapePoint "{BE1FA9183217B01D}" {
+   Position 600 0 -600
+  }
+  ShapePoint "{BE1FA9183217B01E}" {
+   Position 600 0 600
+  }
+  ShapePoint "{BE1FA9183217B01F}" {
+   Position -600 0 600
+  }
+ }
+ m_fDuration 180
+ m_fGraceSeconds 300
+ m_bSafeStart 0
+ m_aFactionKeys {
+  "GC_CDF"
+ }
+}
+GC_AOLimitEntity FarmAO : "{8F470B543A20D944}Prefabs/Logic/Mission/AOLimit.et" {
+ components {
+  GC_MapShapeComponent "{8F470B543A20D964}" {
+   m_bEnabled 1
+   m_bAutoFrameMap 1
+   m_bFactionColor 0
+   m_LineColor 0 0 0 1
+   m_bFillEnabled 0
+  }
+ }
+ coords 6865 127.4 6863
+ Points {
+  ShapePoint "{BE1FA9183217001C}" {
+   Position -135 0 -135
+  }
+  ShapePoint "{BE1FA9183217001D}" {
+   Position 135 0 -135
+  }
+  ShapePoint "{BE1FA9183217001E}" {
+   Position 135 0 135
+  }
+  ShapePoint "{BE1FA9183217001F}" {
+   Position -135 0 135
+  }
+ }
+ m_aFactionKeys {
+  "GC_CDF"
+ }
+}
+GenericEntity FarmStores : "{924D4B5FA0B24B22}Prefabs/Logic/Mission/MapMarker.et" {
+ components {
+  GC_BriefingMarkerComponent "{00C8292F836D4D6F}" {
+   m_sQuadName "flag-3"
+   m_Color 0.06 0.34 0.1 1
+   m_fSize 22
+   m_sDescription "Stores"
+  }
+ }
+ coords 6876 127.4 6858
+}
