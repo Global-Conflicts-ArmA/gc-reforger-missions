@@ -66,7 +66,13 @@ class GC_BrusselsSiege : GC_MissionScript
 	protected int m_iBend;
 	protected int m_iRespawn;
 	protected int m_iNextCheck;
+	protected static const int FIRST_BARRAGE = 1200;
+	protected static const int BARRAGE_SECONDS = 30;
 	protected int m_iNextBarrage;
+	protected int m_iRoundsLeft;
+	protected int m_iClustersLeft;
+	protected int m_iInCluster;
+	protected float m_fSpread;
 	protected int m_iNextImpact;
 	protected int m_iBarrageEnd;
 	protected vector m_vSector;
@@ -83,7 +89,7 @@ class GC_BrusselsSiege : GC_MissionScript
 		m_vFarm = grounds.GetOrigin();
 		m_iNextWave = FIRST_WAVE_SECONDS;
 		m_iNextVehicle = FIRST_WAVE_SECONDS + Math.RandomIntInclusive(60, 210);
-		m_iNextBarrage = 1200;
+		m_iNextBarrage = FIRST_BARRAGE;
 		m_iRespawn = 45;
 		GetGame().GetCallqueue().Remove(Tick);
 		GetGame().GetCallqueue().CallLater(Tick, 1000, true);
@@ -119,7 +125,7 @@ class GC_BrusselsSiege : GC_MissionScript
 			m_iNextCheck = now + 5;
 			UpdateWaves(now);
 		}
-		if (now >= 1200)
+		if (now >= FIRST_BARRAGE)
 			UpdateBarrage(now);
 	}
 
@@ -426,25 +432,71 @@ class GC_BrusselsSiege : GC_MissionScript
 	}
 
 	//------------------------------------------------------------------------------------------------
+	protected void BeginBarrage(int now)
+	{
+		// Keep the opening effects beyond even the corners of the 270 m square AO.
+		float distance = 255;
+		m_fSpread = 40;
+		if (m_iNextBarrage != FIRST_BARRAGE)
+		{
+			float duration = GC_BrusselsDeadline.DURATION - FIRST_BARRAGE;
+			float progress = (now - FIRST_BARRAGE) / duration;
+			distance = 140 - 96 * progress;
+			m_fSpread = 30 - 18 * progress;
+		}
+
+		float angle = Math.RandomFloat(0, Math.PI2);
+		m_vSector = m_vFarm + Vector(Math.Sin(angle), 0, Math.Cos(angle)) * distance;
+		m_iRoundsLeft = Math.RandomIntInclusive(10, 20);
+		m_iClustersLeft = Math.RandomIntInclusive((m_iRoundsLeft + 2) / 3, Math.Min(7, m_iRoundsLeft / 2));
+		m_iInCluster = 0;
+		m_iBarrageEnd = now + BARRAGE_SECONDS;
+		m_iNextImpact = now;
+
+		// Reserve a complete 30-second window before relief.
+		int latest = GC_BrusselsDeadline.DURATION - BARRAGE_SECONDS - now;
+		m_iNextBarrage = GC_BrusselsDeadline.DURATION;
+		if (latest >= 300)
+			m_iNextBarrage = now + Math.RandomIntInclusive(300, Math.Min(600, latest));
+
+		PrintFormat("Brussels Farm | Barrage started at %1s, sector %2, rounds %3, clusters %4", now, m_vSector, m_iRoundsLeft, m_iClustersLeft);
+	}
+
+	//------------------------------------------------------------------------------------------------
 	protected void UpdateBarrage(int now)
 	{
 		if (now >= m_iNextBarrage)
-		{
-			float fraction = (now - 1200) / 1200.0;
-			float angle = Math.RandomFloat(0, Math.PI2);
-			m_vSector = m_vFarm + Vector(Math.Sin(angle), 0, Math.Cos(angle)) * (152 - 110 * fraction);
-			m_iBarrageEnd = now + 30;
-			m_iNextImpact = now;
-			m_iNextBarrage = now + Math.RandomIntInclusive(120, 360);
-		}
+			BeginBarrage(now);
 
-		if (now >= m_iBarrageEnd || now < m_iNextImpact)
+		if (!m_iRoundsLeft || now < m_iNextImpact || now >= m_iBarrageEnd)
 			return;
 
-		m_iNextImpact = now + Math.RandomIntInclusive(3, 5);
-		vector target = m_vSector + Vector(Math.RandomFloat(-23, 23), 0, Math.RandomFloat(-23, 23));
-		if (vector.DistanceXZ(target, m_vFarm) < 32)
-			target = m_vSector;
+		if (!m_iInCluster)
+		{
+			// Every cluster gets two effects. Randomly choose which clusters get a third.
+			m_iInCluster = 2;
+			if (Math.RandomInt(0, m_iClustersLeft) < m_iRoundsLeft - 2 * m_iClustersLeft)
+				m_iInCluster++;
+			m_iClustersLeft--;
+		}
+
+		float angle = Math.RandomFloat(0, Math.PI2);
+		float radius = m_fSpread * Math.Sqrt(Math.RandomFloat01());
+		SpawnBarrageEffect(m_vSector + Vector(Math.Sin(angle), 0, Math.Cos(angle)) * radius);
+		m_iRoundsLeft--;
+		m_iInCluster--;
+
+		// Reserve one tick per effect and one extra tick between clusters.
+		int spare = Math.Max(0, m_iBarrageEnd - 2 - now - m_iRoundsLeft - m_iClustersLeft);
+		if (m_iInCluster > 0)
+			m_iNextImpact = now + 1 + Math.Min(spare, Math.RandomInt(0, 2));
+		else if (m_iClustersLeft > 0)
+			m_iNextImpact = now + 2 + spare / m_iClustersLeft;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void SpawnBarrageEffect(vector target)
+	{
 		target[1] = GetGame().GetWorld().GetSurfaceY(target[0], target[2]);
 		Resource projectile = Resource.Load(m_sRound);
 		if (!projectile || !projectile.IsValid())
@@ -461,8 +513,6 @@ class GC_BrusselsSiege : GC_MissionScript
 		if (movement)
 		{
 			movement.Launch(-vector.Up, vector.Zero, 0.25, shell, null, null, null, null);
-			if (now == m_iBarrageEnd - 30)
-				PrintFormat("Brussels Farm | Barrage started at %1s, sector %2, next at %3s", now, m_vSector, m_iNextBarrage);
 		}
 		else
 			SCR_EntityHelper.DeleteEntityAndChildren(shell);
