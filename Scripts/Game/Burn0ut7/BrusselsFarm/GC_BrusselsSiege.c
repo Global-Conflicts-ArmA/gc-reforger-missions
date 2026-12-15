@@ -45,7 +45,7 @@ class GC_BrusselsSiege : GC_MissionScript
 	[Attribute("", UIWidgets.ResourceNamePicker, "Barrage effect", "et")]
 	ResourceName m_sRound;
 
-	protected static const int SETUP_SECONDS = 240;
+	protected static const int FIRST_WAVE_SECONDS = 150;
 	protected static const int AI_LIMIT = 100;
 	protected static const int SQUAD_SIZE = 6;
 	protected GC_LobbyManager m_Manager;
@@ -81,8 +81,8 @@ class GC_BrusselsSiege : GC_MissionScript
 
 		m_Manager = manager;
 		m_vFarm = grounds.GetOrigin();
-		m_iNextWave = SETUP_SECONDS;
-		m_iNextVehicle = SETUP_SECONDS + Math.RandomIntInclusive(60, 210);
+		m_iNextWave = FIRST_WAVE_SECONDS;
+		m_iNextVehicle = FIRST_WAVE_SECONDS + Math.RandomIntInclusive(60, 210);
 		m_iNextBarrage = 1200;
 		m_iRespawn = 45;
 		GetGame().GetCallqueue().Remove(Tick);
@@ -114,7 +114,7 @@ class GC_BrusselsSiege : GC_MissionScript
 				m_Manager.GC_QueueRespawnWave({"GC_CDF"}, 0, true, true);
 		}
 
-		if (now >= SETUP_SECONDS && now >= m_iNextCheck && GetGame().GetAIWorld())
+		if (now >= FIRST_WAVE_SECONDS && now >= m_iNextCheck && GetGame().GetAIWorld())
 		{
 			m_iNextCheck = now + 5;
 			UpdateWaves(now);
