@@ -272,7 +272,10 @@ class GC_BrusselsSiege : GC_MissionScript
 	protected void BeginWave(int now, int count, int occupied)
 	{
 		m_iWave++;
-		m_iSector = Math.RandomInt(0, 6);
+		if (m_iWave == 1)
+			m_iSector = Math.RandomInt(0, 6);
+		else
+			m_iSector = (m_iSector + Math.RandomInt(1, 6)) % 6;
 		PrintFormat("Brussels Farm | Wave %1 begins at %2s, sector %3, groups %4, AI living or reserved %5/%6", m_iWave, now, m_iSector, count, occupied, AI_LIMIT);
 		m_iBend = Math.RandomIntInclusive(1, 3);
 		if (Math.RandomFloat01() < 0.5)
@@ -377,7 +380,7 @@ class GC_BrusselsSiege : GC_MissionScript
 			m_fFront += Math.RandomFloat(68, 102);
 			m_iNextGroup = now + Math.RandomIntInclusive(6, 14);
 			if (m_iRemaining == 0)
-				m_iNextWave = now + Math.RandomIntInclusive(20, 30);
+				m_iNextWave = now + Math.RandomIntInclusive(40, 60);
 			PrintFormat("Brussels Farm | Wave %1, %2s, entry %3, cover %4, approach %5, committed %6", m_iWave, now, pos, route, bend, m_iCommitted);
 			return;
 		}
@@ -391,7 +394,7 @@ class GC_BrusselsSiege : GC_MissionScript
 			if (m_fFront > 340)
 			{
 				m_iRemaining = 0;
-				m_iNextWave = now + 5;
+				m_iNextWave = now + 10;
 			}
 		}
 	}
