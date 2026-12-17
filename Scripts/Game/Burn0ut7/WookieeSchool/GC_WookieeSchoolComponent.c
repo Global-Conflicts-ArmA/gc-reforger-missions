@@ -7,7 +7,7 @@ class GC_WookieeSchoolComponent : GC_LobbySetupGateComponent
 {
 	protected static const string SPAWN_MARKER = "WS_Spawn";
 	protected static const int FRIENDLY_FORCES = 2;
-	protected static const int SETUP_SECONDS = 180;
+	protected static const int SETUP_SECONDS = 300;
 	protected static const ResourceName SETUP_PREFAB = "{6A4D831C2E5079B3}Prefabs/Logic/Mission/SetupZone.et";
 
 	protected GC_LobbyManager m_Lobby;
