@@ -271,7 +271,22 @@ class GC_WookieeSchoolComponent : GC_LobbySetupGateComponent
 		int minutes = GC_WookieeMatch.ReadMinutes(m_Lobby, "round", 60);
 		int download = GC_WookieeMatch.ReadMinutes(m_Lobby, "download", 20);
 		string text = string.Format("Deployment %1. Play for %2 minutes. Accumulate %3 minutes in the red outline. An admin sets both times for all three factions. They lock when Match starts.", m_iRoll, minutes, download);
-		text += " Admins can use /reroll before Match to replace the target and all three starts without clearing roles.";
+		array<string> roles = {"Spotter", "Sniper", "Security"};
+		array<string> enabled = {};
+		foreach (string role : roles)
+		{
+			string key = role;
+			key.ToLower();
+			GC_LobbyParameterValue gear = m_Lobby.GC_ReadAdminParameter("gear_" + key);
+			if (gear && gear.GetBoolValue())
+				enabled.Insert(role);
+		}
+		if (!enabled.IsEmpty())
+			text += "\n\nFor the first three minutes, open Inventory to pick gear. Click an item to take it or return it to your personal list. Ground drops and trading are locked during selection. Available to " + string.Join(", ", enabled, true) + ".";
+		else
+			text += "\n\nRole loadouts are disabled.";
+		text += "\n\n";
+		text += "Admins can use /reroll before Match to replace the target and all three starts without clearing roles.";
 		m_Lobby.SetBriefing(4, "Round settings", text, null, SCR_EGameModeState.PREGAME);
 	}
 
