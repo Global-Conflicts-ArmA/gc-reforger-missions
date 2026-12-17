@@ -36,6 +36,27 @@ class GC_WookieeDeployment
 	}
 
 	//------------------------------------------------------------------------------------------------
+	//! Fit the final terrain-adjusted starts, leaving eight metres to move past each outer player.
+	array<vector> CampBounds(int side)
+	{
+		int first = side * 15;
+		vector low = m_aPositions[first];
+		vector high = low;
+		for (int member = 1; member < 15; member++)
+		{
+			vector start = m_aPositions[first + member];
+			low[0] = Math.Min(low[0], start[0]);
+			low[2] = Math.Min(low[2], start[2]);
+			high[0] = Math.Max(high[0], start[0]);
+			high[2] = Math.Max(high[2], start[2]);
+		}
+		low -= "8 0 8";
+		high += "8 0 8";
+		array<vector> points = {low, Vector(high[0], low[1], low[2]), high, Vector(low[0], low[1], high[2])};
+		return points;
+	}
+
+	//------------------------------------------------------------------------------------------------
 	//! Use native faction and authored squad indices on every lookup, including JIP.
 	EntitySpawnParams SpawnFor(SCR_AIGroup group, int member)
 	{

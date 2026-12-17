@@ -7,6 +7,8 @@ class GC_WookieeSchoolComponent : GC_LobbySetupGateComponent
 {
 	protected static const string SPAWN_MARKER = "WS_Spawn";
 	protected static const int FRIENDLY_FORCES = 2;
+	protected static const int SETUP_SECONDS = 180;
+	protected static const ResourceName SETUP_PREFAB = "{6A4D831C2E5079B3}Prefabs/Logic/Mission/SetupZone.et";
 
 	protected GC_LobbyManager m_Lobby;
 	protected ref GC_WookieeDeployment m_Current;
@@ -216,6 +218,34 @@ class GC_WookieeSchoolComponent : GC_LobbySetupGateComponent
 	}
 
 	//------------------------------------------------------------------------------------------------
+	//! The shared prefab stays at the world origin. Lobby sends the camp bounds only to enrolled players.
+	protected bool ConfigureSetup(GC_WookieeDeployment plan)
+	{
+		BaseWorld world = GetOwner().GetWorld();
+		array<string> factions = {"US", "USSR", "FIA"};
+		foreach (string key : factions)
+		{
+			string name = "WS_Setup_" + key;
+			GC_SetupZoneEntity zone = GC_SetupZoneEntity.Cast(world.FindEntityByName(name));
+			if (!zone)
+			{
+				Resource prefab = Resource.Load(SETUP_PREFAB);
+				if (!prefab || !prefab.IsValid())
+					return false;
+				zone = GC_SetupZoneEntity.Cast(GetGame().SpawnEntityPrefab(prefab, world));
+				if (!zone)
+					return false;
+				zone.SetName(name);
+			}
+
+			array<string> audience = {key};
+			if (!zone.Configure(plan.CampBounds(SideIndex(key)), audience, SETUP_SECONDS, GC_ESetupBehavior.HARD, 20, true))
+				return false;
+		}
+		return true;
+	}
+
+	//------------------------------------------------------------------------------------------------
 	protected bool Publish(GC_WookieeDeployment plan)
 	{
 		// Briefing characters are staged by Lobby before possession. Validate the entire
@@ -247,8 +277,10 @@ class GC_WookieeSchoolComponent : GC_LobbySetupGateComponent
 		}
 		if (teams.Count() != 15)
 			return false;
-		if (!Draw(plan))
+		if (!ConfigureSetup(plan) || !Draw(plan))
 		{
+			if (m_Current)
+				ConfigureSetup(m_Current);
 			Draw(m_Current);
 			return false;
 		}
@@ -315,6 +347,7 @@ class GC_WookieeSchoolComponent : GC_LobbySetupGateComponent
 		int minutes = GC_WookieeMatch.RoundMinutes(m_Lobby);
 		int download = GC_WookieeMatch.DownloadMinutes(m_Lobby);
 		string text = string.Format("Deployment %1. The round lasts %2 minutes. Capturing the transmitter from neutral takes %3 minutes. An admin sets both times for all three factions. They lock when Match starts.", m_iRoll, minutes, download);
+		text += string.Format("\n\nThe first %1 minutes of the round are setup. Move freely inside your spawn area. Crossing the boundary returns you inside. Combat unlocks when the countdown ends.", SETUP_SECONDS / 60);
 		array<string> roles = {"Spotter", "Sniper", "Security"};
 		array<string> enabled = {};
 		foreach (string role : roles)
@@ -326,7 +359,7 @@ class GC_WookieeSchoolComponent : GC_LobbySetupGateComponent
 				enabled.Insert(role);
 		}
 		if (!enabled.IsEmpty())
-			text += "\n\nFor the first three minutes, open Inventory to pick gear. Click an item to take it or return it to your personal list. Ground drops and trading are locked during selection. Available to " + string.Join(", ", enabled, true) + ".";
+			text += "\n\nDuring setup, open Inventory to pick gear. Click an item to take it or return it to your personal list. Ground drops and trading are locked during selection. Available to " + string.Join(", ", enabled, true) + ".";
 		else
 			text += "\n\nRole loadouts are disabled.";
 		text += "\n\n";
