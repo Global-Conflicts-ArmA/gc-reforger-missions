@@ -7,6 +7,7 @@ class GC_WookieeSchoolComponent : GC_LobbySetupGateComponent
 {
 	protected static const string SPAWN_MARKER = "WS_Spawn";
 	protected static const int FRIENDLY_FORCES = 2;
+	protected static const int MISSION = 3;
 	protected static const int SETUP_SECONDS = 300;
 	protected static const ResourceName SETUP_PREFAB = "{6A4D831C2E5079B3}Prefabs/Logic/Mission/SetupZone.et";
 
@@ -346,25 +347,13 @@ class GC_WookieeSchoolComponent : GC_LobbySetupGateComponent
 			return;
 		int minutes = GC_WookieeMatch.RoundMinutes(m_Lobby);
 		int download = GC_WookieeMatch.DownloadMinutes(m_Lobby);
-		string text = string.Format("Deployment %1. The round lasts %2 minutes. Capturing the transmitter from neutral takes %3 minutes. An admin sets both times for all three factions. They lock when Match starts.", m_iRoll, minutes, download);
-		text += string.Format("\n\nThe first %1 minutes of the round are setup. Move freely inside your spawn area. Crossing the boundary returns you inside. Combat unlocks when the countdown ends.", SETUP_SECONDS / 60);
-		array<string> roles = {"Spotter", "Sniper", "Security"};
-		array<string> enabled = {};
-		foreach (string role : roles)
-		{
-			string key = role;
-			key.ToLower();
-			GC_LobbyParameterValue gear = m_Lobby.GC_ReadAdminParameter("gear_" + key);
-			if (gear && gear.GetBoolValue())
-				enabled.Insert(role);
-		}
-		if (!enabled.IsEmpty())
-			text += "\n\nDuring setup, open Inventory to pick gear. Click an item to take it or return it to your personal list. Ground drops and trading are locked during selection. Available to " + string.Join(", ", enabled, true) + ".";
-		else
-			text += "\n\nRole loadouts are disabled.";
-		text += "\n\n";
-		text += "Admins can use /reroll before Match to replace the target and all three starts without clearing roles.";
-		m_Lobby.SetBriefing(4, "Round settings", text, null, SCR_EGameModeState.PREGAME);
+		GC_Briefing page = m_Lobby.GetBriefing(MISSION);
+		if (!page)
+			return;
+		string text = string.Format("Take the building outlined in red. Only troops inside count. Outnumber both enemy forces combined to reverse their progress and start your %1-minute download.", download);
+		text += string.Format("\n\nFinish the download or eliminate both enemy forces. After %1 minutes, the side ahead wins. A neutral transmitter means a draw.", minutes);
+		m_Lobby.SetBriefing(page.GetOrder(), page.GetTitle(), text, page.GetFactionKeys(), page.GetShowAtGameModeState(),
+			page.IsGameModeStateInverted(), page.IsVisible(), page.GetAudience(), page.GetIcon(), page.GetIconName());
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -376,7 +365,7 @@ class GC_WookieeSchoolComponent : GC_LobbySetupGateComponent
 			return;
 
 		string link = string.Format("<p><marker name=\"%1\"><color rgba=\"100,190,255,255\"><b>Deployment</b></color></marker></p>", SPAWN_MARKER);
-		link += string.Format("<p>Open your <b>Inventory</b> during the %1-minute setup countdown to change your loadout. Check Round settings to see which roles can make changes.</p>", SETUP_SECONDS / 60);
+		link += string.Format("<p>Open <b>Inventory</b> during the %1-minute setup to change your gear.</p>", SETUP_SECONDS / 60);
 		string content = page.GetContent();
 		content.Replace(link, "");
 		if (m_Lobby.IsPrivateBriefingPhase())

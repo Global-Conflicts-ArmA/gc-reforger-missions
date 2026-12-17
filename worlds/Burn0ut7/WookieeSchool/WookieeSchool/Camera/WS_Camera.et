@@ -1,0 +1,73 @@
+GenericEntity : "{C95E11C60810F432}Prefabs/Items/Core/Item_Base.et" {
+ ID "6BF452EBCA303040"
+ components {
+  GC_WSCameraComponent "{6BF452EBCA303041}" {
+   m_eAnimVariable ANPRC68
+  }
+  InventoryItemComponent "{5222EB4D0C73006B}" {
+   Attributes SCR_ItemAttributeCollection "{5222EB4D0A2B466B}" {
+    ItemDisplayName UIInfo "{5222EB4D07D865FA}" {
+     Name "Remote camera"
+     Description "Equip and click to place a camera. Click again to view or exit. Unlimited range. Destroyed cameras cannot reconnect."
+    }
+    ItemPhysAttributes ItemPhysicalAttributes PhysicalAttributes {
+     Weight 0.1
+     SizeSetupStrategy Manual
+     ItemDimensions 5 5 5
+     ItemVolume 50
+    }
+    ItemAnimationAttributes ItemAnimationAttributes "{6BF452EBCA192052}" {
+     AnimationAttachments {
+      AnimationAttachmentInfo "{6BF452EBCA192053}" {
+       AnimGraph "{402BB5FA2891D687}Assets/Items/Equipment/workspaces/Radio_ANPRC68.agr"
+       AnimInstance "{332D4A7512E78419}Assets/Items/Equipment/workspaces/Radio_ANPRC68_player.asi"
+       BindingName "Gadget"
+      }
+     }
+    }
+    CustomAttributes {
+     CharacterModifierAttributes "{6BF452EBCA192054}" {}
+     PreviewRenderAttributes "{6BF452EBCA192055}" {
+      CameraPreset Front
+      CameraOrbitAngles -15 20 0
+      CameraDistanceToItem 2.9
+      FOV 12
+      PreviewModel "{C280EE8FD95F9B38}Assets/Props/Civilian/Computer_E_01/Computer_E_01_Monitor.xob"
+     }
+    }
+    m_SlotType SLOT_GADGETS_STORAGE
+   }
+  }
+  ActionsManagerComponent "{508AB5952B584B2E}" {
+   additionalActions {
+    SCR_EquipItemAction "{6BF452EBCA192056}" : "{068D8D646964D12A}Prefabs/Characters/Core/Actions/EquipGadgetAction.conf" {}
+   }
+  }
+  MeshObject "{6BF452EBCA303042}" {
+   Object "{1094AFEF74D8E3E9}Assets/Items/Equipment/Compass/Compass_Adrianov/Compass_Adrianov.xob"
+   InheritVisibility 1
+  }
+  RigidBody "{6BF452EBCA303043}" {
+   Mass 0.1
+   LinearDamping 0.05
+   AngularDamping 0.05
+   ModelGeometry 1
+   CCDRadius 0.007
+  }
+ }
+ {
+  GenericEntity {
+   ID "6BF452EBCA307301"
+   components {
+    Hierarchy "{6BF452EBCA307302}" {}
+    MeshObject "{6BF452EBCA307303}" {
+     Object "{C280EE8FD95F9B38}Assets/Props/Civilian/Computer_E_01/Computer_E_01_Monitor.xob"
+     InheritVisibility 1
+    }
+   }
+   coords 0 -0.02 0
+   angles 0 180 0
+   scale 0.31
+  }
+ }
+}
