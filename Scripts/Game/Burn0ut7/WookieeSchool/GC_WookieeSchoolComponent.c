@@ -5,6 +5,9 @@ class GC_WookieeSchoolComponentClass : GC_LobbySetupGateComponentClass
 
 class GC_WookieeSchoolComponent : GC_LobbySetupGateComponent
 {
+	protected static const string SPAWN_MARKER = "WS_Spawn";
+	protected static const int FRIENDLY_FORCES = 2;
+
 	protected GC_LobbyManager m_Lobby;
 	protected ref GC_WookieeDeployment m_Current;
 	protected ref GC_WookieeSearch m_Search;
@@ -293,7 +296,7 @@ class GC_WookieeSchoolComponent : GC_LobbySetupGateComponent
 			{
 				array<string> audience = {key};
 				GC_BriefingMarker marker = new GC_BriefingMarker();
-				marker.Set("WS_Spawn", "{E23427CAC80DA8B7}UI/Textures/Icons/icons_mapMarkersUI.imageset",
+				marker.Set(SPAWN_MARKER, "{E23427CAC80DA8B7}UI/Textures/Icons/icons_mapMarkersUI.imageset",
 					"{67B3A6DC2D712B52}UI/Textures/Icons/icons_mapMarkersUI-glow.imageset", "flag", m_Current.CampCentre(side),
 					0, false, 56, 0, key + " spawn", audience, SCR_EGameModeState.BRIEFING, false, true, 0xFF58FF40);
 				marker.SetListedFactionAudience(false);
@@ -332,6 +335,25 @@ class GC_WookieeSchoolComponent : GC_LobbySetupGateComponent
 	}
 
 	//------------------------------------------------------------------------------------------------
+	//! The same link resolves against each viewer's private marker, including after a reroll.
+	protected void UpdateSpawnLink()
+	{
+		GC_Briefing page = m_Lobby.GetBriefing(FRIENDLY_FORCES);
+		if (!page)
+			return;
+
+		string link = string.Format("<p><marker name=\"%1\"><color rgba=\"100,190,255,255\"><b>Show my spawn</b></color></marker></p>", SPAWN_MARKER);
+		string content = page.GetContent();
+		content.Replace(link, "");
+		if (m_Lobby.IsPrivateBriefingPhase())
+			content = link + content;
+
+		if (content != page.GetContent())
+			m_Lobby.SetBriefing(page.GetOrder(), page.GetTitle(), content, page.GetFactionKeys(), page.GetShowAtGameModeState(),
+				page.IsGameModeStateInverted(), page.IsVisible(), page.GetAudience(), page.GetIcon(), page.GetIconName());
+	}
+
+	//------------------------------------------------------------------------------------------------
 	override void OnGameStateChanged(SCR_EGameModeState state)
 	{
 		super.OnGameStateChanged(state);
@@ -339,6 +361,7 @@ class GC_WookieeSchoolComponent : GC_LobbySetupGateComponent
 			return;
 		if (state == SCR_EGameModeState.BRIEFING || state == SCR_EGameModeState.GAME)
 			RefreshSpawnMarkers();
+		UpdateSpawnLink();
 
 		if (state == SCR_EGameModeState.GAME && !m_Match && m_Current)
 		{
