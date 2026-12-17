@@ -330,7 +330,7 @@ class GC_WookieeSchoolComponent : GC_LobbySetupGateComponent
 				GC_BriefingMarker marker = new GC_BriefingMarker();
 				marker.Set(SPAWN_MARKER, "{E23427CAC80DA8B7}UI/Textures/Icons/icons_mapMarkersUI.imageset",
 					"{67B3A6DC2D712B52}UI/Textures/Icons/icons_mapMarkersUI-glow.imageset", "flag", m_Current.CampCentre(side),
-					0, false, 56, 0, key + " spawn", audience, SCR_EGameModeState.BRIEFING, false, true, 0xFF58FF40);
+					0, false, 56, 0, key + " spawn", audience, SCR_EGameModeState.BRIEFING, false, true, faction.GetFactionColor().PackToInt());
 				marker.SetListedFactionAudience(false);
 				markers.Insert(marker);
 			}
