@@ -375,7 +375,8 @@ class GC_WookieeSchoolComponent : GC_LobbySetupGateComponent
 		if (!page)
 			return;
 
-		string link = string.Format("<p><marker name=\"%1\"><color rgba=\"100,190,255,255\"><b>Show my spawn</b></color></marker></p>", SPAWN_MARKER);
+		string link = string.Format("<p><marker name=\"%1\"><color rgba=\"100,190,255,255\"><b>Deployment</b></color></marker></p>", SPAWN_MARKER);
+		link += string.Format("<p>Open your <b>Inventory</b> during the %1-minute setup countdown to change your loadout. Check Round settings to see which roles can make changes.</p>", SETUP_SECONDS / 60);
 		string content = page.GetContent();
 		content.Replace(link, "");
 		if (m_Lobby.IsPrivateBriefingPhase())
