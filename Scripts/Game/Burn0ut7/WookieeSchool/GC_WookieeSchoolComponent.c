@@ -295,7 +295,7 @@ class GC_WookieeSchoolComponent : GC_LobbySetupGateComponent
 				GC_BriefingMarker marker = new GC_BriefingMarker();
 				marker.Set("WS_Spawn", "{E23427CAC80DA8B7}UI/Textures/Icons/icons_mapMarkersUI.imageset",
 					"{67B3A6DC2D712B52}UI/Textures/Icons/icons_mapMarkersUI-glow.imageset", "flag", m_Current.CampCentre(side),
-					0, false, 32, 0, "Team spawn", audience, SCR_EGameModeState.BRIEFING, false, true, 0xFF166A38);
+					0, false, 56, 0, key + " spawn", audience, SCR_EGameModeState.BRIEFING, false, true, 0xFF58FF40);
 				marker.SetListedFactionAudience(false);
 				markers.Insert(marker);
 			}
@@ -309,9 +309,9 @@ class GC_WookieeSchoolComponent : GC_LobbySetupGateComponent
 	{
 		if (!IsAuthority() || !IsStaging() || !m_Current)
 			return;
-		int minutes = GC_WookieeMatch.ReadMinutes(m_Lobby, "round", 60);
-		int download = GC_WookieeMatch.ReadMinutes(m_Lobby, "download", 20);
-		string text = string.Format("Deployment %1. Play for %2 minutes. Accumulate %3 minutes in the red outline. An admin sets both times for all three factions. They lock when Match starts.", m_iRoll, minutes, download);
+		int minutes = GC_WookieeMatch.RoundMinutes(m_Lobby);
+		int download = GC_WookieeMatch.DownloadMinutes(m_Lobby);
+		string text = string.Format("Deployment %1. The round lasts %2 minutes. Capturing the transmitter from neutral takes %3 minutes. An admin sets both times for all three factions. They lock when Match starts.", m_iRoll, minutes, download);
 		array<string> roles = {"Spotter", "Sniper", "Security"};
 		array<string> enabled = {};
 		foreach (string role : roles)
@@ -344,7 +344,12 @@ class GC_WookieeSchoolComponent : GC_LobbySetupGateComponent
 		{
 			if (m_Search)
 				Finish("cancelled-phase", "Match started with the previous deployment.");
-			m_Match = new GC_WookieeMatch(m_Lobby, m_Current);
+			m_Match = new GC_WookieeMatch(GetOwner().GetWorld(), m_Lobby);
+			if (!m_Match.Start(m_Current))
+			{
+				Print("Wookiee School | Cannot register transmitter area control.", LogLevel.ERROR);
+				return;
+			}
 			GetGame().GetCallqueue().CallLater(Tick, 250, true);
 		}
 		else if (state == SCR_EGameModeState.POSTGAME)
