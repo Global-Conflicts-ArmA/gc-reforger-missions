@@ -26,6 +26,16 @@ class GC_WookieeDeployment
 	}
 
 	//------------------------------------------------------------------------------------------------
+	//! Average the five squads' final terrain-adjusted starts in the accepted deployment.
+	vector CampCentre(int side)
+	{
+		vector centre;
+		for (int member; member < 15; member++)
+			centre += m_aPositions[side * 15 + member];
+		return centre / 15.0;
+	}
+
+	//------------------------------------------------------------------------------------------------
 	//! Use native faction and authored squad indices on every lookup, including JIP.
 	EntitySpawnParams SpawnFor(SCR_AIGroup group, int member)
 	{

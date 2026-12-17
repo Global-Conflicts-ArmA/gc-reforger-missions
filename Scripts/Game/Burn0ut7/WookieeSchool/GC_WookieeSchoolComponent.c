@@ -66,6 +66,7 @@ class GC_WookieeSchoolComponent : GC_LobbySetupGateComponent
 			return;
 		m_Lobby = GC_LobbyManager.GetManager();
 		m_Lobby.m_OnScenarioParametersChanged.Insert(OnParameters);
+		m_Lobby.m_OnPlayerAffiliationChanged.Insert(SendSpawnMarker);
 		BeginSearch();
 	}
 
@@ -260,7 +261,47 @@ class GC_WookieeSchoolComponent : GC_LobbySetupGateComponent
 				replication.ForceNodeMovement(previous);
 		}
 		OnParameters(0);
+		RefreshSpawnMarkers();
 		return true;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void RefreshSpawnMarkers()
+	{
+		if (!m_Lobby.IsPrivateBriefingPhase())
+			return;
+		array<int> players = {};
+		GetGame().GetPlayerManager().GetPlayers(players);
+		foreach (int playerId : players)
+			SendSpawnMarker(playerId);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Use Lobby's owner-only snapshot. Never publish the three camps to the shared map.
+	protected void SendSpawnMarker(int playerId)
+	{
+		if (!IsAuthority() || !m_Current || !m_Lobby.IsPrivateBriefingPhase())
+			return;
+		array<ref GC_Briefing> pages = {};
+		array<ref GC_BriefingMarker> markers = {};
+		Faction faction = m_Lobby.GetPlayerFaction(playerId);
+		if (faction)
+		{
+			string key = faction.GetFactionKey();
+			int side = SideIndex(key);
+			if (side >= 0)
+			{
+				array<string> audience = {key};
+				GC_BriefingMarker marker = new GC_BriefingMarker();
+				marker.Set("WS_Spawn", "{E23427CAC80DA8B7}UI/Textures/Icons/icons_mapMarkersUI.imageset",
+					"{67B3A6DC2D712B52}UI/Textures/Icons/icons_mapMarkersUI-glow.imageset", "flag", m_Current.CampCentre(side),
+					0, false, 32, 0, "Team spawn", audience, SCR_EGameModeState.BRIEFING, false, true, 0xFF166A38);
+				marker.SetListedFactionAudience(false);
+				markers.Insert(marker);
+			}
+		}
+		// An empty update clears the previous location when a player loses their faction.
+		m_Lobby.SetPrivateBriefingForPlayer(playerId, pages, markers);
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -296,6 +337,9 @@ class GC_WookieeSchoolComponent : GC_LobbySetupGateComponent
 		super.OnGameStateChanged(state);
 		if (!IsAuthority())
 			return;
+		if (state == SCR_EGameModeState.BRIEFING || state == SCR_EGameModeState.GAME)
+			RefreshSpawnMarkers();
+
 		if (state == SCR_EGameModeState.GAME && !m_Match && m_Current)
 		{
 			if (m_Search)
@@ -320,7 +364,10 @@ class GC_WookieeSchoolComponent : GC_LobbySetupGateComponent
 		GetGame().GetCallqueue().Remove(Advance);
 		GetGame().GetCallqueue().Remove(Tick);
 		if (m_Lobby)
+		{
 			m_Lobby.m_OnScenarioParametersChanged.Remove(OnParameters);
+			m_Lobby.m_OnPlayerAffiliationChanged.Remove(SendSpawnMarker);
+		}
 		if (m_Search)
 			Finish("cancelled-exit", "Mission ended.");
 		super.OnGameEnd();
