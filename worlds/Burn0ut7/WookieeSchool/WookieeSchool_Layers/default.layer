@@ -1,0 +1,199 @@
+SCR_AIWorld : "{70CCCF16487C927F}Prefabs/AI/SCR_AIWorld_Eden.et" {
+ coords 0 0 0
+}
+GC_LobbyGameMode WookieeSchool : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_LobbyGameMode.et" {
+ components {
+  GC_LobbyManager "{6A137A39106A4973}" {
+   m_aBriefings {
+    GC_Briefing "{7915F830E63315FF}" {
+     m_iOrder 0
+     m_sTitle "Summary"
+     m_sContent "Three rival forces converge on a transmitter on Everon. Work in teams of three to reach the marked building and hold it long enough to recover the intercept."
+     m_eAudience LISTED_AND_UNASSIGNED
+     m_eShowAtGameModeState PREGAME
+    }
+    GC_Briefing "{C9D1F4C390F0F3E1}" {
+     m_iOrder 1
+     m_sTitle "Mission"
+     m_sContent "Reach the red outline. Keep at least one conscious teammate inside and both rival factions outside. One rival stops the download. Time already earned survives a withdrawal. Complete the download, be the last surviving force or lead when time expires. A tied lead is a draw."
+     m_eAudience ASSIGNED
+     m_eShowAtGameModeState PREGAME
+    }
+    GC_Briefing "{5516D123BA4E69D3}" {
+     m_iOrder 2
+     m_sTitle "Friendly Forces"
+     m_sContent "Five teams of three per faction. The leader spots and directs fire. The marksman covers approaches. The rifleman provides security inside the building. You deploy on foot about 1.8 km from the objective. Each soldier has one life."
+     m_eAudience ASSIGNED
+     m_eShowAtGameModeState PREGAME
+    }
+    GC_Briefing "{04B1059A0FA56860}" {
+     m_iOrder 3
+     m_sTitle "Enemy Forces"
+     m_sContent "Two rival forces start at comparable distances from the building. Expect observers on high ground and small teams closing under cover. Neither rival camp is marked."
+     m_eAudience ASSIGNED
+     m_eShowAtGameModeState PREGAME
+    }
+    GC_Briefing "{158ACA9A5B13CF43}" {
+     m_iOrder 4
+     m_sTitle "Round settings"
+     m_sContent "Each commander proposes both times in Parameters. The middle proposal for each setting wins. Defaults are 60 minutes to play and 20 minutes to download. Administrators can use /reroll before the match to replace the target and all starts without clearing roles."
+     m_eAudience DEFAULT
+     m_eShowAtGameModeState PREGAME
+    }
+   }
+   m_aParameters {
+    GC_LobbyIntegerParameterDefinition "{3A0A9DA363214201}" {
+     m_sLabel "Round length (minutes)"
+     m_sDescription "Your faction proposes a time. The middle of the three proposals applies to everyone at match start. An unchanged proposal counts as 60 minutes."
+     m_sOwnerFactionKey "US"
+     m_sParameterKey "round"
+     m_iDefaultValue 60
+     m_iMinimum 30
+     m_iMaximum 180
+     m_iStep 15
+     m_ePresentation SPIN_BOX
+    }
+    GC_LobbyIntegerParameterDefinition "{7BC8CC1ADA6109F4}" {
+     m_sLabel "Download time (minutes)"
+     m_sDescription "Your faction proposes a time. The middle of the three proposals applies to everyone at match start. An unchanged proposal counts as 20 minutes."
+     m_sOwnerFactionKey "US"
+     m_sParameterKey "download"
+     m_iDefaultValue 20
+     m_iMinimum 5
+     m_iMaximum 30
+     m_iStep 5
+     m_ePresentation SPIN_BOX
+    }
+    GC_LobbyIntegerParameterDefinition "{9EAE98E0089F676D}" {
+     m_sLabel "Round length (minutes)"
+     m_sDescription "Your faction proposes a time. The middle of the three proposals applies to everyone at match start. An unchanged proposal counts as 60 minutes."
+     m_sOwnerFactionKey "USSR"
+     m_sParameterKey "round"
+     m_iDefaultValue 60
+     m_iMinimum 30
+     m_iMaximum 180
+     m_iStep 15
+     m_ePresentation SPIN_BOX
+    }
+    GC_LobbyIntegerParameterDefinition "{8A4153AAD4D5B3DD}" {
+     m_sLabel "Download time (minutes)"
+     m_sDescription "Your faction proposes a time. The middle of the three proposals applies to everyone at match start. An unchanged proposal counts as 20 minutes."
+     m_sOwnerFactionKey "USSR"
+     m_sParameterKey "download"
+     m_iDefaultValue 20
+     m_iMinimum 5
+     m_iMaximum 30
+     m_iStep 5
+     m_ePresentation SPIN_BOX
+    }
+    GC_LobbyIntegerParameterDefinition "{3A08B7E347E0AD22}" {
+     m_sLabel "Round length (minutes)"
+     m_sDescription "Your faction proposes a time. The middle of the three proposals applies to everyone at match start. An unchanged proposal counts as 60 minutes."
+     m_sOwnerFactionKey "FIA"
+     m_sParameterKey "round"
+     m_iDefaultValue 60
+     m_iMinimum 30
+     m_iMaximum 180
+     m_iStep 15
+     m_ePresentation SPIN_BOX
+    }
+    GC_LobbyIntegerParameterDefinition "{343D1EA26E089107}" {
+     m_sLabel "Download time (minutes)"
+     m_sDescription "Your faction proposes a time. The middle of the three proposals applies to everyone at match start. An unchanged proposal counts as 20 minutes."
+     m_sOwnerFactionKey "FIA"
+     m_sParameterKey "download"
+     m_iDefaultValue 20
+     m_iMinimum 5
+     m_iMaximum 30
+     m_iStep 5
+     m_ePresentation SPIN_BOX
+    }
+   }
+   m_iParameterLockSeconds 120
+   m_sFormationSource "{70CCCF16487C927F}Prefabs/AI/SCR_AIWorld_Eden.et"
+  }
+  GC_WookieeSchoolComponent "{1051D7982FD8E4A1}" {
+  }
+ }
+ {
+  SCR_FactionManager "6B22478A3D309453" {
+   ID "6ADC9BB66394BE46"
+   Factions {
+    SCR_Faction "{56DEAC40D2DBC8B1}" {
+     m_aFriendlyFactionsIds {
+      "CIV"
+     }
+    }
+    SCR_Faction "{56DEAC40D3C2E623}" {
+     m_aFriendlyFactionsIds {
+      "CIV"
+     }
+    }
+    SCR_Faction "{56DEAC40D132400B}" {
+     m_aFriendlyFactionsIds {
+      "CIV"
+     }
+    }
+    SCR_Faction "{607AA5C7A94496DA}" {
+     m_aFriendlyFactionsIds {
+     }
+    }
+   }
+  }
+ }
+}
+$grp PolylineShapeEntity : "{8F470B543A20D963}Prefabs/Logic/Mission/MapShape.et" {
+ WS_SearchArea {
+  components {
+   GC_MapShapeComponent "{8F470B543A20D962}" {
+    m_bEnabled 0
+    m_bAutoFrameMap 1
+    m_LineColor 0 0 0 1
+    m_bInvertFill 1
+    m_FillColor 0 0 0 0.77
+   }
+  }
+  Points {
+   ShapePoint "{64069BA7C71918EF}" {
+    Position 0 0 0
+   }
+   ShapePoint "{E411289093470BFD}" {
+    Position 0 0 10
+   }
+   ShapePoint "{92B63803671FB85B}" {
+    Position 10 0 10
+   }
+   ShapePoint "{8830753310A23290}" {
+    Position 10 0 0
+   }
+  }
+ }
+ WS_Building {
+  components {
+   GC_MapShapeComponent "{8F470B543A20D962}" {
+    m_bEnabled 0
+    m_bAutoFrameMap 0
+    m_LineColor 0.85 0.09 0.04 1
+    m_bInvertFill 0
+    m_FillColor 0.85 0.09 0.04 0.22
+   }
+  }
+  Points {
+   ShapePoint "{00EBF73C9C2DBA03}" {
+    Position 0 0 0
+   }
+   ShapePoint "{4C783B2E72F86740}" {
+    Position 0 0 10
+   }
+   ShapePoint "{B2F2119CC3BEC8EA}" {
+    Position 10 0 10
+   }
+   ShapePoint "{FB591844985FF017}" {
+    Position 10 0 0
+   }
+  }
+ }
+}
+SCR_LoadoutManager WS_Loadouts : "{AA4E7419A1FF65B0}Prefabs/MP/Managers/Loadouts/LoadoutManager_Base.et" {
+ coords 0 0 0
+}
