@@ -19,8 +19,8 @@ class GC_WookieeMatch
 	{
 		m_Lobby = lobby;
 		m_Plan = plan;
-		m_iDeadline = Proposal(lobby, "round", 60) * 60;
-		m_Timing.m_fSeconds = Proposal(lobby, "download", 20) * 60;
+		m_iDeadline = ReadMinutes(lobby, "round", 60) * 60;
+		m_Timing.m_fSeconds = ReadMinutes(lobby, "download", 20) * 60;
 		m_Timing.m_iCheckInterval = 1;
 		m_Timing.m_iInterruption = 1;
 		m_Timing.m_bSkipDiscovery = true;
@@ -30,19 +30,12 @@ class GC_WookieeMatch
 	}
 
 	//------------------------------------------------------------------------------------------------
-	static int Proposal(GC_LobbyManager lobby, string key, int fallback)
+	static int ReadMinutes(GC_LobbyManager lobby, string key, int fallback)
 	{
-		array<string> sides = {"US", "USSR", "FIA"};
-		array<int> votes = {};
-		foreach (string side : sides)
-		{
-			GC_LobbyParameterValue value = lobby.GC_ReadParameter(side, key);
-			if (!value)
-				return fallback;
-			votes.Insert(value.GetIntValue());
-		}
-		votes.Sort();
-		return votes[1];
+		GC_LobbyParameterValue value = lobby.GC_ReadAdminParameter(key);
+		if (!value)
+			return fallback;
+		return value.GetIntValue();
 	}
 
 	//------------------------------------------------------------------------------------------------

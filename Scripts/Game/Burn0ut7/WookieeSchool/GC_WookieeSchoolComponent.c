@@ -268,9 +268,9 @@ class GC_WookieeSchoolComponent : GC_LobbySetupGateComponent
 	{
 		if (!IsAuthority() || !IsStaging() || !m_Current)
 			return;
-		int minutes = GC_WookieeMatch.Proposal(m_Lobby, "round", 60);
-		int download = GC_WookieeMatch.Proposal(m_Lobby, "download", 20);
-		string text = string.Format("Deployment %1. Play for %2 minutes. Accumulate %3 minutes in the red outline. Each commander proposes both times in Parameters. The middle value for each applies when Match starts.", m_iRoll, minutes, download);
+		int minutes = GC_WookieeMatch.ReadMinutes(m_Lobby, "round", 60);
+		int download = GC_WookieeMatch.ReadMinutes(m_Lobby, "download", 20);
+		string text = string.Format("Deployment %1. Play for %2 minutes. Accumulate %3 minutes in the red outline. An admin sets both times for all three factions. They lock when Match starts.", m_iRoll, minutes, download);
 		text += " Admins can use /reroll before Match to replace the target and all three starts without clearing roles.";
 		m_Lobby.SetBriefing(4, "Round settings", text, null, SCR_EGameModeState.PREGAME);
 	}

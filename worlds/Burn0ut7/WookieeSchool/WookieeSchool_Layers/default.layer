@@ -36,7 +36,7 @@ GC_LobbyGameMode WookieeSchool : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_LobbyGam
     GC_Briefing "{158ACA9A5B13CF43}" {
      m_iOrder 4
      m_sTitle "Round settings"
-     m_sContent "Each commander proposes both times in Parameters. The middle proposal for each setting wins. Defaults are 60 minutes to play and 20 minutes to download. Administrators can use /reroll before the match to replace the target and all starts without clearing roles."
+     m_sContent "An admin sets the round length and download time in Preview for all three factions. Defaults are 60 minutes to play and 20 minutes to download. Both times lock when Match starts. Admins can use /reroll before the match to replace the target and all starts without clearing roles."
      m_eAudience DEFAULT
      m_eShowAtGameModeState PREGAME
     }
@@ -44,8 +44,8 @@ GC_LobbyGameMode WookieeSchool : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_LobbyGam
    m_aParameters {
     GC_LobbyIntegerParameterDefinition "{3A0A9DA363214201}" {
      m_sLabel "Round length (minutes)"
-     m_sDescription "Your faction proposes a time. The middle of the three proposals applies to everyone at match start. An unchanged proposal counts as 60 minutes."
-     m_sOwnerFactionKey "US"
+     m_sDescription "Time to finish the mission. If time runs out, the faction with the most download progress wins."
+     m_bAdminOnly 1
      m_sParameterKey "round"
      m_iDefaultValue 60
      m_iMinimum 30
@@ -55,52 +55,8 @@ GC_LobbyGameMode WookieeSchool : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_LobbyGam
     }
     GC_LobbyIntegerParameterDefinition "{7BC8CC1ADA6109F4}" {
      m_sLabel "Download time (minutes)"
-     m_sDescription "Your faction proposes a time. The middle of the three proposals applies to everyone at match start. An unchanged proposal counts as 20 minutes."
-     m_sOwnerFactionKey "US"
-     m_sParameterKey "download"
-     m_iDefaultValue 20
-     m_iMinimum 5
-     m_iMaximum 30
-     m_iStep 5
-     m_ePresentation SPIN_BOX
-    }
-    GC_LobbyIntegerParameterDefinition "{9EAE98E0089F676D}" {
-     m_sLabel "Round length (minutes)"
-     m_sDescription "Your faction proposes a time. The middle of the three proposals applies to everyone at match start. An unchanged proposal counts as 60 minutes."
-     m_sOwnerFactionKey "USSR"
-     m_sParameterKey "round"
-     m_iDefaultValue 60
-     m_iMinimum 30
-     m_iMaximum 180
-     m_iStep 15
-     m_ePresentation SPIN_BOX
-    }
-    GC_LobbyIntegerParameterDefinition "{8A4153AAD4D5B3DD}" {
-     m_sLabel "Download time (minutes)"
-     m_sDescription "Your faction proposes a time. The middle of the three proposals applies to everyone at match start. An unchanged proposal counts as 20 minutes."
-     m_sOwnerFactionKey "USSR"
-     m_sParameterKey "download"
-     m_iDefaultValue 20
-     m_iMinimum 5
-     m_iMaximum 30
-     m_iStep 5
-     m_ePresentation SPIN_BOX
-    }
-    GC_LobbyIntegerParameterDefinition "{3A08B7E347E0AD22}" {
-     m_sLabel "Round length (minutes)"
-     m_sDescription "Your faction proposes a time. The middle of the three proposals applies to everyone at match start. An unchanged proposal counts as 60 minutes."
-     m_sOwnerFactionKey "FIA"
-     m_sParameterKey "round"
-     m_iDefaultValue 60
-     m_iMinimum 30
-     m_iMaximum 180
-     m_iStep 15
-     m_ePresentation SPIN_BOX
-    }
-    GC_LobbyIntegerParameterDefinition "{343D1EA26E089107}" {
-     m_sLabel "Download time (minutes)"
-     m_sDescription "Your faction proposes a time. The middle of the three proposals applies to everyone at match start. An unchanged proposal counts as 20 minutes."
-     m_sOwnerFactionKey "FIA"
+     m_sDescription "Total time a faction must control the transmitter. Contested time does not count."
+     m_bAdminOnly 1
      m_sParameterKey "download"
      m_iDefaultValue 20
      m_iMinimum 5
@@ -109,7 +65,6 @@ GC_LobbyGameMode WookieeSchool : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_LobbyGam
      m_ePresentation SPIN_BOX
     }
    }
-   m_iParameterLockSeconds 120
    m_sFormationSource "{70CCCF16487C927F}Prefabs/AI/SCR_AIWorld_Eden.et"
   }
   GC_WookieeSchoolComponent "{1051D7982FD8E4A1}" {
