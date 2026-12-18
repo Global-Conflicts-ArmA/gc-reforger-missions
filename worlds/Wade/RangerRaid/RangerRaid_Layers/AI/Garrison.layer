@@ -1,7 +1,7 @@
 $grp Vehicle : "{259EE7B78C51B624}Prefabs/Vehicles/Wheeled/UAZ469/UAZ469.et" {
  OBJ_Parked_UAZ_1 {
-  coords 7501.19 31.443 5145.333
-  angles 0 -32.541 0
+  coords 7501.19 31.184 5145.333
+  angles 2.196 -32.473 1.783
  }
  OBJ_Parked_UAZ_2 {
   coords 7530.333 21.109 4904.682
@@ -12,8 +12,8 @@ $grp Vehicle : "{259EE7B78C51B624}Prefabs/Vehicles/Wheeled/UAZ469/UAZ469.et" {
   angles 0 96.214 0
  }
  OBJ_Parked_UAZ_4 {
-  coords 7430.103 21.769 4887.132
-  angles 0 6.817 0
+  coords 7430.103 21.573 4887.132
+  angles -1.1 6.785 1.671
  }
 }
 $grp SCR_AIGroup : "{DBB5CAB5F940933B}Prefabs/Groups/OPFOR/Russia/2020/VDV/AFRF_VDV_2021_RifleSquad.et" {
@@ -157,7 +157,6 @@ $grp SCR_AIGroup : "{DBB5CAB5F940933B}Prefabs/Groups/OPFOR/Russia/2020/VDV/AFRF_
  }
  AFRF_Range_Patrol {
   coords 7390 22.5 4760
-  angles 0 0 0
   m_aUnitPrefabSlots {
    "{E8B9158D174BF543}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/2025/VDV/VKPO3_EMR/Character_RHS_VDV_VKPO3_SR.et"
    "{F829086A405C6BC9}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/2025/VDV/VKPO3_EMR/Character_RHS_VDV_VKPO3_AR.et"
@@ -234,108 +233,112 @@ $grp SCR_AIGroup : "{DBB5CAB5F940933B}Prefabs/Groups/OPFOR/Russia/2020/VDV/AFRF_
   }
  }
 }
-GenericEntity RR_Idle_Range_Smoke : "{E105D2F87098E1D8}Prefabs/Systems/Compositions/PatrolPoint/PatrolPoint_LoiterPoint.et" {
- components {
-  SCR_AISmartActionSentinelComponent "{5CB0DBCC796A6F1C}" {
-   m_vLookPosition -5 0 0
-   m_eLoiterAnimation SMOKING
+$grp GenericEntity : "{E105D2F87098E1D8}Prefabs/Systems/Compositions/PatrolPoint/PatrolPoint_LoiterPoint.et" {
+ RR_Idle_Range_Smoke {
+  components {
+   SCR_AISmartActionSentinelComponent "{5CB0DBCC796A6F1C}" {
+    m_vLookPosition -5 0 0
+    m_eLoiterAnimation SMOKING
+   }
   }
+  coords 7417 22.7 4785
  }
- coords 7417 22.7 4785
+ RR_Idle_Range_Sit {
+  components {
+   SCR_AISmartActionSentinelComponent "{5CB0DBCC796A6F1C}" {
+    m_vLookPosition -5 0 0
+    m_eLoiterAnimation SIT
+   }
+  }
+  coords 7408 22.34 4851
+ }
+ RR_Idle_Range_Loiter {
+  components {
+   SCR_AISmartActionSentinelComponent "{5CB0DBCC796A6F1C}" {
+    m_vLookPosition -4 0 3
+    m_eLoiterAnimation LOITERING
+   }
+  }
+  coords 7412 22.31 4840
+ }
+ RR_Idle_Range_Pushups {
+  components {
+   SCR_AISmartActionSentinelComponent "{5CB0DBCC796A6F1C}" {
+    m_vLookPosition 0 0 -5
+    m_eLoiterAnimation PUSHUPS
+   }
+  }
+  coords 7404 22.34 4834
+ }
+ RR_Idle_North_Smoke {
+  components {
+   SCR_AISmartActionSentinelComponent "{5CB0DBCC796A6F1C}" {
+    m_vLookPosition -4 0 2
+    m_eLoiterAnimation SMOKING
+   }
+  }
+  coords 7630 23.34 5058
+ }
+ RR_Idle_North_Loiter {
+  components {
+   SCR_AISmartActionSentinelComponent "{5CB0DBCC796A6F1C}" {
+    m_vLookPosition -5 0 0
+    m_eLoiterAnimation LOITERING
+   }
+  }
+  coords 7626 23.41 5066
+ }
+ RR_Idle_North_Sit {
+  components {
+   SCR_AISmartActionSentinelComponent "{5CB0DBCC796A6F1C}" {
+    m_vLookPosition -5 0 -2
+    m_eLoiterAnimation SIT
+   }
+  }
+  coords 7638 23.44 5080
+ }
+ RR_Idle_South_Smoke {
+  components {
+   SCR_AISmartActionSentinelComponent "{5CB0DBCC796A6F1C}" {
+    m_vLookPosition 5 0 0
+    m_eLoiterAnimation SMOKING
+   }
+  }
+  coords 7612 20.34 4868
+ }
+ RR_Idle_South_Sit {
+  components {
+   SCR_AISmartActionSentinelComponent "{5CB0DBCC796A6F1C}" {
+    m_vLookPosition -3 0 4
+    m_eLoiterAnimation SIT
+   }
+  }
+  coords 7615 20.27 4852
+ }
 }
-GenericEntity RR_Idle_Range_Sit : "{E105D2F87098E1D8}Prefabs/Systems/Compositions/PatrolPoint/PatrolPoint_LoiterPoint.et" {
- components {
-  SCR_AISmartActionSentinelComponent "{5CB0DBCC796A6F1C}" {
-   m_vLookPosition -5 0 0
-   m_eLoiterAnimation SIT
+$grp GenericEntity : "{F76BD5785C7FE191}Prefabs/Systems/Compositions/PatrolPoint/PatrolPoint_ObservationPoint.et" {
+ RR_Idle_Range_Obs {
+  components {
+   SCR_AISmartActionSentinelComponent "{5CB0DBCC796A6F1C}" {
+    m_vLookPosition -25 0 0
+   }
   }
+  coords 7400 22.25 4848
  }
- coords 7408 22.34 4851
-}
-GenericEntity RR_Idle_Range_Loiter : "{E105D2F87098E1D8}Prefabs/Systems/Compositions/PatrolPoint/PatrolPoint_LoiterPoint.et" {
- components {
-  SCR_AISmartActionSentinelComponent "{5CB0DBCC796A6F1C}" {
-   m_vLookPosition -4 0 3
-   m_eLoiterAnimation LOITERING
+ RR_Idle_North_Obs {
+  components {
+   SCR_AISmartActionSentinelComponent "{5CB0DBCC796A6F1C}" {
+    m_vLookPosition -25 0 0
+   }
   }
+  coords 7622 23.98 5095
  }
- coords 7412 22.31 4840
-}
-GenericEntity RR_Idle_Range_Pushups : "{E105D2F87098E1D8}Prefabs/Systems/Compositions/PatrolPoint/PatrolPoint_LoiterPoint.et" {
- components {
-  SCR_AISmartActionSentinelComponent "{5CB0DBCC796A6F1C}" {
-   m_vLookPosition 0 0 -5
-   m_eLoiterAnimation PUSHUPS
+ RR_Idle_South_Obs {
+  components {
+   SCR_AISmartActionSentinelComponent "{5CB0DBCC796A6F1C}" {
+    m_vLookPosition 15 0 -15
+   }
   }
+  coords 7618 20.2 4846
  }
- coords 7404 22.34 4834
-}
-GenericEntity RR_Idle_Range_Obs : "{F76BD5785C7FE191}Prefabs/Systems/Compositions/PatrolPoint/PatrolPoint_ObservationPoint.et" {
- components {
-  SCR_AISmartActionSentinelComponent "{5CB0DBCC796A6F1C}" {
-   m_vLookPosition -25 0 0
-  }
- }
- coords 7400 22.25 4848
-}
-GenericEntity RR_Idle_North_Smoke : "{E105D2F87098E1D8}Prefabs/Systems/Compositions/PatrolPoint/PatrolPoint_LoiterPoint.et" {
- components {
-  SCR_AISmartActionSentinelComponent "{5CB0DBCC796A6F1C}" {
-   m_vLookPosition -4 0 2
-   m_eLoiterAnimation SMOKING
-  }
- }
- coords 7630 23.34 5058
-}
-GenericEntity RR_Idle_North_Loiter : "{E105D2F87098E1D8}Prefabs/Systems/Compositions/PatrolPoint/PatrolPoint_LoiterPoint.et" {
- components {
-  SCR_AISmartActionSentinelComponent "{5CB0DBCC796A6F1C}" {
-   m_vLookPosition -5 0 0
-   m_eLoiterAnimation LOITERING
-  }
- }
- coords 7626 23.41 5066
-}
-GenericEntity RR_Idle_North_Sit : "{E105D2F87098E1D8}Prefabs/Systems/Compositions/PatrolPoint/PatrolPoint_LoiterPoint.et" {
- components {
-  SCR_AISmartActionSentinelComponent "{5CB0DBCC796A6F1C}" {
-   m_vLookPosition -5 0 -2
-   m_eLoiterAnimation SIT
-  }
- }
- coords 7638 23.44 5080
-}
-GenericEntity RR_Idle_North_Obs : "{F76BD5785C7FE191}Prefabs/Systems/Compositions/PatrolPoint/PatrolPoint_ObservationPoint.et" {
- components {
-  SCR_AISmartActionSentinelComponent "{5CB0DBCC796A6F1C}" {
-   m_vLookPosition -25 0 0
-  }
- }
- coords 7622 23.98 5095
-}
-GenericEntity RR_Idle_South_Smoke : "{E105D2F87098E1D8}Prefabs/Systems/Compositions/PatrolPoint/PatrolPoint_LoiterPoint.et" {
- components {
-  SCR_AISmartActionSentinelComponent "{5CB0DBCC796A6F1C}" {
-   m_vLookPosition 5 0 0
-   m_eLoiterAnimation SMOKING
-  }
- }
- coords 7612 20.34 4868
-}
-GenericEntity RR_Idle_South_Sit : "{E105D2F87098E1D8}Prefabs/Systems/Compositions/PatrolPoint/PatrolPoint_LoiterPoint.et" {
- components {
-  SCR_AISmartActionSentinelComponent "{5CB0DBCC796A6F1C}" {
-   m_vLookPosition -3 0 4
-   m_eLoiterAnimation SIT
-  }
- }
- coords 7615 20.27 4852
-}
-GenericEntity RR_Idle_South_Obs : "{F76BD5785C7FE191}Prefabs/Systems/Compositions/PatrolPoint/PatrolPoint_ObservationPoint.et" {
- components {
-  SCR_AISmartActionSentinelComponent "{5CB0DBCC796A6F1C}" {
-   m_vLookPosition 15 0 -15
-  }
- }
- coords 7618 20.2 4846
 }

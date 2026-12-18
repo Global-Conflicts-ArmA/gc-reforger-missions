@@ -193,3 +193,68 @@ class WADE_RR_TowerGuardScript : GC_MissionScript
 		return true;
 	}
 }
+
+//! Ranger Raid: puts each player's own character prone when it first appears near this entity
+//! during the match. Runs locally on every client (stance is owner-controlled), so place it as a
+//! plain world entity at the patrol base; it needs no replication.
+[ComponentEditorProps(category: "GameScripted/Wade", description: "Ranger Raid prone start")]
+class WADE_RR_ProneStartComponentClass : ScriptComponentClass
+{
+}
+
+class WADE_RR_ProneStartComponent : ScriptComponent
+{
+	[Attribute("150", UIWidgets.EditBox, "Characters that appear within this many meters start prone.")]
+	protected float m_fRadius;
+
+	[Attribute("RHS_USAF", UIWidgets.EditBox, "Only characters of this faction are affected.")]
+	protected string m_sFactionKey;
+
+	protected IEntity m_Handled;
+
+	//------------------------------------------------------------------------------------------------
+	override protected void OnPostInit(IEntity owner)
+	{
+		if (!GetGame().InPlayMode() || RplSession.Mode() == RplMode.Dedicated)
+			return;
+
+		GetGame().GetCallqueue().CallLater(Tick, 500, true);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	override protected void OnDelete(IEntity owner)
+	{
+		GetGame().GetCallqueue().Remove(Tick);
+		super.OnDelete(owner);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void Tick()
+	{
+		GC_LobbyGameMode mode = GC_LobbyGameMode.GetGameMode();
+		PlayerController controller = GetGame().GetPlayerController();
+		if (!mode || mode.GetState() != SCR_EGameModeState.GAME || !controller)
+			return;
+
+		ChimeraCharacter character = ChimeraCharacter.Cast(controller.GetControlledEntity());
+		if (!character || character == m_Handled)
+			return;
+
+		CharacterControllerComponent control = character.GetCharacterController();
+		if (!control || control.IsDead() || CompartmentAccessComponent.GetVehicleIn(character))
+			return;
+
+		m_Handled = character;
+		FactionAffiliationComponent affiliation = FactionAffiliationComponent.Cast(character.FindComponent(FactionAffiliationComponent));
+		Faction faction;
+		if (affiliation)
+			faction = affiliation.GetAffiliatedFaction();
+		if (!faction || faction.GetFactionKey() != m_sFactionKey)
+			return;
+
+		if (vector.DistanceXZ(character.GetOrigin(), GetOwner().GetOrigin()) > m_fRadius)
+			return;
+
+		control.SetStanceChange(ECharacterStanceChange.STANCECHANGE_TOPRONE);
+	}
+}
