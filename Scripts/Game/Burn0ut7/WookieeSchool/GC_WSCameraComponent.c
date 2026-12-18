@@ -12,7 +12,7 @@ class GC_WSCameraComponent : SCR_GadgetComponent
 	protected GC_WSLensComponent m_Viewing;
 	protected CameraBase m_Feed;
 	protected CameraBase m_Previous;
-	protected bool m_bPrimary;
+	protected bool m_bListening;
 	protected bool m_bSecondary;
 	protected float m_fNextClick;
 
@@ -101,13 +101,38 @@ class GC_WSCameraComponent : SCR_GadgetComponent
 	override void OnModeChanged(EGadgetMode mode, IEntity charOwner)
 	{
 		super.OnModeChanged(mode, charOwner);
-		CloseFeed();
-		GetGame().GetCallqueue().Remove(UpdateMonitor);
+		StopMonitor();
 		if (mode != EGadgetMode.IN_HAND || !charOwner || charOwner != SCR_PlayerController.GetLocalControlledEntity())
 			return;
-		m_bPrimary = true;
+		// Capture even a short press between monitor updates.
+		GetGame().GetInputManager().AddActionListener("GC_WSCameraPrimary", EActionTrigger.DOWN, OnCameraPressed);
+		m_bListening = true;
 		m_bSecondary = true;
 		GetGame().GetCallqueue().CallLater(UpdateMonitor, 16, true);
+	}
+
+	protected void OnCameraPressed()
+	{
+		ActivateAction();
+	}
+
+	protected void StopMonitor()
+	{
+		if (m_bListening)
+			GetGame().GetInputManager().RemoveActionListener("GC_WSCameraPrimary", EActionTrigger.DOWN, OnCameraPressed);
+		m_bListening = false;
+		GetGame().GetCallqueue().Remove(UpdateMonitor);
+		CloseFeed();
+	}
+
+	string CameraActionLabel()
+	{
+		GC_LobbyPlayerController pc = GC_LobbyPlayerController.Cast(GetGame().GetPlayerController());
+		if (pc && pc.GC_SetupActive())
+			return "Camera available after setup";
+		if (m_Feed)
+			return "Exit camera";
+		return "Place / view camera";
 	}
 
 	override void ActivateAction()
@@ -148,14 +173,12 @@ class GC_WSCameraComponent : SCR_GadgetComponent
 		IEntity user = SCR_PlayerController.GetLocalControlledEntity();
 		if (!user || HeldBy(user) != this)
 		{
-			CloseFeed();
-			GetGame().GetCallqueue().Remove(UpdateMonitor);
+			StopMonitor();
 			return;
 		}
 		if (!CanUse(user) || GetGame().GetMenuManager().IsAnyMenuOpen() || GetGame().GetMenuManager().IsAnyDialogOpen())
 		{
 			CloseFeed();
-			m_bPrimary = true;
 			m_bSecondary = true;
 			return;
 		}
@@ -169,13 +192,9 @@ class GC_WSCameraComponent : SCR_GadgetComponent
 			input.ResetAction("CharacterWeaponADS");
 			input.ResetAction("CharacterWeaponADSHold");
 		}
-		bool primary = input.GetActionValue("GC_WSCameraPrimary") > 0.5;
 		bool secondary = input.GetActionValue("GC_WSCameraSecondary") > 0.5;
-		if (primary && !m_bPrimary)
-			ActivateAction();
-		else if (secondary && !m_bSecondary && m_Feed)
+		if (secondary && !m_bSecondary && m_Feed)
 			CloseFeed();
-		m_bPrimary = primary;
 		m_bSecondary = secondary;
 	}
 
@@ -244,9 +263,43 @@ class GC_WSCameraComponent : SCR_GadgetComponent
 	override void OnDelete(IEntity owner)
 	{
 		GetGame().GetCallqueue().Remove(AssignQuickSlot);
-		GetGame().GetCallqueue().Remove(UpdateMonitor);
-		CloseFeed();
+		StopMonitor();
 		super.OnDelete(owner);
+	}
+}
+
+class GC_WSCameraHint : SCR_AvailableActionContext
+{
+	void Configure(string label)
+	{
+		m_sAction = "GC_WSCameraPrimary";
+		m_sName = label;
+	}
+}
+
+// The stock display advertises left-click as Unequip for every handheld gadget.
+modded class SCR_AvailableActionsDisplay
+{
+	protected ref GC_WSCameraHint m_WSCameraHint;
+
+	override protected int GetAvailableActions(notnull SCR_AvailableActionsConditionData data, array<ref SCR_AvailableActionContext> inActions, out array<SCR_AvailableActionContext> outActions, float timeSlice)
+	{
+		int count = super.GetAvailableActions(data, inActions, outActions, timeSlice);
+		GC_WSCameraComponent camera = GC_WSCameraComponent.Cast(data.GetHeldGadgetComponent());
+		if (!camera || !GC_WookieeSchoolComponent.Active() || !GetGame().GetInputManager().IsUsingMouseAndKeyboard()
+			|| GetGame().GetMenuManager().IsAnyMenuOpen() || camera != GC_WSCameraComponent.HeldBy(SCR_PlayerController.GetLocalControlledEntity()))
+			return count;
+
+		for (int i = outActions.Count() - 1; i >= 0; i--)
+		{
+			if (outActions[i].GetActionName() == "GadgetCancel")
+				outActions.RemoveOrdered(i);
+		}
+		if (!m_WSCameraHint)
+			m_WSCameraHint = new GC_WSCameraHint();
+		m_WSCameraHint.Configure(camera.CameraActionLabel());
+		outActions.InsertAt(m_WSCameraHint, 0);
+		return outActions.Count();
 	}
 }
 
