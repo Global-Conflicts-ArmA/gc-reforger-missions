@@ -59,7 +59,7 @@ class GC_WookieeMatch : GC_MissionAreaTracker
 	//------------------------------------------------------------------------------------------------
 	static int DownloadMinutes(GC_LobbyManager lobby)
 	{
-		return ReadMinutes(lobby, "download", 10);
+		return ReadMinutes(lobby, "download", 20);
 	}
 
 	//------------------------------------------------------------------------------------------------
