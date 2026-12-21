@@ -5,8 +5,6 @@ class GC_WookieeSchoolComponentClass : GC_LobbySetupGateComponentClass
 
 class GC_WookieeSchoolComponent : GC_LobbySetupGateComponent
 {
-	protected static const string SPAWN_MARKER = "WS_Spawn";
-	protected static const int FRIENDLY_FORCES = 2;
 	protected static const int MISSION = 3;
 	protected static const int SETUP_SECONDS = 300;
 	protected static const ResourceName SETUP_PREFAB = "{6A4D831C2E5079B3}Prefabs/Logic/Mission/SetupZone.et";
@@ -18,6 +16,7 @@ class GC_WookieeSchoolComponent : GC_LobbySetupGateComponent
 	protected int m_iRequester;
 	protected string m_sIdentity;
 	protected int m_iRoll;
+	protected ref array<int> m_aFrequencies = {};
 
 	//------------------------------------------------------------------------------------------------
 	static GC_WookieeSchoolComponent Active()
@@ -72,7 +71,14 @@ class GC_WookieeSchoolComponent : GC_LobbySetupGateComponent
 			return;
 		m_Lobby = GC_LobbyManager.GetManager();
 		m_Lobby.m_OnScenarioParametersChanged.Insert(OnParameters);
-		m_Lobby.m_OnPlayerAffiliationChanged.Insert(SendSpawnMarker);
+		m_Lobby.m_OnPlayerAffiliationChanged.Insert(SendComsig);
+		// Draw once per mission in 100 kHz steps. Rerolling the terrain keeps issued radios valid.
+		while (m_aFrequencies.Count() < 3)
+		{
+			int frequency = Math.RandomIntInclusive(0, 1000) * 100;
+			if (!m_aFrequencies.Contains(frequency))
+				m_aFrequencies.Insert(frequency);
+		}
 		BeginSearch();
 	}
 
@@ -297,24 +303,24 @@ class GC_WookieeSchoolComponent : GC_LobbySetupGateComponent
 				replication.ForceNodeMovement(previous);
 		}
 		OnParameters(0);
-		RefreshSpawnMarkers();
+		RefreshComsig();
 		return true;
 	}
 
 	//------------------------------------------------------------------------------------------------
-	protected void RefreshSpawnMarkers()
+	protected void RefreshComsig()
 	{
 		if (!m_Lobby.IsPrivateBriefingPhase())
 			return;
 		array<int> players = {};
 		GetGame().GetPlayerManager().GetPlayers(players);
 		foreach (int playerId : players)
-			SendSpawnMarker(playerId);
+			SendComsig(playerId);
 	}
 
 	//------------------------------------------------------------------------------------------------
-	//! Use Lobby's owner-only snapshot. Never publish the three camps to the shared map.
-	protected void SendSpawnMarker(int playerId)
+	//! Only send the recipient's faction net.
+	protected void SendComsig(int playerId)
 	{
 		if (!IsAuthority() || !m_Current || !m_Lobby.IsPrivateBriefingPhase())
 			return;
@@ -328,12 +334,11 @@ class GC_WookieeSchoolComponent : GC_LobbySetupGateComponent
 			if (side >= 0)
 			{
 				array<string> audience = {key};
-				GC_BriefingMarker marker = new GC_BriefingMarker();
-				marker.Set(SPAWN_MARKER, "{E23427CAC80DA8B7}UI/Textures/Icons/icons_mapMarkersUI.imageset",
-					"{67B3A6DC2D712B52}UI/Textures/Icons/icons_mapMarkersUI-glow.imageset", "flag", m_Current.CampCentre(side),
-					0, false, 56, 0, key + " spawn", audience, SCR_EGameModeState.BRIEFING, false, true, faction.GetFactionColor().PackToInt());
-				marker.SetListedFactionAudience(false);
-				markers.Insert(marker);
+				int frequency = m_aFrequencies[side];
+				string content = string.Format("Your faction is on %1.%2 MHz. All sides share an encryption key. Anyone in range on the same frequency can listen and talk. Retune in 0.1 MHz steps from 0.0 to 100.0 MHz.", frequency / 1000, (frequency / 100) % 10);
+				GC_Briefing page = new GC_Briefing();
+				page.Set(5, "Comsig", content, audience, SCR_EGameModeState.BRIEFING);
+				pages.Insert(page);
 			}
 		}
 		// An empty update clears the previous location when a player loses their faction.
@@ -357,23 +362,14 @@ class GC_WookieeSchoolComponent : GC_LobbySetupGateComponent
 	}
 
 	//------------------------------------------------------------------------------------------------
-	//! The same link resolves against each viewer's private marker, including after a reroll.
-	protected void UpdateSpawnLink()
+	int GetNetFrequency(Faction faction)
 	{
-		GC_Briefing page = m_Lobby.GetBriefing(FRIENDLY_FORCES);
-		if (!page)
-			return;
-
-		string link = string.Format("<p><marker name=\"%1\"><color rgba=\"100,190,255,255\"><b>Deployment</b></color></marker></p>", SPAWN_MARKER);
-		link += string.Format("<p>Open <b>Inventory</b> during the %1-minute setup to change your gear.</p>", SETUP_SECONDS / 60);
-		string content = page.GetContent();
-		content.Replace(link, "");
-		if (m_Lobby.IsPrivateBriefingPhase())
-			content = link + content;
-
-		if (content != page.GetContent())
-			m_Lobby.SetBriefing(page.GetOrder(), page.GetTitle(), content, page.GetFactionKeys(), page.GetShowAtGameModeState(),
-				page.IsGameModeStateInverted(), page.IsVisible(), page.GetAudience(), page.GetIcon(), page.GetIconName());
+		if (!IsAuthority() || !faction)
+			return -1;
+		int side = SideIndex(faction.GetFactionKey());
+		if (side < 0 || side >= m_aFrequencies.Count())
+			return -1;
+		return m_aFrequencies[side];
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -383,8 +379,7 @@ class GC_WookieeSchoolComponent : GC_LobbySetupGateComponent
 		if (!IsAuthority())
 			return;
 		if (state == SCR_EGameModeState.BRIEFING || state == SCR_EGameModeState.GAME)
-			RefreshSpawnMarkers();
-		UpdateSpawnLink();
+			RefreshComsig();
 
 		if (state == SCR_EGameModeState.GAME && !m_Match && m_Current)
 		{
@@ -417,7 +412,7 @@ class GC_WookieeSchoolComponent : GC_LobbySetupGateComponent
 		if (m_Lobby)
 		{
 			m_Lobby.m_OnScenarioParametersChanged.Remove(OnParameters);
-			m_Lobby.m_OnPlayerAffiliationChanged.Remove(SendSpawnMarker);
+			m_Lobby.m_OnPlayerAffiliationChanged.Remove(SendComsig);
 		}
 		if (m_Search)
 			Finish("cancelled-exit", "Mission ended.");

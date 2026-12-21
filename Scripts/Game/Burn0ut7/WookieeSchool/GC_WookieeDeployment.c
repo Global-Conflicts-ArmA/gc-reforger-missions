@@ -228,25 +228,67 @@ class GC_WookieeSearch
 			for (int member; member < 3; member++)
 			{
 				vector desired = anchor + outward * (member * 4);
-				desired[1] = m_World.GetSurfaceY(desired[0], desired[2]);
 				vector position;
-				if (!SCR_WorldTools.FindEmptyTerrainPosition(position, desired, 3) || !IsLand(position)
-					|| vector.DistanceXZ(position, desired) > 4)
+				if (!FindClearStart(desired, camp, position))
 					return false;
-				foreach (vector other : camp)
-				{
-					if (vector.DistanceXZ(position, other) < 1.8)
-						return false;
-				}
-				float y = m_World.GetSurfaceY(position[0], position[2]);
-				if (Math.AbsFloat(m_World.GetSurfaceY(position[0] + 1, position[2]) - y) > 0.4
-					|| Math.AbsFloat(m_World.GetSurfaceY(position[0], position[2] + 1) - y) > 0.4)
-					return false;
-				position[1] = y + 0.1;
 				camp.Insert(position);
 			}
 		}
 		m_Candidate.m_aPositions.InsertAll(camp);
+		return true;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Search outward from the formation slot before abandoning the entire bearing.
+	protected bool FindClearStart(vector desired, array<vector> camp, out vector position)
+	{
+		TraceBox clearance = new TraceBox();
+		clearance.Flags = TraceFlags.ENTS;
+		clearance.LayerMask = EPhysicsLayerDefs.Projectile;
+		clearance.Mins = "-1 -0.05 -1";
+		clearance.Maxs = "1 2.2 1";
+
+		for (int ring; ring <= 3; ring++)
+		{
+			int samples = Math.Max(1, ring * 6);
+			for (int i; i < samples; i++)
+			{
+				vector candidate = desired + vector.FromYaw(i * 360.0 / samples) * (ring * 2);
+				if (!IsLand(candidate) || !HasRoom(candidate, camp))
+					continue;
+
+				float y = m_World.GetSurfaceY(candidate[0], candidate[2]);
+				candidate[1] = y + 0.1;
+				// Sweep down from above the rocks. A static overlap alone can miss
+				// the interior of a hollow mesh. Never lower a hit back to terrain.
+				clearance.Start = candidate + vector.Up * 20;
+				clearance.End = candidate;
+				if (m_World.TraceMove(clearance, null) < 1)
+					continue;
+
+				position = candidate;
+				return true;
+			}
+		}
+		return false;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected bool HasRoom(vector candidate, array<vector> camp)
+	{
+		foreach (vector other : camp)
+		{
+			if (vector.DistanceXZ(candidate, other) < 2)
+				return false;
+		}
+
+		float y = m_World.GetSurfaceY(candidate[0], candidate[2]);
+		for (int i; i < 8; i++)
+		{
+			vector edge = candidate + vector.FromYaw(i * 45);
+			if (Math.AbsFloat(m_World.GetSurfaceY(edge[0], edge[2]) - y) > 0.4)
+				return false;
+		}
 		return true;
 	}
 
