@@ -1,0 +1,1052 @@
+SCR_AIWorld RF_AIWorld : "{CFDC9C151CAB3F8D}Prefabs/AI/SCR_AIWorld_BelleauWood.et" {
+ coords 0 0 0
+}
+GC_LobbyGameMode GC_LobbyGameMode : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_LobbyGameMode.et" {
+ components {
+  GC_MissionEnvironmentComponent "{94A31647D5CF1D23}" {
+   m_fFogAmount 0.35
+   m_fFogHeightDensity 2
+   m_fRainIntensity 0
+   m_fWindSpeed 1.5
+  }
+  SCR_TimeAndWeatherHandlerComponent "{6B71E9A8B1A8C501}" {
+   m_iStartingHours 4
+   m_iStartingMinutes 10
+   m_bUsePredefineStartingTimeAndWeather 1
+   m_aStartingWeatherAndTime {
+    SCR_TimeAndWeatherState "{D91B1D05112ED69B}" {
+     m_sWeatherPresetName "Clear"
+     m_iStartingHour 4
+     m_iStartingMinutes 10
+    }
+   }
+   m_bRandomWeatherChanges 0
+   m_bDateOverride 1
+   m_iDay 15
+   m_iMonth 6
+   m_iYear 1985
+  }
+  GC_LobbyManager "{6A137A39106A4973}" {
+   m_aMissionEvents + {
+    GC_Event "{9189DF357A484B51}" {
+     m_sName "rf_director"
+     m_aConditions {
+      GC_GameModeStateCondition "{2AC4CAEFC516191F}" {
+       m_eGameModeState 1
+      }
+     }
+     m_aActions {
+      GC_CustomScriptAction "{8F8572C6619CFE74}" {
+       m_Script WADE_RF_DirectorScript "{7BFEE23039A0930B}" {
+        m_aObjectives {
+         WADE_RF_Objective "{4CA076C12316BF29}" {
+          m_sKey "C"
+          m_sCenter "RF_Marker_C"
+          m_fRadius 170
+          m_aOfficerSpots {
+           "10032 4192"
+           "9958 4110"
+           "10100 4190"
+          }
+         }
+         WADE_RF_Objective "{0ABFF1C5237A65BC}" {
+          m_sKey "D"
+          m_sCenter "RF_Marker_D"
+          m_fRadius 170
+          m_aOfficerSpots {
+           "9862 2278"
+           "9762 2282"
+           "9845 2196"
+          }
+         }
+         WADE_RF_Objective "{0F775221022F686A}" {
+          m_sKey "G"
+          m_sCenter "RF_Marker_G"
+          m_fRadius 170
+          m_aOfficerSpots {
+           "10850 5940"
+           "10900 5952"
+           "10845 5992"
+          }
+         }
+         WADE_RF_Objective "{8966A57F101F4655}" {
+          m_sKey "J"
+          m_sCenter "RF_Marker_J"
+          m_fRadius 170
+          m_aOfficerSpots {
+           "10170 5120"
+           "10190 5168"
+           "10150 5150"
+          }
+         }
+        }
+        m_fBaseRadius 200
+        m_sFixedOfficerObjective "D"
+        m_iTasksToExtract 3
+        m_aTasks {
+         WADE_RF_Task "{54D83D1FBDE27353}" {
+          m_sKey "C"
+          m_sEntity "RF_C_Gunship"
+         }
+         WADE_RF_Task "{36B8D9C5A2862FC8}" {
+          m_sKey "G"
+          m_sEntity "RF_G_AmmoTruck"
+         }
+         WADE_RF_Task "{47A39F39257CA5D8}" {
+          m_sKey "F"
+          m_iType 1
+         }
+         WADE_RF_Task "{5A1E3AA34EF10350}" {
+          m_sKey "J"
+          m_sEntity "RF_J_Radar"
+         }
+        }
+        m_aTourStops {
+         "C 9908 4168"
+         "D 9825 2244"
+         "G 10763 5750"
+         "J 10140 5150"
+        }
+        m_aTourRoutes {
+         "C D 10116 3828;10400 3538;10721 3338;10906 2990;10589 2737;10297 2456;9929 2281"
+         "C G 9843 4573;9820 4708"
+         "C J 9843 4573;9784 4740"
+         "D C 10212 2395;10512 2663;10806 2942;10777 3242;10469 3450;10190 3741;9955 4068"
+         "D G 10212 2395;10512 2663;10806 2942;10777 3242;10469 3450;10190 3741;9955 4068;9856 4451;9820 4708"
+         "D J 10212 2395;10512 2663;10806 2942;10777 3242;10469 3450;10190 3741;9955 4068;9856 4451;9784 4740"
+         "G C 9871 4310"
+         "G D 9871 4310;10025 3944;10298 3640;10609 3429;10845 3122;10700 2843;10401 2556;10069 2336"
+         "G J 9784 4740"
+         "J C 9866 4358"
+         "J D 9866 4358;9995 3983;10263 3672;10561 3433;10823 3162;10736 2876;10445 2599;10127 2359"
+         "J G 9820 4708"
+        }
+        m_TourVehicle WADE_RF_VehicleTemplate "{71B25B79F6F40651}" {
+         m_sVehicle "{259EE7B78C51B624}Prefabs/Vehicles/Wheeled/UAZ469/UAZ469.et"
+         m_sDriver "{9FFEF10757E742EB}Prefabs/Characters/Factions/OPFOR/USSR_Army/Character_USSR_Crew.et"
+         m_aPassengers {
+          "{5117311FB822FD1F}Prefabs/Characters/Factions/OPFOR/USSR_Army/Character_USSR_Officer.et"
+          "{DCB41B3746FDD1BE}Prefabs/Characters/Factions/OPFOR/USSR_Army/Character_USSR_Rifleman.et"
+          "{DCB41B3746FDD1BE}Prefabs/Characters/Factions/OPFOR/USSR_Army/Character_USSR_Rifleman.et"
+         }
+        }
+        m_sTrackerShape "RF_OfficerCircle"
+        m_fTrackerRadius 300
+        m_sDeclutterCenter "RF_J_Radar"
+        m_fDeclutterRadius 25
+        m_fPlatoonDelayMin 180
+        m_fPlatoonDelayMax 300
+        m_aPlatoonRoutes {
+         "Reserve C "
+         "Reserve D 10106 3840;10286 3650;10455 3456;10695 3380;10823 3162;10841 2974;10655 2800;10467 2620;10285 2444;10055 2331"
+         "Reserve G 9873 4294;9845 4558;9820 4708"
+         "Reserve J 9873 4294;9845 4558;9784 4740"
+         "C D 10025 3944;10190 3741;10381 3566;10577 3432;10755 3282;10883 3055;10759 2898;10567 2716;10379 2535;10170 2377;9929 2281"
+         "C G 9859 4421;9827 4678;9820 4708"
+         "C J 9859 4421;9827 4678;9784 4740"
+         "D C 10069 2336;10297 2456;10478 2631;10666 2811;10857 2978;10815 3175;10686 3394;10446 3470;10275 3661;10096 3853;9955 4068"
+         "D G 10069 2336;10297 2456;10478 2631;10666 2811;10857 2978;10815 3175;10686 3394;10446 3470;10275 3661;10096 3853;9955 4068;9871 4310;9843 4573;9820 4708"
+         "D J 10069 2336;10297 2456;10478 2631;10666 2811;10857 2978;10815 3175;10686 3394;10446 3470;10275 3661;10096 3853;9955 4068;9871 4310;9843 4573;9784 4740"
+         "G C 9856 4451"
+         "G D 9856 4451;9894 4200;10005 3970;10167 3765;10358 3587;10546 3435;10738 3309;10868 3082;10782 2920;10600 2747;10412 2567;10212 2395;9971 2297"
+         "G J 9784 4740"
+         "J C 9851 4497;9878 4247"
+         "J D 9851 4497;9878 4247;9982 4011;10137 3803;10322 3619;10498 3439;10712 3352;10838 3135;10829 2963;10644 2790;10456 2609;10273 2432;10041 2325"
+         "J G 9820 4708"
+        }
+        m_sOfficerGroup "{DE359C54671CFE59}worlds/Wade/RedFox/Prefabs/RF_Group_Officer.et"
+        m_sEscortGroup "{6782FD5F7F44412A}worlds/Wade/RedFox/Prefabs/RF_Group_Escort.et"
+        m_sIntelPrefab "{E355E1E470233F00}worlds/Wade/RedFox/Prefabs/RF_IntelFolder.et"
+        m_sEmptyGroup "{FB56475C968BE6F4}worlds/Wade/RedFox/Prefabs/RF_Group_USSR_Empty.et"
+        m_aApproaches {
+         WADE_RF_Approach "{205F19BDFC35E8E0}" {
+          m_sName "Reserve"
+          m_aPoints {
+           "9961.0 4053.0"
+           "9975.0 4025.0"
+           "9988.0 3997.0"
+          }
+         }
+        }
+        m_aPlatoon {
+         WADE_RF_VehicleTemplate "{63F21E88BCC87834}" {
+          m_sVehicle "{C012BB3488BEA0C2}Prefabs/Vehicles/Wheeled/BTR70/BTR70.et"
+          m_sDriver "{9FFEF10757E742EB}Prefabs/Characters/Factions/OPFOR/USSR_Army/Character_USSR_Crew.et"
+          m_sGunner "{9FFEF10757E742EB}Prefabs/Characters/Factions/OPFOR/USSR_Army/Character_USSR_Crew.et"
+          m_aPassengers {
+           "{5436629450D8387A}Prefabs/Characters/Factions/OPFOR/USSR_Army/Character_USSR_SL.et"
+           "{23ADBBC31B6A3DC6}Prefabs/Characters/Factions/OPFOR/USSR_Army/Character_USSR_AR.et"
+           "{1C78331E156A3D65}Prefabs/Characters/Factions/OPFOR/USSR_Army/Character_USSR_AT.et"
+           "{631158F6898738A4}Prefabs/Characters/Factions/OPFOR/USSR_Army/Character_USSR_AAT.et"
+           "{976AC400219898FA}Prefabs/Characters/Factions/OPFOR/USSR_Army/Character_USSR_Sharpshooter.et"
+           "{DCB41B3746FDD1BE}Prefabs/Characters/Factions/OPFOR/USSR_Army/Character_USSR_Rifleman.et"
+           "{AB9726163EC1BD81}Prefabs/Characters/Factions/OPFOR/USSR_Army/Character_USSR_Medic.et"
+           "{DCB41B3746FDD1BE}Prefabs/Characters/Factions/OPFOR/USSR_Army/Character_USSR_Rifleman.et"
+          }
+         }
+         WADE_RF_VehicleTemplate "{4B0C4B9B7FF12EB2}" {
+          m_sVehicle "{C012BB3488BEA0C2}Prefabs/Vehicles/Wheeled/BTR70/BTR70.et"
+          m_sDriver "{9FFEF10757E742EB}Prefabs/Characters/Factions/OPFOR/USSR_Army/Character_USSR_Crew.et"
+          m_sGunner "{9FFEF10757E742EB}Prefabs/Characters/Factions/OPFOR/USSR_Army/Character_USSR_Crew.et"
+          m_aPassengers {
+           "{5436629450D8387A}Prefabs/Characters/Factions/OPFOR/USSR_Army/Character_USSR_SL.et"
+           "{23ADBBC31B6A3DC6}Prefabs/Characters/Factions/OPFOR/USSR_Army/Character_USSR_AR.et"
+           "{1C78331E156A3D65}Prefabs/Characters/Factions/OPFOR/USSR_Army/Character_USSR_AT.et"
+           "{631158F6898738A4}Prefabs/Characters/Factions/OPFOR/USSR_Army/Character_USSR_AAT.et"
+           "{976AC400219898FA}Prefabs/Characters/Factions/OPFOR/USSR_Army/Character_USSR_Sharpshooter.et"
+           "{DCB41B3746FDD1BE}Prefabs/Characters/Factions/OPFOR/USSR_Army/Character_USSR_Rifleman.et"
+           "{AB9726163EC1BD81}Prefabs/Characters/Factions/OPFOR/USSR_Army/Character_USSR_Medic.et"
+           "{DCB41B3746FDD1BE}Prefabs/Characters/Factions/OPFOR/USSR_Army/Character_USSR_Rifleman.et"
+          }
+         }
+         WADE_RF_VehicleTemplate "{785E2C12DA5D7949}" {
+          m_sVehicle "{C012BB3488BEA0C2}Prefabs/Vehicles/Wheeled/BTR70/BTR70.et"
+          m_sDriver "{9FFEF10757E742EB}Prefabs/Characters/Factions/OPFOR/USSR_Army/Character_USSR_Crew.et"
+          m_sGunner "{9FFEF10757E742EB}Prefabs/Characters/Factions/OPFOR/USSR_Army/Character_USSR_Crew.et"
+          m_aPassengers {
+           "{5436629450D8387A}Prefabs/Characters/Factions/OPFOR/USSR_Army/Character_USSR_SL.et"
+           "{23ADBBC31B6A3DC6}Prefabs/Characters/Factions/OPFOR/USSR_Army/Character_USSR_AR.et"
+           "{1C78331E156A3D65}Prefabs/Characters/Factions/OPFOR/USSR_Army/Character_USSR_AT.et"
+           "{631158F6898738A4}Prefabs/Characters/Factions/OPFOR/USSR_Army/Character_USSR_AAT.et"
+           "{976AC400219898FA}Prefabs/Characters/Factions/OPFOR/USSR_Army/Character_USSR_Sharpshooter.et"
+           "{DCB41B3746FDD1BE}Prefabs/Characters/Factions/OPFOR/USSR_Army/Character_USSR_Rifleman.et"
+           "{AB9726163EC1BD81}Prefabs/Characters/Factions/OPFOR/USSR_Army/Character_USSR_Medic.et"
+           "{DCB41B3746FDD1BE}Prefabs/Characters/Factions/OPFOR/USSR_Army/Character_USSR_Rifleman.et"
+          }
+         }
+        }
+        m_aWaves {
+        }
+        m_aPatrols {
+         WADE_RF_Patrol "{B9FE319AD838C500}" {
+          m_sName "Patrol East"
+          m_Vehicle WADE_RF_VehicleTemplate "{3E53C93C7B8B1435}" {
+           m_sVehicle "{C012BB3488BEA0C2}Prefabs/Vehicles/Wheeled/BTR70/BTR70.et"
+           m_sDriver "{9FFEF10757E742EB}Prefabs/Characters/Factions/OPFOR/USSR_Army/Character_USSR_Crew.et"
+           m_sGunner "{9FFEF10757E742EB}Prefabs/Characters/Factions/OPFOR/USSR_Army/Character_USSR_Crew.et"
+          }
+          m_aRoute {
+           "10056.0 3905.0"
+           "10263.0 3672.0"
+           "10469.0 3450.0"
+           "10730.0 3324.0"
+           "10883.0 3055.0"
+           "10724.0 2865.0"
+           "10500.0 2652.0"
+           "10273.0 2432.0"
+           "9999.0 2308.0"
+           "9943.0 2286.0"
+           "10242.0 2307.0"
+           "10515.0 2194.0"
+           "10582.0 1904.0"
+           "10515.0 2177.0"
+           "10348.0 2313.0"
+           "10632.0 2427.0"
+           "10910.0 2561.0"
+           "11071.0 2801.0"
+           "10891.0 3042.0"
+           "10738.0 3309.0"
+           "10498.0 3439.0"
+           "10286.0 3650.0"
+           "10076.0 3879.0"
+          }
+         }
+         WADE_RF_Patrol "{5A68C55DA6D06C31}" {
+          m_sName "Supply Run"
+          m_Vehicle WADE_RF_VehicleTemplate "{CE5BB264BF70B79F}" {
+           m_sVehicle "{D9B91FAB817A6033}Prefabs/Vehicles/Wheeled/Ural4320/Ural4320_transport_covered.et"
+           m_sDriver "{9FFEF10757E742EB}Prefabs/Characters/Factions/OPFOR/USSR_Army/Character_USSR_Crew.et"
+           m_aPassengers {
+            "{DCB41B3746FDD1BE}Prefabs/Characters/Factions/OPFOR/USSR_Army/Character_USSR_Rifleman.et"
+           }
+          }
+          m_aRoute {
+           "9139.0 2862.0"
+           "9473.0 2788.0"
+           "9672.0 2496.0"
+           "9915.0 2275.0"
+           "10245.0 2412.0"
+           "10500.0 2652.0"
+           "10759.0 2898.0"
+           "10830.0 3149.0"
+           "10625.0 3427.0"
+           "10346.0 3597.0"
+           "10096.0 3853.0"
+           "9915.0 4153.0"
+           "9887.0 4215.0"
+           "10056.0 3905.0"
+           "10298.0 3640.0"
+           "10561.0 3433.0"
+           "10800.0 3202.0"
+           "10806.0 2942.0"
+           "10545.0 2694.0"
+           "10285.0 2444.0"
+           "9957.0 2292.0"
+           "9701.0 2459.0"
+           "9509.0 2757.0"
+           "9199.0 2858.0"
+          }
+         }
+         WADE_RF_Patrol "{D0759DA8C7784B87}" {
+          m_sName "Patrol North"
+          m_Vehicle WADE_RF_VehicleTemplate "{7E0C50EDF766C005}" {
+           m_sVehicle "{0B4DEA8078B78A9B}Prefabs/Vehicles/Wheeled/UAZ469/UAZ469_PKM.et"
+           m_sDriver "{9FFEF10757E742EB}Prefabs/Characters/Factions/OPFOR/USSR_Army/Character_USSR_Crew.et"
+           m_sGunner "{9FFEF10757E742EB}Prefabs/Characters/Factions/OPFOR/USSR_Army/Character_USSR_Crew.et"
+          }
+          m_aRoute {
+           "10500.0 5417.0"
+           "10865.0 5945.0"
+           "10500.0 5417.0"
+           "10140.0 5150.0"
+           "9866.0 4358.0"
+           "10140.0 5150.0"
+          }
+         }
+         WADE_RF_Patrol "{EB6E8F1AE79D1914}" {
+          m_sName "Patrol South"
+          m_Vehicle WADE_RF_VehicleTemplate "{33CAF8824D3F2C94}" {
+           m_sVehicle "{0B4DEA8078B78A9B}Prefabs/Vehicles/Wheeled/UAZ469/UAZ469_PKM.et"
+           m_sDriver "{9FFEF10757E742EB}Prefabs/Characters/Factions/OPFOR/USSR_Army/Character_USSR_Crew.et"
+           m_sGunner "{9FFEF10757E742EB}Prefabs/Characters/Factions/OPFOR/USSR_Army/Character_USSR_Crew.et"
+           m_aPassengers {
+            "{DCB41B3746FDD1BE}Prefabs/Characters/Factions/OPFOR/USSR_Army/Character_USSR_Rifleman.et"
+           }
+          }
+          m_aRoute {
+           "9288.3 3089.0"
+           "9765.3 2511.3"
+           "10582.0 1904.0"
+           "9765.3 2511.3"
+          }
+         }
+         WADE_RF_Patrol "{2D35A61B806EDDC0}" {
+          m_sName "Patrol Central"
+          m_Vehicle WADE_RF_VehicleTemplate "{A095B7F4472C4E2C}" {
+           m_sVehicle "{254289B9C09904AB}Prefabs/Vehicles/Wheeled/BRDM2/BRDM2.et"
+           m_sDriver "{9FFEF10757E742EB}Prefabs/Characters/Factions/OPFOR/USSR_Army/Character_USSR_Crew.et"
+           m_sGunner "{9FFEF10757E742EB}Prefabs/Characters/Factions/OPFOR/USSR_Army/Character_USSR_Crew.et"
+          }
+          m_aRoute {
+           "9866.0 4358.0"
+           "9955.0 4068.0"
+           "10126.0 3815.0"
+           "10346.0 3597.0"
+           "10577.0 3432.0"
+           "10785.0 3229.0"
+           "10873.0 2982.0"
+           "10644.0 2790.0"
+           "10423.0 2578.0"
+           "10184.0 2554.0"
+           "9881.0 2536.0"
+           "9709.0 2627.0"
+           "9663.0 2730.0"
+           "9790.0 2580.0"
+           "10087.0 2528.0"
+           "10350.0 2544.0"
+           "10567.0 2716.0"
+           "10794.0 2931.0"
+           "10830.0 3149.0"
+           "10678.0 3408.0"
+           "10409.0 3525.0"
+           "10190.0 3741.0"
+           "9995.0 3983.0"
+           "9876.0 4263.0"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+    GC_RandomEventGroup "{1CA8CBA9F1B6D796}" {
+     m_sName "rf_extra_teams"
+     m_aConditions {
+      GC_GameModeStateCondition "{6F439FA9F85C4D1A}" {
+       m_eGameModeState 1
+      }
+     }
+     m_iPickCount 2
+     m_aEvents {
+      GC_Event "{F37235E43AF9023C}" {
+       m_sName "rf_extra_C"
+       m_aActions {
+        GC_SpawnAction "{82DDC3A35DE30E96}" {
+         m_Spawn GC_AIGroupSpawn "{11B8ED1B8001C57A}" {
+          m_sPrefab "{22DF3E6234727E84}worlds/Wade/RedFox/Prefabs/RF_Group_Team.et"
+          m_sLocation "WP_RF_C_Extra"
+          m_sEntityName "RF_C_Extra"
+          m_aWaypoints {
+           "WP_RF_C_Extra"
+          }
+         }
+        }
+       }
+      }
+      GC_Event "{732E116EDB1EF034}" {
+       m_sName "rf_extra_D"
+       m_aActions {
+        GC_SpawnAction "{F1566B83EBFE7703}" {
+         m_Spawn GC_AIGroupSpawn "{601043E55380B58B}" {
+          m_sPrefab "{22DF3E6234727E84}worlds/Wade/RedFox/Prefabs/RF_Group_Team.et"
+          m_sLocation "WP_RF_D_Extra"
+          m_sEntityName "RF_D_Extra"
+          m_aWaypoints {
+           "WP_RF_D_Extra"
+          }
+         }
+        }
+       }
+      }
+      GC_Event "{BABA572F94CF376B}" {
+       m_sName "rf_extra_G"
+       m_aActions {
+        GC_SpawnAction "{990669B9E5784CC7}" {
+         m_Spawn GC_AIGroupSpawn "{3C617E9F6985C213}" {
+          m_sPrefab "{22DF3E6234727E84}worlds/Wade/RedFox/Prefabs/RF_Group_Team.et"
+          m_sLocation "WP_RF_G_Extra"
+          m_sEntityName "RF_G_Extra"
+          m_aWaypoints {
+           "WP_RF_G_Extra"
+          }
+         }
+        }
+       }
+      }
+      GC_Event "{329DD3C193543712}" {
+       m_sName "rf_extra_J"
+       m_aActions {
+        GC_SpawnAction "{A58A5B57EAB3A0ED}" {
+         m_Spawn GC_AIGroupSpawn "{6D8318D60AEFFF88}" {
+          m_sPrefab "{22DF3E6234727E84}worlds/Wade/RedFox/Prefabs/RF_Group_Team.et"
+          m_sLocation "WP_RF_J_Extra"
+          m_sEntityName "RF_J_Extra"
+          m_aWaypoints {
+           "WP_RF_J_Extra"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+    GC_RandomEventGroup "{D3C411592879635E}" {
+     m_sName "rf_perimeter_teams"
+     m_aConditions {
+      GC_GameModeStateCondition "{5552DDDF4F78FC3F}" {
+       m_eGameModeState 1
+      }
+     }
+     m_iPickCount 3
+     m_aEvents {
+      GC_Event "{C3C0546A6891EF6C}" {
+       m_sName "rf_perimeter_C"
+       m_aActions {
+        GC_SpawnAction "{797B75CE423D24F7}" {
+         m_Spawn GC_AIGroupSpawn "{AC907F6D58745446}" {
+          m_sPrefab "{22DF3E6234727E84}worlds/Wade/RedFox/Prefabs/RF_Group_Team.et"
+          m_sLocation "WP_RF_C_Patrol_1"
+          m_sEntityName "RF_C_Perimeter"
+          m_aWaypoints {
+           "WP_RF_C_Patrol_1"
+           "WP_RF_C_Patrol_2"
+           "WP_RF_C_Patrol_3"
+           "WP_RF_C_Patrol_4"
+           "WP_RF_C_Cycle"
+          }
+         }
+        }
+       }
+      }
+      GC_Event "{87397BA7A7315504}" {
+       m_sName "rf_perimeter_D"
+       m_aActions {
+        GC_SpawnAction "{2A1AB80B5A753982}" {
+         m_Spawn GC_AIGroupSpawn "{1415AFF1B21DC5D9}" {
+          m_sPrefab "{22DF3E6234727E84}worlds/Wade/RedFox/Prefabs/RF_Group_Team.et"
+          m_sLocation "WP_RF_D_Patrol_1"
+          m_sEntityName "RF_D_Perimeter"
+          m_aWaypoints {
+           "WP_RF_D_Patrol_1"
+           "WP_RF_D_Patrol_2"
+           "WP_RF_D_Patrol_3"
+           "WP_RF_D_Patrol_4"
+           "WP_RF_D_Cycle"
+          }
+         }
+        }
+       }
+      }
+      GC_Event "{9072296CBBD8F8D6}" {
+       m_sName "rf_perimeter_G"
+       m_aActions {
+        GC_SpawnAction "{D2282E8DE8A68B03}" {
+         m_Spawn GC_AIGroupSpawn "{D3BF6A10AF019074}" {
+          m_sPrefab "{22DF3E6234727E84}worlds/Wade/RedFox/Prefabs/RF_Group_Team.et"
+          m_sLocation "WP_RF_G_Patrol_1"
+          m_sEntityName "RF_G_Perimeter"
+          m_aWaypoints {
+           "WP_RF_G_Patrol_1"
+           "WP_RF_G_Patrol_2"
+           "WP_RF_G_Patrol_3"
+           "WP_RF_G_Patrol_4"
+           "WP_RF_G_Cycle"
+          }
+         }
+        }
+       }
+      }
+      GC_Event "{A2FAB9EC2502BE32}" {
+       m_sName "rf_perimeter_J"
+       m_aActions {
+        GC_SpawnAction "{AF9599FDBE49731D}" {
+         m_Spawn GC_AIGroupSpawn "{4BBF0E470904EECA}" {
+          m_sPrefab "{22DF3E6234727E84}worlds/Wade/RedFox/Prefabs/RF_Group_Team.et"
+          m_sLocation "WP_RF_J_Patrol_1"
+          m_sEntityName "RF_J_Perimeter"
+          m_aWaypoints {
+           "WP_RF_J_Patrol_1"
+           "WP_RF_J_Patrol_2"
+           "WP_RF_J_Patrol_3"
+           "WP_RF_J_Patrol_4"
+           "WP_RF_J_Cycle"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+    GC_Event "{B3A520D68F174CED}" {
+     m_sName "rf_site_life"
+     m_aConditions {
+      GC_GameModeStateCondition "{E35FEDFE96F3564A}" {
+       m_eGameModeState 0
+      }
+     }
+     m_Advanced GC_EventOptions "{068F3F43C2718CFB}" {
+      m_fDelay 5
+     }
+     m_aActions {
+      GC_CustomScriptAction "{B01AF4992B657FDE}" {
+       m_Script WADE_RF_SiteLifeScript "{3917D59B3F9531E1}" {
+        m_aParked {
+         WADE_RF_ParkedVehicles "{4886A7745BC471D1}" {
+          m_sPrefab "{259EE7B78C51B624}Prefabs/Vehicles/Wheeled/UAZ469/UAZ469.et"
+          m_sSpots "9804 2284 180; 10891 5951 270; 10195 4340 90; 10195 4328 90; 10120 5080 90"
+         }
+         WADE_RF_ParkedVehicles "{0E78E2EB7317AE1F}" {
+          m_sPrefab "{DF5CCB7C0FF049F4}Prefabs/Vehicles/Helicopters/Mi8MT/Mi8MT_unarmed_transport.et"
+          m_sSpots "10215 4610 0; 10215 4670 0; 10282 4640 0"
+         }
+         WADE_RF_ParkedVehicles "{60B62E92714452C6}" {
+          m_sPrefab "{4C81D7ED8F8C0D87}Prefabs/Vehicles/Wheeled/Ural4320/Ural4320_tanker.et"
+          m_sSpots "10110 4420 180"
+         }
+         WADE_RF_ParkedVehicles "{F0DF0F166A30B041}" {
+          m_sPrefab "{1BABF6B33DA0AEB6}Prefabs/Vehicles/Wheeled/Ural4320/Ural4320_command.et"
+          m_sSpots "10045 4290 90"
+         }
+         WADE_RF_ParkedVehicles "{0A2B4D7C4504DEA2}" {
+          m_sPrefab "{C012BB3488BEA0C2}Prefabs/Vehicles/Wheeled/BTR70/BTR70.et"
+          m_sSpots "9960 4210 45; 10240 5110 45"
+         }
+         WADE_RF_ParkedVehicles "{BC9A1529D06B4930}" {
+          m_sPrefab "{254289B9C09904AB}Prefabs/Vehicles/Wheeled/BRDM2/BRDM2.et"
+          m_sSpots "10110 4600 180"
+         }
+         WADE_RF_ParkedVehicles "{5FD779D1D442EF11}" {
+          m_sPrefab "{D9B91FAB817A6033}Prefabs/Vehicles/Wheeled/Ural4320/Ural4320_transport_covered.et"
+          m_sSpots "10010 4330 0; 10020 4336 0; 10215 5065 0"
+         }
+        }
+        m_aSettle {
+         "RF_Jeep_1"
+         "RF_Jeep_2"
+         "RF_Jeep_3"
+         "RF_Jeep_M2"
+         "RF_Truck"
+         "RF_C_Gunship"
+         "RF_G_AmmoTruck"
+        }
+       }
+      }
+     }
+    }
+    GC_Event "{550AE3A5FF03D724}" {
+     m_sName "rf_civilians"
+     m_aConditions {
+      GC_GameModeStateCondition "{9AEB6862CEA39C4F}" {
+       m_eGameModeState 1
+      }
+     }
+     m_Advanced GC_EventOptions "{66400401CB03C8C1}" {
+      m_fDelay 2
+     }
+     m_aActions {
+      GC_CustomScriptAction "{7114014D59DECEA6}" {
+       m_Script WADE_RR_CivilianTrafficScript "{C4D7CC13DBB08315}" {
+        m_aRoutes {
+         WADE_RR_TrafficRoute "{068A926C7A48458D}" {
+          m_sPoints "9093 2866; 9389 2825; 9579 2621; 9764 2376; 10013 2314; 10302 2297; 10592 2406; 10873 2535; 11064 2757; 11043 2839"
+         }
+         WADE_RR_TrafficRoute "{1E721E845D91542A}" {
+          m_sPoints "11043 2839; 11064 2757; 10873 2535; 10592 2406; 10302 2297; 10013 2314; 9764 2376; 9579 2621; 9389 2825; 9093 2866"
+         }
+         WADE_RR_TrafficRoute "{6F34EF54364CE0AC}" {
+          m_sPoints "9094 3657; 9236 3391; 9288 3089; 9398 2806; 9595 2595; 9783 2352; 10041 2325; 10334 2259; 10512 2090; 10595 1890"
+         }
+         WADE_RR_TrafficRoute "{0473F98A08381145}" {
+          m_sPoints "10595 1890; 10512 2090; 10334 2259; 10041 2325; 9783 2352; 9595 2595; 9398 2806; 9288 3089; 9236 3391; 9094 3657"
+         }
+         WADE_RR_TrafficRoute "{B03CB0334FC0DA44}" {
+          m_sPoints "9085 5093; 9369 4997; 9630 4842; 9837 4634; 9869 4326; 9968 4040; 10147 3790; 10370 3576; 10609 3429; 10800 3202; 10841 2974; 10622 2769; 10401 2556; 10156 2371; 9956 2234; 9966 1955; 9971 1887"
+         }
+         WADE_RR_TrafficRoute "{4F368CE826C4ABD5}" {
+          m_sPoints "9971 1887; 9966 1955; 9956 2234; 10156 2371; 10401 2556; 10622 2769; 10841 2974; 10800 3202; 10609 3429; 10370 3576; 10147 3790; 9968 4040; 9869 4326; 9837 4634; 9630 4842; 9369 4997; 9085 5093"
+         }
+         WADE_RR_TrafficRoute "{16F1DDDA1929B1BC}" {
+          m_sPoints "9971 1887; 9937 2184; 10096 2334; 10394 2330; 10672 2447; 10950 2589; 11079 2848; 11111 3160; 11089 3460; 10887 3639"
+         }
+         WADE_RR_TrafficRoute "{9E3606EBCA23A9AD}" {
+          m_sPoints "10887 3639; 11089 3460; 11111 3160; 11079 2848; 10950 2589; 10672 2447; 10394 2330; 10096 2334; 9937 2184; 9971 1887"
+         }
+         WADE_RR_TrafficRoute "{E1EB0F7249068051}" {
+          m_sPoints "9093 2866; 9389 2825; 9579 2621; 9764 2376; 10013 2314; 10304 2290; 10514 2127; 10595 1890"
+         }
+         WADE_RR_TrafficRoute "{C3C693CAE832B58B}" {
+          m_sPoints "10595 1890; 10514 2127; 10304 2290; 10013 2314; 9764 2376; 9579 2621; 9389 2825; 9093 2866"
+         }
+         WADE_RR_TrafficRoute "{A8C41978E9313D27}" {
+          m_sPoints "9085 5093; 9369 4997; 9630 4842; 9837 4634; 9869 4326; 9968 4040; 10147 3790; 10370 3576; 10609 3429; 10800 3202; 10963 2955; 11043 2839"
+         }
+         WADE_RR_TrafficRoute "{6190FE5E416E9CCC}" {
+          m_sPoints "11043 2839; 10963 2955; 10800 3202; 10609 3429; 10370 3576; 10147 3790; 9968 4040; 9869 4326; 9837 4634; 9630 4842; 9369 4997; 9085 5093"
+         }
+        }
+        m_aVehicles {
+         "{54C3CC22DEBD57BE}Prefabs/Vehicles/Wheeled/S105/S105_beige.et"
+         "{A1CD41DFE0C93CAD}Prefabs/Vehicles/Wheeled/S105/S105_darkbrown.et"
+         "{8000A0F649FB4B0D}Prefabs/Vehicles/Wheeled/S105/S105_darkred.et"
+         "{AD80FB47D868C775}Prefabs/Vehicles/Wheeled/S105/S105_green.et"
+         "{321016E0F9361A22}Prefabs/Vehicles/Wheeled/S105/S105_lightgreen.et"
+         "{63880E311299A016}Prefabs/Vehicles/Wheeled/S105/S105_white.et"
+         "{A6B0D2923262E755}Prefabs/Vehicles/Wheeled/S105/S105_yellow.et"
+         "{8EB38BBD860DA06E}Prefabs/Vehicles/Wheeled/S105/S105_lightblue.et"
+         "{543799AC5C52989C}Prefabs/Vehicles/Wheeled/S1203/S1203_transport_beige.et"
+         "{ACED839A6C5BE657}Prefabs/Vehicles/Wheeled/S1203/S1203_transport_brown.et"
+         "{11A28C90DB40318D}Prefabs/Vehicles/Wheeled/S1203/S1203_transport_red.et"
+         "{23B8C20ACAEC164B}Prefabs/Vehicles/Wheeled/S1203/S1203_transport_white.et"
+         "{270F23D61238ABC7}Prefabs/Vehicles/Wheeled/UAZ469/UAZ469_uncovered_CIV_brown.et"
+         "{D4855501D5B12AF2}Prefabs/Vehicles/Wheeled/UAZ469/UAZ469_uncovered_CIV_teal.et"
+         "{780FA841BFE4077F}Prefabs/Vehicles/Wheeled/UAZ452/UAZ452_transport_CIV_grey.et"
+         "{BB84BDE1707A38EB}Prefabs/Vehicles/Wheeled/UAZ452/UAZ452_transport_CIV_orange.et"
+         "{1449105FD658EDFB}Prefabs/Vehicles/Wheeled/Ural4320/Ural4320_transport_CIV_forest.et"
+         "{66241E0CEDFCEDFF}Prefabs/Vehicles/Wheeled/Ural4320/Ural4320_transport_covered_CIV_orange.et"
+        }
+        m_aCharacters {
+         "{11EB9A0D2A5899EA}Prefabs/Characters/Factions/CIV/GenericCivilians/Character_CIV_DenimJacket_1.et"
+         "{3AE3C1A509298D9D}Prefabs/Characters/Factions/CIV/GenericCivilians/Character_CIV_DenimJacket_2.et"
+         "{C943F3CC53D187B6}Prefabs/Characters/Factions/CIV/GenericCivilians/Character_CIV_Turtleneck_1.et"
+         "{1FFE2B88BEF51840}Prefabs/Characters/Factions/CIV/GenericCivilians/Character_CIV_Turtleneck_2.et"
+         "{3A2FBAD5B929AC4B}Prefabs/Characters/Factions/CIV/GenericCivilians/Character_CIV_Turtleneck_3.et"
+         "{8C7093AF368F496A}Prefabs/Characters/Factions/CIV/GenericCivilians/Character_CIV_CottonShirt_1.et"
+         "{DF7F8D5C05CC1AF6}Prefabs/Characters/Factions/CIV/GenericCivilians/Character_CIV_CottonShirt_2.et"
+         "{408B8BD5E3F09FF3}Prefabs/Characters/Factions/CIV/GenericCivilians/Character_CIV_CottonShirt_3.et"
+         "{035F8F1CEF3B187F}Prefabs/Characters/Factions/CIV/GenericCivilians/Character_CIV_CottonShirt_4.et"
+         "{E6C3C3E5E3DE8F14}Prefabs/Characters/Factions/CIV/GenericCivilians/Character_CIV_CottonShirt_5.et"
+         "{8A97F7055F1A003A}Prefabs/Characters/Factions/CIV/GenericCivilians/Character_CIV_CottonShirt_6.et"
+        }
+        m_iMaxActive 10
+       }
+      }
+      GC_CustomScriptAction "{71925C34D8A690D5}" {
+       m_Script WADE_RR_CivilianPopulationScript "{B29DB63A30E62BE9}" {
+        m_aAreas {
+         WADE_RR_CivilianArea "{782A601F1FCDAAF3}" {
+          m_vCenter 9830 0 2170
+          m_fRadius 220
+          m_iWalkers 9
+          m_iLoiterers 6
+         }
+         WADE_RR_CivilianArea "{4358CA22B935B0A7}" {
+          m_vCenter 9620 0 2840
+          m_fRadius 190
+          m_iWalkers 6
+          m_iLoiterers 4
+         }
+         WADE_RR_CivilianArea "{A63B8B87CC252673}" {
+          m_vCenter 10650 0 2020
+          m_fRadius 140
+          m_iWalkers 3
+          m_iLoiterers 2
+         }
+         WADE_RR_CivilianArea "{002110EF5FB664E4}" {
+          m_vCenter 9650 0 4650
+          m_fRadius 170
+          m_iWalkers 2
+          m_iLoiterers 2
+         }
+         WADE_RR_CivilianArea "{C0224AC0E8116084}" {
+          m_vCenter 9630 0 5650
+          m_fRadius 80
+          m_iWalkers 1
+          m_iLoiterers 2
+         }
+         WADE_RR_CivilianArea "{1053AFE801D6A259}" {
+          m_vCenter 10230 0 5650
+          m_fRadius 80
+          m_iWalkers 1
+          m_iLoiterers 2
+         }
+        }
+        m_aCharacters {
+         "{11EB9A0D2A5899EA}Prefabs/Characters/Factions/CIV/GenericCivilians/Character_CIV_DenimJacket_1.et"
+         "{3AE3C1A509298D9D}Prefabs/Characters/Factions/CIV/GenericCivilians/Character_CIV_DenimJacket_2.et"
+         "{C943F3CC53D187B6}Prefabs/Characters/Factions/CIV/GenericCivilians/Character_CIV_Turtleneck_1.et"
+         "{1FFE2B88BEF51840}Prefabs/Characters/Factions/CIV/GenericCivilians/Character_CIV_Turtleneck_2.et"
+         "{3A2FBAD5B929AC4B}Prefabs/Characters/Factions/CIV/GenericCivilians/Character_CIV_Turtleneck_3.et"
+         "{8C7093AF368F496A}Prefabs/Characters/Factions/CIV/GenericCivilians/Character_CIV_CottonShirt_1.et"
+         "{DF7F8D5C05CC1AF6}Prefabs/Characters/Factions/CIV/GenericCivilians/Character_CIV_CottonShirt_2.et"
+         "{408B8BD5E3F09FF3}Prefabs/Characters/Factions/CIV/GenericCivilians/Character_CIV_CottonShirt_3.et"
+         "{035F8F1CEF3B187F}Prefabs/Characters/Factions/CIV/GenericCivilians/Character_CIV_CottonShirt_4.et"
+         "{E6C3C3E5E3DE8F14}Prefabs/Characters/Factions/CIV/GenericCivilians/Character_CIV_CottonShirt_5.et"
+         "{8A97F7055F1A003A}Prefabs/Characters/Factions/CIV/GenericCivilians/Character_CIV_CottonShirt_6.et"
+        }
+       }
+      }
+     }
+    }
+    GC_Event "{7C6C74C5E87A3267}" {
+     m_sName "rf_done_C"
+     m_aConditions {
+      GC_GameModeStateCondition "{523575C60FD5B742}" {
+       m_eGameModeState 1
+      }
+      GC_CustomScriptCondition "{DF90A6BB8E233973}" {
+       m_Script WADE_RF_StateCondition "{9F9E7997C5C980E7}" {
+        m_sState "done_C"
+       }
+      }
+     }
+     m_aActions {
+      GC_MessageAction "{DB06B432B5E59B1F}" {
+       m_sTitle "Gunship destroyed"
+       m_sMessage "The Mi-8 gunship at the airfield is destroyed."
+       m_aFactions {
+        "US"
+       }
+      }
+     }
+    }
+    GC_Event "{D98A36246D816CAD}" {
+     m_sName "rf_done_G"
+     m_aConditions {
+      GC_GameModeStateCondition "{305617381A4539BA}" {
+       m_eGameModeState 1
+      }
+      GC_CustomScriptCondition "{C34BA74254059FA3}" {
+       m_Script WADE_RF_StateCondition "{EA31FED48A10FF73}" {
+        m_sState "done_G"
+       }
+      }
+     }
+     m_aActions {
+      GC_MessageAction "{617FE33BEB29BD58}" {
+       m_sTitle "Ammunition destroyed"
+       m_sMessage "The ammunition truck at Le Verger Farm is destroyed."
+       m_aFactions {
+        "US"
+       }
+      }
+     }
+    }
+    GC_Event "{03C47E67C82AB449}" {
+     m_sName "rf_done_F"
+     m_aConditions {
+      GC_GameModeStateCondition "{61981F170BBD8396}" {
+       m_eGameModeState 1
+      }
+      GC_CustomScriptCondition "{DED8329061598790}" {
+       m_Script WADE_RF_StateCondition "{D1D4740A16688B99}" {
+        m_sState "done_F"
+       }
+      }
+     }
+     m_aActions {
+      GC_MessageAction "{B967BA65B77E51C3}" {
+       m_sTitle "RED FOX down"
+       m_sMessage "RED FOX is dead."
+       m_aFactions {
+        "US"
+       }
+      }
+     }
+    }
+    GC_Event "{A7E81CC766CD68E3}" {
+     m_sName "rf_done_J"
+     m_aConditions {
+      GC_GameModeStateCondition "{925BB78E6773FC17}" {
+       m_eGameModeState 1
+      }
+      GC_CustomScriptCondition "{3D968FC020A98827}" {
+       m_Script WADE_RF_StateCondition "{F5AE60FD57F4A35F}" {
+        m_sState "done_J"
+       }
+      }
+     }
+     m_aActions {
+      GC_MessageAction "{40C31C71173EA24F}" {
+       m_sTitle "Radar destroyed"
+       m_sMessage "The radar at the north end of the runway is out of action."
+       m_aFactions {
+        "US"
+       }
+      }
+     }
+    }
+    GC_Event "{F499FF8B13F8C768}" {
+     m_sName "rf_three_done"
+     m_aConditions {
+      GC_GameModeStateCondition "{1BF28BA79E95A2C8}" {
+       m_eGameModeState 1
+      }
+      GC_CustomScriptCondition "{659FE0DC9718CCDD}" {
+       m_Script WADE_RF_StateCondition "{70F98FAA3FED38E8}" {
+        m_sState "done_count_3"
+       }
+      }
+      GC_CustomScriptCondition "{BB86929F8C7AA7A7}" {
+       m_Script WADE_RF_StateCondition "{E411C985FC0F3B8B}" {
+        m_sState "done_count_4"
+        m_bInvert 1
+       }
+      }
+     }
+     m_aActions {
+      GC_MessageAction "{F72CA3DB96FC2E03}" {
+       m_sTitle "Three objectives complete"
+       m_sMessage "You can extract now: everyone still alive back inside PB SHERWOOD ends the mission. Or press on for the fourth."
+       m_aFactions {
+        "US"
+       }
+      }
+     }
+    }
+    GC_Event "{248152B515FCB1DA}" {
+     m_sName "rf_four_done"
+     m_aConditions {
+      GC_GameModeStateCondition "{8724A9BB25950537}" {
+       m_eGameModeState 1
+      }
+      GC_CustomScriptCondition "{D581109A193D7DBC}" {
+       m_Script WADE_RF_StateCondition "{5146ECEFD95B7711}" {
+        m_sState "done_count_4"
+       }
+      }
+     }
+     m_aActions {
+      GC_MessageAction "{23A1C089A6965CC1}" {
+       m_sTitle "Four objectives complete"
+       m_sMessage "All four objectives done. Get everyone back to PB SHERWOOD."
+       m_aFactions {
+        "US"
+       }
+      }
+     }
+    }
+    GC_Event "{DE0E486C3289D343}" {
+     m_sName "rf_minor_victory"
+     m_aConditions {
+      GC_GameModeStateCondition "{B0E9EAAC54670930}" {
+       m_eGameModeState 1
+      }
+      GC_CustomScriptCondition "{868857C3F9A94B3F}" {
+       m_Script WADE_RF_StateCondition "{6EB8FF76CF4AA36D}" {
+        m_sState "extracted"
+       }
+      }
+      GC_CustomScriptCondition "{943E973AF20408C8}" {
+       m_Script WADE_RF_StateCondition "{6D247ECA4BC58B1A}" {
+        m_sState "done_count_4"
+        m_bInvert 1
+       }
+      }
+     }
+     m_aActions {
+      GC_EndMissionAction "{180755FBD02667D5}" {
+       m_iResult 0
+       m_sCountdownTitle "MINOR VICTORY"
+       m_sMessage "The detachment is back at PB SHERWOOD with three objectives done."
+      }
+     }
+    }
+    GC_Event "{727A35CB03652295}" {
+     m_sName "rf_major_victory"
+     m_aConditions {
+      GC_GameModeStateCondition "{31ACFDBA1B958FC9}" {
+       m_eGameModeState 1
+      }
+      GC_CustomScriptCondition "{D59B17E1130CFC68}" {
+       m_Script WADE_RF_StateCondition "{33065E2CBA1B2E9D}" {
+        m_sState "extracted"
+       }
+      }
+      GC_CustomScriptCondition "{4329D604ABDC3591}" {
+       m_Script WADE_RF_StateCondition "{7FEDA6D6A2C1A5A3}" {
+        m_sState "done_count_4"
+       }
+      }
+     }
+     m_aActions {
+      GC_EndMissionAction "{3303C88ABB0B7E25}" {
+       m_iResult 0
+       m_sCountdownTitle "MAJOR VICTORY"
+       m_sMessage "All four objectives done and the detachment is back at PB SHERWOOD."
+      }
+     }
+    }
+    GC_Event "{FA972072482851C7}" {
+     m_sName "rf_casualties_50"
+     m_aConditions {
+      GC_GameModeStateCondition "{346034CD01DB87A5}" {
+       m_eGameModeState 1
+      }
+      GC_CasualtiesCondition "{DFDD111A0989DF57}" {
+       m_aFactions {
+        "US"
+       }
+       m_iCount 0
+       m_fCasualtyRatio 0.5
+      }
+     }
+     m_aActions {
+      GC_MessageAction "{59ADAB22687C6EB2}" {
+       m_sTitle "Heavy casualties"
+       m_sMessage "The detachment has lost half its strength."
+       m_aFactions {
+        "US"
+       }
+      }
+     }
+    }
+    GC_Event "{CCE975CF97B7BD97}" {
+     m_sName "rf_casualties_85"
+     m_aConditions {
+      GC_GameModeStateCondition "{A62922EA470EE3A3}" {
+       m_eGameModeState 1
+      }
+      GC_CasualtiesCondition "{13ED1CE93E01537E}" {
+       m_aFactions {
+        "US"
+       }
+       m_iCount 0
+       m_fCasualtyRatio 0.85
+      }
+      GC_CustomScriptCondition "{7F00D37C1E1CC61F}" {
+       m_Script WADE_RF_StateCondition "{849FD8C36E17DF28}" {
+        m_sState "extracted"
+        m_bInvert 1
+       }
+      }
+     }
+     m_aActions {
+      GC_EndMissionAction "{300CCDE00A1BB4C9}" {
+       m_iResult 4
+       m_sCountdownTitle "MISSION FAILED"
+       m_sMessage "The detachment is combat ineffective."
+      }
+     }
+    }
+    GC_Event "{E88963020D0A70BD}" {
+     m_sName "rf_time_warning"
+     m_aConditions {
+      GC_GameModeStateCondition "{107027557FEE7726}" {
+       m_eGameModeState 1
+      }
+     }
+     m_Advanced GC_EventOptions "{4D04D30C063DD50C}" {
+      m_fDelay 6000
+     }
+     m_aActions {
+      GC_MessageAction "{B13806054686E082}" {
+       m_sTitle "Time check"
+       m_sMessage "20 minutes left to get back to PB SHERWOOD."
+       m_aFactions {
+        "US"
+       }
+      }
+     }
+    }
+    GC_Event "{816D4EE90B8493FA}" {
+     m_sName "rf_time_limit"
+     m_aConditions {
+      GC_GameModeStateCondition "{68A9A8AD6C3600FC}" {
+       m_eGameModeState 1
+      }
+      GC_CustomScriptCondition "{3558D02D65D75C58}" {
+       m_Script WADE_RF_StateCondition "{97B4130AC7D53C3C}" {
+        m_sState "extracted"
+        m_bInvert 1
+       }
+      }
+     }
+     m_Advanced GC_EventOptions "{2BA8AB9F40605028}" {
+      m_fDelay 7200
+     }
+     m_aActions {
+      GC_EndMissionAction "{66F5A101BBFFCEDC}" {
+       m_iResult 4
+       m_sCountdownTitle "MISSION FAILED"
+       m_sMessage "Out of time. The detachment did not get back to PB SHERWOOD."
+      }
+     }
+    }
+   }
+   m_aBriefings {
+    GC_Briefing "{668183D2652F6F02}" {
+     m_iOrder 0
+     m_sTitle "Summary"
+     m_sContent "<h1>Red Fox</h1><p>Before dawn, June 1985. A US Special Forces detachment slips out of a hidden patrol base in Belleau Wood to raid a Soviet air base and the positions around it. Four objectives: finish three and get home, or all four for a major victory.</p><p>Co-op for 12 to 27 players against Soviet AI. Civilians are about. No respawn.</p>"
+    }
+    GC_Briefing "{32A3DCFD87E9D4F3}" {
+     m_iOrder 1
+     m_sTitle "Situation"
+     m_sContent "<h1>Situation</h1><p>It is still dark and the valley is full of ground fog. Soviet troops hold a military air base south of Belleau Wood: the airfield, the radar site at the north end of its runway, Outposts sit in Vaux and at Le Verger Farm.</p><p>A staff officer, code name <b>RED FOX</b>, is touring these positions to plan the coming offensive. He is based at the command post in Vaux and drives from site to site in a UAZ with two bodyguards, getting out at each one to look around before moving on. Nobody knows where he will go next. The air base is getting ready to support it.</p><p>Villagers in Vaux and the hamlet north of it are already up, and farmers are on the roads early. They are not the enemy.</p>"
+    }
+    GC_Briefing "{9AA7A378C83BDC00}" {
+     m_iOrder 2
+     m_sTitle "Enemy Forces"
+     m_sContent "<h1>Enemy forces</h1><p><b>Air base.</b> The airfield and the radar site are one guarded area held by well over a platoon: three squads and a fuel point at the airfield, two squads at the radar, sentries in guard towers and sandbagged posts along the fence, a gate checkpoint, and foot patrols on the runway, the apron and the perimeter. Helicopters, trucks and armor are parked on the apron.</p><p><b>Outposts.</b> Vaux and Le Verger Farm are each held by a motor rifle squad around a campfire, with lookouts on the edges.</p><p><b>Patrols.</b> A BTR-70, a BRDM-2, UAZ gun jeeps and a supply truck drive the roads between the sites, and fireteams walk between them.</p><p><b>Quick reaction force.</b> A motor rifle platoon in three BTR-70s stands by at the air base. When you finish an objective it comes to that site, dismounts short of it and sweeps it on foot with the BTRs in support, then stays there until you finish the next one. Every finished objective brings it after you again, so do not linger.</p><p><b>RED FOX</b> wears a peaked officer cap and carries a pistol. He travels with a small escort.</p>"
+    }
+    GC_Briefing "{CC05D01E90C0B669}" {
+     m_iOrder 3
+     m_sTitle "Friendly Forces"
+     m_sContent "<h1>Friendly forces</h1><p><b>Special Forces detachment:</b> HQ (commander, radio operator, medic) and Teams 1 to 4, six men each: team leader, rifleman, sharpshooter, sapper, medic and radio operator. All weapons are suppressed.</p><p><b>Radios:</b> only the radio operator in HQ and in each team carries a radio.</p><p>Start: <marker name=\"RF_Marker_Base\"><color rgba=\"120,190,255,255\"><b>PB SHERWOOD</b></color></marker>, tents hidden in a wood north of the air base. Transport is parked on the open ground by the track at the edge of the wood: three M151 jeeps, one M151 with an M2 and an M923 truck.</p>"
+    }
+    GC_Briefing "{2465F83DF336EB8B}" {
+     m_iOrder 4
+     m_sTitle "Mission"
+     m_sContent "<h1>Mission</h1><p><b>The detachment raids the air base area, completes at least three of four objectives and returns to PB SHERWOOD.</b></p><p>Objectives: <marker name=\"RF_Marker_C\"><color rgba=\"235,80,80,255\"><b>OBJ C (Airfield)</b></color></marker>: destroy the Mi-8 gunship on the apron; <marker name=\"RF_Marker_G\"><color rgba=\"235,80,80,255\"><b>OBJ G (Le Verger Farm)</b></color></marker>: destroy the ammunition truck; <marker name=\"RF_Marker_J\"><color rgba=\"235,80,80,255\"><b>OBJ J (Radar Site)</b></color></marker>: destroy the radar; and kill RED FOX.</p><p><b>RED FOX</b> starts at his headquarters in Vaux and then tours the sites in a UAZ. A red circle on your map shows roughly where he is. It is updated every 5 minutes, and he is somewhere inside it but not necessarily near the middle. Killing him is enough.</p><p>Take the objectives in any order. Once three are done you may extract for a <b>minor victory</b>; with all four it is a <b>major victory</b>. Either way the mission ends when everyone still alive is back inside PB SHERWOOD.</p>"
+    }
+    GC_Briefing "{493E0ED9D0D3E310}" {
+     m_iOrder 5
+     m_sTitle "Comsig"
+     m_sContent "<h1>Command and signal</h1><p><b>48.0 MHz</b> HQ<br/><b>49.0 MHz</b> Team 1<br/><b>50.0 MHz</b> Team 2<br/><b>51.0 MHz</b> Team 3<br/><b>52.0 MHz</b> Team 4</p><p>Only radio operators carry radios. Team leaders stay close to theirs.</p><p>Call signs follow the slot list. HQ moves with whichever team leads.</p>"
+    }
+    GC_Briefing "{0B309904E4FAF8BE}" {
+     m_iOrder 6
+     m_sTitle "Mission Notes"
+     m_sContent "<h1>Mission notes</h1><h2>Setup</h2><p>Three minutes in the patrol base before release. The clock starts with the match, setup included.</p><h2>AO</h2><p>Stay inside the unshaded area. Twenty seconds outside it kills you.</p><h2>Win</h2><p>Minor victory: three objectives done and every surviving player back inside <marker name=\"RF_Marker_Base\"><color rgba=\"120,190,255,255\"><b>PB SHERWOOD</b></color></marker>. Major victory: all four done and everyone back. Being back at the base before three objectives are done does not end the mission.</p><h2>Lose</h2><p>85% casualties, or 120 minutes after the match starts without getting home. A time check comes at 100 minutes.</p><h2>Civilians</h2><p>Civilians walk the villages and drive the roads. Check your targets.</p><h2>Respawn</h2><p>None.</p>"
+    }
+   }
+  }
+ }
+ coords 0 0 0
+ {
+  PerceptionManager {
+   ID "A79C4E0A43DEB826"
+   Flags 0x200003 0
+  }
+ }
+}
