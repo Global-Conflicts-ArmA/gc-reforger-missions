@@ -245,6 +245,10 @@ class GC_WookieeSchoolComponent : GC_LobbySetupGateComponent
 				zone.SetName(name);
 			}
 
+			GC_BoundaryWallComponent wall = GC_BoundaryWallComponent.Cast(zone.FindComponent(GC_BoundaryWallComponent));
+			if (!wall || !wall.Configure(true, 10, 3, Color.FromRGBA(100, 16, 16, 255).PackToInt(), true, true))
+				return false;
+
 			array<string> audience = {key};
 			if (!zone.Configure(plan.CampBounds(SideIndex(key)), audience, SETUP_SECONDS, GC_ESetupBehavior.HARD, 20, true))
 				return false;
