@@ -15,8 +15,6 @@ GC_LobbyGameMode GC_LobbyGameMode : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_Lobby
    }
    m_bRandomWeatherChanges 0
   }
-  WADE_ShameBoardComponent "{3B7E05C94D1A62F8}" {
-  }
   GC_LobbyManager "{6A137A39106A4973}" {
    m_aMissionEvents + {
     GC_Event "{F1387DAD443F6E61}" {
@@ -264,7 +262,7 @@ GC_LobbyGameMode GC_LobbyGameMode : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_Lobby
            }
           }
           }
-          m_Mortar WADE_RR_MortarScript "{C935B2D90DFD92EC}" {
+          m_Mortar WADE_RR_MortarTeam "{C935B2D90DFD92EC}" {
            m_sGroup "AFRF_QRF_N_Mortar"
            m_aTrucks {
             "AFRF_QRF_N_Truck1" "AFRF_QRF_N_Truck2" "AFRF_QRF_N_Truck3"
@@ -467,7 +465,7 @@ GC_LobbyGameMode GC_LobbyGameMode : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_Lobby
            }
           }
           }
-          m_Mortar WADE_RR_MortarScript "{224D87B4D96D96DD}" {
+          m_Mortar WADE_RR_MortarTeam "{224D87B4D96D96DD}" {
            m_sGroup "AFRF_QRF_S_Mortar"
            m_aTrucks {
             "AFRF_QRF_S_Truck1" "AFRF_QRF_S_Truck2" "AFRF_QRF_S_Truck3"
@@ -966,14 +964,12 @@ GC_LobbyGameMode GC_LobbyGameMode : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_Lobby
        m_sTitle "Exfil complete"
        m_sMessage "The platoon has extracted west of ASR TAMPA."
       }
-      GC_CustomScriptAction "{075485B49DE0B0D0}" {
-       m_Script WADE_EndMissionScript "{4B5845709DE0B0D0}" {
-        m_iResult 1
-        m_aFactions {
-         "RHS_USAF"
-        }
-        m_sMessage "Command node destroyed and the platoon extracted. Raid successful."
+      GC_EndMissionAction "{075485B49DE0B0D0}" {
+       m_iResult 1
+       m_aWinningFactions {
+        "RHS_USAF"
        }
+       m_sMessage "Command node destroyed and the platoon extracted. Raid successful."
       }
      }
     }
@@ -1033,14 +1029,12 @@ GC_LobbyGameMode GC_LobbyGameMode : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_Lobby
       m_fDelay 300
      }
      m_aActions {
-      GC_CustomScriptAction "{DA1A6398EF715F0C}" {
-       m_Script WADE_EndMissionScript "{8936A1ADEF715F0C}" {
-        m_iResult 1
-        m_aFactions {
-         "RHS_USAF"
-        }
-        m_sMessage "Last call is over. Command node destroyed and the platoon extracted. Raid successful."
+      GC_EndMissionAction "{DA1A6398EF715F0C}" {
+       m_iResult 1
+       m_aWinningFactions {
+        "RHS_USAF"
        }
+       m_sMessage "Last call is over. Command node destroyed and the platoon extracted. Raid successful."
       }
      }
     }
@@ -1083,14 +1077,12 @@ GC_LobbyGameMode GC_LobbyGameMode : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_Lobby
       }
      }
      m_aActions {
-      GC_CustomScriptAction "{E6C48768556E42CB}" {
-       m_Script WADE_EndMissionScript "{86784C6E556E42CB}" {
-        m_iResult 1
-        m_aFactions {
-         "RHS_AFRF"
-        }
-        m_sMessage "Ranger platoon combat ineffective. Raid failed."
+      GC_EndMissionAction "{E6C48768556E42CB}" {
+       m_iResult 1
+       m_aWinningFactions {
+        "RHS_AFRF"
        }
+       m_sMessage "Ranger platoon combat ineffective. Raid failed."
       }
      }
     }
@@ -1133,14 +1125,12 @@ GC_LobbyGameMode GC_LobbyGameMode : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_Lobby
       m_fDelay 5400
      }
      m_aActions {
-      GC_CustomScriptAction "{BA3B7D621CACB0E0}" {
-       m_Script WADE_EndMissionScript "{26D7B3AB1CACB0E0}" {
-        m_iResult 1
-        m_aFactions {
-         "RHS_AFRF"
-        }
-        m_sMessage "Time limit reached before the platoon extracted."
+      GC_EndMissionAction "{BA3B7D621CACB0E0}" {
+       m_iResult 1
+       m_aWinningFactions {
+        "RHS_AFRF"
        }
+       m_sMessage "Time limit reached before the platoon extracted."
       }
      }
     }
