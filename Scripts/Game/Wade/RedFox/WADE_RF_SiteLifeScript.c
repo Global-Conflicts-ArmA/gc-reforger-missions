@@ -1,22 +1,10 @@
-//! Red Fox: one kind of vehicle parked at one or more spots.
-[BaseContainerProps(), BaseContainerCustomStringTitleField("Parked vehicles")]
-class WADE_RF_ParkedVehicles
-{
-	[Attribute("", UIWidgets.ResourceNamePicker, "Vehicle prefab.", "et")]
-	ResourceName m_sPrefab;
-
-	[Attribute("", UIWidgets.EditBox, "Spots as 'X Z Heading; X Z Heading; ...'. Height is taken from the terrain; heading in degrees, 0 is north.")]
-	string m_sSpots;
-}
-
-//! Red Fox: parks empty vehicles and helicopters at the enemy sites and puts the platoon's own
-//! vehicles firmly on the ground. Everything is spawned on the terrain at run time, so nothing
-//! hangs in the air where the ground differs from the authored height.
+//! Red Fox: puts the vehicles and helicopters placed in the world firmly on the ground when the
+//! match starts, so nothing hangs in the air if it was authored a little too high.
 [BaseContainerProps(), BaseContainerCustomStringTitleField("Red Fox parked vehicles")]
 class WADE_RF_SiteLifeScript : GC_MissionScript
 {
-	[Attribute("", UIWidgets.Object, "Empty vehicles to park.")]
-	ref array<ref WADE_RF_ParkedVehicles> m_aParked;
+	[Attribute("", UIWidgets.EditBox, "Named enemy vehicles placed in the world: dropped onto the ground with the handbrake on.")]
+	ref array<string> m_aParked;
 
 	[Attribute("", UIWidgets.EditBox, "Named vehicles placed in the world that should be dropped onto the ground and woken up.")]
 	ref array<string> m_aSettle;
@@ -41,17 +29,10 @@ class WADE_RF_SiteLifeScript : GC_MissionScript
 		int parked;
 		if (m_aParked)
 		{
-			foreach (WADE_RF_ParkedVehicles entry : m_aParked)
+			foreach (string parkedName : m_aParked)
 			{
-				if (!entry)
-					continue;
-				array<string> spots = {};
-				entry.m_sSpots.Split(";", spots, true);
-				foreach (string spot : spots)
-				{
-					if (Park(entry.m_sPrefab, spot))
-						parked++;
-				}
+				if (Park(GetGame().GetWorld().FindEntityByName(parkedName)))
+					parked++;
 			}
 		}
 
@@ -69,37 +50,15 @@ class WADE_RF_SiteLifeScript : GC_MissionScript
 	}
 
 	//------------------------------------------------------------------------------------------------
-	protected bool Park(ResourceName prefab, string spot)
+	protected bool Park(IEntity vehicle)
 	{
-		array<string> parts = {};
-		spot.Trim().Split(" ", parts, true);
-		if (parts.Count() < 2)
-			return false;
-		Resource resource = Resource.Load(prefab);
-		if (!resource || !resource.IsValid())
-		{
-			PrintFormat("WADE_RF | Site life: prefab missing %1", prefab, level: LogLevel.ERROR);
-			return false;
-		}
-
-		float heading;
-		if (parts.Count() > 2)
-			heading = parts[2].ToFloat();
-		vector position = Vector(parts[0].ToFloat(), 0, parts[1].ToFloat());
-		position[1] = GetGame().GetWorld().GetSurfaceY(position[0], position[2]) + 0.4;
-
-		EntitySpawnParams parameters = new EntitySpawnParams();
-		parameters.TransformMode = ETransformMode.WORLD;
-		Math3D.AnglesToMatrix(Vector(heading, 0, 0), parameters.Transform);
-		parameters.Transform[3] = position;
-		IEntity vehicle = GetGame().SpawnEntityPrefab(resource, GetGame().GetWorld(), parameters);
 		if (!vehicle)
 			return false;
 
 		CarControllerComponent controller = CarControllerComponent.Cast(vehicle.FindComponent(CarControllerComponent));
 		if (controller)
 			controller.SetPersistentHandBrake(true);
-		return true;
+		return Settle(vehicle);
 	}
 
 	//------------------------------------------------------------------------------------------------

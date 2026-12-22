@@ -26,6 +26,8 @@ GC_LobbyGameMode GC_LobbyGameMode : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_Lobby
    m_iMonth 6
    m_iYear 1985
   }
+  WADE_ShameBoardComponent "{CDD181363656205D}" {
+  }
   GC_LobbyManager "{6A137A39106A4973}" {
    m_aMissionEvents + {
     GC_Event "{9189DF357A484B51}" {
@@ -531,34 +533,22 @@ GC_LobbyGameMode GC_LobbyGameMode : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_Lobby
       GC_CustomScriptAction "{B01AF4992B657FDE}" {
        m_Script WADE_RF_SiteLifeScript "{3917D59B3F9531E1}" {
         m_aParked {
-         WADE_RF_ParkedVehicles "{4886A7745BC471D1}" {
-          m_sPrefab "{259EE7B78C51B624}Prefabs/Vehicles/Wheeled/UAZ469/UAZ469.et"
-          m_sSpots "9804 2284 180; 10891 5951 270; 10195 4340 90; 10195 4328 90; 10120 5080 90"
-         }
-         WADE_RF_ParkedVehicles "{0E78E2EB7317AE1F}" {
-          m_sPrefab "{DF5CCB7C0FF049F4}Prefabs/Vehicles/Helicopters/Mi8MT/Mi8MT_unarmed_transport.et"
-          m_sSpots "10215 4610 0; 10215 4670 0; 10282 4640 0"
-         }
-         WADE_RF_ParkedVehicles "{60B62E92714452C6}" {
-          m_sPrefab "{4C81D7ED8F8C0D87}Prefabs/Vehicles/Wheeled/Ural4320/Ural4320_tanker.et"
-          m_sSpots "10110 4420 180"
-         }
-         WADE_RF_ParkedVehicles "{F0DF0F166A30B041}" {
-          m_sPrefab "{1BABF6B33DA0AEB6}Prefabs/Vehicles/Wheeled/Ural4320/Ural4320_command.et"
-          m_sSpots "10045 4290 90"
-         }
-         WADE_RF_ParkedVehicles "{0A2B4D7C4504DEA2}" {
-          m_sPrefab "{C012BB3488BEA0C2}Prefabs/Vehicles/Wheeled/BTR70/BTR70.et"
-          m_sSpots "9960 4210 45; 10240 5110 45"
-         }
-         WADE_RF_ParkedVehicles "{BC9A1529D06B4930}" {
-          m_sPrefab "{254289B9C09904AB}Prefabs/Vehicles/Wheeled/BRDM2/BRDM2.et"
-          m_sSpots "10110 4600 180"
-         }
-         WADE_RF_ParkedVehicles "{5FD779D1D442EF11}" {
-          m_sPrefab "{D9B91FAB817A6033}Prefabs/Vehicles/Wheeled/Ural4320/Ural4320_transport_covered.et"
-          m_sSpots "10010 4330 0; 10020 4336 0; 10215 5065 0"
-         }
+         "RF_Parked_Hangar_UAZ_1"
+         "RF_Parked_Hangar_UAZ_2"
+         "RF_Parked_Hangar_CommandTruck"
+         "RF_Parked_Helipad_Heli_1"
+         "RF_Parked_Helipad_Heli_2"
+         "RF_Parked_Helipad_Heli_3"
+         "RF_Parked_Helipad_FuelTruck"
+         "RF_Parked_Airfield_BTR"
+         "RF_Parked_Airfield_BRDM"
+         "RF_Parked_Airfield_Truck_1"
+         "RF_Parked_Airfield_Truck_2"
+         "RF_Parked_Radar_BTR"
+         "RF_Parked_Radar_UAZ"
+         "RF_Parked_Radar_Truck"
+         "RF_Parked_Vaux_UAZ"
+         "RF_Parked_Verger_UAZ"
         }
         m_aSettle {
          "RF_Jeep_1"
@@ -874,10 +864,13 @@ GC_LobbyGameMode GC_LobbyGameMode : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_Lobby
       }
      }
      m_aActions {
-      GC_EndMissionAction "{180755FBD02667D5}" {
-       m_iResult 0
-       m_sCountdownTitle "MINOR VICTORY"
-       m_sMessage "The detachment is back at PB SHERWOOD with three objectives done."
+      GC_CustomScriptAction "{180755FBD02667D5}" {
+       m_Script WADE_EndMissionScript "{5F3835FCA519BB8C}" {
+        m_iResult 0
+        m_iSeconds 15
+        m_sCountdownTitle "MINOR VICTORY"
+        m_sMessage "The detachment is back at PB SHERWOOD with three objectives done."
+       }
       }
      }
     }
@@ -899,10 +892,13 @@ GC_LobbyGameMode GC_LobbyGameMode : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_Lobby
       }
      }
      m_aActions {
-      GC_EndMissionAction "{3303C88ABB0B7E25}" {
-       m_iResult 0
-       m_sCountdownTitle "MAJOR VICTORY"
-       m_sMessage "All four objectives done and the detachment is back at PB SHERWOOD."
+      GC_CustomScriptAction "{3303C88ABB0B7E25}" {
+       m_Script WADE_EndMissionScript "{566723CDEA49AD14}" {
+        m_iResult 0
+        m_iSeconds 15
+        m_sCountdownTitle "MAJOR VICTORY"
+        m_sMessage "All four objectives done and the detachment is back at PB SHERWOOD."
+       }
       }
      }
     }
@@ -951,10 +947,13 @@ GC_LobbyGameMode GC_LobbyGameMode : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_Lobby
       }
      }
      m_aActions {
-      GC_EndMissionAction "{300CCDE00A1BB4C9}" {
-       m_iResult 4
-       m_sCountdownTitle "MISSION FAILED"
-       m_sMessage "The detachment is combat ineffective."
+      GC_CustomScriptAction "{300CCDE00A1BB4C9}" {
+       m_Script WADE_EndMissionScript "{DA125AB37FFAB9A2}" {
+        m_iResult 4
+        m_iSeconds 15
+        m_sCountdownTitle "MISSION FAILED"
+        m_sMessage "The detachment is combat ineffective."
+       }
       }
      }
     }
@@ -995,10 +994,13 @@ GC_LobbyGameMode GC_LobbyGameMode : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_Lobby
       m_fDelay 7200
      }
      m_aActions {
-      GC_EndMissionAction "{66F5A101BBFFCEDC}" {
-       m_iResult 4
-       m_sCountdownTitle "MISSION FAILED"
-       m_sMessage "Out of time. The detachment did not get back to PB SHERWOOD."
+      GC_CustomScriptAction "{66F5A101BBFFCEDC}" {
+       m_Script WADE_EndMissionScript "{BD1D1692064559A7}" {
+        m_iResult 4
+        m_iSeconds 15
+        m_sCountdownTitle "MISSION FAILED"
+        m_sMessage "Out of time. The detachment did not get back to PB SHERWOOD."
+       }
       }
      }
     }
