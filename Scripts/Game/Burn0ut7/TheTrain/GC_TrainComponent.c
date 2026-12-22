@@ -8,9 +8,9 @@ class GC_TrainComponent : ScriptComponent
 	protected vector m_vPose[4];
 
 	//------------------------------------------------------------------------------------------------
-	protected PhysicsGeomDef Box(string name, vector size, vector offset)
+	protected PhysicsGeomDef DeckBox(vector size, vector offset)
 	{
-		PhysicsGeomDef shape = new PhysicsGeomDef(name, PhysicsGeom.CreateBox(size),
+		PhysicsGeomDef shape = new PhysicsGeomDef("Deck", PhysicsGeom.CreateBox(size),
 			"{7898C33735EFBBB0}Common/Materials/Game/Core/default.gamemat", EPhysicsLayerDefs.VehicleComplex);
 		shape.Frame[3] = offset;
 		return shape;
@@ -19,16 +19,17 @@ class GC_TrainComponent : ScriptComponent
 	//------------------------------------------------------------------------------------------------
 	override void EOnInit(IEntity owner)
 	{
-		// The crew's native TruckCargo linking config resolves the named floor collider.
+		// TruckCargo links by collider name. All eight shapes share the name
+		// referenced by both crew prefabs, including the tops of the sandbags.
 		ref PhysicsGeomDef shapes[] = {
-			Box("Deck", "2.4 0.3 16.5", vector.Zero),
-			Box("Left", "0.55 0.75 9.7", "-1.14 0.525 -3.225"),
-			Box("Port", "0.55 0.75 3.25", "-1.14 0.525 6.45"),
-			Box("GunSill", "0.2 0.35 3.2", "-1.14 0.325 3.225"),
-			Box("Right", "0.55 0.75 16.35", "1.14 0.525 0"),
-			Box("Rear", "2.4 0.51 0.55", "0 0.405 -7.92"),
-			Box("Front", "2.4 0.51 0.55", "0 0.405 7.92"),
-			Box("Locomotive", "2.68 3.6 18.8", "0 1.0 18.35")
+			DeckBox("2.4 0.3 16.5", vector.Zero), // Flatcar
+			DeckBox("0.55 0.75 9.7", "-1.14 0.525 -3.225"), // Left rear sandbags
+			DeckBox("0.55 0.75 3.25", "-1.14 0.525 6.45"), // Left forward sandbags
+			DeckBox("0.2 0.35 3.2", "-1.14 0.325 3.225"), // Port gun sill
+			DeckBox("0.55 0.75 16.35", "1.14 0.525 0"), // Right sandbags
+			DeckBox("2.4 0.51 0.55", "0 0.405 -7.92"), // Rear sandbags
+			DeckBox("2.4 0.51 0.55", "0 0.405 7.92"), // Front sandbags
+			DeckBox("2.68 3.6 18.8", "0 1.0 18.35") // Locomotive
 		};
 		Physics body = Physics.CreateDynamicEx(owner, vector.Zero, 80000, shapes);
 		if (!body)
