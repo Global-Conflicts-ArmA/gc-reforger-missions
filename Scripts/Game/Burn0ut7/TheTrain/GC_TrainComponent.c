@@ -22,13 +22,13 @@ class GC_TrainComponent : ScriptComponent
 		// TruckCargo links by collider name. All eight shapes share the name
 		// referenced by both crew prefabs, including the tops of the sandbags.
 		ref PhysicsGeomDef shapes[] = {
-			DeckBox("2.4 0.3 16.5", vector.Zero), // Flatcar
-			DeckBox("0.55 0.75 9.7", "-1.14 0.525 -3.225"), // Left rear sandbags
-			DeckBox("0.55 0.75 3.25", "-1.14 0.525 6.45"), // Left forward sandbags
-			DeckBox("0.2 0.35 3.2", "-1.14 0.325 3.225"), // Port gun sill
-			DeckBox("0.55 0.75 16.35", "1.14 0.525 0"), // Right sandbags
-			DeckBox("2.4 0.51 0.55", "0 0.405 -7.92"), // Rear sandbags
-			DeckBox("2.4 0.51 0.55", "0 0.405 7.92"), // Front sandbags
+			DeckBox("9.4 0.3 16.5", vector.Zero), // Flatcar
+			DeckBox("0.94 0.75 9.7", "-4.23 0.525 -3.225"), // Left rear sandbags
+			DeckBox("0.94 0.75 3.25", "-4.23 0.525 6.45"), // Left forward sandbags
+			DeckBox("0.2 0.35 3.2", "-4.58 0.325 3.225"), // Port gun sill
+			DeckBox("0.94 0.75 16.35", "4.23 0.525 0"), // Right sandbags
+			DeckBox("7.6 0.51 0.84", "0 0.405 -7.83"), // Rear sandbags
+			DeckBox("7.6 0.51 0.84", "0 0.405 7.83"), // Front sandbags
 			DeckBox("2.68 3.6 18.8", "0 1.0 18.35") // Locomotive
 		};
 		Physics body = Physics.CreateDynamicEx(owner, vector.Zero, 80000, shapes);
