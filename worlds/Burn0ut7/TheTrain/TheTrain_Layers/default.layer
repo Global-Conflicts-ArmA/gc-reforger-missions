@@ -1,0 +1,85 @@
+SCR_AIWorld : "{65DEC16960498027}Prefabs/AI/SCR_AIWorld_Ruha.et" {
+ coords 5655 58.187 4775
+}
+GC_LobbyGameMode TrainMode : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_LobbyGameMode.et" {
+ coords 5655 58.187 4775
+}
+SCR_AIGroup TrainCrew1 : "{84E5BBAB25EA23E5}Prefabs/Groups/BLUFOR/Group_US_FireTeam.et" {
+ m_aUnitPrefabSlots {
+  "{7127D9EAAFB53C02}worlds/Burn0ut7/TheTrain/Prefabs/RearGuard.et"
+ }
+ coords 5665.442 59.8 4773.467
+ angles 0 31.941 0
+ m_bPlayable 1
+ m_bSnapToTerrain 0
+ m_sGC_Description "Rear guard"
+}
+SCR_AIGroup TrainCrew2 : "{84E5BBAB25EA23E5}Prefabs/Groups/BLUFOR/Group_US_FireTeam.et" {
+ m_aUnitPrefabSlots {
+  "{7127D9EAAFB53C03}worlds/Burn0ut7/TheTrain/Prefabs/ForwardGuard.et"
+ }
+ coords 5667.029 59.8 4776.014
+ angles 0 31.941 0
+ m_bPlayable 1
+ m_bSnapToTerrain 0
+ m_sGC_Description "Forward guard"
+}
+Vehicle Train : "{7127D9EAAFB53C01}worlds/Burn0ut7/TheTrain/Prefabs/Train.et" {
+ coords 5666.5 59.4 4775.165
+ angles 0 31.941 0
+ {
+  Turret PortGun : "{73530808E4B455BA}Prefabs/Weapons/Tripods/Tripod_M3_M2HB.et" {
+   ID "7127D9EAAFB53D0E"
+   components {
+    SCR_BaseCompartmentManagerComponent "{51ACFBB07A14CFA6}" {
+     DoorInfoList {
+      CompartmentDoorInfo "{6084956E6D716EEF}" {
+       EntryPositionInfo PointInfo "{6084956E69304A14}" {
+        Offset 0 0 -0.95
+       }
+       ExitPositionInfo PointInfo "{6084956E6B8ADFE0}" {
+        Offset 0 0 -0.95
+       }
+       ExitTeleportPositionInfo PointInfo "{6718A6D379EEA7A5}" {
+        Offset 0.5 0 -0.95
+       }
+      }
+     }
+    }
+    SCR_DestructionMultiPhaseComponent "{51ACD09C524A7924}" {
+     Enabled 0
+    }
+    RplComponent "{51ACD09DAD530767}" {
+     "Parent Node From Parent Entity" 1
+    }
+    RigidBody "{51ACD09C423F175F}" {
+     ResponseIndex "NoCollision"
+     Static 0
+     Kinematic 1
+     SimState Collision
+    }
+   }
+   coords -0.56 0.17 3.225
+   angles 0 -90 0
+  }
+  Turret Browning : "{73530808E4B455BA}Prefabs/Weapons/Tripods/Tripod_M3_M2HB.et" {
+   ID "7127D9EAAFB53D0F"
+   components {
+    SCR_DestructionMultiPhaseComponent "{51ACD09C524A7924}" {
+     Enabled 0
+    }
+    RplComponent "{51ACD09DAD530767}" {
+     "Parent Node From Parent Entity" 1
+    }
+    RigidBody "{51ACD09C423F175F}" {
+     ResponseIndex "NoCollision"
+     Static 0
+     Kinematic 1
+     SimState Collision
+    }
+   }
+   coords 0 0.17 -5.8
+   angles 0 180 0
+  }
+ }
+}
