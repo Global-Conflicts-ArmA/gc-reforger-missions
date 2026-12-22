@@ -56,7 +56,7 @@ class WADE_RR_ConvoyScript : GC_MissionScript
 	ResourceName m_sGunnerGroupPrefab;
 
 	[Attribute("", UIWidgets.Object, "Optional mortar team. Its group also goes in the dismount groups of the truck it rides in, after the squad.")]
-	ref WADE_RR_MortarScript m_Mortar;
+	ref WADE_RR_MortarTeam m_Mortar;
 
 	protected GC_LobbyManager m_Manager;
 	protected bool m_bAmbushed;
@@ -89,7 +89,7 @@ class WADE_RR_ConvoyScript : GC_MissionScript
 		GetGame().GetCallqueue().CallLater(Tick, 2000, true);
 		GetGame().GetCallqueue().CallLater(GunTick, 3000, true);
 		if (m_Mortar)
-			m_Mortar.Run(manager);
+			m_Mortar.Start(manager);
 		PrintFormat("WADE_RR | Convoy %1 rolling with %2 vehicles", m_sName, m_aVehicles.Count());
 		return true;
 	}

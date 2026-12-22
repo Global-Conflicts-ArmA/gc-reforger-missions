@@ -13,8 +13,9 @@ enum WADE_RR_EMortarState
 //! dismounts and sets it up. Shells are real items stocked in the convoy trucks: the crew walks to the
 //! nearest truck and draws them, so wrecked trucks or an empty load stop the fire. Every fire mission goes
 //! onto the last place a Russian soldier actually saw a Ranger, and the target is updated between missions.
-[BaseContainerProps(), BaseContainerCustomStringTitleField("Ranger Raid QRF mortar team")]
-class WADE_RR_MortarScript : GC_MissionScript
+//! Part of WADE_RR_ConvoyScript, which starts it and tells it when to dismount.
+[BaseContainerProps(), BaseContainerCustomStringTitleField("QRF mortar team")]
+class WADE_RR_MortarTeam
 {
 	[Attribute("", UIWidgets.EditBox, "Entity name of the AI group that crews the mortar.")]
 	string m_sGroup;
@@ -92,28 +93,27 @@ class WADE_RR_MortarScript : GC_MissionScript
 	protected static const int MAX_SPOTS = 24;
 	protected ref WADE_RR_HuntScript m_Hunt;
 
-	protected static ref array<ref WADE_RR_MortarScript> s_aRunning;
+	protected static ref array<ref WADE_RR_MortarTeam> s_aRunning;
 
 	//------------------------------------------------------------------------------------------------
-	override bool IsValid()
+	protected bool IsValid()
 	{
 		return !m_sGroup.IsEmpty() && m_aTrucks && !m_aTrucks.IsEmpty() && !m_sMortarPrefab.IsEmpty() && !m_sShellPrefab.IsEmpty();
 	}
 
 	//------------------------------------------------------------------------------------------------
 	//! Starts with the convoy, so the trucks are stocked and sightings are remembered before the drop.
-	override bool Run(GC_LobbyManager manager)
+	void Start(GC_LobbyManager manager)
 	{
 		if (!Replication.IsServer() || !IsValid())
-			return false;
+			return;
 		if (!s_aRunning)
 			s_aRunning = {};
 		if (s_aRunning.Contains(this))
-			return true;
+			return;
 		m_Manager = manager;
 		s_aRunning.Insert(this);
 		GetGame().GetCallqueue().CallLater(Tick, 2000, true);
-		return true;
 	}
 
 	//------------------------------------------------------------------------------------------------
