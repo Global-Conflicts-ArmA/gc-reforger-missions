@@ -12,8 +12,6 @@ class GC_WSCameraComponent : SCR_GadgetComponent
 	protected GC_WSLensComponent m_Viewing;
 	protected CameraBase m_Feed;
 	protected CameraBase m_Previous;
-	protected bool m_bListening;
-	protected bool m_bSecondary;
 	protected float m_fNextClick;
 
 	static GC_WSCameraComponent HeldBy(IEntity character)
@@ -101,40 +99,10 @@ class GC_WSCameraComponent : SCR_GadgetComponent
 	override void OnModeChanged(EGadgetMode mode, IEntity charOwner)
 	{
 		super.OnModeChanged(mode, charOwner);
-		StopMonitor();
-		if (mode != EGadgetMode.IN_HAND || !charOwner || charOwner != SCR_PlayerController.GetLocalControlledEntity())
-			return;
-		// Capture even a short press between monitor updates.
-		GetGame().GetInputManager().AddActionListener("GC_WSCameraPrimary", EActionTrigger.DOWN, OnCameraPressed);
-		m_bListening = true;
-		m_bSecondary = true;
-		GetGame().GetCallqueue().CallLater(UpdateMonitor, 16, true);
-	}
-
-	protected void OnCameraPressed()
-	{
-		ActivateAction();
-	}
-
-	protected void StopMonitor()
-	{
-		if (m_bListening)
-			GetGame().GetInputManager().RemoveActionListener("GC_WSCameraPrimary", EActionTrigger.DOWN, OnCameraPressed);
-		m_bListening = false;
-		GetGame().GetCallqueue().Remove(UpdateMonitor);
 		CloseFeed();
 	}
 
-	string CameraActionLabel()
-	{
-		GC_LobbyPlayerController pc = GC_LobbyPlayerController.Cast(GetGame().GetPlayerController());
-		if (pc && pc.GC_SetupActive())
-			return "Camera available after setup";
-		if (m_Feed)
-			return "Exit camera";
-		return "Place / view camera";
-	}
-
+	//------------------------------------------------------------------------------------------------
 	override void ActivateAction()
 	{
 		ToggleActive(true, SCR_EUseContext.FROM_ACTION);
@@ -168,34 +136,14 @@ class GC_WSCameraComponent : SCR_GadgetComponent
 		pc.GC_RequestWSCamera(this, view[2]);
 	}
 
+	//------------------------------------------------------------------------------------------------
 	protected void UpdateMonitor()
 	{
 		IEntity user = SCR_PlayerController.GetLocalControlledEntity();
-		if (!user || HeldBy(user) != this)
-		{
-			StopMonitor();
-			return;
-		}
-		if (!CanUse(user) || GetGame().GetMenuManager().IsAnyMenuOpen() || GetGame().GetMenuManager().IsAnyDialogOpen())
-		{
+		if (!CanUse(user) || HeldBy(user) != this || !m_Viewing || !m_Viewing.Working()
+			|| GetGame().GetMenuManager().IsAnyMenuOpen() || GetGame().GetMenuManager().IsAnyDialogOpen()
+			|| GetGame().GetCameraManager().CurrentCamera() != m_Feed)
 			CloseFeed();
-			m_bSecondary = true;
-			return;
-		}
-		if (m_Feed && (!m_Viewing || !m_Viewing.Working() || GetGame().GetCameraManager().CurrentCamera() != m_Feed))
-			CloseFeed();
-
-		InputManager input = GetGame().GetInputManager();
-		input.ActivateContext("GC_WSCameraControls");
-		if (input.IsUsingMouseAndKeyboard())
-		{
-			input.ResetAction("CharacterWeaponADS");
-			input.ResetAction("CharacterWeaponADSHold");
-		}
-		bool secondary = input.GetActionValue("GC_WSCameraSecondary") > 0.5;
-		if (secondary && !m_bSecondary && m_Feed)
-			CloseFeed();
-		m_bSecondary = secondary;
 	}
 
 	// Authority only. First use places, subsequent uses request the original feed.
@@ -241,11 +189,16 @@ class GC_WSCameraComponent : SCR_GadgetComponent
 		lens.SetLocalViewer(this);
 		m_Feed = CameraBase.Cast(GetGame().SpawnEntityPrefabLocal(Resource.Load(FEED), GetOwner().GetWorld(), params));
 		if (!m_Feed || !m_Previous || !cameras.SetCamera(m_Feed))
+		{
 			CloseFeed();
+			return;
+		}
+		GetGame().GetCallqueue().CallLater(UpdateMonitor, 16, true);
 	}
 
 	void CloseFeed()
 	{
+		GetGame().GetCallqueue().Remove(UpdateMonitor);
 		if (m_Viewing)
 			m_Viewing.SetLocalViewer(null);
 		if (m_Feed)
@@ -263,43 +216,8 @@ class GC_WSCameraComponent : SCR_GadgetComponent
 	override void OnDelete(IEntity owner)
 	{
 		GetGame().GetCallqueue().Remove(AssignQuickSlot);
-		StopMonitor();
+		CloseFeed();
 		super.OnDelete(owner);
-	}
-}
-
-class GC_WSCameraHint : SCR_AvailableActionContext
-{
-	void Configure(string label)
-	{
-		m_sAction = "GC_WSCameraPrimary";
-		m_sName = label;
-	}
-}
-
-// The stock display advertises left-click as Unequip for every handheld gadget.
-modded class SCR_AvailableActionsDisplay
-{
-	protected ref GC_WSCameraHint m_WSCameraHint;
-
-	override protected int GetAvailableActions(notnull SCR_AvailableActionsConditionData data, array<ref SCR_AvailableActionContext> inActions, out array<SCR_AvailableActionContext> outActions, float timeSlice)
-	{
-		int count = super.GetAvailableActions(data, inActions, outActions, timeSlice);
-		GC_WSCameraComponent camera = GC_WSCameraComponent.Cast(data.GetHeldGadgetComponent());
-		if (!camera || !GC_WookieeSchoolComponent.Active() || !GetGame().GetInputManager().IsUsingMouseAndKeyboard()
-			|| GetGame().GetMenuManager().IsAnyMenuOpen() || camera != GC_WSCameraComponent.HeldBy(SCR_PlayerController.GetLocalControlledEntity()))
-			return count;
-
-		for (int i = outActions.Count() - 1; i >= 0; i--)
-		{
-			if (outActions[i].GetActionName() == "GadgetCancel")
-				outActions.RemoveOrdered(i);
-		}
-		if (!m_WSCameraHint)
-			m_WSCameraHint = new GC_WSCameraHint();
-		m_WSCameraHint.Configure(camera.CameraActionLabel());
-		outActions.InsertAt(m_WSCameraHint, 0);
-		return outActions.Count();
 	}
 }
 
@@ -356,21 +274,5 @@ modded class GC_LobbyPlayerController
 			SCR_HintManagerComponent.ShowCustomHint(notice, "", 2);
 		else
 			monitor.OpenFeed(GC_WSLensComponent.Cast(Replication.FindItem(target)));
-	}
-}
-
-// GadgetContext maps a left mouse release to stow. The engine dispatches
-// that listener before a held gadget can cancel it in a frame update.
-modded class SCR_GadgetManagerComponent
-{
-	override void RemoveHeldGadget()
-	{
-		if (GC_WSCameraComponent.Cast(GetHeldGadgetComponent()) && GC_WookieeSchoolComponent.Active())
-		{
-			InputManager input = GetGame().GetInputManager();
-			if (input && input.IsUsingMouseAndKeyboard() && input.GetActionTriggered("GadgetCancel"))
-				return;
-		}
-		super.RemoveHeldGadget();
 	}
 }

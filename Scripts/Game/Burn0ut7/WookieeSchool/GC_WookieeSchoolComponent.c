@@ -207,20 +207,33 @@ class GC_WookieeSchoolComponent : GC_LobbySetupGateComponent
 	{
 		GC_MapShapeComponent boundary = FindMapShape("WS_SearchArea");
 		GC_MapShapeComponent building = FindMapShape("WS_Building");
-		if (!boundary || !building)
+		GC_MapShapeComponent exfil = FindMapShape("WS_Exfil");
+		if (!boundary || !building || !exfil)
 			return false;
 		if (!plan)
 		{
 			boundary.SetEnabled(false);
 			building.SetEnabled(false);
+			exfil.SetEnabled(false);
 			return true;
 		}
 
+		bool showExfil = GC_WookieeMatch.SelectedMode(m_Lobby) == GC_EWookieeMode.EXFIL;
+		if (showExfil)
+		{
+			float radius = GC_WookieeMatch.ExfilMetres(m_Lobby);
+			array<vector> ring = {};
+			for (int i; i < 64; i++)
+				ring.Insert(plan.m_vTarget + vector.FromYaw(i * 5.625) * radius);
+			if (!exfil.SetPolygon(ring))
+				return false;
+		}
 		GC_BriefingMarker marker = new GC_BriefingMarker();
 		marker.Set("WS_Intercept", "{E23427CAC80DA8B7}UI/Textures/Icons/icons_mapMarkersUI.imageset",
 			"{67B3A6DC2D712B52}UI/Textures/Icons/icons_mapMarkersUI-glow.imageset", "circle-2", plan.m_vTarget,
 			0, true, 36, 20, "Transmitter", null, SCR_EGameModeState.PREGAME, false, true, Color.RED);
 		return boundary.SetPolygon(plan.m_aBoundary) && building.SetPolygon(plan.m_aFootprint)
+			&& exfil.SetEnabled(showExfil)
 			&& boundary.SetEnabled(true) && building.SetEnabled(true) && m_Lobby.UpsertBriefingMarker(marker);
 	}
 
@@ -306,7 +319,7 @@ class GC_WookieeSchoolComponent : GC_LobbySetupGateComponent
 			if (replication)
 				replication.ForceNodeMovement(previous);
 		}
-		OnParameters(0);
+		RefreshMission();
 		RefreshComsig();
 		return true;
 	}
@@ -354,13 +367,24 @@ class GC_WookieeSchoolComponent : GC_LobbySetupGateComponent
 	{
 		if (!IsAuthority() || !IsStaging() || !m_Current)
 			return;
-		int minutes = GC_WookieeMatch.RoundMinutes(m_Lobby);
-		int download = GC_WookieeMatch.DownloadMinutes(m_Lobby);
+		Draw(m_Current);
+		RefreshMission();
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void RefreshMission()
+	{
+		int minutes = GC_WookieeMatch.CaptureMinutes(m_Lobby);
 		GC_Briefing page = m_Lobby.GetBriefing(MISSION);
 		if (!page)
 			return;
-		string text = string.Format("Take the building outlined in red. Only troops inside count. Outnumber both enemy forces combined to reverse their progress and start your %1-minute download.", download);
-		text += string.Format("\n\nFinish the download or eliminate both enemy forces. After %1 minutes, the side ahead wins. A neutral transmitter means a draw.", minutes);
+		string text = string.Format("Capture\nHold the red building for %1 minutes to win. Capture starts automatically when your faction has a majority.", minutes);
+		if (GC_WookieeMatch.SelectedMode(m_Lobby) == GC_EWookieeMode.EXFIL)
+		{
+			text = string.Format("Exfil\nUse the laptop in the red building to start the %1-minute download. Once it finishes, any faction can take the laptop.", minutes);
+			text += string.Format(" Carry it in hand at least %1 m from the transmitter, beyond the amber circle, to win. Recover it from fallen carriers.", GC_WookieeMatch.ExfilMetres(m_Lobby));
+		}
+		text += "\n\nOutnumber both enemy factions combined inside the building to advance. A rival majority erases progress five times as fast. There is no time limit.";
 		m_Lobby.SetBriefing(page.GetOrder(), page.GetTitle(), text, page.GetFactionKeys(), page.GetShowAtGameModeState(),
 			page.IsGameModeStateInverted(), page.IsVisible(), page.GetAudience(), page.GetIcon(), page.GetIconName());
 	}
@@ -398,7 +422,11 @@ class GC_WookieeSchoolComponent : GC_LobbySetupGateComponent
 			GetGame().GetCallqueue().CallLater(Tick, 250, true);
 		}
 		else if (state == SCR_EGameModeState.POSTGAME)
+		{
 			GetGame().GetCallqueue().Remove(Tick);
+			if (m_Match)
+				m_Match.RemoveTerminal();
+		}
 	}
 
 	//------------------------------------------------------------------------------------------------

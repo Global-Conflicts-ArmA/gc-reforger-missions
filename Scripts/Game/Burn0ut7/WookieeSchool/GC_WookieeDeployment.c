@@ -2,6 +2,7 @@
 class GC_WookieeDeployment
 {
 	vector m_vTarget;
+	vector m_vTerminal;
 	ref array<vector> m_aFootprint = {};
 	ref array<vector> m_aBoundary = {};
 	ref array<vector> m_aPositions = {};
@@ -22,7 +23,46 @@ class GC_WookieeDeployment
 		m_aFootprint.Insert(building.CoordToParent(Vector(high[0], 0, low[2])));
 		for (int i; i < 32; i++)
 			m_aBoundary.Insert(m_vTarget + vector.FromYaw(i * 11.25) * 2100);
-		return GC_MapPolygon.IsValid(m_aFootprint) && GC_MapPolygon.IsValid(m_aBoundary);
+		return GC_MapPolygon.IsValid(m_aFootprint) && GC_MapPolygon.IsValid(m_aBoundary)
+			&& FindTerminal(building, centre, high - low);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Reject roofs, open courtyards and tight corners before publishing a deployment.
+	protected bool FindTerminal(IEntity building, vector centre, vector size)
+	{
+		BaseWorld world = building.GetWorld();
+		TraceParam ray = new TraceParam();
+		ray.Flags = TraceFlags.WORLD | TraceFlags.ENTS;
+		ray.LayerMask = EPhysicsLayerDefs.Projectile;
+		TraceBox space = new TraceBox();
+		space.Flags = ray.Flags;
+		space.LayerMask = ray.LayerMask;
+		space.Mins = "-0.65 0 -0.65";
+		space.Maxs = "0.65 1.7 0.65";
+		for (int i; i < 25; i++)
+		{
+			vector offset = vector.FromYaw(i * 137.5) * (Math.Sqrt(i) * 0.07);
+			vector point = building.CoordToParent(centre + Vector(offset[0] * size[0], 0, offset[2] * size[2]));
+			point[1] = world.GetSurfaceY(point[0], point[2]);
+			ray.Start = point + vector.Up * 2.1;
+			ray.End = point - vector.Up * 0.2;
+			float hit = world.TraceMove(ray, null);
+			if (hit >= 1 || ray.TraceEnt != building || ray.TraceNorm[1] < 0.98)
+				continue;
+			vector floorPoint = vector.Lerp(ray.Start, ray.End, hit);
+			space.Start = floorPoint + vector.Up * 0.1;
+			space.End = space.Start + vector.Up * 0.1;
+			if (world.TraceMove(space, null) < 1)
+				continue;
+			ray.Start = floorPoint + vector.Up * 1.9;
+			ray.End = ray.Start + vector.Up * 5;
+			if (world.TraceMove(ray, null) >= 1 || ray.TraceEnt != building)
+				continue;
+			m_vTerminal = floorPoint + vector.Up * 0.003;
+			return true;
+		}
+		return false;
 	}
 
 	//------------------------------------------------------------------------------------------------

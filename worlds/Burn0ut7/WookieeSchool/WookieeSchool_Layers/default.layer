@@ -10,7 +10,7 @@ GC_LobbyGameMode WookieeSchool : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_LobbyGam
     GC_Briefing "{7915F830E63315FF}" {
      m_iOrder 0
      m_sTitle "Summary"
-     m_sContent "US, Soviet and FIA sniper teams are racing to intercept a transmission on Everon. Seize the transmitter and hold it until the download finishes."
+     m_sContent "US, Soviet and FIA sniper teams are fighting for control of a transmitter on Everon. Check the Mission page for this round's objective."
      m_eAudience LISTED_AND_UNASSIGNED
      m_eShowAtGameModeState PREGAME
     }
@@ -31,32 +31,49 @@ GC_LobbyGameMode WookieeSchool : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_LobbyGam
     GC_Briefing "{C9D1F4C390F0F3E1}" {
      m_iOrder 3
      m_sTitle "Mission"
-     m_sContent "Take the building outlined in red. Only troops inside count. Outnumber both enemy forces combined to reverse their progress and start your download. Finish the download or eliminate both enemy forces. At the time limit, the side ahead wins. A neutral transmitter means a draw."
+     m_sContent "Capture the red building to win. Outnumber both enemy factions combined inside to advance. A rival majority erases progress five times as fast."
      m_eAudience ASSIGNED
      m_eShowAtGameModeState PREGAME
     }
    }
    m_aParameters {
-    GC_LobbyIntegerParameterDefinition "{3A0A9DA363214201}" {
-     m_sLabel "Round length (minutes)"
-     m_sDescription "Time to finish the mission. If time runs out, the faction with the most download progress wins."
+    GC_LobbySelectionParameterDefinition "{6B2D25901AF11031}" {
+     m_sLabel "Game mode"
+     m_sDescription "Capture ends when a faction takes the building. Exfil requires starting the download and escaping with the laptop."
      m_bAdminOnly 1
-     m_sParameterKey "round"
-     m_iDefaultValue 120
-     m_iMinimum 30
-     m_iMaximum 180
-     m_iStep 15
-     m_ePresentation SPIN_BOX
+     m_sParameterKey "mode"
+     m_sDefaultKey "capture"
+     m_aOptions {
+      GC_LobbyParameterOption "{6B2D25901AF11032}" {
+       m_sLabel "Capture"
+       m_sKey "capture"
+      }
+      GC_LobbyParameterOption "{6B2D25901AF11033}" {
+       m_sLabel "Exfil"
+       m_sKey "exfil"
+      }
+     }
     }
     GC_LobbyIntegerParameterDefinition "{7BC8CC1ADA6109F4}" {
-     m_sLabel "Download time (minutes)"
-     m_sDescription "Minutes to capture the transmitter from neutral. Rivals must first erase your progress."
+     m_sLabel "Capture time (minutes)"
+     m_sDescription "Time to capture the building or finish the Exfil download. A rival majority erases progress five times as fast."
      m_bAdminOnly 1
      m_sParameterKey "download"
-     m_iDefaultValue 20
-     m_iMinimum 20
+     m_iDefaultValue 15
+     m_iMinimum 15
      m_iMaximum 30
      m_iStep 5
+     m_ePresentation SPIN_BOX
+    }
+    GC_LobbyIntegerParameterDefinition "{6B2D25901AF11030}" {
+     m_sLabel "Exfil distance (meters)"
+     m_sDescription "Exfil only. Carry the laptop in hand this far from the center of the objective in any direction."
+     m_bAdminOnly 1
+     m_sParameterKey "exfil"
+     m_iDefaultValue 500
+     m_iMinimum 100
+     m_iMaximum 1500
+     m_iStep 50
      m_ePresentation SPIN_BOX
     }
     GC_LobbyBoolParameterDefinition "{6B225E42D9FD2B00}" {
@@ -140,6 +157,31 @@ $grp PolylineShapeEntity : "{8F470B543A20D963}Prefabs/Logic/Mission/MapShape.et"
     Position 10 0 10
    }
    ShapePoint "{8830753310A23290}" {
+    Position 10 0 0
+   }
+  }
+ }
+ WS_Exfil {
+  components {
+   GC_MapShapeComponent "{8F470B543A20D962}" {
+    m_bEnabled 0
+    m_bAutoFrameMap 0
+    m_LineColor 0.96 0.62 0.05 1
+    m_bFillEnabled 0
+    m_bInvertFill 0
+   }
+  }
+  Points {
+   ShapePoint "{6B2D25901AF11026}" {
+    Position 0 0 0
+   }
+   ShapePoint "{6B2D25901AF11027}" {
+    Position 0 0 10
+   }
+   ShapePoint "{6B2D25901AF11028}" {
+    Position 10 0 10
+   }
+   ShapePoint "{6B2D25901AF11029}" {
     Position 10 0 0
    }
   }
