@@ -22,6 +22,7 @@ class WADE_RR_ConvoyVehicle
 	ref array<string> m_aCrewWaypoints;
 
 	bool m_bDropped;
+	bool m_bSeen;
 	bool m_bInPlace;
 	float m_fHaltedAt = -1;
 }
@@ -54,8 +55,12 @@ class WADE_RR_ConvoyScript : GC_MissionScript
 	[Attribute("{76FA9013E35E604A}worlds/Wade/RangerRaid/Prefabs/Groups/RR_Group_AFRF_Empty.et", UIWidgets.ResourceNamePicker, "Empty AI group prefab used to give each vehicle gunner a group of his own.", "et")]
 	ResourceName m_sGunnerGroupPrefab;
 
+	[Attribute("", UIWidgets.Object, "Optional mortar team. Its group also goes in the dismount groups of the truck it rides in, after the squad.")]
+	ref WADE_RR_MortarTeam m_Mortar;
+
 	protected GC_LobbyManager m_Manager;
 	protected bool m_bAmbushed;
+	protected float m_fStartedAt;
 	protected ref map<string, SCR_AIGroup> m_mGunners = new map<string, SCR_AIGroup>();
 	protected ref map<string, int> m_mStrength = new map<string, int>();
 	protected ref array<ref WADE_RR_HuntScript> m_aHunts = {};
@@ -79,9 +84,12 @@ class WADE_RR_ConvoyScript : GC_MissionScript
 			return true;
 
 		m_Manager = manager;
+		m_fStartedAt = GetGame().GetWorld().GetWorldTime();
 		s_aRunning.Insert(this);
 		GetGame().GetCallqueue().CallLater(Tick, 2000, true);
 		GetGame().GetCallqueue().CallLater(GunTick, 3000, true);
+		if (m_Mortar)
+			m_Mortar.Start(manager);
 		PrintFormat("WADE_RR | Convoy %1 rolling with %2 vehicles", m_sName, m_aVehicles.Count());
 		return true;
 	}
@@ -120,6 +128,11 @@ class WADE_RR_ConvoyScript : GC_MissionScript
 			IEntity truck = world.FindEntityByName(vehicle.m_sVehicle);
 			IEntity drop = world.FindEntityByName(vehicle.m_sDropPoint);
 			pending = true;
+			if (truck)
+				vehicle.m_bSeen = true;
+			// The vehicles spawn a few seconds apart. One that has not appeared yet is not a wreck.
+			if (!vehicle.m_bSeen && world.GetWorldTime() - m_fStartedAt < 60000)
+				continue;
 			if (vehicle.m_fHaltedAt < 0)
 			{
 				bool arrived = truck && drop && vector.DistanceXZ(truck.GetOrigin(), drop.GetOrigin()) < m_fDropRadius;
@@ -367,14 +380,19 @@ class WADE_RR_ConvoyScript : GC_MissionScript
 	}
 
 	//------------------------------------------------------------------------------------------------
-	//! In contact, or has lost a man since it was first seen.
+	//! In contact, or has lost a man since it was first seen. Only counts with Rangers within reach,
+	//! so a bump or a stray alarm on the road does not empty the convoy.
 	protected bool GroupHit(BaseWorld world, string name)
 	{
 		AIGroup group = AIGroup.Cast(world.FindEntityByName(name));
 		if (!group)
 			return false;
 		SCR_AIGroupInfoComponent info = SCR_AIGroupInfoComponent.Cast(group.FindComponent(SCR_AIGroupInfoComponent));
-		if (info && info.GetGroupControlMode() == EGroupControlMode.AUTONOMOUS)
+		IEntity leader = group.GetLeaderEntity();
+		vector position = group.GetOrigin();
+		if (leader)
+			position = leader.GetOrigin();
+		if (info && info.GetGroupControlMode() == EGroupControlMode.AUTONOMOUS && EnemyNear(position, 1000))
 			return true;
 		int count = group.GetAgentsCount();
 		int seen;
@@ -383,7 +401,7 @@ class WADE_RR_ConvoyScript : GC_MissionScript
 			m_mStrength.Set(name, count);
 			return false;
 		}
-		return count < seen;
+		return count < seen && EnemyNear(position, 1000);
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -435,7 +453,11 @@ class WADE_RR_ConvoyScript : GC_MissionScript
 					continue;
 				ClearOrders(group);
 				dropped += GetOut(group);
-				hunters.Insert(name);
+				// The mortar team sets up its tube instead of hunting.
+				if (m_Mortar && name == m_Mortar.m_sGroup)
+					m_Mortar.Dismounted();
+				else
+					hunters.Insert(name);
 			}
 		}
 		StartHunt(hunters, m_sFallbackWaypoint, false, false);
