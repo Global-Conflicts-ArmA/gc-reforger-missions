@@ -126,38 +126,6 @@ GC_LobbyGameMode GC_LobbyGameMode : "{94EC70C3157B9746}worlds/Wade/TheLocalFiles
       }
      }
     }
-    GC_Event "{001B521F070EB706}" {
-     m_sName "BLUFOR_Minor_Victory_Intel"
-     m_aConditions {
-      GC_GameModeStateCondition "{BA6F92D3082B1B3B}" {
-       m_eGameModeState 1
-      }
-      GC_EntityDamageCondition "{90094E7D373242E8}" {
-       m_sEntityName "HVT_Lunchyyy"
-       m_iCheck 0
-      }
-      GC_AreaCondition "{57BEAEDEB47B986C}" {
-       m_sArea "Extract_BLUFOR"
-       m_Targets GC_NamedAreaTargets "{DEE4DF8AFEA4E525}" {
-        m_aNames {
-         "Intel"
-        }
-        m_bCountMissingAsOutside 1
-        m_bExcludeDestroyed 1
-       }
-      }
-     }
-     m_aActions {
-      GC_EndMissionAction "{D62E42E009D7C831}" {
-       m_iResult 1
-       m_aWinningFactions {
-        "RHS_USAF"
-       }
-       m_sCountdownTitle "BLUFOR Minor Victory"
-       m_sMessage "The HVT is dead, but the intel was extracted to the USS Charlie Kirk."
-      }
-     }
-    }
     GC_Event "{5C124D57816EC829}" {
      m_sName "OPFOR_Major_Victory"
      m_aConditions {
@@ -235,38 +203,6 @@ GC_LobbyGameMode GC_LobbyGameMode : "{94EC70C3157B9746}worlds/Wade/TheLocalFiles
        }
        m_sCountdownTitle "OPFOR Minor Victory"
        m_sMessage "The HVT was extracted to the USS Candace Owens without the intel."
-      }
-     }
-    }
-    GC_Event "{EB241F1694847023}" {
-     m_sName "OPFOR_Minor_Victory_Intel"
-     m_aConditions {
-      GC_GameModeStateCondition "{1ADAA9DB57246EB9}" {
-       m_eGameModeState 1
-      }
-      GC_EntityDamageCondition "{70BACDDD685C7176}" {
-       m_sEntityName "HVT_Lunchyyy"
-       m_iCheck 0
-      }
-      GC_AreaCondition "{05D2230D1B42BA6C}" {
-       m_sArea "Extract_OPFOR"
-       m_Targets GC_NamedAreaTargets "{155FC119C9D957D1}" {
-        m_aNames {
-         "Intel"
-        }
-        m_bCountMissingAsOutside 1
-        m_bExcludeDestroyed 1
-       }
-      }
-     }
-     m_aActions {
-      GC_EndMissionAction "{FCDCCB1DD4D3131E}" {
-       m_iResult 1
-       m_aWinningFactions {
-        "RHS_AFRF"
-       }
-       m_sCountdownTitle "OPFOR Minor Victory"
-       m_sMessage "The HVT is dead, but the intel was extracted to the USS Candace Owens."
       }
      }
     }
@@ -1469,6 +1405,11 @@ GC_AOLimitEntity LocalFiles_AO : "{8F470B543A20D944}Prefabs/Logic/Mission/AOLimi
  }
  m_eBehavior SOFT_KILL
  m_fGraceSeconds 30
+ m_aFactionKeys {
+  "RHS_USAF"
+  "RHS_AFRF"
+  "RHS_ION"
+ }
  coords 6400 0 5820
  Points {
   ShapePoint "{5623AFC48684F11E}" {
@@ -1481,6 +1422,27 @@ GC_AOLimitEntity LocalFiles_AO : "{8F470B543A20D944}Prefabs/Logic/Mission/AOLimi
    Position 6900 0 7320
   }
   ShapePoint "{0D705FAB5E183C18}" {
+   Position -6900 0 7320
+  }
+ }
+}
+GC_AOLimitEntity LocalFiles_AO_Civ : "{8F470B543A20D944}Prefabs/Logic/Mission/AOLimit.et" {
+ m_eBehavior HARD_RETURN
+ m_aFactionKeys {
+  "CIV"
+ }
+ coords 6400 0 5820
+ Points {
+  ShapePoint "{5623AFC48684F21E}" {
+   Position -6900 0 -7320
+  }
+  ShapePoint "{318606115F2311C2}" {
+   Position 6900 0 -7320
+  }
+  ShapePoint "{281DF98292918A27}" {
+   Position 6900 0 7320
+  }
+  ShapePoint "{0D705FAB5E183D18}" {
    Position -6900 0 7320
   }
  }
