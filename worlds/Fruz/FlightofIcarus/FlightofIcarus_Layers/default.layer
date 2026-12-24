@@ -1,0 +1,655 @@
+SCR_AIWorld GC_MissionAIWorld : "{E0A05C76552E7F58}Prefabs/AI/SCR_AIWorld.et" {
+ components {
+  NavmeshWorldComponent "{5584F30E67F617AD}" {
+   NavmeshSettings NavmeshWorld "{50FC63BEBE3973C5}" {
+    NavmeshFilesConfig BaseNavmeshFilesConfig "{6A61288DDF2B2D47}" {
+     NavmeshFile "{A73C56FB3B82C174}Worlds/Navmesh/soliders.nmn"
+    }
+   }
+  }
+  NavmeshWorldComponent "{5584F30EEFEE1223}" {
+   NavmeshSettings ChimeraNavmeshWorld "{50FC63BEBE3973C5}" {
+    NavmeshFilesConfig BaseNavmeshFilesConfig "{60CA9BE5536BF701}" {
+     NavmeshFile "{496DB79F7F4F33BE}Worlds/Navmesh/BTRlike.nmn"
+    }
+   }
+  }
+  NavmeshWorldComponent "{5C8C9B750D124A63}" {
+   NavmeshSettings NavmeshWorld "{5C8C9B750B60C6E2}" {
+    NavmeshFilesConfig BaseNavmeshFilesConfig "{5C90BD0EC793647D}" {
+     NavmeshFile "{7C34271D8EC6FA18}Worlds/Navmesh/LowRes.nmn"
+    }
+   }
+  }
+ }
+ coords 12150 150 12200
+}
+SCR_DestructionManager : "{E5B570B5F32A7BAE}Prefabs/Systems/Destruction/DestructionManager.et" {
+ coords 12150 150 12204
+}
+GC_LobbyGameMode GC_LobbyGameMode : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_LobbyGameMode.et" {
+ components {
+  GC_PeakFactionPopulationComponent "{29FA505F569F159B}" {
+  }
+  GC_LobbyManager "{6A137A39106A4973}" {
+   m_aMissionEvents {
+    GC_Event "{3E6CB90D2BF64B2B}" {
+     m_sName "Counter-attack QRF_1"
+     m_aConditions {
+      GC_TimerCondition "{09B99FCA25E11614}" {
+       m_fSeconds 1800
+      }
+     }
+     m_aActions {
+      GC_SpawnAction "{E356FCBEE0E1E73A}" {
+       m_Spawn GC_CrewedVehicleSpawn "{1C4567C118A96231}" {
+        m_sPrefab "{FCEC036D7F903A66}Prefabs/Vehicles/Wheeled/BTR70/CDF/BTR70_CDF.et"
+        m_sLocation "AH_SPAWN_QRF_1"
+        m_aCrewGroups {
+          GC_SpawnCrewGroup "{3D343418B9E25588}" {
+           m_bPassengers 0
+           m_aCharacters {
+            "{BCEDDA28CF95A98D}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_CrewDriver.et"
+            "{5BC67DC8E762A020}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_CrewGunner.et"
+            "{24756E37D2290DE5}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_CrewCommander.et"
+           }
+           m_sGroupName "AH_QRF_1_1_V"
+           m_aWaypoints {
+            "AH_WP_QRF_DROP"
+            "AH_WP_QRF_HOLD"
+            "AH_WP_QRF_SUPPORT"
+           }
+           m_bKeepGunnersSeated 1
+          }
+          GC_SpawnCrewGroup "{7223A2E5C6DD20A3}" {
+           m_bDriver 0
+           m_bGunners 0
+           m_aCharacters {
+            "{D8D30DE8FE5E91BF}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_SL.et"
+            "{B55BFCF7CCDA33AC}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_AR.et"
+            "{6DF39536B5532DF0}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_AT.et"
+            "{17E6C181CE0882BD}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_AAT.et"
+            "{597FEF0054FC7880}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_Rifleman.et"
+            "{C3F7AAEDF0B81000}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_HAT.et"
+            "{3146BF015ED67124}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_Medic.et"
+           }
+           m_sGroupName "AH_QRF_1_1"
+           m_aWaypoints {
+            "AH_WP_QRF_GETOUT"
+            "AH_WP_QRF_ASSAULT_SOUTH"
+            "AH_WP_QRF_ASSAULT_APRON"
+            "AH_WP_QRF_ASSAULT_TOWER"
+           }
+           m_fWaypointDelay 100
+          }
+        }
+       }
+      }
+      GC_AssignWaypointsAction "{D761FA024D7D0711}" {
+       m_bScheduleAction 1
+       m_fActionDelay 200
+       m_sGroupName "AH_QRF_1_1"
+       m_aWaypoints {
+        "AH_WP_QRF_GETOUT"
+        "AH_WP_QRF_ASSAULT_SOUTH"
+        "AH_WP_QRF_ASSAULT_APRON"
+        "AH_WP_QRF_ASSAULT_TOWER"
+       }
+       m_bReplaceExisting 1
+      }
+      GC_AssignWaypointsAction "{2D4EF8B11DB47056}" {
+       m_bScheduleAction 1
+       m_fActionDelay 320
+       m_sGroupName "AH_QRF_1_1"
+       m_aWaypoints {
+        "AH_WP_QRF_GETOUT"
+        "AH_WP_QRF_ASSAULT_SOUTH"
+        "AH_WP_QRF_ASSAULT_APRON"
+        "AH_WP_QRF_ASSAULT_TOWER"
+       }
+       m_bReplaceExisting 1
+      }
+      GC_SpawnAction "{06DB3E0177906F9D}" {
+       m_bScheduleAction 1
+       m_fActionDelay 6
+       m_Spawn GC_CrewedVehicleSpawn "{6E5D706B3A839E28}" {
+        m_sPrefab "{FCEC036D7F903A66}Prefabs/Vehicles/Wheeled/BTR70/CDF/BTR70_CDF.et"
+        m_sLocation "AH_SPAWN_QRF_2"
+        m_aCrewGroups {
+          GC_SpawnCrewGroup "{77E1CC1ECABDE1F1}" {
+           m_bPassengers 0
+           m_aCharacters {
+            "{BCEDDA28CF95A98D}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_CrewDriver.et"
+            "{5BC67DC8E762A020}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_CrewGunner.et"
+            "{24756E37D2290DE5}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_CrewCommander.et"
+           }
+           m_sGroupName "AH_QRF_1_2_V"
+           m_aWaypoints {
+            "AH_WP_QRF_DROP"
+            "AH_WP_QRF_HOLD"
+            "AH_WP_QRF_SUPPORT"
+           }
+           m_bKeepGunnersSeated 1
+          }
+          GC_SpawnCrewGroup "{4D153CC046DBF599}" {
+           m_bDriver 0
+           m_bGunners 0
+           m_aCharacters {
+            "{D8D30DE8FE5E91BF}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_SL.et"
+            "{B55BFCF7CCDA33AC}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_AR.et"
+            "{6DF39536B5532DF0}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_AT.et"
+            "{17E6C181CE0882BD}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_AAT.et"
+            "{597FEF0054FC7880}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_Rifleman.et"
+            "{C3F7AAEDF0B81000}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_HAT.et"
+            "{3146BF015ED67124}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_Medic.et"
+           }
+           m_sGroupName "AH_QRF_1_2"
+           m_aWaypoints {
+            "AH_WP_QRF_GETOUT"
+            "AH_WP_QRF_ASSAULT_SOUTH"
+            "AH_WP_QRF_ASSAULT_APRON"
+            "AH_WP_QRF_ASSAULT_TOWER"
+           }
+           m_fWaypointDelay 100
+          }
+        }
+       }
+      }
+      GC_AssignWaypointsAction "{2383AD01FD2542DA}" {
+       m_bScheduleAction 1
+       m_fActionDelay 206
+       m_sGroupName "AH_QRF_1_2"
+       m_aWaypoints {
+        "AH_WP_QRF_GETOUT"
+        "AH_WP_QRF_ASSAULT_SOUTH"
+        "AH_WP_QRF_ASSAULT_APRON"
+        "AH_WP_QRF_ASSAULT_TOWER"
+       }
+       m_bReplaceExisting 1
+      }
+      GC_AssignWaypointsAction "{5AFCB0DD86E5EDED}" {
+       m_bScheduleAction 1
+       m_fActionDelay 326
+       m_sGroupName "AH_QRF_1_2"
+       m_aWaypoints {
+        "AH_WP_QRF_GETOUT"
+        "AH_WP_QRF_ASSAULT_SOUTH"
+        "AH_WP_QRF_ASSAULT_APRON"
+        "AH_WP_QRF_ASSAULT_TOWER"
+       }
+       m_bReplaceExisting 1
+      }
+      GC_SpawnAction "{5BA253102802A760}" {
+       m_bScheduleAction 1
+       m_fActionDelay 12
+       m_Spawn GC_CrewedVehicleSpawn "{8902A4F71A798831}" {
+        m_sPrefab "{FCEC036D7F903A66}Prefabs/Vehicles/Wheeled/BTR70/CDF/BTR70_CDF.et"
+        m_sLocation "AH_SPAWN_QRF_3"
+        m_aCrewGroups {
+          GC_SpawnCrewGroup "{65A920E6DD9203D9}" {
+           m_bPassengers 0
+           m_aCharacters {
+            "{BCEDDA28CF95A98D}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_CrewDriver.et"
+            "{5BC67DC8E762A020}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_CrewGunner.et"
+            "{24756E37D2290DE5}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_CrewCommander.et"
+           }
+           m_sGroupName "AH_QRF_1_3_V"
+           m_aWaypoints {
+            "AH_WP_QRF_DROP"
+            "AH_WP_QRF_HOLD"
+            "AH_WP_QRF_SUPPORT"
+           }
+           m_bKeepGunnersSeated 1
+          }
+          GC_SpawnCrewGroup "{890721E2F39D7BC1}" {
+           m_bDriver 0
+           m_bGunners 0
+           m_aCharacters {
+            "{D8D30DE8FE5E91BF}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_SL.et"
+            "{B55BFCF7CCDA33AC}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_AR.et"
+            "{6DF39536B5532DF0}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_AT.et"
+            "{17E6C181CE0882BD}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_AAT.et"
+            "{597FEF0054FC7880}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_Rifleman.et"
+            "{C3F7AAEDF0B81000}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_HAT.et"
+            "{3146BF015ED67124}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_Medic.et"
+           }
+           m_sGroupName "AH_QRF_1_3"
+           m_aWaypoints {
+            "AH_WP_QRF_GETOUT"
+            "AH_WP_QRF_ASSAULT_SOUTH"
+            "AH_WP_QRF_ASSAULT_APRON"
+            "AH_WP_QRF_ASSAULT_TOWER"
+           }
+           m_fWaypointDelay 100
+          }
+        }
+       }
+      }
+      GC_AssignWaypointsAction "{2AD52D17E1AA39EB}" {
+       m_bScheduleAction 1
+       m_fActionDelay 212
+       m_sGroupName "AH_QRF_1_3"
+       m_aWaypoints {
+        "AH_WP_QRF_GETOUT"
+        "AH_WP_QRF_ASSAULT_SOUTH"
+        "AH_WP_QRF_ASSAULT_APRON"
+        "AH_WP_QRF_ASSAULT_TOWER"
+       }
+       m_bReplaceExisting 1
+      }
+      GC_AssignWaypointsAction "{91E3552E5AC3FA47}" {
+       m_bScheduleAction 1
+       m_fActionDelay 332
+       m_sGroupName "AH_QRF_1_3"
+       m_aWaypoints {
+        "AH_WP_QRF_GETOUT"
+        "AH_WP_QRF_ASSAULT_SOUTH"
+        "AH_WP_QRF_ASSAULT_APRON"
+        "AH_WP_QRF_ASSAULT_TOWER"
+       }
+       m_bReplaceExisting 1
+      }
+      GC_MessageAction "{DB93E4D9B85BB23D}" {
+       m_iDelivery 2
+       m_sMessage "Flight of Icarus: counter-attack QRF_1 launched"
+      }
+     }
+    }
+    GC_Event "{7116FF4DE635728B}" {
+     m_sName "Counter-attack QRF_2"
+     m_aConditions {
+      GC_TimerCondition "{B1EE0C3C8B6A020C}" {
+       m_fSeconds 2700
+      }
+     }
+     m_aActions {
+      GC_SpawnAction "{224192ED04FBDD93}" {
+       m_Spawn GC_CrewedVehicleSpawn "{76F5BE45E9817DA3}" {
+        m_sPrefab "{FCEC036D7F903A66}Prefabs/Vehicles/Wheeled/BTR70/CDF/BTR70_CDF.et"
+        m_sLocation "AH_SPAWN_QRF_1"
+        m_aCrewGroups {
+          GC_SpawnCrewGroup "{BAAF35513369A241}" {
+           m_bPassengers 0
+           m_aCharacters {
+            "{BCEDDA28CF95A98D}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_CrewDriver.et"
+            "{5BC67DC8E762A020}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_CrewGunner.et"
+            "{24756E37D2290DE5}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_CrewCommander.et"
+           }
+           m_sGroupName "AH_QRF_2_1_V"
+           m_aWaypoints {
+            "AH_WP_QRF_DROP"
+            "AH_WP_QRF_HOLD"
+            "AH_WP_QRF_SUPPORT"
+           }
+           m_bKeepGunnersSeated 1
+          }
+          GC_SpawnCrewGroup "{5C8996EE05CABC33}" {
+           m_bDriver 0
+           m_bGunners 0
+           m_aCharacters {
+            "{D8D30DE8FE5E91BF}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_SL.et"
+            "{B55BFCF7CCDA33AC}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_AR.et"
+            "{6DF39536B5532DF0}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_AT.et"
+            "{17E6C181CE0882BD}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_AAT.et"
+            "{597FEF0054FC7880}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_Rifleman.et"
+            "{C3F7AAEDF0B81000}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_HAT.et"
+            "{3146BF015ED67124}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_Medic.et"
+           }
+           m_sGroupName "AH_QRF_2_1"
+           m_aWaypoints {
+            "AH_WP_QRF_GETOUT"
+            "AH_WP_QRF_ASSAULT_SOUTH"
+            "AH_WP_QRF_ASSAULT_APRON"
+            "AH_WP_QRF_ASSAULT_TOWER"
+           }
+           m_fWaypointDelay 100
+          }
+        }
+       }
+      }
+      GC_AssignWaypointsAction "{8D428220182F516D}" {
+       m_bScheduleAction 1
+       m_fActionDelay 200
+       m_sGroupName "AH_QRF_2_1"
+       m_aWaypoints {
+        "AH_WP_QRF_GETOUT"
+        "AH_WP_QRF_ASSAULT_SOUTH"
+        "AH_WP_QRF_ASSAULT_APRON"
+        "AH_WP_QRF_ASSAULT_TOWER"
+       }
+       m_bReplaceExisting 1
+      }
+      GC_AssignWaypointsAction "{A43F37D12CDD2309}" {
+       m_bScheduleAction 1
+       m_fActionDelay 320
+       m_sGroupName "AH_QRF_2_1"
+       m_aWaypoints {
+        "AH_WP_QRF_GETOUT"
+        "AH_WP_QRF_ASSAULT_SOUTH"
+        "AH_WP_QRF_ASSAULT_APRON"
+        "AH_WP_QRF_ASSAULT_TOWER"
+       }
+       m_bReplaceExisting 1
+      }
+      GC_SpawnAction "{4FACA18BC08A9232}" {
+       m_bScheduleAction 1
+       m_fActionDelay 6
+       m_Spawn GC_CrewedVehicleSpawn "{C532503870E0BB65}" {
+        m_sPrefab "{FCEC036D7F903A66}Prefabs/Vehicles/Wheeled/BTR70/CDF/BTR70_CDF.et"
+        m_sLocation "AH_SPAWN_QRF_2"
+        m_aCrewGroups {
+          GC_SpawnCrewGroup "{80C5423EC36CC8CE}" {
+           m_bPassengers 0
+           m_aCharacters {
+            "{BCEDDA28CF95A98D}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_CrewDriver.et"
+            "{5BC67DC8E762A020}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_CrewGunner.et"
+            "{24756E37D2290DE5}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_CrewCommander.et"
+           }
+           m_sGroupName "AH_QRF_2_2_V"
+           m_aWaypoints {
+            "AH_WP_QRF_DROP"
+            "AH_WP_QRF_HOLD"
+            "AH_WP_QRF_SUPPORT"
+           }
+           m_bKeepGunnersSeated 1
+          }
+          GC_SpawnCrewGroup "{1C98FB0B4E66BBF1}" {
+           m_bDriver 0
+           m_bGunners 0
+           m_aCharacters {
+            "{D8D30DE8FE5E91BF}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_SL.et"
+            "{B55BFCF7CCDA33AC}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_AR.et"
+            "{6DF39536B5532DF0}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_AT.et"
+            "{17E6C181CE0882BD}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_AAT.et"
+            "{597FEF0054FC7880}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_Rifleman.et"
+            "{C3F7AAEDF0B81000}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_HAT.et"
+            "{3146BF015ED67124}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_Medic.et"
+           }
+           m_sGroupName "AH_QRF_2_2"
+           m_aWaypoints {
+            "AH_WP_QRF_GETOUT"
+            "AH_WP_QRF_ASSAULT_SOUTH"
+            "AH_WP_QRF_ASSAULT_APRON"
+            "AH_WP_QRF_ASSAULT_TOWER"
+           }
+           m_fWaypointDelay 100
+          }
+        }
+       }
+      }
+      GC_AssignWaypointsAction "{48E5BDF33D490E94}" {
+       m_bScheduleAction 1
+       m_fActionDelay 206
+       m_sGroupName "AH_QRF_2_2"
+       m_aWaypoints {
+        "AH_WP_QRF_GETOUT"
+        "AH_WP_QRF_ASSAULT_SOUTH"
+        "AH_WP_QRF_ASSAULT_APRON"
+        "AH_WP_QRF_ASSAULT_TOWER"
+       }
+       m_bReplaceExisting 1
+      }
+      GC_AssignWaypointsAction "{4B9A2C5DEBE4683E}" {
+       m_bScheduleAction 1
+       m_fActionDelay 326
+       m_sGroupName "AH_QRF_2_2"
+       m_aWaypoints {
+        "AH_WP_QRF_GETOUT"
+        "AH_WP_QRF_ASSAULT_SOUTH"
+        "AH_WP_QRF_ASSAULT_APRON"
+        "AH_WP_QRF_ASSAULT_TOWER"
+       }
+       m_bReplaceExisting 1
+      }
+      GC_SpawnAction "{FAD368E678127B0E}" {
+       m_bScheduleAction 1
+       m_fActionDelay 12
+       m_Spawn GC_CrewedVehicleSpawn "{6FC4C2A7BBB41DA5}" {
+        m_sPrefab "{3EA6F47D95867114}Prefabs/Vehicles/Wheeled/M998/M1025_armed_M2HB.et"
+        m_sLocation "AH_SPAWN_QRF_3"
+        m_aCrewGroups {
+          GC_SpawnCrewGroup "{E724C88FB3101D9E}" {
+           m_bPassengers 0
+           m_aCharacters {
+            "{BCEDDA28CF95A98D}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_CrewDriver.et"
+            "{5BC67DC8E762A020}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_CrewGunner.et"
+           }
+           m_sGroupName "AH_QRF_2_3_V"
+           m_aWaypoints {
+            "AH_WP_QRF_DROP"
+            "AH_WP_QRF_SUPPORT"
+           }
+           m_bKeepGunnersSeated 1
+          }
+        }
+       }
+      }
+      GC_SpawnAction "{ECE09110A939C11E}" {
+       m_bScheduleAction 1
+       m_fActionDelay 18
+       m_Spawn GC_CrewedVehicleSpawn "{AF9A9C4408342658}" {
+        m_sPrefab "{3EA6F47D95867114}Prefabs/Vehicles/Wheeled/M998/M1025_armed_M2HB.et"
+        m_sLocation "AH_SPAWN_QRF_4"
+        m_aCrewGroups {
+          GC_SpawnCrewGroup "{8FE2FA0FA821C1CD}" {
+           m_bPassengers 0
+           m_aCharacters {
+            "{BCEDDA28CF95A98D}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_CrewDriver.et"
+            "{5BC67DC8E762A020}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_CrewGunner.et"
+           }
+           m_sGroupName "AH_QRF_2_4_V"
+           m_aWaypoints {
+            "AH_WP_QRF_DROP"
+            "AH_WP_QRF_SUPPORT"
+           }
+           m_bKeepGunnersSeated 1
+          }
+        }
+       }
+      }
+      GC_MessageAction "{F9B2BA3B9D85EB9F}" {
+       m_iDelivery 2
+       m_sMessage "Flight of Icarus: counter-attack QRF_2 launched"
+      }
+     }
+    }
+    GC_Event "{E65049588BFDEBFF}" {
+     m_sName "OBJ TOWER secured"
+     m_aConditions {
+      GC_AreaControlCondition "{0B3C6C095FFDE60A}" {
+       m_sArea "OBJ_TOWER"
+       m_sFaction "RHS_AFRF"
+       m_fCaptureSeconds 90
+       m_iWho 2
+      }
+     }
+     m_aActions {
+      GC_MessageAction "{79DE4DF44F0B7050}" {
+       m_iDelivery 2
+       m_sMessage "Flight of Icarus: OBJ TOWER secured"
+      }
+     }
+    }
+    GC_Event "{9994E71C7A709590}" {
+     m_sName "OBJ APRON secured"
+     m_aConditions {
+      GC_AreaControlCondition "{159748067330541B}" {
+       m_sArea "OBJ_APRON"
+       m_sFaction "RHS_AFRF"
+       m_fCaptureSeconds 90
+       m_iWho 2
+      }
+     }
+     m_aActions {
+      GC_MessageAction "{134C9292EDEC9B91}" {
+       m_iDelivery 2
+       m_sMessage "Flight of Icarus: OBJ APRON secured"
+      }
+     }
+    }
+    GC_Event "{97C05C6EB16802EB}" {
+     m_sName "OBJ NORTH secured"
+     m_aConditions {
+      GC_AreaControlCondition "{2AB58770D652BC91}" {
+       m_sArea "OBJ_NORTH"
+       m_sFaction "RHS_AFRF"
+       m_fCaptureSeconds 90
+       m_iWho 2
+      }
+     }
+     m_aActions {
+      GC_MessageAction "{1EBCA6B6ED45891A}" {
+       m_iDelivery 2
+       m_sMessage "Flight of Icarus: OBJ NORTH secured"
+      }
+     }
+    }
+    GC_Event "{AB5322B809FA732E}" {
+     m_sName "VDV victory - airhead held"
+     m_aConditions {
+      GC_TimerCondition "{D6DE613A766C8D0E}" {
+       m_fSeconds 3600
+      }
+      GC_MissionEventCondition "{38D6A6D413200B05}" {
+       m_sEventName "OBJ TOWER secured"
+      }
+      GC_MissionEventCondition "{1C482A1D5B12DBDF}" {
+       m_sEventName "OBJ APRON secured"
+      }
+      GC_MissionEventCondition "{BB1E657E2334F0F6}" {
+       m_sEventName "OBJ NORTH secured"
+      }
+      GC_AreaControlCondition "{C84603E6BD1B2175}" {
+       m_sArea "OBJ_TOWER"
+       m_sFaction "RHS_AFRF"
+       m_fCaptureSeconds 60
+       m_iWho 2
+      }
+     }
+     m_aActions {
+      GC_EndMissionAction "{601B4DA6314ADEF7}" {
+       m_iResult 1
+       m_aWinningFactions {
+        "RHS_AFRF"
+       }
+       m_sMessage "The airhead is held. The first transports of the airlanding force are on final approach."
+      }
+     }
+    }
+    GC_Event "{56448959403357E1}" {
+     m_sName "VDV defeat - airhead not secured"
+     m_aConditions {
+      GC_TimerCondition "{9480206B10B04A25}" {
+       m_fSeconds 3900
+      }
+     }
+     m_aActions {
+      GC_EndMissionAction "{6E75FEAA3708277A}" {
+       m_iResult 2
+       m_aWinningFactions {
+        "RHS_AFRF"
+       }
+       m_sMessage "The airfield is still in enemy hands. The airlanding force has been turned back."
+      }
+     }
+    }
+    GC_Event "{B29A1E266FB4663D}" {
+     m_sName "VDV defeat - casualties"
+     m_aConditions {
+      GC_CustomScriptCondition "{3EB0854EAFFE223D}" {
+       m_Script GC_PeakFactionPopulationCheck "{C2C33CD2B531A755}" {
+        m_sFaction "RHS_AFRF"
+        m_fRatio 0.85
+       }
+      }
+     }
+     m_aActions {
+      GC_EndMissionAction "{7B0C878CFFB3D2A2}" {
+       m_iResult 2
+       m_aWinningFactions {
+        "RHS_AFRF"
+       }
+       m_sMessage "The assault company has taken 85 percent casualties and can no longer hold the airfield."
+      }
+     }
+    }
+   }
+   m_aBriefings {
+    GC_Briefing "{C6E9A44BCFB01DFD}" {
+     m_iOrder 0
+     m_sTitle "Overview"
+     m_sContent "<h1>Airhead</h1><p>A VDV air assault company flies from the North East Airfield in five Mi-24V helicopters to seize the North West Airfield, so that an airlanding force can land behind it. The airfield is held by a reinforced CDF battalion. Early morning, low cloud. Co-op, 20 to 34 players, no respawn.</p><p>Map: <marker name=\"AH_MKR_OBJ_TOWER\">OBJ TOWER</marker>, <marker name=\"AH_MKR_OBJ_APRON\">OBJ APRON</marker>, <marker name=\"AH_MKR_OBJ_NORTH\">OBJ NORTH</marker></p>"
+    }
+    GC_Briefing "{39BCEA6043A1454F}" {
+     m_iOrder 1
+     m_sTitle "Situation"
+     m_sContent "<h1>Situation</h1><p>Map: <marker name=\"AH_MKR_SECTOR_N\">1st Coy</marker>, <marker name=\"AH_MKR_SECTOR_C\">2nd Coy and battalion CP</marker>, <marker name=\"AH_MKR_SECTOR_S\">3rd Coy</marker>, <marker name=\"AH_MKR_INT_SF_TOWER\">special forces</marker>, <marker name=\"AH_MKR_INT_AA_C\">air defence</marker>, <marker name=\"AH_MKR_INT_RESERVE\">reserve</marker></p><p><b>Enemy forces.</b> A CDF mechanised infantry battalion, reinforced, holds the North West Airfield: about 200 men in three companies. 1st Company holds the north compound and the north end of the runway, 2nd Company and the battalion command post hold the tower, the apron and the hangar row, and 3rd Company holds the south compound and the south gate. A special forces team is reported in the control tower. Their infantry is well equipped, with body armour, modern anti-tank weapons and designated marksmen. Observation posts in the guard towers have snipers in ghillie suits.</p><p><b>Air defence.</b> Four ZU-23-2 guns are dug in around the runway. They are the main threat to the helicopters. Heavy machine guns cover the apron and both ends of the runway.</p><p><b>Vehicles.</b> Two BTR-70s are dug in on the apron. Three armed light vehicles (HMMWV and UAZ) patrol the perimeter roads. A mechanised reserve of BTR-70s is somewhere south of the airfield. Expect it to counter-attack up the southern road once we are on the ground.</p><p><b>Obstacles.</b> The runway is blocked with hedgehogs. Fixed-wing aircraft cannot land, and the helicopters must use the aprons and the grass.</p><p>Positions on the map are estimates from reconnaissance. Not every enemy position has been found.</p><p><b>Friendly forces.</b> Company KRECHET of an air assault battalion, with a flight of four transport Mi-24V (BERKUT) and one armed Mi-24V (SHMEL). An airlanding force will land on the airfield at H+60 once it is secured. No other support is available.</p><p><b>Terrain and weather.</b> The airfield is flat and open, with forest on the east and west. Hangars, barracks and the tower give the defenders good cover. The approach from the north-east is over forest, which hides the helicopters until the last kilometre. Early morning, low cloud, light wind.</p>"
+     m_aFactionKeys {
+      "RHS_AFRF"
+     }
+    }
+    GC_Briefing "{30D41CA5B8676167}" {
+     m_iOrder 2
+     m_sTitle "Intelligence Report"
+     m_sContent "<h1>Intelligence Report</h1><p><b>Air reconnaissance, 0540 today.</b> Annotated overhead image of the North West Airfield. Red marks show assessed enemy positions, accurate to about 30 metres. Not every position has been found, and the reserve was not observed.</p><img resource=\"{F2892A81E92EB79A}worlds/Fruz/FlightofIcarus/FlightofIcarus_Recon.edds\" width=\"2048\" />"
+     m_aFactionKeys {
+      "RHS_AFRF"
+     }
+    }
+    GC_Briefing "{506FF8D4C82385C2}" {
+     m_iOrder 3
+     m_sTitle "Mission"
+     m_sContent "<h1>Mission</h1><p>Company KRECHET seizes the North West Airfield by H+60 and holds it, so that the airlanding force can land.</p><p>Map: <marker name=\"AH_MKR_OBJ_TOWER\">OBJ TOWER</marker>, <marker name=\"AH_MKR_OBJ_APRON\">OBJ APRON</marker>, <marker name=\"AH_MKR_OBJ_NORTH\">OBJ NORTH</marker></p>"
+     m_aFactionKeys {
+      "RHS_AFRF"
+     }
+    }
+    GC_Briefing "{83073C7E12EE87F5}" {
+     m_iOrder 4
+     m_sTitle "Execution"
+     m_sContent "<h1>Execution</h1><p>Map: <marker name=\"AH_MKR_PZ\">PZ</marker>, <marker name=\"AH_MKR_OBJ_TOWER\">OBJ TOWER</marker>, <marker name=\"AH_MKR_OBJ_APRON\">OBJ APRON</marker>, <marker name=\"AH_MKR_OBJ_NORTH\">OBJ NORTH</marker></p><p><b>Commander's intent.</b> Land fast and close to the objectives before the defenders can react, take the tower and the apron first, then clear the north compound. Break the counter-attack from the south. The end state is the tower, the apron and the north compound in our hands at H+60.</p><p><b>Concept of operations.</b><br/>Phase 1, lift (H to H+3): board at the PZ. The setup zone holds everyone on the ground for 3 minutes.<br/>Phase 2, air assault: the company commander chooses the route, the landing zones and the order of landing.<br/>Phase 3, assault: seize OBJ TOWER, OBJ APRON and OBJ NORTH, in the order the company commander chooses.<br/>Phase 4, hold (until H+60): defeat the counter-attack from the south and hold the objectives until the airlanding force arrives.</p><p><b>Tasks.</b> The company commander plans the approach, picks the landing zones and assigns objectives to the four squads. BERKUT flies the squads in and can move them around the airfield. SHMEL is the only fire support: use it against the air defence and the dug-in BTRs.</p><p><b>Coordinating instructions.</b><br/>H hour is the start of the mission.<br/>An objective is secured when we have more people inside it than the enemy for 90 seconds.<br/>We win if all three objectives have been secured and we hold OBJ TOWER at H+60.<br/>We lose if the airfield is not ours by H+65, or if the company takes 85 percent casualties.</p>"
+     m_aFactionKeys {
+      "RHS_AFRF"
+     }
+    }
+    GC_Briefing "{049A5538CA5D1B1C}" {
+     m_iOrder 5
+     m_sTitle "Command and Signal"
+     m_sContent "<h1>Command and Signal</h1><p><b>Company net:</b> 41.0 MHz (KRECHET 6)<br/><b>1 Squad:</b> 43.0 MHz<br/><b>2 Squad:</b> 45.0 MHz<br/><b>3 Squad:</b> 47.0 MHz<br/><b>4 Squad:</b> 49.0 MHz<br/><b>Air net:</b> 51.0 MHz (BERKUT, SHMEL)</p><p>Squad leaders set their second channel to the company net. The company commander keeps the air net on his second channel.</p>"
+     m_aFactionKeys {
+      "RHS_AFRF"
+     }
+    }
+    GC_Briefing "{701D4D78C24A13AE}" {
+     m_iOrder 6
+     m_sTitle "Mission Notes"
+     m_sContent "<h1>Mission notes</h1><p>Missionmaker: Fruz<br/>Inspired by an airborne assault on an airfield, set on Chernarus with fictional forces.<br/>Defenders: about 203 AI at the start (placed squads with defend orders, static HMGs, ZU-23s, dug-in BTR-70s and three vehicle patrols), plus about 54 AI in two counter-attacks from the south road at H+30 and H+45.<br/>Ending conditions: VDV victory at H+60 if all three objectives were secured and OBJ TOWER is held. VDV defeat at H+65, or at 85 percent casualties.</p>"
+    }
+   }
+  }
+  SCR_TimeAndWeatherHandlerComponent "{6B71E9A8B1A8C501}" {
+   m_iStartingHours 6
+   m_iStartingMinutes 40
+   m_bRandomStartingDaytime 0
+   m_bRandomStartingWeather 0
+   m_bUsePredefineStartingTimeAndWeather 1
+   m_aStartingWeatherAndTime {
+    SCR_TimeAndWeatherState "{F16EEC58B1DEDF58}" {
+     m_sWeatherPresetName "Cloudy"
+     m_iStartingHour 6
+     m_iStartingMinutes 40
+    }
+   }
+   m_bRandomWeatherChanges 0
+   m_bAllowHeaderSettings 0
+   m_bFogOverride 1
+   m_fFogAmount 0.08
+   m_fFogHeightDensity 0.2
+   m_bDateOverride 1
+   m_iDay 14
+   m_iMonth 3
+   m_iYear 2026
+  }
+ }
+ coords 12150 150 12208
+}
