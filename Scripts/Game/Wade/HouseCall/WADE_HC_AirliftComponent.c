@@ -747,11 +747,19 @@ class WADE_HC_AirliftComponent : SCR_BaseGameModeComponent
 	//! the distance between the helicopters, so nobody goes before all of them can.
 	protected void SendOffAll(bool fromLandingZone)
 	{
+		bool ready = true;
 		foreach (WADE_HC_AirliftBird waiting : m_aBirds)
 		{
-			if (IsStanding(waiting, fromLandingZone) && !waiting.m_Flight.IsRotorReady() && m_fStateTime < START_LIMIT)
-				return;
+			if (!IsStanding(waiting, fromLandingZone) || waiting.m_Flight.IsRotorReady() || m_fStateTime >= START_LIMIT)
+				continue;
+
+			// A start asked for in the moment the engine shuts down is lost, so it is asked for until it takes.
+			waiting.m_Flight.StartEngine();
+			ready = false;
 		}
+
+		if (!ready)
+			return;
 
 		if (!m_bClock)
 			StartClock();
