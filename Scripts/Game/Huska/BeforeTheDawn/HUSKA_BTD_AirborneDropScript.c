@@ -102,6 +102,85 @@ class HUSKA_BTD_FortFireCleanupComponent : ScriptComponent
 }
 
 //------------------------------------------------------------------------------------------------
+//! Pure visual client-side WW2 German AA flak tracer streak (zero damage, zero suppression, zero network cost).
+//! Uses Tracer_red.xob / Tracer_yellow.xob (+Z forward, trailing tail along -Z) climbing in a subtle ballistic arc.
+[ComponentEditorProps(category: "GameScripted/BeforeTheDawn", description: "Visual WW2 AA flak tracer streak")]
+class HUSKA_BTD_AATracerComponentClass : ScriptComponentClass
+{
+}
+
+class HUSKA_BTD_AATracerComponent : ScriptComponent
+{
+	protected vector m_vPos;
+	protected vector m_vVel;
+	protected float m_fElapsed;
+	protected float m_fLifetime;
+	protected bool m_bActive;
+
+	//------------------------------------------------------------------------------------------------
+	override void OnPostInit(IEntity owner)
+	{
+		super.OnPostInit(owner);
+		if (System.IsConsoleApp())
+			return;
+		SetEventMask(owner, EntityEvent.FRAME);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	void Launch(vector startPos, vector velocity, float lifetimeSec)
+	{
+		m_vPos = startPos;
+		m_vVel = velocity;
+		m_fElapsed = 0.0;
+		m_fLifetime = lifetimeSec;
+		m_bActive = true;
+		ApplyTransform(GetOwner());
+	}
+
+	//------------------------------------------------------------------------------------------------
+	override void EOnFrame(IEntity owner, float timeSlice)
+	{
+		if (!m_bActive || !owner || !GetGame().InPlayMode())
+			return;
+
+		m_fElapsed += timeSlice;
+		if (m_fElapsed >= m_fLifetime)
+		{
+			m_bActive = false;
+			SCR_EntityHelper.DeleteEntityAndChildren(owner);
+			return;
+		}
+
+		// Mild ballistic gravity curve so tracer streams arch authentically across the night sky.
+		m_vVel[1] = m_vVel[1] - 9.81 * timeSlice;
+		m_vPos = m_vPos + m_vVel * timeSlice;
+		ApplyTransform(owner);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void ApplyTransform(IEntity owner)
+	{
+		if (!owner)
+			return;
+
+		vector fwd = m_vVel.Normalized();
+		vector upRef = "0 1 0";
+		if (Math.AbsFloat(vector.Dot(fwd, upRef)) > 0.98)
+			upRef = "1 0 0";
+		vector right = (upRef * fwd).Normalized();
+		vector up = (fwd * right).Normalized();
+
+		vector tm[4];
+		tm[0] = right;
+		tm[1] = up;
+		tm[2] = fwd;
+		tm[3] = m_vPos;
+		owner.SetWorldTransform(tm);
+		owner.SetScale(4.0);
+	}
+}
+
+//------------------------------------------------------------------------------------------------
 //! Sweeping German anti-aircraft sky searchlight component.
 //! Combines a dynamic spotlight with a smooth conical additive ParticleEffectEntity light beam
 //! (local +Y aligned to aim, LocalTransform=1) visible across the entire 04:30 pre-dawn sky with zero banding.
@@ -112,7 +191,9 @@ class HUSKA_BTD_SkySearchlightComponentClass : ScriptComponentClass
 
 class HUSKA_BTD_SkySearchlightComponent : ScriptComponent
 {
-	protected static const ResourceName PREFAB_BEAM_PTC = "{6E824B7D19443002}worlds/Huska/BeforeTheDawn/Prefabs/BTD_SearchlightBeam.et";
+	protected static const ResourceName PREFAB_BEAM_PTC     = "{6E824B7D19443002}worlds/Huska/BeforeTheDawn/Prefabs/BTD_SearchlightBeam.et";
+	protected static const ResourceName PREFAB_TRACER_RED   = "{6E824B7D1944300B}worlds/Huska/BeforeTheDawn/Prefabs/BTD_AATracer_Red.et";
+	protected static const ResourceName PREFAB_TRACER_YEL   = "{6E824B7D1944300C}worlds/Huska/BeforeTheDawn/Prefabs/BTD_AATracer_Yellow.et";
 
 	[Attribute("0", UIWidgets.Slider, "Center yaw bearing in degrees", "-180 180 1")]
 	protected float m_fSweepCenterYaw;
@@ -146,6 +227,16 @@ class HUSKA_BTD_SkySearchlightComponent : ScriptComponent
 	protected float m_fNextLandCheck;
 	protected bool m_bShutoffDone;
 
+	// Local visual AA flak tracer bursts (Flakvierling 20mm/37mm cadence climbing into the night sky).
+	protected float m_fNextTracerBurstTime;
+	protected float m_fNextTracerShotTime;
+	protected int m_iBurstRoundsLeft;
+	protected float m_fBurstYawDeg;
+	protected float m_fBurstElevDeg;
+	protected float m_fBurstYawDrift;
+	protected bool m_bBurstYellow;
+	protected vector m_vBatteryOffset;
+
 	//------------------------------------------------------------------------------------------------
 	override void OnPostInit(IEntity owner)
 	{
@@ -165,6 +256,12 @@ class HUSKA_BTD_SkySearchlightComponent : ScriptComponent
 		m_fShutoffAtGameTime = -1.0;
 		m_fNextLandCheck = 75.0;
 		m_bShutoffDone = false;
+		m_fNextTracerBurstTime = Math.RandomFloat(0.6, 3.2);
+		m_fNextTracerShotTime = 0.0;
+		m_iBurstRoundsLeft = 0;
+		// Offset the paired AA gun pit ~14m beside the searchlight so tracer streams rise near (not inside) the beam lens.
+		float offAng = m_fPhaseOffset * 1.9;
+		m_vBatteryOffset = Vector(Math.Cos(offAng) * 14.0, 2.0, Math.Sin(offAng) * 14.0);
 		SpawnLocalBeams(owner);
 		ApplySkyAim(owner, 0.0);
 	}
@@ -246,6 +343,10 @@ class HUSKA_BTD_SkySearchlightComponent : ScriptComponent
 		{
 			m_fGameElapsed += timeSlice;
 
+			// Fire sweeping German AA flak tracer bursts during the drop & flak window (stops ~35-55s after C-47s depart).
+			if (m_fGameElapsed <= 130.0)
+				TickLocalAATracerBursts(world);
+
 			if (m_fShutoffAtGameTime < 0.0 && m_fGameElapsed >= m_fNextLandCheck)
 			{
 				m_fNextLandCheck = m_fGameElapsed + 2.0;
@@ -314,6 +415,67 @@ class HUSKA_BTD_SkySearchlightComponent : ScriptComponent
 			beamMat[3] = m_vOrigin;
 			m_BeamEffect.SetWorldTransform(beamMat);
 		}
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Fires rapid 5-8 round Flakvierling 20mm/37mm visual tracer streams upward into the pre-dawn sky.
+	protected void TickLocalAATracerBursts(BaseWorld world)
+	{
+		if (System.IsConsoleApp() || !world)
+			return;
+
+		if (m_iBurstRoundsLeft <= 0)
+		{
+			if (m_fGameElapsed < m_fNextTracerBurstTime)
+				return;
+
+			m_iBurstRoundsLeft = Math.RandomInt(5, 9);
+			m_fBurstYawDeg = Math.RandomFloat(0.0, 360.0);
+			m_fBurstElevDeg = Math.RandomFloat(40.0, 78.0);
+			m_fBurstYawDrift = Math.RandomFloat(-3.2, 3.2);
+			m_bBurstYellow = (Math.RandomFloat01() < 0.35);
+			m_fNextTracerShotTime = m_fGameElapsed;
+		}
+
+		if (m_fGameElapsed < m_fNextTracerShotTime)
+			return;
+
+		m_iBurstRoundsLeft--;
+		m_fNextTracerShotTime = m_fGameElapsed + Math.RandomFloat(0.095, 0.14);
+		if (m_iBurstRoundsLeft <= 0)
+			m_fNextTracerBurstTime = m_fGameElapsed + Math.RandomFloat(1.8, 4.4);
+
+		// Walk gun aim slightly across the sky during the burst with natural AA dispersion.
+		m_fBurstYawDeg += m_fBurstYawDrift;
+		float yawRad = (m_fBurstYawDeg + Math.RandomFloat(-1.4, 1.4)) * Math.DEG2RAD;
+		float elevRad = Math.Clamp(m_fBurstElevDeg + Math.RandomFloat(-1.4, 1.4), 36.0, 84.0) * Math.DEG2RAD;
+
+		float cosE = Math.Cos(elevRad);
+		vector dir = Vector(cosE * Math.Sin(yawRad), Math.Sin(elevRad), cosE * Math.Cos(yawRad));
+		float speed = Math.RandomFloat(270.0, 345.0);
+		float life = Math.RandomFloat(2.8, 4.0);
+
+		ResourceName prefab = PREFAB_TRACER_RED;
+		if (m_bBurstYellow)
+			prefab = PREFAB_TRACER_YEL;
+
+		Resource res = Resource.Load(prefab);
+		if (!res || !res.IsValid())
+			return;
+
+		vector startPos = m_vOrigin + m_vBatteryOffset;
+		EntitySpawnParams sp = new EntitySpawnParams();
+		sp.TransformMode = ETransformMode.WORLD;
+		Math3D.MatrixIdentity4(sp.Transform);
+		sp.Transform[3] = startPos;
+
+		IEntity ent = GetGame().SpawnEntityPrefabLocal(res, world, sp);
+		if (!ent)
+			return;
+
+		HUSKA_BTD_AATracerComponent tr = HUSKA_BTD_AATracerComponent.Cast(ent.FindComponent(HUSKA_BTD_AATracerComponent));
+		if (tr)
+			tr.Launch(startPos, dir * speed, life);
 	}
 }
 
