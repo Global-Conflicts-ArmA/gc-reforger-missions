@@ -599,6 +599,19 @@ class WADE_HC_AirliftComponent : SCR_BaseGameModeComponent
 	}
 
 	//------------------------------------------------------------------------------------------------
+	//! Answers one caller only, so that a repeated call does not reach the whole net.
+	protected void Reply(IEntity caller, string text)
+	{
+		PlayerManager playerManager = GetGame().GetPlayerManager();
+		int playerId = playerManager.GetPlayerIdFromControlledEntity(caller);
+		PrintFormat("WADE_HC | %1 to player %2: %3", m_sCallsign, playerId, text);
+		GC_AdminSession session = GC_AdminSession.GetManager();
+		GC_LobbyPlayerController controller = GC_LobbyPlayerController.Cast(playerManager.GetPlayerController(playerId));
+		if (session && controller)
+			controller.DeliverAdminMessage(session.NextMessageId(), 0, "Mission", GC_EAdminMessageAudience.FACTION, text, true, false, true, m_sCallsign);
+	}
+
+	//------------------------------------------------------------------------------------------------
 	//! Says whom the crews are waiting for.
 	protected void RemindMissing(bool atLandingZone)
 	{
@@ -813,7 +826,15 @@ class WADE_HC_AirliftComponent : SCR_BaseGameModeComponent
 		if (m_fCountdown > 0)
 		{
 			m_fCountdown -= UPDATE_SECONDS;
-			return m_fCountdown <= 0 && m_iAboard > 0;
+			if (m_fCountdown > 0)
+				return false;
+
+			if (m_iAboard > 0)
+				return true;
+
+			m_fCountdown = 0;
+			Announce("Nobody is aboard. Mount up and call again.");
+			return false;
 		}
 
 		if (loaded)
@@ -1416,7 +1437,32 @@ class WADE_HC_AirliftComponent : SCR_BaseGameModeComponent
 	}
 
 	//------------------------------------------------------------------------------------------------
-	//! Server side of the radio button.
+	//! Someone on the air net orders the lift-off. During setup the order waits for the end of setup, aboard or not.
+	protected void OrderLiftOff(IEntity caller)
+	{
+		string answer = "Copy. Lifting off in five seconds.";
+		if (IsSetup())
+			answer = "Copy. Lifting off without the missing when setup ends.";
+
+		if (m_fCountdown > 0)
+		{
+			Reply(caller, answer);
+			return;
+		}
+
+		IsLoaded(m_iState == WADE_HC_EAirliftState.LOADING);
+		if (m_iAboard == 0 && !IsSetup())
+		{
+			Reply(caller, "Nobody is aboard. Mount up and call again.");
+			return;
+		}
+
+		m_fCountdown = LEAVE_SECONDS;
+		Announce(answer);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Server side of the radio button. Every call gets an answer.
 	void OnRadioCall(IEntity caller)
 	{
 		if (!Replication.IsServer() || !IsOnAirNet(caller))
@@ -1427,22 +1473,17 @@ class WADE_HC_AirliftComponent : SCR_BaseGameModeComponent
 			case WADE_HC_EAirliftState.BOARDING:
 			case WADE_HC_EAirliftState.LOADING:
 			{
-				if (m_iAboard == 0 || m_fCountdown > 0)
-					return;
-
-				m_fCountdown = LEAVE_SECONDS;
-				if (IsSetup())
-					Announce("Copy. Lifting off without the missing when setup ends.");
-				else
-					Announce("Copy. Lifting off in five seconds.");
-
+				OrderLiftOff(caller);
 				return;
 			}
 
 			case WADE_HC_EAirliftState.RETURNING:
 			{
 				if (m_bCalled)
+				{
+					Reply(caller, "We have your call. We turn around at the FOB and come straight back.");
 					return;
+				}
 
 				m_bCalled = true;
 				AnswerCall();
