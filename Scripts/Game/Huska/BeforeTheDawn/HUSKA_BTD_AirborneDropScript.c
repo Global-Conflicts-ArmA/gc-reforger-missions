@@ -319,7 +319,7 @@ class HUSKA_BTD_SkySearchlightComponent : ScriptComponent
 
 //------------------------------------------------------------------------------------------------
 //! Smooth departing WW2 Douglas C-47 Skytrain transport plane component.
-//! Uses C47_Skytrain.xob (WW2 Assets: nose = -X, tail = +X, dorsal fin = +Y, wings = +/-Z).
+//! Uses AeroplaneHavens C-47 Dakota (c47-licensed.xob: nose = +Z, tail = -Z, dorsal fin = +Y, wings = +/-X, 1:1 scale).
 //! Supports mid-air AA flak hits, burning fire trail, spiraling dive, and fiery terrain impact!
 [ComponentEditorProps(category: "GameScripted/BeforeTheDawn", description: "Departing WW2 C-47 Skytrain with flak crash sequence")]
 class HUSKA_BTD_TransportFlyoverComponentClass : ScriptComponentClass
@@ -402,7 +402,7 @@ class HUSKA_BTD_TransportFlyoverComponent : ScriptComponent
 	//------------------------------------------------------------------------------------------------
 	//! Called on the server right after spawning the C-47 Skytrain prefab.
 	//! hitTimeSec > 0 schedules a direct AA flak strike that sends this C-47 spiraling down in flames!
-	void Launch(vector startPos, vector velocity, float yawDeg, float bankBiasDeg, float duration, float scale = 1.85, float hitTimeSec = -1.0)
+	void Launch(vector startPos, vector velocity, float yawDeg, float bankBiasDeg, float duration, float scale = 1.0, float hitTimeSec = -1.0)
 	{
 		m_vStartPos = startPos;
 		m_vVelocity = velocity;
@@ -575,14 +575,14 @@ class HUSKA_BTD_TransportFlyoverComponent : ScriptComponent
 			float groundY = world.GetSurfaceY(impactPos[0], impactPos[2]);
 			EntitySpawnParams wsp = new EntitySpawnParams();
 			wsp.TransformMode = ETransformMode.WORLD;
-			wsp.Transform[0] = -flightFwd;
+			wsp.Transform[0] = bankedRight;
 			wsp.Transform[1] = bankedUp;
-			wsp.Transform[2] = bankedRight;
-			wsp.Transform[3] = Vector(impactPos[0], groundY - 0.55, impactPos[2]);
+			wsp.Transform[2] = flightFwd;
+			wsp.Transform[3] = Vector(impactPos[0], groundY - 0.35, impactPos[2]);
 
 			IEntity wreck = GetGame().SpawnEntityPrefab(wreckRes, world, wsp);
 			if (wreck)
-				wreck.SetScale(1.85);
+				wreck.SetScale(1.0);
 		}
 
 		// Spawn persistent burning engine fire right on the wreck!
@@ -660,17 +660,17 @@ class HUSKA_BTD_TransportFlyoverComponent : ScriptComponent
 		vector bankedRight = baseRight * cosR - baseUp * sinR;
 		vector bankedUp = baseRight * sinR + baseUp * cosR;
 
-		// C47_Skytrain.xob geometry: nose = -X, tail = +X, dorsal fin = +Y, starboard wing = +Z, port wing = -Z
+		// AeroplaneHavens C-47 Dakota (c47-licensed.xob): nose = +Z, tail = -Z, dorsal fin = +Y, wings = +/-X (28.1m span, 1:1 scale)
 		vector tm[4];
-		tm[0] = -flightFwd;
+		tm[0] = bankedRight;
 		tm[1] = bankedUp;
-		tm[2] = bankedRight;
+		tm[2] = flightFwd;
 		tm[3] = pos;
 		owner.SetWorldTransform(tm);
 
 		float sc = m_fScale;
 		if (sc <= 0.01)
-			sc = 1.85;
+			sc = 1.0;
 		owner.SetScale(sc);
 	}
 }
@@ -921,7 +921,7 @@ class HUSKA_BTD_MissionController
 
 		HUSKA_BTD_TransportFlyoverComponent fly = HUSKA_BTD_TransportFlyoverComponent.Cast(plane.FindComponent(HUSKA_BTD_TransportFlyoverComponent));
 		if (fly)
-			fly.Launch(spawnPos, vel, yawDeg, bankDeg, duration, 1.85, hitTime);
+			fly.Launch(spawnPos, vel, yawDeg, bankDeg, duration, 1.0, hitTime);
 
 		s_ActivePlanes.Insert(plane);
 	}
