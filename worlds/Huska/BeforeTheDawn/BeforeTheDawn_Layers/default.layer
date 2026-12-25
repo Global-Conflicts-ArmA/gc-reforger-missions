@@ -1,0 +1,372 @@
+SCR_AIWorld BeforeTheDawnAIWorld : "{CFDC9C151CAB3F8D}Prefabs/AI/SCR_AIWorld_BelleauWood.et" {
+ coords 8420.00 146.12 6920.00
+}
+GC_LobbyGameMode GC_BeforeTheDawnMode : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_LobbyGameMode.et" {
+ components {
+  SCR_MapMarkerManagerComponent "{5D32E876D3886A72}" {
+   m_sMarkerCfgPath "{6E824B7D19440002}worlds/Huska/BeforeTheDawn/BeforeTheDawnMarkers.conf"
+  }
+  HUSKA_BTD_FortFireCleanupComponent "{6E824B7D00000955}" {
+  }
+  SCR_TimeAndWeatherHandlerComponent "{6B71E9A8B1A8C501}" {
+   m_iStartingHours 2
+   m_iStartingMinutes 0
+   m_bUsePredefineStartingTimeAndWeather 1
+   m_aStartingWeatherAndTime {
+    SCR_TimeAndWeatherState "{6E824B7D00000899}" {
+     m_sWeatherPresetName "Cloudy"
+     m_iStartingHour 2
+     m_iStartingMinutes 0
+    }
+   }
+   m_bWindOverride 1
+   m_fWindSpeed 8
+   m_fWindDirection 245
+   m_fFogAmount 0.08
+   m_fFogHeightDensity 0.22
+   m_bDateOverride 1
+   m_iDay 16
+   m_iMonth 6
+   m_iYear 1944
+  }
+  GC_LobbyManager "{6A137A39106A4973}" {
+   m_aMissionFlags {
+    GC_MissionFlag "{6E824B7D00000001}" {
+     m_sName "Obj_FortDouay_Seized"
+    }
+    GC_MissionFlag "{6E824B7D00000002}" {
+     m_sName "Obj_Buire_Seized"
+    }
+    GC_MissionFlag "{6E824B7D00000004}" {
+     m_sName "Any_Obj_Seized"
+    }
+    GC_MissionFlag "{6E824B7D00000005}" {
+     m_sName "Second_Stick_Dropped"
+    }
+   }
+   m_aMissionEvents {
+    GC_Event "{6E824B7D00000100}" {
+     m_sName "Event_Start_Airborne_Drop"
+     m_aConditions {
+      GC_GameModeStateCondition "{6E824B7D00000101}" {
+       m_eGameModeState 1
+      }
+     }
+     m_aActions {
+      GC_CustomScriptAction "{6E824B7D00000102}" {
+       m_Script HUSKA_BTD_StartMissionScript "{6E824B7D00000103}" {
+       }
+      }
+      GC_MessageAction "{6E824B7D00000104}" {
+       m_fActionDelay 2
+       m_sTitle "GREEN LIGHT!!! GO GO GO!!"
+       m_sMessage ""
+       m_aFactions {
+        "US"
+       }
+      }
+     }
+    }
+    GC_Event "{6E824B7D00020100}" {
+     m_sName "Event_Seize_FortDouay"
+     m_aConditions {
+      GC_GameModeStateCondition "{6E824B7D00020101}" {
+       m_eGameModeState 1
+      }
+      GC_AreaControlCondition "{6E824B7D00020102}" {
+       m_sArea "Area_Obj_FortDouay"
+       m_aCaptureFactions {
+        "US"
+       }
+       m_aContestOnlyFactions {
+        "USSR"
+       }
+       m_eCaptureMode 0
+       m_fCaptureSeconds 45
+       m_bLockAfterCapture 1
+       m_bIncludeAI 1
+       m_bShowProgress 1
+      }
+     }
+     m_aActions {
+      GC_FlagAction "{6E824B7D00020103}" {
+       m_sFlagName "Obj_FortDouay_Seized"
+       m_iOperation 0
+      }
+      GC_FlagAction "{6E824B7D00020104}" {
+       m_sFlagName "Any_Obj_Seized"
+       m_iOperation 0
+      }
+      GC_CustomScriptAction "{6E824B7D00020105}" {
+       m_Script HUSKA_BTD_MarkObjectiveSeizedScript "{6E824B7D00020106}" {
+        m_sShapeEntityName "Shape_Obj_FortDouay"
+       }
+      }
+      GC_MessageAction "{6E824B7D00020107}" {
+       m_sTitle "OBJ 1 Secured — Fort Douay"
+       m_sMessage "101st Airborne has stormed and seized Fort Douay! The high ground dominating the southern approach into Epaux-Bezu is in Screaming Eagles hands."
+      }
+     }
+    }
+    GC_Event "{6E824B7D00020200}" {
+     m_sName "Event_Seize_Buire"
+     m_aConditions {
+      GC_GameModeStateCondition "{6E824B7D00020201}" {
+       m_eGameModeState 1
+      }
+      GC_AreaControlCondition "{6E824B7D00020202}" {
+       m_sArea "Area_Obj_Buire"
+       m_aCaptureFactions {
+        "US"
+       }
+       m_aContestOnlyFactions {
+        "USSR"
+       }
+       m_eCaptureMode 0
+       m_fCaptureSeconds 45
+       m_bLockAfterCapture 1
+       m_bIncludeAI 1
+       m_bShowProgress 1
+      }
+     }
+     m_aActions {
+      GC_FlagAction "{6E824B7D00020203}" {
+       m_sFlagName "Obj_Buire_Seized"
+       m_iOperation 0
+      }
+      GC_FlagAction "{6E824B7D00020204}" {
+       m_sFlagName "Any_Obj_Seized"
+       m_iOperation 0
+      }
+      GC_CustomScriptAction "{6E824B7D00020205}" {
+       m_Script HUSKA_BTD_MarkObjectiveSeizedScript "{6E824B7D00020206}" {
+        m_sShapeEntityName "Shape_Obj_Buire"
+       }
+      }
+      GC_MessageAction "{6E824B7D00020207}" {
+       m_sTitle "OBJ 2 Secured — Buire Village"
+       m_sMessage "101st Airborne has cleared and seized Buire Village! The western crossroads approach for the main assault into Epaux-Bezu is open."
+      }
+     }
+    }
+    GC_Event "{6E824B7D00000400}" {
+     m_sName "Event_German_QRF"
+     m_aConditions {
+      GC_GameModeStateCondition "{6E824B7D00000401}" {
+       m_eGameModeState 1
+      }
+      GC_MissionFlagCondition "{6E824B7D00000402}" {
+       m_sFlagName "Any_Obj_Seized"
+      }
+     }
+     m_aActions {
+      GC_SpawnAction "{6E824B7D00000403}" {
+       m_fActionDelay 15
+       m_Spawn GC_CrewedVehicleSpawn "{6E824B7D00000404}" {
+        m_sPrefab "{7FE82A8F740B0249}Prefabs/Vehicles/Wheeled/OpelBlitz/Opel_Blitz_Covered.et"
+        m_sLocation "Spawn_QRF_Truck"
+        m_sEntityName "QRF_German_Truck"
+        m_aCrewGroups {
+         GC_SpawnCrewGroup "{6E824B7D00000405}" {
+          m_bDriver 1
+          m_bPassengers 1
+          m_aCharacters {
+           "{6E824B7D19441011}worlds/Huska/BeforeTheDawn/Loadouts/GER_Officer.et"
+           "{6E824B7D19441012}worlds/Huska/BeforeTheDawn/Loadouts/GER_Sturm.et"
+           "{6E824B7D19441012}worlds/Huska/BeforeTheDawn/Loadouts/GER_Sturm.et"
+           "{6E824B7D19441014}worlds/Huska/BeforeTheDawn/Loadouts/GER_MG.et"
+           "{6E824B7D19441013}worlds/Huska/BeforeTheDawn/Loadouts/GER_Rifleman.et"
+           "{6E824B7D19441013}worlds/Huska/BeforeTheDawn/Loadouts/GER_Rifleman.et"
+           "{6E824B7D19441013}worlds/Huska/BeforeTheDawn/Loadouts/GER_Rifleman.et"
+           "{6E824B7D19441013}worlds/Huska/BeforeTheDawn/Loadouts/GER_Rifleman.et"
+          }
+          m_aWaypoints {
+           "WP_QRF_Truck_R1"
+           "WP_QRF_Truck_R2"
+           "WP_QRF_Truck_R3"
+           "WP_QRF_SAD_Buire"
+          }
+         }
+        }
+       }
+      }
+      GC_SpawnAction "{6E824B7D00000406}" {
+       m_fActionDelay 22
+       m_Spawn GC_CrewedVehicleSpawn "{6E824B7D00000407}" {
+        m_sPrefab "{D08EAB2D031FFF0C}Prefabs/Vehicles/Wheeled/Kubel/Kubel_Wagen_MG_Camo.et"
+        m_sLocation "Spawn_QRF_Recon"
+        m_sEntityName "QRF_German_Recon"
+        m_aCrewGroups {
+         GC_SpawnCrewGroup "{6E824B7D00000408}" {
+          m_bDriver 1
+          m_bGunners 1
+          m_aCharacters {
+           "{6E824B7D19441011}worlds/Huska/BeforeTheDawn/Loadouts/GER_Officer.et"
+           "{6E824B7D19441013}worlds/Huska/BeforeTheDawn/Loadouts/GER_Rifleman.et"
+          }
+          m_aWaypoints {
+           "WP_QRF_Recon_R1"
+           "WP_QRF_Recon_R2"
+           "WP_QRF_Recon_R3"
+           "WP_QRF_SAD_FortDouay"
+          }
+          m_bKeepGunnersSeated 1
+         }
+        }
+       }
+      }
+      GC_MessageAction "{6E824B7D00000409}" {
+       m_fActionDelay 28
+       m_sTitle "German Counterattack — QRF Out of Epaux-Bezu!"
+       m_sMessage "Heavy engines heard roaring west out of Epaux-Bezu—German reinforcements are counterattacking toward Buire Village and Fort Douay!"
+       m_aFactions {
+        "US"
+       }
+      }
+     }
+    }
+    GC_Event "{6E824B7D00000500}" {
+     m_sName "Event_Second_Stick_Reinforcements"
+     m_aConditions {
+      GC_TimerCondition "{6E824B7D00000501}" {
+       m_sTimerName "SecondStickTimer"
+       m_eStartState 1
+       m_fSeconds 1320
+      }
+     }
+     m_aActions {
+      GC_WaveRespawnAction "{6E824B7D00000502}" {
+       m_aFactions {
+        "US"
+       }
+       m_Location GC_EntityRespawnLocation "{6E824B7D00000503}" {
+        m_aEntities {
+         "Stick2_SpawnAnchor"
+        }
+       }
+       m_iMaximumPlayers 0
+       m_bUseTickets 0
+      }
+      GC_CustomScriptAction "{6E824B7D00000504}" {
+       m_Script HUSKA_BTD_SecondStickDropScript "{6E824B7D00000505}" {
+       }
+      }
+      GC_FlagAction "{6E824B7D00000506}" {
+       m_sFlagName "Second_Stick_Dropped"
+       m_iOperation 0
+      }
+      GC_MessageAction "{6E824B7D00000507}" {
+       m_sTitle "2nd Stick Overhead!"
+       m_sMessage "A second C-47 Skytrain serial has dropped 101st Airborne replacements across all four drop zones. No further airborne waves are available."
+       m_aFactions {
+        "US"
+       }
+      }
+     }
+    }
+    GC_Event "{6E824B7D00000600}" {
+     m_sName "Event_Victory_Advance_Secured"
+     m_aConditions {
+      GC_GameModeStateCondition "{6E824B7D00000601}" {
+       m_eGameModeState 1
+      }
+      GC_MissionFlagCondition "{6E824B7D00000602}" {
+       m_sFlagName "Obj_FortDouay_Seized"
+      }
+      GC_MissionFlagCondition "{6E824B7D00000603}" {
+       m_sFlagName "Obj_Buire_Seized"
+      }
+     }
+     m_aActions {
+      GC_EndMissionAction "{6E824B7D00000605}" {
+       m_fActionDelay 3
+       m_iResult "Faction victory"
+       m_aWinningFactions {
+        "US"
+       }
+       m_sCountdownTitle "Advance Into Epaux-Bezu Secured!"
+       m_sMessage "Both Fort Douay and Buire Village are firmly in 101st Airborne hands before the dawn! The approaches are open for the main Allied assault into Epaux-Bezu."
+      }
+     }
+    }
+    GC_Event "{6E824B7D00000700}" {
+     m_sName "Event_Defeat_Platoon_Wiped"
+     m_aConditions {
+      GC_GameModeStateCondition "{6E824B7D00000701}" {
+       m_eGameModeState 1
+      }
+      GC_MissionFlagCondition "{6E824B7D00000702}" {
+       m_sFlagName "Second_Stick_Dropped"
+      }
+      GC_LivingCharactersCondition "{6E824B7D00000703}" {
+       m_iWho 0
+       m_aFactions {
+        "US"
+       }
+       m_Count GC_AreaCount "{6E824B7D00000704}" {
+        m_iComparison Equal
+       }
+      }
+     }
+     m_Advanced GC_EventOptions "{6E824B7D00000705}" {
+      m_fDelay 5
+     }
+     m_aActions {
+      GC_EndMissionAction "{6E824B7D00000706}" {
+       m_iResult "Mission failed"
+       m_sCountdownTitle "101st Airborne Eliminated"
+       m_sMessage "The last Screaming Eagle has fallen after the final reinforcement stick. The approaches to Epaux-Bezu remain blocked."
+      }
+     }
+    }
+   }
+   m_aBriefings {
+    GC_Briefing "{6E824B7D00000801}" {
+     m_iOrder 0
+     m_sTitle "Summary"
+     m_sContent "June 6, 1944 — 04:30 hrs. Elements of the 101st Airborne Division ('Screaming Eagles') are dropping behind German lines before the dawn to seize the two key outer strongpoints guarding the approaches into the major German-held town of Epaux-Bezu: Fort Douay and Buire Village. Heavy AA flak and sweeping searchlights will scatter paratroopers randomly across the corridor. Regroup and secure both strongpoints to open the advance for the main Allied assault on Epaux-Bezu."
+     m_eAudience LISTED_AND_UNASSIGNED
+    }
+    GC_Briefing "{6E824B7D00000802}" {
+     m_iOrder 1
+     m_sTitle "Situation"
+     m_sContent "At 04:30 hrs under broken pre-dawn clouds, Douglas C-47 Skytrains are flying through intense AA flak and sweeping sky searchlights, scattering sticks near and beyond four open-field drop zones surrounding Fort Douay and Buire Village (DZ Able, DZ Baker, DZ Charlie, and DZ Dog). Several C-47s have already gone down in flames across the fields.\n\nStatic-line parachutes deploy automatically during your fall with safe landing protection, and your parachute pack automatically clears on touchdown."
+     m_aFactionKeys {
+      "US"
+     }
+    }
+    GC_Briefing "{6E824B7D00000803}" {
+     m_iOrder 2
+     m_sTitle "Comms & Navigation"
+     m_sContent "RADIO RESTRICTIONS: ONLY the 4 Radiomen (Platoon RTO + 1st, 2nd, 3rd Squad RTOs) carry radios. All other paratroopers have NO radios.\n\nRTOs jump with and automatically unpack their long-range AN/PRC-77 manpack once safely on the ground.\nNavigate strictly by paper map, compass, terrain features, proximity voice, flashlights, colored smoke, and handheld parachute flares."
+     m_aFactionKeys {
+      "US"
+     }
+    }
+    GC_Briefing "{6E824B7D00000804}" {
+     m_iOrder 3
+     m_sTitle "Enemy Forces"
+     m_sContent "German Wehrmacht forces guard the outer approaches west of their main town garrison in Epaux-Bezu:\n- Fort Douay is heavily garrisoned by Wehrmacht infantry armed with Kar98ks, MP40s, StG 44s, and MG 42s occupying the concrete outer bunkers, upper rampart pillboxes, and interior casemate rooms.\n- Buire Village is strongly held by Wehrmacht squads dug into the crossroads buildings and fortified southern roadblock.\n- Five anti-aircraft searchlight stations sweep the pre-dawn sky during the drop.\n- Roaming forest patrols sweep the ridges between objectives and launch white illumination flares on contact.\n- Expect a motorized German QRF (Opel Blitz troop truck & armed Kübelwagen) rolling west out of Epaux-Bezu once either strongpoint falls."
+     m_aFactionKeys {
+      "US"
+     }
+    }
+    GC_Briefing "{6E824B7D00000805}" {
+     m_iOrder 4
+     m_sTitle "Mission & Execution"
+     m_sContent "1. Survive the static-line drop and rally with nearby paratroopers and RTOs into ad-hoc fighting groups.\n2. Seize and secure BOTH objectives (in ANY order) to clear the advance corridor for the main Allied assault into Epaux-Bezu:\n   - OBJ 1: Fort Douay (hilltop fortress & west bastion roadblock)\n   - OBJ 2: Buire Village (small fortified crossroads town & south roadblock)\n3. CAPTURE RULE: Clear Germans and hold a US majority inside each red objective circle for 45 seconds. Once seized, it stays permanently captured and turns BLUE on your map.\n4. REINFORCEMENTS: 1-life mission with ONE single '2nd Stick' reinforcement parachute drop at 22 minutes for early casualties. No respawns after that. No time limit."
+     m_aFactionKeys {
+      "US"
+     }
+    }
+   }
+  }
+ }
+ coords 8420.00 146.12 6920.00
+ {
+  PerceptionManager "6E824B7D00000900" {
+   ID "A79C4E0A43DEB826"
+   Flags 0x200003 0
+  }
+ }
+}
