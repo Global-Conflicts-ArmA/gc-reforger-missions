@@ -1,0 +1,184 @@
+SCR_AIWorld WBNavigation : "{CFDC9C151CAB3F8D}Prefabs/AI/SCR_AIWorld_BelleauWood.et" {
+ "Active AI limit" 360
+ coords 0 0 0
+}
+GC_LobbyGameMode WBMode : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_LobbyGameMode.et" {
+ components {
+  RZ_WestboundEffects "{A74B9F3DE3620800}" {
+  }
+  GC_LobbyManager "{6A137A39106A4973}" {
+   m_aMissionEvents {
+    GC_Event "{A74B9F3DE361D009}" {
+     m_sName "Start Westbound"
+     m_aActions {
+      GC_CustomScriptAction "{A74B9F3DE361D00A}" {
+       m_Script RZ_Westbound "{A74B9F3DE361D00B}" {
+        m_sScout "{5589348FEC1FFB56}Prefabs/Vehicles/Core/T3485.et"
+        m_sSoviet "{A74B9F3DE361AA10}worlds/Reznov/Westbound/SovietPPSh.et"
+        m_sTeam4 "{A74B9F3DE3620022}worlds/Reznov/Westbound/Assault4.et"
+        m_sTeam5 "{A74B9F3DE3620023}worlds/Reznov/Westbound/Assault5.et"
+        m_sTeam6 "{A74B9F3DE3620024}worlds/Reznov/Westbound/Assault6.et"
+        m_sTeam7 "{A74B9F3DE3620025}worlds/Reznov/Westbound/Assault7.et"
+        m_sInfantry "{A74B9F3DE361C981}worlds/Reznov/Westbound/WestboundVDV.et"
+        m_sStuka "{BDE0C18E4F592006}Prefabs/FMT/RMS_Fighter_Stuka.et"
+        m_sEscort "{A74B9F3DE38B0010}worlds/Reznov/Westbound/WBLeadKubel.et"
+        m_sTransport "{AB3FA63EBAE15F96}Prefabs/Vehicles/Wheeled/Opil_Bletz/Variants/Camo/Opil_Bletz_transport_covered_Camo.et"
+        m_sCrew "{FFE78E448CE7ED37}Prefabs/Characters/Factions/OPFOR/HEER/HEER_Infantry/Late/Character_FH_HEERWW2_Driver_Infantry_Late.et"
+       }
+      }
+     }
+    }
+    GC_Event "{A74B9F3DE361D010}" {
+     m_sName "Withdraw west"
+     m_aConditions {
+      GC_CustomScriptCondition "{A74B9F3DE361D011}" {
+       m_Script RZ_WestboundCheck "{A74B9F3DE361D012}" {
+        m_iCode 2
+       }
+      }
+     }
+     m_aActions {
+      GC_MessageAction "{A74B9F3DE361D013}" {
+       m_sTitle "Withdraw west"
+       m_sMessage "Friendly convoy has reached the MSR. Time to retreat."
+      }
+     }
+    }
+    GC_Event "{A74B9F3DE361D018}" {
+     m_sName "Westbound complete"
+     m_aConditions {
+      GC_CustomScriptCondition "{A74B9F3DE361D019}" {
+       m_Script RZ_WestboundCheck "{A74B9F3DE361D01A}" {
+        m_iCode 4
+       }
+      }
+     }
+     m_aActions {
+      GC_EndMissionAction "{A74B9F3DE361D01B}" {
+       m_sCountdownTitle "Westbound complete"
+       m_sMessage "At least 85% of surviving defenders reached Torcy-en-Valois."
+      }
+     }
+    }
+    GC_Event "{A74B9F3DE361D020}" {
+     m_sName "Defenders lost"
+     m_aConditions {
+      GC_CustomScriptCondition "{A74B9F3DE361D021}" {
+       m_Script RZ_WestboundCheck "{A74B9F3DE361D022}" {
+        m_iCode 6
+       }
+      }
+     }
+     m_aActions {
+      GC_EndMissionAction "{A74B9F3DE361D023}" {
+       m_sCountdownTitle "Defenders lost"
+       m_iResult "Mission failed"
+       m_sMessage "No defenders remain."
+      }
+     }
+    }
+    GC_Event "{A74B9F3DE361D024}" {
+     m_sName "Time expired"
+     m_aConditions {
+      GC_CustomScriptCondition "{A74B9F3DE361D025}" {
+       m_Script RZ_WestboundCheck "{A74B9F3DE361D026}" {
+        m_iCode 7
+       }
+      }
+     }
+     m_aActions {
+      GC_EndMissionAction "{A74B9F3DE361D027}" {
+       m_sCountdownTitle "Time expired"
+       m_iResult "Mission failed"
+       m_sMessage "Evacuation was incomplete at 06:00."
+      }
+     }
+    }
+   }
+   m_aBriefings {
+    GC_Briefing "{A74B9F3DE361D030}" {
+     m_iOrder 0
+     m_sTitle "Summary"
+     m_sContent "Hold Belleau. Our platoon is the last line of defense covering the retreat from Lucy-le-Bocage."
+     m_eAudience LISTED_AND_UNASSIGNED
+    }
+    GC_Briefing "{A74B9F3DE361D031}" {
+     m_iOrder 1
+     m_sTitle "Situation"
+     m_sContent "Soviet forces have surrounded Lucy-le-Bocage, south of Belleau. Friendly troops are retreating north along our southern MSR."
+     m_aFactionKeys {
+      "FH_HEERWW2"
+     }
+    }
+    GC_Briefing "{A74B9F3DE361D035}" {
+     m_iOrder 2
+     m_sTitle "Friendly Conditions"
+     m_sContent "Platoon command net is 28.0 MHz. The CO and squad leaders carry handhelds. The HQ radio operator uses channel 1. Two German KÃ¼belwagens armed with MG34s are parked in front of platoon HQ. Three covered Opel Blitz transport trucks face north on MSR Belleau, just north of the platoon spawn. Reserve them for withdrawal. Four ammunition crates are in the Belleau trenches. The disabled Panzer IV E north of the ruined church has a working MG34 only."
+     m_aFactionKeys {
+      "FH_HEERWW2"
+     }
+    }
+    GC_Briefing "{A74B9F3DE361D036}" {
+     m_iOrder 3
+     m_sTitle "Enemy Conditions"
+     m_sContent "Expect multiple platoons of Soviet infantry supported by T-34 tanks."
+     m_aFactionKeys {
+      "FH_HEERWW2"
+     }
+    }
+    GC_Briefing "{A74B9F3DE361D032}" {
+     m_iOrder 4
+     m_sTitle "Mission"
+     m_sContent "Defend Belleau, then get at least 85% of surviving players within 300 m of the main intersection in Torcy-en-Valois at the same time."
+     m_aFactionKeys {
+      "FH_HEERWW2"
+     }
+    }
+    GC_Briefing "{A74B9F3DE361D033}" {
+     m_iOrder 5
+     m_sTitle "Execution"
+     m_sContent "As CO intended. Keep the southern MSR open. Begin withdrawal at 05:45, even if the convoy is delayed. You have 15 minutes to reach Torcy-en-Valois."
+     m_aFactionKeys {
+      "FH_HEERWW2"
+     }
+    }
+    GC_Briefing "{A74B9F3DE361D034}" {
+     m_iOrder 6
+     m_sTitle "Extraction"
+     m_sContent "The mission begins at 05:15. Withdraw northwest from Belleau along the northern dirt road, on foot or in the platoon trucks. By 06:00, at least 85% of surviving players must be within 300 m of WEST at the main intersection in Torcy-en-Valois (4776 6876) at the same time."
+     m_aFactionKeys {
+      "FH_HEERWW2"
+     }
+    }
+   }
+  }
+  SCR_TimeAndWeatherHandlerComponent "{6B71E9A8B1A8C501}" {
+   m_bAllowHeaderSettings 0
+   m_bDateOverride 1
+   m_iYear 1941
+   m_iMonth 6
+   m_iDay 24
+   m_iStartingHours 4
+   m_iStartingMinutes 0
+   m_bRandomStartingDaytime 0
+   m_bRandomStartingDaytimeRange 0
+   m_bRandomStartingWeather 0
+   m_bWindOverride 1
+   m_fWindSpeed 2
+   m_bFogOverride 1
+   m_fFogAmount 0.25
+   m_fFogHeightDensity 0.25
+   m_bRandomWeatherChanges 0
+  }
+ }
+ coords 5680 122 6490
+ {
+  PerceptionManager "6B1E56EB28C57E94" {
+   ID "A79C4E0A43DEB826"
+   Flags 0x200003 0
+  }
+ }
+}
+SCR_LoadoutManager WBLoadouts : "{AA4E7419A1FF65B0}Prefabs/MP/Managers/Loadouts/LoadoutManager_Base.et" {
+ coords 5680 122 6490
+}
