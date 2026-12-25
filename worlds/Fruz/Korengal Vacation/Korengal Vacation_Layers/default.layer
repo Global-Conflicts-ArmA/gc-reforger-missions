@@ -55,10 +55,12 @@ GC_LobbyGameMode GC_MigratedMission : "{52B6904FA6338BB8}worlds/Fruz/Korengal Va
       m_fDelay 30
      }
      m_aActions {
-      GC_MessageAction "{411292F3E05210AD}" {
-       m_sTitle "US KIA"
-       m_sMessage "Blufor has taken 90 percent casualties"
-       m_iDelivery 1
+      GC_EndMissionAction "{411292F3E05210AD}" {
+       m_iResult 1
+       m_aWinningFactions {
+        "GC_INSURGENT"
+       }
+       m_sMessage "Blufor has taken 90 percent casualties."
       }
      }
     }
@@ -90,10 +92,12 @@ GC_LobbyGameMode GC_MigratedMission : "{52B6904FA6338BB8}worlds/Fruz/Korengal Va
       m_fDelay 30
      }
      m_aActions {
-      GC_MessageAction "{5AB439DC8F70659A}" {
-       m_sTitle "Insurgent KIA"
-       m_sMessage "Opfor has taken 90 percent casualties"
-       m_iDelivery 1
+      GC_EndMissionAction "{5AB439DC8F70659A}" {
+       m_iResult 1
+       m_aWinningFactions {
+        "RHS_USAF"
+       }
+       m_sMessage "Opfor has taken 90 percent casualties."
       }
      }
     }
@@ -145,12 +149,27 @@ GC_LobbyGameMode GC_MigratedMission : "{52B6904FA6338BB8}worlds/Fruz/Korengal Va
       m_fDelay 5
      }
      m_aActions {
-      GC_MessageAction "{751338ACDCDE5B15}" {
-       m_sTitle "COP Korengal has fell"
-       m_sMessage "Insurgent forces have taken the COP"
-       m_aFactions {
-        "GC_INSURGENT" "RHS_USAF"
+      GC_EndMissionAction "{751338ACDCDE5B15}" {
+       m_iResult 1
+       m_aWinningFactions {
+        "GC_INSURGENT"
        }
+       m_sMessage "COP Korengal has fallen. Insurgent forces have taken the COP."
+      }
+     }
+    }
+    GC_Event "{4C7E19A2D35B8F61}" {
+     m_sName "Insurgent reinforcements (25 min)"
+     m_Advanced GC_EventOptions "{4C7E19A2D35B8F62}" {
+      m_fDelay 1500
+     }
+     m_aActions {
+      GC_WaveRespawnAction "{4C7E19A2D35B8F63}" {
+       m_aFactions {
+        "GC_INSURGENT"
+       }
+       m_iMaximumPlayers 20
+       m_bUseTickets 0
       }
      }
     }
