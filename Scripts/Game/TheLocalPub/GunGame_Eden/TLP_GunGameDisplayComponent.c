@@ -33,6 +33,7 @@ class TLP_GunGameDisplayComponent : ScriptComponent
 	static const int RADAR_UPDATE_MS = 2000;
 	protected int m_iNextScan;
 	protected ref TLP_GunGameRadar m_Radar = new TLP_GunGameRadar();
+	protected ref TLP_GunGameBoundaryWall m_Boundary = new TLP_GunGameBoundaryWall();
 	protected ref GC_CountdownAudio m_Chime = new GC_CountdownAudio();
 
 	bool TLP_Live()
@@ -332,19 +333,17 @@ class TLP_GunGameDisplayComponent : ScriptComponent
 			m_fGrey = Math.Max(0, m_fGrey - dt * 0.4);
 	}
 
-	void ApplyPhaseControls(PlayerController controller)
-	{
-		if (m_Controls.Apply(controller, m_iPhase))
-			m_iLastStage = -1;
-	}
-
-	//------------------------------------------------------------------------------------------------
 	override protected void EOnFrame(IEntity owner, float timeSlice)
 	{
-		if (!GetGame().GetPlayerController() || !GetGame().GetWorkspace())
+		PlayerController controller = GetGame().GetPlayerController();
+		if (!controller || !GetGame().GetWorkspace())
 			return;
 
 		InputManager input = GetGame().GetInputManager();
+		if (m_Controls.Apply(controller, m_iPhase))
+			m_iLastStage = -1;
+
+		m_Boundary.Update(timeSlice, controller.GetControlledEntity(), TLP_Live(), m_vArena, m_iRadius);
 		m_Map.Update(m_vArena, m_iRadius);
 		UpdateVision(timeSlice);
 		m_Feed.Update(m_Root, m_sFeed, m_iSerial, timeSlice);
@@ -375,6 +374,7 @@ class TLP_GunGameDisplayComponent : ScriptComponent
 	override protected void OnDelete(IEntity owner)
 	{
 		GetGame().GetCallqueue().Remove(RestartEquip);
+		m_Boundary.Clear();
 		m_Map.Close();
 		if (m_Root)
 			m_Root.RemoveFromHierarchy();

@@ -13,7 +13,6 @@ class TLP_GunGameSpawnLogic : SCR_AutoSpawnLogic
 	protected int m_iTicket;
 	protected int m_iSearch;
 	protected int m_iPrep;
-	protected int m_iAORetries;
 	protected bool m_bSearchFailed;
 	protected bool m_bRecoveryUsed;
 	protected bool m_bHasPlayed;
@@ -23,9 +22,8 @@ class TLP_GunGameSpawnLogic : SCR_AutoSpawnLogic
 	protected bool m_bSearching;
 	protected bool m_bMonitoring;
 	protected bool m_bArenaAssigned;
-	protected ref TLP_GunGameAO m_AO = new TLP_GunGameAO();
 	protected ref set<string> m_Visitors = new set<string>();
-	protected ref set<int> m_FirstConnections = new set<int>();
+	protected ref map<int, ref TLP_GunGameVisit> m_Visits = new map<int, ref TLP_GunGameVisit>();
 	protected ref map<int, int> m_Joined = new map<int, int>();
 	protected ref TLP_GunGameScores m_Scores = new TLP_GunGameScores();
 	protected ref TLP_GunGameShots m_Shots = new TLP_GunGameShots();
@@ -159,7 +157,6 @@ class TLP_GunGameSpawnLogic : SCR_AutoSpawnLogic
 	//------------------------------------------------------------------------------------------------
 	void ResetSurvivor(IEntity actor)
 	{
-		m_AO.Enroll(actor);
 		LockControls(actor, m_Round.m_ePhase != TLP_GunGamePhase.LIVE);
 		TLP_GunGameDamageManagerComponent health = TLP_GunGameDamageManagerComponent.Cast(actor.FindComponent(TLP_GunGameDamageManagerComponent));
 		if (health)
@@ -188,14 +185,13 @@ class TLP_GunGameSpawnLogic : SCR_AutoSpawnLogic
 		if (!m_Visitors.Contains(key))
 		{
 			m_Visitors.Insert(key);
-			m_FirstConnections.Insert(playerId);
+			m_Visits.Set(playerId, new TLP_GunGameVisit());
 		}
 		m_Joined.Set(playerId, Now());
 		m_Scores.Invalidate();
 		if (m_bSearchFailed || !m_Parked.IsEmpty() && !m_bSearching && m_bRecoveryUsed && m_Round.m_ePhase == TLP_GunGamePhase.WAITING)
 		{
 			m_bSearchFailed = false;
-			m_iAORetries = 0;
 			m_iSearch = 0;
 			m_bSearching = true;
 			FindArena();
@@ -220,7 +216,7 @@ class TLP_GunGameSpawnLogic : SCR_AutoSpawnLogic
 		if (player.m_iOutsideUntil > 0 && player.m_iOutsideUntil <= deathTime)
 			deathTime = player.m_iOutsideUntil;
 
-		m_AO.ForgetPlayer(playerId);
+		player.m_iOutsideUntil = 0;
 		m_mDue.Set(playerId, deathTime + TLP_GunGameRound.RESPAWN_MS);
 		m_Scores.Invalidate();
 		super.OnPlayerEntityLost_S(playerId);
@@ -235,8 +231,7 @@ class TLP_GunGameSpawnLogic : SCR_AutoSpawnLogic
 		m_mAttempts.Remove(playerId);
 		m_Parked.RemoveItem(playerId);
 		m_Joined.Remove(playerId);
-		m_FirstConnections.RemoveItem(playerId);
-		m_AO.ForgetPlayer(playerId);
+		m_Visits.Remove(playerId);
 		m_mHits.Remove(playerId);
 		m_Scores.Forget(playerId);
 		ReleaseInventory(playerId);
@@ -297,28 +292,15 @@ class TLP_GunGameSpawnLogic : SCR_AutoSpawnLogic
 			return;
 		}
 
-		if (!m_AO.MoveTo(target.m_vCenter, target.m_iRadius))
+		if (!TLP_GunGameAO.Valid(target) && (target.m_bEmergency || !target.TryEmergency(world) || !TLP_GunGameAO.Valid(target)))
 		{
-			if (++m_iAORetries >= 3)
-			{
-				if (target.m_bEmergency || !target.TryEmergency(world))
-				{
-					AbortSearch();
-					return;
-				}
-
-				m_iAORetries = 0;
-			}
-
-			GetGame().GetCallqueue().CallLater(FindArena, 2000);
-
+			AbortSearch();
 			return;
 		}
 
 		m_Arena = target;
 		m_bReady = false;
 		m_iSearch = 0;
-		m_iAORetries = 0;
 		m_iPrep = 0;
 		m_NextArena = new TLP_GunGameArena();
 		m_NextArena.m_vCenter = m_Arena.m_vCenter;
@@ -375,7 +357,7 @@ class TLP_GunGameSpawnLogic : SCR_AutoSpawnLogic
 		if (!ctrl)
 			return;
 
-		ctrl.SetDisableViewControls(locked && m_Round.m_ePhase != TLP_GunGamePhase.COUNTDOWN);
+		ctrl.SetDisableViewControls(locked);
 		ctrl.SetDisableMovementControls(locked);
 		ctrl.SetDisableWeaponControls(locked);
 	}
@@ -387,7 +369,7 @@ class TLP_GunGameSpawnLogic : SCR_AutoSpawnLogic
 		if (!display)
 			return;
 
-		string rows = m_Scores.GetRows(ids, m_Round, m_mDue, m_FirstConnections, now);
+		string rows = m_Scores.GetRows(ids, m_Round, m_mDue, m_Visits, now);
 		display.Publish(m_Round, m_Arena.m_vCenter, m_Arena.m_iRadius, rows, m_Round.m_sWinner, now);
 	}
 
@@ -455,15 +437,8 @@ class TLP_GunGameSpawnLogic : SCR_AutoSpawnLogic
 			}
 
 			DamageManagerComponent damage = DamageManagerComponent.Cast(actor.FindComponent(DamageManagerComponent));
-			if (damage && !damage.IsDestroyed())
-			{
-				int deadline = m_AO.Deadline(id, actor, now);
-				if (deadline != player.m_iOutsideUntil)
-				{
-					player.m_iOutsideUntil = deadline;
-					m_Scores.Invalidate();
-				}
-			}
+			if (damage && !damage.IsDestroyed() && TLP_GunGameAO.Check(m_Arena, player, actor, damage, now))
+				m_Scores.Invalidate();
 		}
 	}
 
@@ -501,9 +476,10 @@ class TLP_GunGameSpawnLogic : SCR_AutoSpawnLogic
 		if (pool)
 		{
 			pool.m_Hit = hit;
-			pool.m_GuideOwner = SCR_PlayerController.Cast(GetGame().GetPlayerManager().GetPlayerController(playerId));
-			if (pool.m_GuideOwner && m_FirstConnections.Contains(playerId))
-				pool.m_GuideOwner.TLP_BeginGuide();
+			pool.m_Visits = m_Visits;
+			pool.m_Visit = m_Visits.Get(playerId);
+			if (pool.m_Visit)
+				pool.m_Visit.Begin();
 		}
 		else if (damage)
 			damage.GetOnDamage().Insert(hit.Record);
@@ -527,7 +503,6 @@ class TLP_GunGameSpawnLogic : SCR_AutoSpawnLogic
 
 		SetDamage(entity, false);
 		LockControls(entity, m_Round.m_ePhase != TLP_GunGamePhase.LIVE);
-		m_AO.Enroll(entity);
 		// A native spawn requested before a reset may complete after the arena has changed.
 		if (m_bArenaAssigned && !m_bSearching && vector.DistanceXZ(entity.GetOrigin(), m_Arena.m_vCenter) > m_Arena.m_iRadius)
 		{

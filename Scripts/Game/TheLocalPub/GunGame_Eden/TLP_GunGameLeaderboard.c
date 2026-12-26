@@ -196,7 +196,7 @@ class TLP_GunGameScores
 	protected int m_iNextUpdate;
 	protected int m_iCount;
 	protected string m_sRows;
-	protected ref array<SCR_PlayerController> m_Readers = {};
+	protected ref array<TLP_GunGameVisit> m_Readers = {};
 	protected static const int PING_INTERVAL_MS = 5000;
 	protected ref map<int, int> m_mPing = new map<int, int>();
 
@@ -226,9 +226,9 @@ class TLP_GunGameScores
 	//------------------------------------------------------------------------------------------------
 	protected bool GuideClosed()
 	{
-		foreach (SCR_PlayerController reader : m_Readers)
+		foreach (TLP_GunGameVisit reader : m_Readers)
 		{
-			if (!reader || !reader.TLP_ReadingGuide())
+			if (!reader || !reader.Reading())
 				return true;
 		}
 
@@ -236,7 +236,7 @@ class TLP_GunGameScores
 	}
 
 	//------------------------------------------------------------------------------------------------
-	string GetRows(array<int> ids, TLP_GunGameRound round, map<int, int> due, set<int> firstConnections, int now)
+	string GetRows(array<int> ids, TLP_GunGameRound round, map<int, int> due, map<int, ref TLP_GunGameVisit> visits, int now)
 	{
 		if (now < m_iNextUpdate && ids.Count() == m_iCount && !GuideClosed())
 			return m_sRows;
@@ -274,14 +274,11 @@ class TLP_GunGameScores
 
 			rank.InsertAt(score, at);
 			int welcome;
-			if (firstConnections.Contains(id))
+			TLP_GunGameVisit reader = visits.Get(id);
+			if (reader && reader.Reading())
 			{
-				SCR_PlayerController reader = SCR_PlayerController.Cast(players.GetPlayerController(id));
-				if (reader && reader.TLP_ReadingGuide())
-				{
-					m_Readers.Insert(reader);
-					welcome = 1;
-				}
+				m_Readers.Insert(reader);
+				welcome = 1;
 			}
 			rows.InsertAt(string.Format("%1,%2,%3,%4,%5,%6,%7", id, player.m_iWins, player.m_iStage, m_mPing.Get(id), outside, respawn, welcome), at);
 		}

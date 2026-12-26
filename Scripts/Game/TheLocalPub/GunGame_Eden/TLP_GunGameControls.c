@@ -13,8 +13,7 @@ class TLP_GunGameControls
 		if (GetGame().GetMenuManager().FindMenuByPreset(ChimeraMenuPreset.TLP_GunGameWelcome))
 			controlPhase = TLP_GunGamePhase.WAITING;
 
-		bool waiting = controlPhase == TLP_GunGamePhase.WAITING;
-		bool locked = waiting || controlPhase == TLP_GunGamePhase.COUNTDOWN;
+		bool locked = controlPhase == TLP_GunGamePhase.WAITING || controlPhase == TLP_GunGamePhase.COUNTDOWN;
 		IEntity actor = controller.GetControlledEntity();
 		// Only the owning client can refund other costs such as jumping or vaulting.
 		if (actor && actor != m_Controlled)
@@ -29,25 +28,24 @@ class TLP_GunGameControls
 			{
 				ctrl.SetDisableMovementControls(locked);
 				ctrl.SetDisableWeaponControls(locked);
-				ctrl.SetDisableViewControls(waiting);
+				ctrl.SetDisableViewControls(locked);
 				m_Controlled = actor;
 				enteredLive = controlPhase == TLP_GunGamePhase.LIVE && m_iAppliedPhase != controlPhase;
 				m_iAppliedPhase = controlPhase;
 			}
 		}
 
-		if (!locked || GetGame().GetMenuManager().IsAnyMenuOpen() || SCR_EditorManagerEntity.IsOpenedInstance(false))
-			return enteredLive;
+		if (locked && !GetGame().GetMenuManager().IsAnyMenuOpen() && !SCR_EditorManagerEntity.IsOpenedInstance(false))
+		{
+			InputManager input = GetGame().GetInputManager();
+			input.ActivateContext("GC_Lobby_Slotting");
+			input.ResetAction("GC_AdminVON");
+			input.ResetAction("VONDirect");
+			input.ResetAction("VONChannel");
 
-		InputManager input = GetGame().GetInputManager();
-		SCR_EditorManagerEntity editor = SCR_EditorManagerEntity.GetInstance();
-		if (editor && !editor.IsLimited())
-			input.ActivateContext("TLP_GunGameEditor");
-
-		if (waiting)
-			input.ActivateContext("TLP_GunGameWaiting");
-		else
-			input.ActivateContext("TLP_GunGameCountdown");
+			if (input.GetActionTriggered("MenuBack") && !GetGame().GetMenuManager().IsAnyDialogOpen())
+				ArmaReforgerScripted.OpenPauseMenu();
+		}
 
 		return enteredLive;
 	}
@@ -109,53 +107,5 @@ modded class SCR_WeaponSwitchingBaseUI
 		}
 
 		super.OnStartDraw(owner);
-	}
-}
-
-//! Input contexts last one frame. Apply after the controller updates normal input and pause state.
-modded class SCR_PlayerController
-{
-	protected float m_fTLPGuideEnd;
-	protected bool m_bTLPGuideStarted;
-
-	//------------------------------------------------------------------------------------------------
-	void TLP_BeginGuide()
-	{
-		if (!Replication.IsServer() || m_bTLPGuideStarted)
-			return;
-
-		m_bTLPGuideStarted = true;
-		m_fTLPGuideEnd = GetGame().GetWorld().GetWorldTime() + TLP_GunGameRound.GUIDE_MS;
-	}
-
-	//------------------------------------------------------------------------------------------------
-	bool TLP_ReadingGuide()
-	{
-		return m_fTLPGuideEnd > GetGame().GetWorld().GetWorldTime();
-	}
-
-	//------------------------------------------------------------------------------------------------
-	void TLP_CloseGuide()
-	{
-		Rpc(RpcAsk_TLP_CloseGuide);
-	}
-
-	//------------------------------------------------------------------------------------------------
-	[RplRpc(RplChannel.Reliable, RplRcver.Server)]
-	protected void RpcAsk_TLP_CloseGuide()
-	{
-		m_fTLPGuideEnd = 0;
-	}
-
-	//------------------------------------------------------------------------------------------------
-	override void OnUpdate(float timeSlice)
-	{
-		super.OnUpdate(timeSlice);
-		if (GetGame().GetPlayerController() != this || !GetGame().GetGameMode())
-			return;
-
-		TLP_GunGameDisplayComponent game = TLP_GunGameDisplayComponent.Cast(GetGame().GetGameMode().FindComponent(TLP_GunGameDisplayComponent));
-		if (game)
-			game.ApplyPhaseControls(this);
 	}
 }

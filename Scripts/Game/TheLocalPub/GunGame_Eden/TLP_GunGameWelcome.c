@@ -1,3 +1,25 @@
+//! Server state survives character replacement until disconnect.
+class TLP_GunGameVisit
+{
+	protected float m_fEnd = -1;
+
+	void Begin()
+	{
+		if (m_fEnd < 0)
+			m_fEnd = GetGame().GetWorld().GetWorldTime() + TLP_GunGameRound.GUIDE_MS;
+	}
+
+	bool Reading()
+	{
+		return m_fEnd > GetGame().GetWorld().GetWorldTime();
+	}
+
+	void Close()
+	{
+		m_fEnd = 0;
+	}
+}
+
 //! Client display lifetime follows the server's first-visit flag.
 class TLP_GunGameGuide
 {
@@ -179,9 +201,13 @@ class TLP_GunGameWelcome : ChimeraMenuBase
 	override void OnMenuClose()
 	{
 		GetGame().GetInputManager().RemoveActionListener("MenuOpen", EActionTrigger.DOWN, Pause);
-		SCR_PlayerController pc = SCR_PlayerController.Cast(GetGame().GetPlayerController());
-		if (pc)
-			pc.TLP_CloseGuide();
+		PlayerController pc = GetGame().GetPlayerController();
+		if (pc && pc.GetControlledEntity())
+		{
+			TLP_GunGameDamageManagerComponent pool = TLP_GunGameDamageManagerComponent.Cast(pc.GetControlledEntity().FindComponent(TLP_GunGameDamageManagerComponent));
+			if (pool)
+				pool.CloseGuide();
+		}
 
 		AudioSystem.PlaySound("{B2FB4D9367203C14}worlds/TheLocalPub/GunGame_Eden/Audio/panel_close.wav");
 		super.OnMenuClose();

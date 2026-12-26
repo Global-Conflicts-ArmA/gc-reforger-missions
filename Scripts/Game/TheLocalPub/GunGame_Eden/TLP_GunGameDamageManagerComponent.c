@@ -9,7 +9,20 @@ class TLP_GunGameDamageManagerComponent : SCR_CharacterDamageManagerComponent
 	protected float m_fRemaining = 100;
 	TLP_GunGameHit m_Hit;
 	bool m_bVulnerable;
-	SCR_PlayerController m_GuideOwner;
+	TLP_GunGameVisit m_Visit;
+	map<int, ref TLP_GunGameVisit> m_Visits;
+
+	void CloseGuide()
+	{
+		Rpc(RpcAsk_CloseGuide);
+	}
+
+	[RplRpc(RplChannel.Reliable, RplRcver.Server)]
+	protected void RpcAsk_CloseGuide()
+	{
+		if (m_Visit)
+			m_Visit.Close();
+	}
 
 	//------------------------------------------------------------------------------------------------
 	float HealthFraction()
@@ -38,16 +51,16 @@ class TLP_GunGameDamageManagerComponent : SCR_CharacterDamageManagerComponent
 		if (damageContext.damageType == EDamageType.HEALING || damageContext.damageType == EDamageType.REGENERATION || damageContext.damageType == EDamageType.BLEEDING || damageContext.damageValue <= 0)
 			return true;
 
-		if (m_GuideOwner && m_GuideOwner.TLP_ReadingGuide())
+		if (m_Visit && m_Visit.Reading())
 			return true;
 
 		if (damageContext.instigator)
 		{
 			int shooter = damageContext.instigator.GetInstigatorPlayerID();
-			if (shooter > 0)
+			if (shooter > 0 && m_Visits)
 			{
-				SCR_PlayerController pc = SCR_PlayerController.Cast(GetGame().GetPlayerManager().GetPlayerController(shooter));
-				if (pc && pc.TLP_ReadingGuide())
+				TLP_GunGameVisit attacker = m_Visits.Get(shooter);
+				if (attacker && attacker.Reading())
 					return true;
 			}
 		}
