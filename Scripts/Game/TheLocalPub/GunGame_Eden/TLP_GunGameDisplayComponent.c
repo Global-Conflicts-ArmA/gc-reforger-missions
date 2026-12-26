@@ -50,6 +50,15 @@ class TLP_GunGameDisplayComponent : ScriptComponent
 
 	protected ref TLP_GunGameMap m_Map = new TLP_GunGameMap();
 	protected Widget m_Root;
+	protected Widget m_Banner;
+	protected TextWidget m_Caption;
+	protected TextWidget m_Value;
+	protected Widget m_Notice;
+	protected TextWidget m_NoticeText;
+	protected Widget m_Vitals;
+	protected Widget m_RadarFrame;
+	protected CanvasWidget m_HeartIcon;
+	protected Widget m_HealthFill;
 	protected ref TLP_GunGameArsenal m_Kit = new TLP_GunGameArsenal();
 	protected int m_iLastSound;
 	protected IEntity m_VisionActor;
@@ -172,27 +181,70 @@ class TLP_GunGameDisplayComponent : ScriptComponent
 	//------------------------------------------------------------------------------------------------
 	static void Write(Widget parent, string field, string value)
 	{
+		if (!parent)
+			return;
+
 		TextWidget label = TextWidget.Cast(parent.FindAnyWidget(field));
 		if (label)
 			label.SetText(value);
 	}
 
 	//------------------------------------------------------------------------------------------------
+	protected void BindHUD()
+	{
+		m_Leaderboard.Bind(m_Root, m_Kit);
+		m_Feed.Bind(m_Root);
+		m_Banner = m_Root.FindAnyWidget("Banner");
+		if (m_Banner)
+		{
+			m_Caption = TextWidget.Cast(m_Banner.FindAnyWidget("Caption"));
+			m_Value = TextWidget.Cast(m_Banner.FindAnyWidget("Value"));
+		}
+		if (!m_Banner || !m_Caption || !m_Value)
+			Print("Gun Game HUD: check Banner, Caption and Value.", LogLevel.WARNING);
+
+		m_Notice = m_Root.FindAnyWidget("Notice");
+		if (m_Notice)
+			m_NoticeText = TextWidget.Cast(m_Notice.FindAnyWidget("Message"));
+		if (!m_Notice || !m_NoticeText)
+			Print("Gun Game HUD: check Notice and Message.", LogLevel.WARNING);
+
+		m_RadarFrame = m_Root.FindAnyWidget("Radar");
+		m_Vitals = m_Root.FindAnyWidget("Vitals");
+		if (m_Vitals)
+		{
+			m_HeartIcon = CanvasWidget.Cast(m_Vitals.FindAnyWidget("Heart"));
+			m_HealthFill = m_Vitals.FindAnyWidget("HealthFill");
+		}
+		if (!m_Vitals || !m_RadarFrame || !m_HeartIcon || !m_HealthFill)
+		{
+			Print("Gun Game HUD: check Radar, Vitals, Heart and HealthFill.", LogLevel.WARNING);
+			if (m_Vitals)
+				m_Vitals.SetVisible(false);
+			m_Vitals = null;
+		}
+		m_fHealth = -1;
+		m_fHeartWidth = 0;
+	}
+
 	protected void Banner(string caption, string value)
 	{
-		Widget panel = m_Root.FindAnyWidget("Banner");
-		panel.SetVisible(!caption.IsEmpty());
-		Write(panel, "Caption", caption);
-		Write(panel, "Value", value);
+		if (!m_Banner)
+			return;
+
+		m_Banner.SetVisible(!caption.IsEmpty());
+		if (m_Caption)
+			m_Caption.SetText(caption);
+		if (m_Value)
+			m_Value.SetText(value);
 	}
 
 	protected void UpdateMessages()
 	{
-		Widget notice = m_Root.FindAnyWidget("Notice");
-		if (notice)
+		if (m_Notice && m_NoticeText)
 		{
-			notice.SetVisible(m_iPhase == TLP_GunGamePhase.LIVE && !m_sAlert.IsEmpty());
-			Write(notice, "Message", m_sAlert);
+			m_Notice.SetVisible(m_iPhase == TLP_GunGamePhase.LIVE && !m_sAlert.IsEmpty());
+			m_NoticeText.SetText(m_sAlert);
 		}
 
 		if (m_iPhase == TLP_GunGamePhase.COUNTDOWN)
@@ -221,7 +273,7 @@ class TLP_GunGameDisplayComponent : ScriptComponent
 			if (!m_Root)
 				return;
 
-			m_Leaderboard.Bind(m_Root, m_Kit);
+			BindHUD();
 		}
 
 		m_Controls.HideStockHUD();
@@ -264,12 +316,14 @@ class TLP_GunGameDisplayComponent : ScriptComponent
 	//------------------------------------------------------------------------------------------------
 	protected void UpdateVitals()
 	{
-		Widget vitals = m_Root.FindAnyWidget("Vitals");
-		vitals.SetVisible(m_Root.FindAnyWidget("Radar").IsVisible());
-		if (!vitals.IsVisible())
+		if (!m_Vitals)
 			return;
 
-		CanvasWidget icon = CanvasWidget.Cast(vitals.FindAnyWidget("Heart"));
+		m_Vitals.SetVisible(m_RadarFrame.IsVisible());
+		if (!m_Vitals.IsVisible())
+			return;
+
+		CanvasWidget icon = m_HeartIcon;
 		float w, h;
 		icon.GetScreenSize(w, h);
 		if (w > 0 && w != m_fHeartWidth)
@@ -309,7 +363,7 @@ class TLP_GunGameDisplayComponent : ScriptComponent
 			return;
 
 		m_fHealth = fraction;
-		Widget fill = vitals.FindAnyWidget("HealthFill");
+		Widget fill = m_HealthFill;
 		fill.SetVisible(fraction > 0);
 		float height = 221 * fraction;
 		FrameSlot.SetSizeY(fill, height);
@@ -376,7 +430,7 @@ class TLP_GunGameDisplayComponent : ScriptComponent
 		m_Boundary.Update(timeSlice, controller.GetControlledEntity(), TLP_Live(), m_vArena, m_iRadius);
 		m_Map.Update(m_vArena, m_iRadius);
 		UpdateVision(timeSlice);
-		m_Feed.Update(m_Root, m_sFeed, m_iSerial, timeSlice);
+		m_Feed.Update(m_sFeed, m_iSerial, timeSlice);
 		bool menu = m_Controls.BlockInventory(input);
 
 		m_fDelay -= timeSlice;

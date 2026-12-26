@@ -5,11 +5,41 @@ class TLP_GunGameFeed
 	protected float m_fSlide;
 	protected float m_aAge[TLP_GUNGAME_FEED_LIMIT];
 	protected int m_iEntries;
+	protected Widget m_aRows[TLP_GUNGAME_FEED_LIMIT];
+	protected TextWidget m_aLabels[TLP_GUNGAME_FEED_LIMIT];
+	protected bool m_bReady;
+	protected static const float FADE_END = TLP_GunGameRound.FEED_MS * 0.001 - 0.05;
+	protected static const float FADE_DURATION = 0.2;
+
+	void Bind(Widget root)
+	{
+		m_bReady = false;
+		m_iEntries = 0;
+		m_sLastFeed = "";
+		m_iLastSerial = 0;
+		for (int i; i < TLP_GUNGAME_FEED_LIMIT; i++)
+		{
+			Widget row = root.FindAnyWidget("Kill" + i.ToString());
+			if (row)
+			{
+				row.SetVisible(false);
+				m_aLabels[i] = TextWidget.Cast(row.FindAnyWidget("Message"));
+			}
+
+			if (!row || !m_aLabels[i])
+			{
+				PrintFormat("Gun Game HUD: missing Kill%1 or its Message text. Feed disabled.", i, level: LogLevel.WARNING);
+				return;
+			}
+			m_aRows[i] = row;
+		}
+		m_bReady = true;
+	}
 
 	//------------------------------------------------------------------------------------------------
-	void Update(Widget root, string messages, int serial, float dt)
+	void Update(string messages, int serial, float dt)
 	{
-		if (!root)
+		if (!m_bReady)
 			return;
 
 		if (m_sLastFeed != messages || m_iLastSerial != serial)
@@ -30,17 +60,17 @@ class TLP_GunGameFeed
 			m_sLastFeed = messages;
 			array<string> feed = {};
 			if (!messages.IsEmpty())
-				messages.Split("\n", feed, false);
+				messages.Split("\n", feed, true);
 
 			m_iEntries = Math.Min(feed.Count(), TLP_GUNGAME_FEED_LIMIT);
 			for (int i; i < TLP_GUNGAME_FEED_LIMIT; i++)
 			{
-				Widget row = root.FindAnyWidget("Kill" + i.ToString());
+				Widget row = m_aRows[i];
 				row.SetVisible(i < m_iEntries);
 				if (i >= m_iEntries)
 					continue;
 
-				TextWidget label = TextWidget.Cast(row.FindAnyWidget("Message"));
+				TextWidget label = m_aLabels[i];
 				FrameSlot.SetSizeX(row, 720);
 				label.SetText(feed[i]);
 				row.Update();
@@ -56,19 +86,26 @@ class TLP_GunGameFeed
 		if (!m_iEntries)
 			return;
 
+		// Include the last slide frame so every row lands on its exact resting position.
+		bool sliding = m_fSlide > 0;
 		m_fSlide = Math.Max(0, m_fSlide - dt * 6);
 		for (int j; j < m_iEntries; j++)
 		{
-			Widget item = root.FindAnyWidget("Kill" + j.ToString());
-			FrameSlot.SetPosY(item, 44 + j * 36 - 36 * m_fSlide * m_fSlide);
+			float age = m_aAge[j];
+			m_aAge[j] = age + dt;
+			if (!sliding && (age >= FADE_END || m_aAge[j] <= FADE_END - FADE_DURATION))
+				continue;
+
+			Widget item = m_aRows[j];
+			if (sliding)
+				FrameSlot.SetPosY(item, 44 + j * 36 - 36 * m_fSlide * m_fSlide);
 			float opacity = 1 - j * 0.16;
 			if (!j)
 				opacity *= 1 - m_fSlide;
 			else
 				opacity += 0.16 * m_fSlide;
 
-			m_aAge[j] = m_aAge[j] + dt;
-			item.SetOpacity(opacity * Math.Clamp((5.95 - m_aAge[j]) * 5, 0, 1));
+			item.SetOpacity(opacity * Math.Clamp((FADE_END - m_aAge[j]) / FADE_DURATION, 0, 1));
 		}
 	}
 }

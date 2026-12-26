@@ -1,3 +1,28 @@
+// Entry widgets are created lazily and reused while scrolling.
+class TLP_GunGameBoardRow
+{
+	Widget Root;
+	Widget Edge;
+	TextWidget PlayerName;
+	TextWidget Wins;
+	TextWidget Weapon;
+	TextWidget Ping;
+
+	bool Bind(Widget row)
+	{
+		if (!row)
+			return false;
+
+		Root = row;
+		Edge = row.FindAnyWidget("Edge");
+		PlayerName = TextWidget.Cast(row.FindAnyWidget("PLAYER"));
+		Wins = TextWidget.Cast(row.FindAnyWidget("WINS"));
+		Weapon = TextWidget.Cast(row.FindAnyWidget("WEAPON"));
+		Ping = TextWidget.Cast(row.FindAnyWidget("PING"));
+		return Edge && PlayerName && Wins && Weapon && Ping;
+	}
+}
+
 //! The local HUD consumes the same server row as the leaderboard.
 class TLP_GunGameLeaderboard
 {
@@ -11,9 +36,12 @@ class TLP_GunGameLeaderboard
 	protected ref TLP_GunGameScrollRail m_Rail = new TLP_GunGameScrollRail();
 	protected int m_iFirst;
 	protected int m_iRank;
-	protected Widget m_Root;
+	protected Widget m_Stage;
+	protected Widget m_Final;
+	protected TextWidget m_Progress;
+	protected TextWidget m_RoundLabel;
 	protected Widget m_Board;
-	protected ref array<Widget> m_aRows = {};
+	protected ref array<ref TLP_GunGameBoardRow> m_aRows = {};
 	protected TLP_GunGameArsenal m_Kit;
 	protected string m_sPrevious;
 	protected int m_iShownRound;
@@ -23,10 +51,33 @@ class TLP_GunGameLeaderboard
 	//------------------------------------------------------------------------------------------------
 	void Bind(Widget root, TLP_GunGameArsenal kit)
 	{
-		m_Root = root;
-		m_Board = root.FindAnyWidget("Board");
-		m_Rail.Rail = CanvasWidget.Cast(m_Board.FindAnyWidget("BoardRail"));
 		m_Kit = kit;
+		m_sPrevious = "";
+		m_aRows.Clear();
+		m_Stage = root.FindAnyWidget("Stage");
+		if (m_Stage)
+		{
+			m_Final = m_Stage.FindAnyWidget("Final");
+			m_Progress = TextWidget.Cast(m_Stage.FindAnyWidget("Progress"));
+		}
+		if (!m_Stage || !m_Progress || !m_Final)
+		{
+			Print("Gun Game HUD: check Stage, Progress and Final.", LogLevel.WARNING);
+			if (m_Stage && !m_Progress)
+				m_Stage.SetVisible(false);
+		}
+
+		m_Board = root.FindAnyWidget("Board");
+		if (!m_Board)
+		{
+			Print("Gun Game HUD: missing Board.", LogLevel.WARNING);
+			return;
+		}
+
+		m_RoundLabel = TextWidget.Cast(m_Board.FindAnyWidget("Round"));
+		m_Rail.Rail = CanvasWidget.Cast(m_Board.FindAnyWidget("BoardRail"));
+		if (!m_RoundLabel || !m_Rail.Rail)
+			Print("Gun Game HUD: check Round and BoardRail.", LogLevel.WARNING);
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -92,6 +143,9 @@ class TLP_GunGameLeaderboard
 			m_fNames = 1;
 		}
 
+		if (!m_Board || !m_Rail.Rail)
+			return;
+
 		m_Rail.Rail.SetVisible(last > 0);
 		if (last > 0)
 		{
@@ -136,13 +190,16 @@ class TLP_GunGameLeaderboard
 			m_Entries.Insert(values);
 		}
 
-		Widget stageBox = m_Root.FindAnyWidget("Stage");
+		if (!m_Stage || !m_Progress)
+			return;
+
 		int total = m_Kit.m_aStages.Count();
 		bool finalStage = m_iStage == total - 1;
-		stageBox.SetVisible(m_Entries.Count() > 0);
-		FrameSlot.SetSize(stageBox, 150, 60 + 42 * finalStage);
-		TLP_GunGameDisplayComponent.Write(stageBox, "Progress", string.Format("%1 / %2", m_iStage + 1, total));
-		stageBox.FindAnyWidget("Final").SetVisible(finalStage);
+		m_Stage.SetVisible(m_Entries.Count() > 0);
+		FrameSlot.SetSize(m_Stage, 150, 60 + 42 * finalStage);
+		m_Progress.SetText(string.Format("%1 / %2", m_iStage + 1, total));
+		if (m_Final)
+			m_Final.SetVisible(finalStage);
 	}
 
 	protected void UpdateRows()
@@ -158,26 +215,31 @@ class TLP_GunGameLeaderboard
 			if (count >= m_aRows.Count())
 			{
 				Widget created = GetGame().GetWorkspace().CreateWidgets("{F3B6DA7A87BB6620}worlds/TheLocalPub/GunGame_Eden/UI/GG_Entry.layout", m_Board);
-				if (!created)
+				TLP_GunGameBoardRow entry = new TLP_GunGameBoardRow();
+				if (!entry.Bind(created))
+				{
+					Print("Gun Game HUD: invalid GG_Entry layout. Board disabled.", LogLevel.WARNING);
+					m_Board.SetVisible(false);
+					m_Board = null;
 					return;
+				}
 
 				FrameSlot.SetPos(created, 0, 104 + count * 27);
-				m_aRows.Insert(created);
+				m_aRows.Insert(entry);
 			}
 
-			Widget row = m_aRows[count++];
-			row.SetVisible(true);
-			row.FindAnyWidget("Edge").SetVisible(local);
-			TextWidget name = TextWidget.Cast(row.FindAnyWidget("PLAYER"));
-			name.SetText(GetGame().GetPlayerManager().GetPlayerName(id));
-			name.ElideText(1, GetGame().GetWorkspace().DPIScale(340));
-			TLP_GunGameDisplayComponent.Write(row, "WINS", values[1]);
-			TLP_GunGameDisplayComponent.Write(row, "WEAPON", m_Kit.m_aStages[stage].m_sLabel);
-			TLP_GunGameDisplayComponent.Write(row, "PING", values[3] + " ms");
+			TLP_GunGameBoardRow row = m_aRows[count++];
+			row.Root.SetVisible(true);
+			row.Edge.SetVisible(local);
+			row.PlayerName.SetText(GetGame().GetPlayerManager().GetPlayerName(id));
+			row.PlayerName.ElideText(1, GetGame().GetWorkspace().DPIScale(340));
+			row.Wins.SetText(values[1]);
+			row.Weapon.SetText(m_Kit.m_aStages[stage].m_sLabel);
+			row.Ping.SetText(values[3] + " ms");
 		}
 
 		for (int i = count; i < m_aRows.Count(); i++)
-			m_aRows[i].SetVisible(false);
+			m_aRows[i].Root.SetVisible(false);
 
 		int height = 128 + count * 27;
 		FrameSlot.SetSize(m_Board, 924, height);
@@ -186,7 +248,8 @@ class TLP_GunGameLeaderboard
 		ServerInfo info = GetGame().GetServerInfo();
 		if (info && info.GetPlayerLimit() >= m_Entries.Count() && info.GetPlayerLimit() > 0)
 			players += "/" + info.GetPlayerLimit().ToString();
-		TLP_GunGameDisplayComponent.Write(m_Board, "Round", string.Format("PLAYERS  %1     ROUND  %2", players, m_iShownRound));
+		if (m_RoundLabel)
+			m_RoundLabel.SetText(string.Format("PLAYERS  %1     ROUND  %2", players, m_iShownRound));
 	}
 }
 
