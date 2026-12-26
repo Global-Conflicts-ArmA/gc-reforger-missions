@@ -31,7 +31,7 @@ class TLP_GunGameRound
 	static const int PROTECTION_MS = 2000;
 	static const int GUIDE_MS = 30000;
 	static const int FEED_MS = 6000;
-	static const int FINAL_ALERT_MS = 5000;
+	static const int FINAL_ALERT_MS = 3000;
 
 	ref map<string, ref TLP_GunGamePlayer> m_mPlayers = new map<string, ref TLP_GunGamePlayer>();
 	TLP_GunGamePhase m_ePhase;
@@ -43,7 +43,8 @@ class TLP_GunGameRound
 	ref array<string> m_Feed = {};
 	ref array<int> m_Expiry = {};
 	string m_sAlert;
-	int m_iAlertUntil;
+	protected int m_iAlertUntil;
+	protected ref array<string> m_aPendingAlerts = {};
 
 	//------------------------------------------------------------------------------------------------
 	void AddKill(string killer, string victim, string weapon, int now)
@@ -67,8 +68,18 @@ class TLP_GunGameRound
 			m_Feed.Remove(m_Feed.Count() - 1);
 		}
 
-		if (now >= m_iAlertUntil)
+		if (m_ePhase != TLP_GunGamePhase.LIVE || now < m_iAlertUntil)
+			return;
+
+		if (m_aPendingAlerts.IsEmpty())
+		{
 			m_sAlert = "";
+			return;
+		}
+
+		m_sAlert = m_aPendingAlerts[0];
+		m_aPendingAlerts.RemoveOrdered(0);
+		m_iAlertUntil = now + FINAL_ALERT_MS;
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -99,6 +110,8 @@ class TLP_GunGameRound
 		m_ePhase = TLP_GunGamePhase.WAITING;
 		m_iDeadline = 0;
 		m_sAlert = "";
+		m_iAlertUntil = 0;
+		m_aPendingAlerts.Clear();
 		m_Feed.Clear();
 		m_Expiry.Clear();
 
@@ -171,10 +184,7 @@ class TLP_GunGameRound
 			return null;
 
 		if (player.m_iStage == last && stage != last)
-		{
-			m_sAlert = players.GetPlayerName(id) + " has reached the final weapon!";
-			m_iAlertUntil = now + TLP_GunGameRound.FINAL_ALERT_MS;
-		}
+			m_aPendingAlerts.Insert(players.GetPlayerName(id) + " has reached the final weapon!");
 
 		if (m_ePhase == TLP_GunGamePhase.RESULT)
 			m_sWinner = players.GetPlayerName(id);
