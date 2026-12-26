@@ -86,6 +86,7 @@ class TLP_GunGameDamageManagerComponent : SCR_CharacterDamageManagerComponent
 			if (m_Hit)
 				m_Hit.m_bLethal = true;
 
+			RemoveHeldWeapon(GetOwner());
 			Kill(instigator);
 		}
 
@@ -93,6 +94,15 @@ class TLP_GunGameDamageManagerComponent : SCR_CharacterDamageManagerComponent
 	}
 
 	//------------------------------------------------------------------------------------------------
+	// Remove the equipped weapon before the native death animation detaches it.
+	static void RemoveHeldWeapon(IEntity actor)
+	{
+		BaseWeaponManagerComponent manager = BaseWeaponManagerComponent.Cast(actor.FindComponent(BaseWeaponManagerComponent));
+		InventoryStorageManagerComponent inventory = InventoryStorageManagerComponent.Cast(actor.FindComponent(InventoryStorageManagerComponent));
+		if (manager && manager.GetCurrentWeapon() && inventory)
+			inventory.TryDeleteItem(manager.GetCurrentWeapon().GetOwner());
+	}
+
 	//! Only the owning client can reliably equip a returned weapon.
 	void WeaponRestored()
 	{

@@ -53,6 +53,10 @@ class TLP_GunGameDisplayComponent : ScriptComponent
 	protected ref TLP_GunGameArsenal m_Kit = new TLP_GunGameArsenal();
 	protected int m_iLastSound;
 	protected IEntity m_VisionActor;
+	// GG_ArenaColor.emat binds to this value, independently of the medical effect.
+	protected static float s_fArenaSaturation = 1;
+	protected static const int ARENA_COLOR_SLOT = 17;
+	protected int m_iColorCamera = -1;
 	protected float m_fGrey;
 	protected float m_fDelay;
 	protected ref TLP_GunGameLeaderboard m_Leaderboard = new TLP_GunGameLeaderboard();
@@ -312,18 +316,24 @@ class TLP_GunGameDisplayComponent : ScriptComponent
 		FrameSlot.SetPosY(fill, -9 - height);
 	}
 
-	float TLP_Grey()
+	protected void ClearArenaColor()
 	{
-		return m_fGrey;
+		if (m_iColorCamera < 0)
+			return;
+
+		s_fArenaSaturation = 1;
+		GetGame().GetWorld().SetCameraPostProcessEffect(m_iColorCamera, ARENA_COLOR_SLOT, PostProcessEffectType.None, "");
+		m_iColorCamera = -1;
 	}
 
 	protected void UpdateVision(float dt)
 	{
 		IEntity actor = GetGame().GetPlayerController().GetControlledEntity();
-		if (!actor || actor != m_VisionActor || !TLP_Live() || m_Leaderboard.m_iRespawn > 0)
+		if (!actor || actor != m_VisionActor || !TLP_Live() || m_Leaderboard.m_iRespawn > 0 || SCR_EditorManagerEntity.IsOpenedInstance(false))
 		{
 			m_VisionActor = actor;
 			m_fGrey = 0;
+			ClearArenaColor();
 			return;
 		}
 
@@ -331,6 +341,26 @@ class TLP_GunGameDisplayComponent : ScriptComponent
 			m_fGrey = Math.Min(1, Math.Max(1 - m_Leaderboard.m_iWarning * (1.0 / TLP_GunGameAO.GRACE_SECONDS), m_fGrey + dt / TLP_GunGameAO.GRACE_SECONDS));
 		else
 			m_fGrey = Math.Max(0, m_fGrey - dt * 0.4);
+
+		if (m_fGrey <= 0)
+		{
+			ClearArenaColor();
+			return;
+		}
+
+		BaseWorld world = actor.GetWorld();
+		int camera = world.GetCurrentCameraId();
+		if (camera != m_iColorCamera)
+		{
+			ClearArenaColor();
+			if (camera < 0)
+				return;
+
+			m_iColorCamera = camera;
+			world.SetCameraPostProcessEffect(camera, ARENA_COLOR_SLOT, PostProcessEffectType.Colors, "{BD7734A90DE68FF3}worlds/TheLocalPub/GunGame_Eden/UI/GG_ArenaColor.emat");
+		}
+
+		s_fArenaSaturation = 1 - m_fGrey;
 	}
 
 	override protected void EOnFrame(IEntity owner, float timeSlice)
@@ -374,29 +404,12 @@ class TLP_GunGameDisplayComponent : ScriptComponent
 	override protected void OnDelete(IEntity owner)
 	{
 		GetGame().GetCallqueue().Remove(RestartEquip);
+		ClearArenaColor();
 		m_Boundary.Clear();
 		m_Map.Close();
 		if (m_Root)
 			m_Root.RemoveFromHierarchy();
 
 		super.OnDelete(owner);
-	}
-}
-
-//! Let the stock effect recalculate the current view every frame before applying the local AO fade.
-modded class SCR_DesaturationEffect
-{
-	override protected void AddDesaturationEffect()
-	{
-		super.AddDesaturationEffect();
-		if (!m_BloodHZ || !GetGame().GetGameMode())
-			return;
-
-		TLP_GunGameDisplayComponent display = TLP_GunGameDisplayComponent.Cast(GetGame().GetGameMode().FindComponent(TLP_GunGameDisplayComponent));
-		if (!display || display.TLP_Grey() <= 0)
-			return;
-
-		s_fSaturation *= 1 - display.TLP_Grey();
-		s_bEnableSaturation = true;
 	}
 }

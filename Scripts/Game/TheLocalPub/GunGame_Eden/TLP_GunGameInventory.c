@@ -279,15 +279,3 @@ class TLP_GunGameInventory
 			PrintFormat("Gun Game restore failed for %1", item, level: LogLevel.WARNING);
 	}
 }
-
-//! Deny outside inventory access, including to corpses. Native weapon reloads stay internal.
-modded class SCR_InventoryStorageManagerComponent
-{
-	override protected bool HandleAccessValidation(InventoryStorageManagerComponent instigatorManager, IEntity item, EInventoryManagerOperation operation)
-	{
-		if (instigatorManager != this && GetOwner() && GetOwner().FindComponent(TLP_GunGameDamageManagerComponent))
-			return false;
-
-		return super.HandleAccessValidation(instigatorManager, item, operation);
-	}
-}

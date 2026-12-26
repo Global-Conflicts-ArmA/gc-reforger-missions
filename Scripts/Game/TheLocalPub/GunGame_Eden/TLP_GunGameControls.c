@@ -69,14 +69,11 @@ class TLP_GunGameControls
 	//------------------------------------------------------------------------------------------------
 	void HideStockHUD()
 	{
+		#ifdef CSI_CoalitionSquadInterface
 		SCR_HUDManagerComponent hud = SCR_HUDManagerComponent.GetHUDManager();
 		if (hud)
-		{
-			HideDisplay(hud.FindInfoDisplay(SCR_WeaponSwitchingBaseUI));
-			#ifdef CSI_CoalitionSquadInterface
 			HideDisplay(hud.FindInfoDisplay(CSI_HUD));
-			#endif
-		}
+		#endif
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -91,21 +88,5 @@ class TLP_GunGameControls
 			root.SetOpacity(0);
 			root.SetVisible(false);
 		}
-	}
-}
-
-//! Skip quick-slot initialization so TAB never opens the stock bar, even for one frame.
-modded class SCR_WeaponSwitchingBaseUI
-{
-	//------------------------------------------------------------------------------------------------
-	override event void OnStartDraw(IEntity owner)
-	{
-		if (GetGame().GetGameMode() && GetGame().GetGameMode().FindComponent(TLP_GunGameDisplayComponent))
-		{
-			Show(false, 0);
-			return;
-		}
-
-		super.OnStartDraw(owner);
 	}
 }

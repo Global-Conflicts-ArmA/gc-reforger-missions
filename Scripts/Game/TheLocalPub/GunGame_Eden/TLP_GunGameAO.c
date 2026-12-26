@@ -31,6 +31,7 @@ class TLP_GunGameAO
 			return false;
 
 		// The death handler uses the original deadline to schedule the respawn.
+		TLP_GunGameDamageManagerComponent.RemoveHeldWeapon(actor);
 		damage.SetHealthScaled(0);
 		return true;
 	}

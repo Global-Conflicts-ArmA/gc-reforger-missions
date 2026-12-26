@@ -53,8 +53,10 @@ class TLP_GunGameSpawnLogic : SCR_AutoSpawnLogic
 
 		hit.m_bProcessed = true;
 		super.OnPlayerKilled_S(playerId, playerEntity, killerEntity, killer);
+		// Stock inventory permits looting dead characters. Retire this body after
+		// death callbacks finish. The respawn timer is tracked separately.
 		if (playerEntity)
-			GetGame().GetCallqueue().CallLater(RemoveCorpse, 5500, false, playerEntity);
+			GetGame().GetCallqueue().Call(RemoveCorpse, playerEntity);
 		int id = killer.GetInstigatorPlayerID();
 		// The engine reports the kill after the death animation. Match the lethal hit for this life.
 		if (!hit.m_bLethal || hit.m_iRound != m_Round.m_iRound || id <= 0 || id != hit.m_iKiller || !m_Joined.Contains(id) || m_Joined.Get(id) > hit.m_iWhen)
