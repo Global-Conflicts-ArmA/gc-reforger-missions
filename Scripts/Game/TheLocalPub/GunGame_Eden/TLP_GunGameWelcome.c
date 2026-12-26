@@ -1,51 +1,63 @@
 //! Server state survives character replacement until disconnect.
 class TLP_GunGameVisit
 {
-	protected float m_fEnd = -1;
+	protected int m_iEnd = -1;
+
+	// Both peers read the same server clock, including when the menu opens late.
+	static int ServerNow()
+	{
+		ChimeraWorld world = GetGame().GetWorld();
+		return world.GetServerTimestamp().DiffMilliseconds(null);
+	}
+
+	int Deadline()
+	{
+		return m_iEnd;
+	}
 
 	void Begin()
 	{
-		if (m_fEnd < 0)
-			m_fEnd = GetGame().GetWorld().GetWorldTime() + TLP_GunGameRound.GUIDE_MS;
+		if (m_iEnd < 0)
+			m_iEnd = ServerNow() + TLP_GunGameRound.GUIDE_MS;
 	}
 
 	bool Reading()
 	{
-		return m_fEnd > GetGame().GetWorld().GetWorldTime();
+		return m_iEnd > 0 && m_iEnd > ServerNow();
 	}
 
 	void Close()
 	{
-		m_fEnd = 0;
+		m_iEnd = 0;
 	}
 }
 
-//! Client display lifetime follows the server's first-visit flag.
+//! Client display lifetime follows the server's first-visit deadline.
 class TLP_GunGameGuide
 {
 	protected bool m_bShown;
-	protected float m_fCloseAt;
 
 	//------------------------------------------------------------------------------------------------
-	void Update(bool firstVisit)
+	void Update(int deadline)
 	{
 		MenuManager menus = GetGame().GetMenuManager();
-		float now = GetGame().GetWorld().GetWorldTime();
-		if (!m_bShown && firstVisit && !menus.IsAnyMenuOpen() && !menus.IsAnyDialogOpen() && GetGame().GetPlayerController().GetControlledEntity())
+		int remaining;
+		if (deadline > 0)
+			remaining = deadline - TLP_GunGameVisit.ServerNow();
+		if (!m_bShown && remaining > 0 && !menus.IsAnyMenuOpen() && !menus.IsAnyDialogOpen() && GetGame().GetPlayerController().GetControlledEntity())
 		{
 			m_bShown = true;
-			m_fCloseAt = now + TLP_GunGameRound.GUIDE_MS;
 			menus.OpenMenu(ChimeraMenuPreset.TLP_GunGameWelcome, 0, true, false);
 		}
 
 		MenuBase panel = menus.FindMenuByPreset(ChimeraMenuPreset.TLP_GunGameWelcome);
-		if (panel && (!firstVisit || now >= m_fCloseAt))
+		if (panel && remaining <= 0)
 		{
 			menus.CloseMenuByPreset(ChimeraMenuPreset.TLP_GunGameWelcome);
 			return;
 		}
 		if (panel && panel.GetRootWidget())
-			TLP_GunGameDisplayComponent.Write(panel.GetRootWidget(), "Timeout", string.Format("Closes in %1s", Math.Ceil((m_fCloseAt - now) * 0.001)));
+			TLP_GunGameDisplayComponent.Write(panel.GetRootWidget(), "Timeout", string.Format("Closes in %1s", Math.Ceil(remaining * 0.001)));
 	}
 }
 

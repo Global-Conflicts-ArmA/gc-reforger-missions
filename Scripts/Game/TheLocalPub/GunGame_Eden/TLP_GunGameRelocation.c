@@ -1,6 +1,9 @@
 // Keeps a destination until the owning client confirms its position or the character is replaced.
 class TLP_GunGameRelocation
 {
+	// Process a single destination search per callback, including retries.
+	protected static const int PICK_INTERVAL_MS = 50;
+	protected ref array<ref Tuple3<int, IEntity, int>> m_Pending = {};
 	protected ref map<int, vector> m_mMoving = new map<int, vector>();
 	protected TLP_GunGameSpawnLogic m_Owner;
 	protected TLP_GunGameArena m_Arena;
@@ -15,6 +18,9 @@ class TLP_GunGameRelocation
 
 	void Clear()
 	{
+		GetGame().GetCallqueue().Remove(ProcessNext);
+		GetGame().GetCallqueue().Remove(QueueRetry);
+		m_Pending.Clear();
 		m_mMoving.Clear();
 	}
 
@@ -37,7 +43,27 @@ class TLP_GunGameRelocation
 	void Schedule(int id, IEntity actor)
 	{
 		m_mMoving.Set(id, vector.Zero);
-		GetGame().GetCallqueue().CallLater(RetryRelocation, 100, false, id, actor, m_Round.m_iRound, 0);
+		QueueRetry(id, actor, m_Round.m_iRound, 0);
+	}
+
+	protected void QueueRetry(int id, IEntity actor, int round, int attempt)
+	{
+		if (!m_Owner || round != m_Round.m_iRound || !m_mMoving.Contains(id))
+			return;
+
+		m_Pending.Insert(new Tuple3<int, IEntity, int>(id, actor, attempt));
+		if (m_Pending.Count() == 1)
+			GetGame().GetCallqueue().CallLater(ProcessNext, PICK_INTERVAL_MS);
+	}
+
+	protected void ProcessNext()
+	{
+		Tuple3<int, IEntity, int> next = m_Pending[0];
+		m_Pending.RemoveOrdered(0);
+		if (!m_Pending.IsEmpty())
+			GetGame().GetCallqueue().CallLater(ProcessNext, PICK_INTERVAL_MS);
+
+		RetryRelocation(next.param1, next.param2, m_Round.m_iRound, next.param3);
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -46,22 +72,13 @@ class TLP_GunGameRelocation
 		PlayerManager players = GetGame().GetPlayerManager();
 		array<int> ids = {};
 		players.GetPlayers(ids);
-		array<IEntity> others = {};
 		foreach (int id : ids)
 		{
 			IEntity actor = players.GetPlayerControlledEntity(id);
 			if (!actor || m_Owner.RespawnPending(id) || !SCR_AIDamageHandling.IsAlive(actor))
 				continue;
 
-			vector position;
-			if (!m_Arena.PickSpawn(GetGame().GetWorld(), others, position))
-			{
-				Schedule(id, actor);
-				continue;
-			}
-
-			MoveSurvivor(id, actor, position);
-			others.Insert(actor);
+			Schedule(id, actor);
 		}
 	}
 
@@ -118,7 +135,7 @@ class TLP_GunGameRelocation
 		if (!m_Owner || m_Round.m_iRound != round || !m_mMoving.Contains(id))
 			return;
 
-		if (!actor || players.GetPlayerControlledEntity(id) != actor || m_Owner.RespawnPending(id))
+		if (!actor || players.GetPlayerControlledEntity(id) != actor || m_Owner.RespawnPending(id) || !SCR_AIDamageHandling.IsAlive(actor))
 		{
 			m_mMoving.Remove(id);
 			return;
@@ -129,8 +146,9 @@ class TLP_GunGameRelocation
 		players.GetPlayers(connected);
 		foreach (int otherId : connected)
 		{
-			if (id != otherId && players.GetPlayerControlledEntity(otherId))
-				occupied.Insert(players.GetPlayerControlledEntity(otherId));
+			IEntity other = players.GetPlayerControlledEntity(otherId);
+			if (otherId != id && other && vector.DistanceXZ(other.GetOrigin(), m_Arena.m_vCenter) <= m_Arena.m_iRadius + 10)
+				occupied.Insert(other);
 		}
 
 		vector position;
@@ -144,7 +162,7 @@ class TLP_GunGameRelocation
 				return;
 			}
 
-			GetGame().GetCallqueue().CallLater(RetryRelocation, 200, false, id, actor, round, attempt + 1);
+			GetGame().GetCallqueue().CallLater(QueueRetry, 200, false, id, actor, round, attempt + 1);
 			return;
 		}
 

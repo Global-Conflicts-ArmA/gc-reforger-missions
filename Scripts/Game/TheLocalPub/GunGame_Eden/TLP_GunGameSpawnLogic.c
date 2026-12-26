@@ -11,6 +11,8 @@ class TLP_GunGameSpawnLogic : SCR_AutoSpawnLogic
 	protected ref map<int, int> m_mAttempts = new map<int, int>();
 	protected ref set<int> m_Parked = new set<int>();
 	protected int m_iTicket;
+	protected static const int SPAWN_ATTEMPTS = 16;
+	protected static const int PARK_RETRY_MS = 5000;
 	protected int m_iSearch;
 	protected int m_iPrep;
 	protected bool m_bSearchFailed;
@@ -40,8 +42,27 @@ class TLP_GunGameSpawnLogic : SCR_AutoSpawnLogic
 			return;
 
 		m_Shots.Record(player, m_Arsenal.m_aStages[player.m_iStage], projectile, Now());
+		EndProtection(player, GetGame().GetPlayerManager().GetPlayerControlledEntity(id));
+	}
+
+	// The stock melee event runs on the server before it applies contact damage.
+	protected void MeleeContact(IEntity actor)
+	{
+		if (!actor || m_Round.m_ePhase != TLP_GunGamePhase.LIVE)
+			return;
+
+		int id = GetGame().GetPlayerManager().GetPlayerIdFromControlledEntity(actor);
+		if (m_Joined.Contains(id))
+			EndProtection(m_Round.m_mPlayers.Get(TLP_GunGameRound.PlayerKey(id)), actor);
+	}
+
+	protected void EndProtection(TLP_GunGamePlayer player, IEntity actor)
+	{
+		if (!player || !actor || !player.m_iProtectedUntil)
+			return;
+
 		player.m_iProtectedUntil = 0;
-		SetDamage(GetGame().GetPlayerManager().GetPlayerControlledEntity(id), true);
+		SetDamage(actor, true);
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -191,7 +212,7 @@ class TLP_GunGameSpawnLogic : SCR_AutoSpawnLogic
 		}
 		m_Joined.Set(playerId, Now());
 		m_Scores.Invalidate();
-		if (m_bSearchFailed || !m_Parked.IsEmpty() && !m_bSearching && m_bRecoveryUsed && m_Round.m_ePhase == TLP_GunGamePhase.WAITING)
+		if (m_bSearchFailed)
 		{
 			m_bSearchFailed = false;
 			m_iSearch = 0;
@@ -326,8 +347,6 @@ class TLP_GunGameSpawnLogic : SCR_AutoSpawnLogic
 			m_Relocation.Relocate();
 		foreach (int waiting : m_Parked)
 			ScheduleSpawn(waiting, 100);
-
-		m_Parked.Clear();
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -387,7 +406,7 @@ class TLP_GunGameSpawnLogic : SCR_AutoSpawnLogic
 		int ready = 0;
 		foreach (int connected : ids)
 		{
-			if (!m_Parked.Contains(connected) && m_Joined.Contains(connected) && now - m_Joined.Get(connected) >= TLP_GunGameRound.JOIN_DELAY_MS)
+			if (m_mHits.Contains(connected) && !m_Parked.Contains(connected) && m_Joined.Contains(connected) && now - m_Joined.Get(connected) >= TLP_GunGameRound.JOIN_DELAY_MS)
 				ready++;
 		}
 
@@ -432,10 +451,12 @@ class TLP_GunGameSpawnLogic : SCR_AutoSpawnLogic
 				continue;
 
 			TLP_GunGamePlayer player = m_Round.Register(TLP_GunGameRound.PlayerKey(id));
-			if (player.m_iProtectedUntil > 0 && now >= player.m_iProtectedUntil)
+			if (player.m_iProtectedUntil > 0)
 			{
-				SetDamage(actor, true);
-				player.m_iProtectedUntil = 0;
+				// Also catch swings which miss and never produce a contact event.
+				CharacterControllerComponent ctrl = CharacterControllerComponent.Cast(actor.FindComponent(CharacterControllerComponent));
+				if (now >= player.m_iProtectedUntil || (ctrl && ctrl.IsMeleeAttack()))
+					EndProtection(player, actor);
 			}
 
 			DamageManagerComponent damage = DamageManagerComponent.Cast(actor.FindComponent(DamageManagerComponent));
@@ -463,6 +484,7 @@ class TLP_GunGameSpawnLogic : SCR_AutoSpawnLogic
 	{
 		super.OnPlayerSpawned_S(playerId, entity);
 		m_mTickets.Remove(playerId);
+		m_Parked.RemoveItem(playerId);
 		if (m_Parked.IsEmpty() && m_mAttempts.Contains(playerId))
 			m_bRecoveryUsed = false;
 		m_mDue.Remove(playerId);
@@ -493,6 +515,10 @@ class TLP_GunGameSpawnLogic : SCR_AutoSpawnLogic
 		if (events)
 			events.RegisterScriptHandler("OnProjectileShot", this, Shot);
 
+		SCR_MeleeComponent melee = SCR_MeleeComponent.Cast(entity.FindComponent(SCR_MeleeComponent));
+		if (melee)
+			melee.GetOnMeleePerformed().Insert(MeleeContact);
+
 		ReleaseInventory(playerId);
 		TLP_GunGameInventory kit = new TLP_GunGameInventory();
 		m_mInventories.Set(playerId, kit);
@@ -522,6 +548,8 @@ class TLP_GunGameSpawnLogic : SCR_AutoSpawnLogic
 	//------------------------------------------------------------------------------------------------
 	protected void ParkSpawn(int id)
 	{
+		// Remain excluded from readiness until a spawn actually succeeds.
+		ScheduleSpawn(id, PARK_RETRY_MS);
 		m_Parked.Insert(id);
 		if (m_bRecoveryUsed || m_bSearching || m_Round.m_ePhase == TLP_GunGamePhase.RESULT)
 			return;
@@ -550,12 +578,24 @@ class TLP_GunGameSpawnLogic : SCR_AutoSpawnLogic
 	//! Replace the unbounded AutoSpawn retry with the same per-player scheduler used by placement.
 	override void OnPlayerSpawnFailed_S(int playerId)
 	{
-		if (!m_Joined.Contains(playerId) || !CanRequestSpawn_S(playerId) || m_mTickets.Contains(playerId))
+		if (CanRequestSpawn_S(playerId))
+			RetrySpawnRequest(playerId);
+	}
+
+	protected void RetrySpawnRequest(int playerId)
+	{
+		if (!m_Joined.Contains(playerId) || m_mTickets.Contains(playerId))
 			return;
+
+		if (m_Parked.Contains(playerId))
+		{
+			ScheduleSpawn(playerId, PARK_RETRY_MS);
+			return;
+		}
 
 		int attempts = m_mAttempts.Get(playerId) + 1;
 		m_mAttempts.Set(playerId, attempts);
-		if (attempts >= 16)
+		if (attempts >= SPAWN_ATTEMPTS)
 		{
 			ParkSpawn(playerId);
 			PrintFormat("Gun Game spawn request exhausted player=%1", playerId, level: LogLevel.ERROR);
@@ -580,14 +620,20 @@ class TLP_GunGameSpawnLogic : SCR_AutoSpawnLogic
 			return;
 
 		m_mTickets.Remove(id);
-		DoSpawn_S(id);
+		TrySpawnPlayer(id);
 	}
 
 	//------------------------------------------------------------------------------------------------
 	override protected void DoSpawn_S(int playerId)
 	{
+		if (!m_Parked.Contains(playerId))
+			TrySpawnPlayer(playerId);
+	}
+
+	protected void TrySpawnPlayer(int playerId)
+	{
 		PlayerManager players = GetGame().GetPlayerManager();
-		if (!players.IsPlayerConnected(playerId) || m_mTickets.Contains(playerId) || m_Parked.Contains(playerId))
+		if (!players.IsPlayerConnected(playerId) || m_mTickets.Contains(playerId))
 			return;
 
 		IEntity actor = players.GetPlayerControlledEntity(playerId);
@@ -636,10 +682,16 @@ class TLP_GunGameSpawnLogic : SCR_AutoSpawnLogic
 		int attempts = m_mAttempts.Get(playerId);
 		if (!m_Arena.PickSpawn(GetGame().GetWorld(), opponents, position, attempts >= 8))
 		{
-			if (attempts >= 15)
+			if (m_Parked.Contains(playerId))
+			{
+				ScheduleSpawn(playerId, PARK_RETRY_MS);
+				return;
+			}
+
+			if (attempts >= SPAWN_ATTEMPTS - 1)
 			{
 				ParkSpawn(playerId);
-				PrintFormat("Gun Game safe spawn exhausted player=%1, waiting for next arena", playerId, level: LogLevel.ERROR);
+				PrintFormat("Gun Game safe spawn exhausted player=%1, retrying individually", playerId, level: LogLevel.ERROR);
 				return;
 			}
 
@@ -648,8 +700,10 @@ class TLP_GunGameSpawnLogic : SCR_AutoSpawnLogic
 			return;
 		}
 
-		m_mDue.Remove(playerId);
 		SCR_FreeSpawnData data = new SCR_FreeSpawnData("{40D56C7051AC736A}worlds/TheLocalPub/GunGame_Eden/Prefabs/GG_Player.et", position);
-		GetPlayerRespawnComponent_S(playerId).RequestSpawn(data);
+		SCR_RespawnComponent respawn = GetPlayerRespawnComponent_S(playerId);
+		// A locked request can return false without invoking the failure callback.
+		if (!respawn || !respawn.RequestSpawn(data))
+			RetrySpawnRequest(playerId);
 	}
 }

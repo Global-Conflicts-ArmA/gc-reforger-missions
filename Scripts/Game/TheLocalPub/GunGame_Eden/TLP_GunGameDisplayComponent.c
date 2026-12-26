@@ -384,7 +384,7 @@ class TLP_GunGameDisplayComponent : ScriptComponent
 		{
 			m_fDelay = 0.1;
 			Refresh();
-			m_Guide.Update(m_Leaderboard.m_bFirstVisit);
+			m_Guide.Update(m_Leaderboard.m_iGuideDeadline);
 			DrawAssignedWeapon();
 		}
 

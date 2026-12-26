@@ -3,7 +3,7 @@ class TLP_GunGameLeaderboard
 {
 	int m_iStage;
 	int m_iWarning;
-	bool m_bFirstVisit;
+	int m_iGuideDeadline;
 	int m_iRespawn;
 
 	protected static const int PAGE_SIZE = 10;
@@ -110,6 +110,7 @@ class TLP_GunGameLeaderboard
 		m_sPrevious.Split(";", entries, false);
 		m_iWarning = 0;
 		m_iRespawn = 0;
+		m_iGuideDeadline = 0;
 		foreach (string entry : entries)
 		{
 			array<string> values = {};
@@ -129,7 +130,7 @@ class TLP_GunGameLeaderboard
 				m_iStage = stage;
 				m_iWarning = values[4].ToInt();
 				m_iRespawn = values[5].ToInt();
-				m_bFirstVisit = values[6].ToInt() == 1;
+				m_iGuideDeadline = values[6].ToInt();
 			}
 
 			m_Entries.Insert(values);
@@ -278,7 +279,7 @@ class TLP_GunGameScores
 			if (reader && reader.Reading())
 			{
 				m_Readers.Insert(reader);
-				welcome = 1;
+				welcome = reader.Deadline();
 			}
 			rows.InsertAt(string.Format("%1,%2,%3,%4,%5,%6,%7", id, player.m_iWins, player.m_iStage, m_mPing.Get(id), outside, respawn, welcome), at);
 		}

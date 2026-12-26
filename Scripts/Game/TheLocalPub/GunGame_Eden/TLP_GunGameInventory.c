@@ -8,6 +8,8 @@ class TLP_GunGameInventory
 	protected TLP_GunGameArsenal m_Arsenal;
 	protected int m_iIndex;
 	protected int m_iAttempts;
+	protected static const int VERIFY_LIMIT = 8;
+	protected static const int RECOVERY_MS = 5000;
 	protected bool m_bClean;
 	protected int m_iNextSupply;
 
@@ -121,7 +123,7 @@ class TLP_GunGameInventory
 
 		IEntity actor = m_Storage.GetOwner();
 		IEntity weapon = TLP_GunGameKit.Find(m_Storage, m_Stage.m_sWeapon);
-		bool ready = m_bClean && weapon != null && TLP_GunGameKit.IsCurrent(m_Storage, m_Arsenal, m_Stage);
+		bool ready = (m_bClean || m_iAttempts >= VERIFY_LIMIT) && weapon != null && TLP_GunGameKit.IsCurrent(m_Storage, m_Arsenal, m_Stage);
 		if (ready && !m_Stage.m_iReserve)
 			ready = TLP_GunGameKit.Disarm(weapon);
 		else if (ready)
@@ -141,12 +143,25 @@ class TLP_GunGameInventory
 			ctrl.TryEquipRightHandItem(weapon, EEquipItemType.EEquipTypeWeapon, true);
 		}
 
-		if (++m_iAttempts >= 8)
+		if (++m_iAttempts >= VERIFY_LIMIT)
 		{
 			if (ready)
-				PrintFormat("Gun Game equip confirmation timed out actor=%1 stage=%2 weapon=%3", actor, m_iIndex + 1, m_Stage.m_sLabel, level: LogLevel.WARNING);
+			{
+				// The correct kit is present. Let its owner finish the draw without replacing it.
+				RetryOwnerEquip();
+				return;
+			}
+
+			// Back off after the initial attempts. Verify again before repairing a late delivery.
+			if (m_iAttempts == VERIFY_LIMIT)
+				PrintFormat("Gun Game delayed kit recovery actor=%1 stage=%2", actor, m_iIndex + 1, level: LogLevel.WARNING);
 			else
-				PrintFormat("Gun Game issue failed actor=%1 stage=%2 weapon=%3", actor, m_iIndex + 1, m_Stage.m_sLabel, level: LogLevel.ERROR);
+			{
+				Apply();
+				RetryOwnerEquip();
+			}
+
+			GetGame().GetCallqueue().CallLater(Verify, RECOVERY_MS);
 			return;
 		}
 
@@ -154,6 +169,14 @@ class TLP_GunGameInventory
 			Apply();
 
 		GetGame().GetCallqueue().CallLater(Verify, 500);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void RetryOwnerEquip()
+	{
+		TLP_GunGameDamageManagerComponent body = TLP_GunGameDamageManagerComponent.Cast(m_Storage.GetOwner().FindComponent(TLP_GunGameDamageManagerComponent));
+		if (body)
+			body.WeaponRestored();
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -264,9 +287,7 @@ class TLP_GunGameInventory
 			m_aIssued.RemoveItem(item);
 			SCR_EntityHelper.DeleteEntityAndChildren(item);
 			Issue(m_Arsenal, m_iIndex);
-			TLP_GunGameDamageManagerComponent body = TLP_GunGameDamageManagerComponent.Cast(m_Storage.GetOwner().FindComponent(TLP_GunGameDamageManagerComponent));
-			if (body)
-				body.WeaponRestored();
+			RetryOwnerEquip();
 			return;
 		}
 
