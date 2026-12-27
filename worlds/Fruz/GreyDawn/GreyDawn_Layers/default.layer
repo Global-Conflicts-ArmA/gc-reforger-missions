@@ -1,0 +1,2670 @@
+SCR_AIWorld GC_MissionAIWorld : "{E0A05C76552E7F58}Prefabs/AI/SCR_AIWorld.et" {
+ components {
+  NavmeshWorldComponent "{5584F30E67F617AD}" {
+   NavmeshSettings NavmeshWorld "{50FC63BEBE3973C5}" {
+    NavmeshFilesConfig BaseNavmeshFilesConfig "{6A61288DDF2B2D47}" {
+     NavmeshFile "{A73C56FB3B82C174}Worlds/Navmesh/soliders.nmn"
+    }
+   }
+  }
+  NavmeshWorldComponent "{5584F30EEFEE1223}" {
+   NavmeshSettings ChimeraNavmeshWorld "{50FC63BEBE3973C5}" {
+    NavmeshFilesConfig BaseNavmeshFilesConfig "{60CA9BE5536BF701}" {
+     NavmeshFile "{496DB79F7F4F33BE}Worlds/Navmesh/BTRlike.nmn"
+    }
+   }
+  }
+  NavmeshWorldComponent "{5C8C9B750D124A63}" {
+   NavmeshSettings NavmeshWorld "{5C8C9B750B60C6E2}" {
+    NavmeshFilesConfig BaseNavmeshFilesConfig "{5C90BD0EC793647D}" {
+     NavmeshFile "{7C34271D8EC6FA18}Worlds/Navmesh/lowres.nmn"
+    }
+   }
+  }
+ }
+ coords 9600 300 8800
+}
+SCR_DestructionManager : "{E5B570B5F32A7BAE}Prefabs/Systems/Destruction/DestructionManager.et" {
+ coords 9600 300 8804
+}
+GC_LobbyGameMode GC_LobbyGameMode : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_LobbyGameMode.et" {
+ components {
+  GC_LobbyManager "{6A137A39106A4973}" {
+   m_aMissionEvents {
+    GC_Event "{86FF7D3FB5EE0FC7}" {
+     m_sName "Setup complete"
+     m_aConditions {
+      GC_TimerCondition "{585294F496FC4D0B}" {
+       m_fSeconds 300
+      }
+     }
+     m_aActions {
+      GC_MessageAction "{9805366CDC6A2BC3}" {
+       m_sTitle "GRIZZLY 6 - Stand to"
+       m_sMessage "Setup is over. Weapons free. Observation posts report engine noise on the western and eastern roads."
+       m_aFactions {
+        "RHS_USAF"
+       }
+      }
+     }
+    }
+    GC_Event "{5F704521347EA985}" {
+     m_sName "Recon West"
+     m_aConditions {
+      GC_TimerCondition "{514C3CF482DAA89B}" {
+       m_fSeconds 270
+      }
+     }
+     m_aActions {
+      GC_SpawnAction "{280FAF498A85DFC4}" {
+       m_Spawn GC_CrewedVehicleSpawn "{9E846CAEAF91CB58}" {
+        m_sPrefab "{9AEDF323A812F9ED}Prefabs/Vehicles/Wheeled/BRDM2/BRDM2_AFRF.et"
+        m_sLocation "GD_SPAWN_W_RECON"
+        m_aCrewGroups {
+         GC_SpawnCrewGroup "{2D4BC004E2C2434F}" {
+          m_aCharacters {
+           "{0848BAB1B94FCBBA}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/Character_RHS_RF_MSV_VKPO_DS_Crew.et"
+           "{0848BAB1B94FCBBA}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/Character_RHS_RF_MSV_VKPO_DS_Crew.et"
+           "{1701B425406974A0}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_SL_Random.et"
+           "{234A37EC8608DFAC}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_Rifleman_Random.et"
+          }
+          m_sGroupName "OPF_W_RECON"
+          m_aWaypoints {
+           "GD_WP_W_RECON"
+           "GD_WP_W_ASSAULT"
+           "GD_WP_OBJ_ASSAULT"
+          }
+          m_bKeepGunnersSeated 1
+          m_bShareIdleGunnerGroup 1
+         }
+        }
+       }
+      }
+     }
+    }
+    GC_Event "{53EF3E971C3ECD20}" {
+     m_sName "Recon East"
+     m_aConditions {
+      GC_TimerCondition "{2809DE9779822598}" {
+       m_fSeconds 275
+      }
+     }
+     m_aActions {
+      GC_SpawnAction "{7FC63FE374F08B7E}" {
+       m_Spawn GC_CrewedVehicleSpawn "{FB29AAE38F6F1C7D}" {
+        m_sPrefab "{9AEDF323A812F9ED}Prefabs/Vehicles/Wheeled/BRDM2/BRDM2_AFRF.et"
+        m_sLocation "GD_SPAWN_E_RECON"
+        m_aCrewGroups {
+         GC_SpawnCrewGroup "{FF59A0CC9BFBA5A4}" {
+          m_aCharacters {
+           "{0848BAB1B94FCBBA}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/Character_RHS_RF_MSV_VKPO_DS_Crew.et"
+           "{0848BAB1B94FCBBA}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/Character_RHS_RF_MSV_VKPO_DS_Crew.et"
+           "{1701B425406974A0}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_SL_Random.et"
+           "{234A37EC8608DFAC}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_Rifleman_Random.et"
+          }
+          m_sGroupName "OPF_E_RECON"
+          m_aWaypoints {
+           "GD_WP_E_RECON"
+           "GD_WP_E_ASSAULT"
+           "GD_WP_OBJ_ASSAULT"
+          }
+          m_bKeepGunnersSeated 1
+          m_bShareIdleGunnerGroup 1
+         }
+        }
+       }
+      }
+     }
+    }
+    GC_Event "{4C3F9DE678E79C80}" {
+     m_sName "1st Company west"
+     m_aConditions {
+      GC_TimerCondition "{82D6084CF3353389}" {
+       m_fSeconds 420
+      }
+     }
+     m_aActions {
+      GC_SpawnAction "{CBC630E52F94A110}" {
+       m_Spawn GC_CrewedVehicleSpawn "{632BE8D7D73F7ED0}" {
+        m_sPrefab "{6B7CD408BDFB94F5}Prefabs/Vehicles/Wheeled/TIGR/PKP/GAZ_TIGR_v2_PKM_Green.et"
+        m_sLocation "GD_SPAWN_W1"
+        m_aCrewGroups {
+         GC_SpawnCrewGroup "{3B130B4E4664B45F}" {
+          m_bPassengers 0
+          m_aCharacters {
+           "{0848BAB1B94FCBBA}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/Character_RHS_RF_MSV_VKPO_DS_Crew.et"
+           "{0848BAB1B94FCBBA}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/Character_RHS_RF_MSV_VKPO_DS_Crew.et"
+          }
+          m_sGroupName "OPF_1_WSBF"
+          m_aWaypoints {
+           "GD_WP_W_SBF"
+          }
+          m_bKeepGunnersSeated 1
+         }
+        }
+       }
+      }
+      GC_SpawnAction "{D1B7D53075088A64}" {
+       m_bScheduleAction 1
+       m_fActionDelay 5
+       m_Spawn GC_CrewedVehicleSpawn "{4EFB2367BEC43D2D}" {
+        m_sPrefab "{6B7CD408BDFB94F5}Prefabs/Vehicles/Wheeled/TIGR/PKP/GAZ_TIGR_v2_PKM_Green.et"
+        m_sLocation "GD_SPAWN_W2"
+        m_aCrewGroups {
+         GC_SpawnCrewGroup "{E67E1529F4BE4861}" {
+          m_bPassengers 0
+          m_aCharacters {
+           "{0848BAB1B94FCBBA}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/Character_RHS_RF_MSV_VKPO_DS_Crew.et"
+           "{0848BAB1B94FCBBA}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/Character_RHS_RF_MSV_VKPO_DS_Crew.et"
+          }
+          m_sGroupName "OPF_1_W2_V"
+          m_aWaypoints {
+           "GD_WP_W_DROP"
+           "GD_WP_W_HOLD"
+           "GD_WP_W_SUPPORT"
+          }
+          m_bKeepGunnersSeated 1
+         }
+         GC_SpawnCrewGroup "{96F767F35C554A3C}" {
+          m_bDriver 0
+          m_bGunners 0
+          m_aCharacters {
+           "{1701B425406974A0}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_SL_Random.et"
+           "{A5548567111B86FD}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_AR_Random.et"
+           "{F11CCA20FCC74AA3}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_AT_Random.et"
+           "{727CB9BA48D9407A}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_SR_GL_Random.et"
+           "{234A37EC8608DFAC}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_Rifleman_Random.et"
+          }
+          m_sGroupName "OPF_1_W2"
+          m_aWaypoints {
+           "GD_WP_W_DISMOUNT"
+           "GD_WP_W_ASSAULT"
+           "GD_WP_OBJ_ASSAULT"
+          }
+          m_fWaypointDelay 150
+         }
+        }
+       }
+      }
+      GC_AssignWaypointsAction "{3B32064A1E535113}" {
+       m_bScheduleAction 1
+       m_fActionDelay 215
+       m_sGroupName "OPF_1_W2"
+       m_aWaypoints {
+        "GD_WP_W_DISMOUNT"
+        "GD_WP_OBJ_ASSAULT"
+       }
+       m_bReplaceExisting 1
+      }
+      GC_AssignWaypointsAction "{395BA70C7C78AAA7}" {
+       m_bScheduleAction 1
+       m_fActionDelay 325
+       m_sGroupName "OPF_1_W2"
+       m_aWaypoints {
+        "GD_WP_W_DISMOUNT"
+        "GD_WP_OBJ_ASSAULT"
+       }
+       m_bReplaceExisting 1
+      }
+      GC_AssignWaypointsAction "{BC58D422C6F2FD42}" {
+       m_bScheduleAction 1
+       m_fActionDelay 445
+       m_sGroupName "OPF_1_W2"
+       m_aWaypoints {
+        "GD_WP_W_DISMOUNT"
+        "GD_WP_OBJ_ASSAULT"
+       }
+       m_bReplaceExisting 1
+      }
+      GC_SpawnAction "{FC025461E01BB9C6}" {
+       m_bScheduleAction 1
+       m_fActionDelay 10
+       m_Spawn GC_CrewedVehicleSpawn "{18326B5678BFBE77}" {
+        m_sPrefab "{6B7CD408BDFB94F5}Prefabs/Vehicles/Wheeled/TIGR/PKP/GAZ_TIGR_v2_PKM_Green.et"
+        m_sLocation "GD_SPAWN_W3"
+        m_aCrewGroups {
+         GC_SpawnCrewGroup "{0564D3E9B24213B5}" {
+          m_bPassengers 0
+          m_aCharacters {
+           "{0848BAB1B94FCBBA}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/Character_RHS_RF_MSV_VKPO_DS_Crew.et"
+           "{0848BAB1B94FCBBA}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/Character_RHS_RF_MSV_VKPO_DS_Crew.et"
+          }
+          m_sGroupName "OPF_1_W3_V"
+          m_aWaypoints {
+           "GD_WP_W_DROP"
+           "GD_WP_W_HOLD"
+           "GD_WP_W_SUPPORT"
+          }
+          m_bKeepGunnersSeated 1
+         }
+         GC_SpawnCrewGroup "{FE33E329DA29B8DE}" {
+          m_bDriver 0
+          m_bGunners 0
+          m_aCharacters {
+           "{1701B425406974A0}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_SL_Random.et"
+           "{A5548567111B86FD}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_AR_Random.et"
+           "{F11CCA20FCC74AA3}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_AT_Random.et"
+           "{727CB9BA48D9407A}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_SR_GL_Random.et"
+           "{234A37EC8608DFAC}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_Rifleman_Random.et"
+          }
+          m_sGroupName "OPF_1_W3"
+          m_aWaypoints {
+           "GD_WP_W_DISMOUNT"
+           "GD_WP_W_ASSAULT"
+           "GD_WP_OBJ_ASSAULT"
+          }
+          m_fWaypointDelay 150
+         }
+        }
+       }
+      }
+      GC_AssignWaypointsAction "{0162659AD5205558}" {
+       m_bScheduleAction 1
+       m_fActionDelay 220
+       m_sGroupName "OPF_1_W3"
+       m_aWaypoints {
+        "GD_WP_W_DISMOUNT"
+        "GD_WP_OBJ_ASSAULT"
+       }
+       m_bReplaceExisting 1
+      }
+      GC_AssignWaypointsAction "{FAB1B6D06C9CA1FC}" {
+       m_bScheduleAction 1
+       m_fActionDelay 330
+       m_sGroupName "OPF_1_W3"
+       m_aWaypoints {
+        "GD_WP_W_DISMOUNT"
+        "GD_WP_OBJ_ASSAULT"
+       }
+       m_bReplaceExisting 1
+      }
+      GC_AssignWaypointsAction "{909B0AD4F1319397}" {
+       m_bScheduleAction 1
+       m_fActionDelay 450
+       m_sGroupName "OPF_1_W3"
+       m_aWaypoints {
+        "GD_WP_W_DISMOUNT"
+        "GD_WP_OBJ_ASSAULT"
+       }
+       m_bReplaceExisting 1
+      }
+      GC_SpawnAction "{1B89B32AB3377CBF}" {
+       m_bScheduleAction 1
+       m_fActionDelay 15
+       m_Spawn GC_CrewedVehicleSpawn "{F73E6120319712AE}" {
+        m_sPrefab "{D9B91FAB817A6033}Prefabs/Vehicles/Wheeled/Ural4320/Ural4320_transport_covered.et"
+        m_sLocation "GD_SPAWN_W4"
+        m_aCrewGroups {
+         GC_SpawnCrewGroup "{71C9728F664A956E}" {
+          m_bPassengers 0
+          m_aCharacters {
+           "{0848BAB1B94FCBBA}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/Character_RHS_RF_MSV_VKPO_DS_Crew.et"
+          }
+          m_sGroupName "OPF_1_W4_V"
+          m_aWaypoints {
+           "GD_WP_W_DROP"
+           "GD_WP_W_HOLD"
+          }
+          m_bKeepGunnersSeated 1
+         }
+         GC_SpawnCrewGroup "{8E18504A51A5F9C1}" {
+          m_bDriver 0
+          m_bGunners 0
+          m_aCharacters {
+           "{1701B425406974A0}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_SL_Random.et"
+           "{A5548567111B86FD}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_AR_Random.et"
+           "{F11CCA20FCC74AA3}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_AT_Random.et"
+           "{AFF07941936347BB}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_AAT_Random.et"
+           "{727CB9BA48D9407A}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_SR_GL_Random.et"
+           "{234A37EC8608DFAC}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_Rifleman_Random.et"
+           "{234A37EC8608DFAC}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_Rifleman_Random.et"
+           "{1701B425406974A0}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_SL_Random.et"
+           "{A5548567111B86FD}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_AR_Random.et"
+           "{F11CCA20FCC74AA3}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_AT_Random.et"
+           "{727CB9BA48D9407A}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_SR_GL_Random.et"
+           "{234A37EC8608DFAC}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_Rifleman_Random.et"
+          }
+          m_sGroupName "OPF_1_W4"
+          m_aWaypoints {
+           "GD_WP_W_DISMOUNT"
+           "GD_WP_W_ASSAULT"
+           "GD_WP_OBJ_ASSAULT"
+          }
+          m_fWaypointDelay 150
+         }
+        }
+       }
+      }
+      GC_AssignWaypointsAction "{76D40E6C145C62FB}" {
+       m_bScheduleAction 1
+       m_fActionDelay 225
+       m_sGroupName "OPF_1_W4"
+       m_aWaypoints {
+        "GD_WP_W_DISMOUNT"
+        "GD_WP_OBJ_ASSAULT"
+       }
+       m_bReplaceExisting 1
+      }
+      GC_AssignWaypointsAction "{45ADC2CD151E9C32}" {
+       m_bScheduleAction 1
+       m_fActionDelay 335
+       m_sGroupName "OPF_1_W4"
+       m_aWaypoints {
+        "GD_WP_W_DISMOUNT"
+        "GD_WP_OBJ_ASSAULT"
+       }
+       m_bReplaceExisting 1
+      }
+      GC_AssignWaypointsAction "{84732DCF9E9FC4DA}" {
+       m_bScheduleAction 1
+       m_fActionDelay 455
+       m_sGroupName "OPF_1_W4"
+       m_aWaypoints {
+        "GD_WP_W_DISMOUNT"
+        "GD_WP_OBJ_ASSAULT"
+       }
+       m_bReplaceExisting 1
+      }
+      GC_SpawnAction "{E34943A3511D15F8}" {
+       m_bScheduleAction 1
+       m_fActionDelay 100
+       m_Spawn GC_PrefabSpawn "{A706D62F9032B8BD}" {
+        m_sPrefab "{2FDF3089DF6EC422}PrefabsEditable/EffectsModules/Mortar/Smoke/EffectModule_Zoned_MortarBarrage_Smoke_Medium.et"
+        m_sLocation "GD_SMOKE_W_1"
+       }
+      }
+      GC_SpawnAction "{8A58307ED44B7711}" {
+       m_bScheduleAction 1
+       m_fActionDelay 103
+       m_Spawn GC_PrefabSpawn "{AC6CD5CB99E2908C}" {
+        m_sPrefab "{2FDF3089DF6EC422}PrefabsEditable/EffectsModules/Mortar/Smoke/EffectModule_Zoned_MortarBarrage_Smoke_Medium.et"
+        m_sLocation "GD_SMOKE_W_2"
+       }
+      }
+      GC_SpawnAction "{758B50285C3F4130}" {
+       m_bScheduleAction 1
+       m_fActionDelay 106
+       m_Spawn GC_PrefabSpawn "{C9FB5694E7E1FA19}" {
+        m_sPrefab "{2FDF3089DF6EC422}PrefabsEditable/EffectsModules/Mortar/Smoke/EffectModule_Zoned_MortarBarrage_Smoke_Medium.et"
+        m_sLocation "GD_SMOKE_W_3"
+       }
+      }
+      GC_SpawnAction "{2842EB4B023DA1AD}" {
+       m_bScheduleAction 1
+       m_fActionDelay 109
+       m_Spawn GC_PrefabSpawn "{14A60D2B8888E95F}" {
+        m_sPrefab "{2FDF3089DF6EC422}PrefabsEditable/EffectsModules/Mortar/Smoke/EffectModule_Zoned_MortarBarrage_Smoke_Medium.et"
+        m_sLocation "GD_SMOKE_W_4"
+       }
+      }
+      GC_SpawnAction "{B2F332A2131DAA20}" {
+       m_bScheduleAction 1
+       m_fActionDelay 150
+       m_Spawn GC_PrefabSpawn "{DACA2368DCD453FB}" {
+        m_sPrefab "{2FDF3089DF6EC422}PrefabsEditable/EffectsModules/Mortar/Smoke/EffectModule_Zoned_MortarBarrage_Smoke_Medium.et"
+        m_sLocation "GD_SMOKE_W_1"
+       }
+      }
+      GC_SpawnAction "{09969621D6B9060B}" {
+       m_bScheduleAction 1
+       m_fActionDelay 153
+       m_Spawn GC_PrefabSpawn "{068B5148A2461D94}" {
+        m_sPrefab "{2FDF3089DF6EC422}PrefabsEditable/EffectsModules/Mortar/Smoke/EffectModule_Zoned_MortarBarrage_Smoke_Medium.et"
+        m_sLocation "GD_SMOKE_W_2"
+       }
+      }
+      GC_SpawnAction "{9A7541DDA7CF409E}" {
+       m_bScheduleAction 1
+       m_fActionDelay 156
+       m_Spawn GC_PrefabSpawn "{B4BE49B511877116}" {
+        m_sPrefab "{2FDF3089DF6EC422}PrefabsEditable/EffectsModules/Mortar/Smoke/EffectModule_Zoned_MortarBarrage_Smoke_Medium.et"
+        m_sLocation "GD_SMOKE_W_3"
+       }
+      }
+      GC_SpawnAction "{6A4FED680DD41592}" {
+       m_bScheduleAction 1
+       m_fActionDelay 159
+       m_Spawn GC_PrefabSpawn "{0F50C6DE329D156F}" {
+        m_sPrefab "{2FDF3089DF6EC422}PrefabsEditable/EffectsModules/Mortar/Smoke/EffectModule_Zoned_MortarBarrage_Smoke_Medium.et"
+        m_sLocation "GD_SMOKE_W_4"
+       }
+      }
+     }
+    }
+    GC_Event "{3F07FDD2562F27E4}" {
+     m_sName "1st Company east"
+     m_aConditions {
+      GC_TimerCondition "{07B7E46C678EB9B7}" {
+       m_fSeconds 430
+      }
+     }
+     m_aActions {
+      GC_SpawnAction "{986FD29860AD0EC7}" {
+       m_Spawn GC_CrewedVehicleSpawn "{B87DF9E02375718E}" {
+        m_sPrefab "{6B7CD408BDFB94F5}Prefabs/Vehicles/Wheeled/TIGR/PKP/GAZ_TIGR_v2_PKM_Green.et"
+        m_sLocation "GD_SPAWN_E1"
+        m_aCrewGroups {
+         GC_SpawnCrewGroup "{E42F965A46BEAFC3}" {
+          m_bPassengers 0
+          m_aCharacters {
+           "{0848BAB1B94FCBBA}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/Character_RHS_RF_MSV_VKPO_DS_Crew.et"
+           "{0848BAB1B94FCBBA}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/Character_RHS_RF_MSV_VKPO_DS_Crew.et"
+          }
+          m_sGroupName "OPF_1_ESBF"
+          m_aWaypoints {
+           "GD_WP_E_SBF"
+          }
+          m_bKeepGunnersSeated 1
+         }
+        }
+       }
+      }
+      GC_SpawnAction "{039480A6461CA7FB}" {
+       m_bScheduleAction 1
+       m_fActionDelay 5
+       m_Spawn GC_CrewedVehicleSpawn "{7CABA9DBA9EC8241}" {
+        m_sPrefab "{6B7CD408BDFB94F5}Prefabs/Vehicles/Wheeled/TIGR/PKP/GAZ_TIGR_v2_PKM_Green.et"
+        m_sLocation "GD_SPAWN_E2"
+        m_aCrewGroups {
+         GC_SpawnCrewGroup "{3F5B49DA8AAD5F3C}" {
+          m_bPassengers 0
+          m_aCharacters {
+           "{0848BAB1B94FCBBA}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/Character_RHS_RF_MSV_VKPO_DS_Crew.et"
+           "{0848BAB1B94FCBBA}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/Character_RHS_RF_MSV_VKPO_DS_Crew.et"
+          }
+          m_sGroupName "OPF_1_E2_V"
+          m_aWaypoints {
+           "GD_WP_E_DROP"
+           "GD_WP_E_HOLD"
+           "GD_WP_E_SUPPORT"
+          }
+          m_bKeepGunnersSeated 1
+         }
+         GC_SpawnCrewGroup "{FD06DFFEA2707D7E}" {
+          m_bDriver 0
+          m_bGunners 0
+          m_aCharacters {
+           "{1701B425406974A0}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_SL_Random.et"
+           "{A5548567111B86FD}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_AR_Random.et"
+           "{F11CCA20FCC74AA3}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_AT_Random.et"
+           "{727CB9BA48D9407A}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_SR_GL_Random.et"
+           "{234A37EC8608DFAC}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_Rifleman_Random.et"
+          }
+          m_sGroupName "OPF_1_E2"
+          m_aWaypoints {
+           "GD_WP_E_DISMOUNT"
+           "GD_WP_E_ASSAULT"
+           "GD_WP_OBJ_ASSAULT"
+          }
+          m_fWaypointDelay 150
+         }
+        }
+       }
+      }
+      GC_AssignWaypointsAction "{F0DF4DC1F254BA68}" {
+       m_bScheduleAction 1
+       m_fActionDelay 215
+       m_sGroupName "OPF_1_E2"
+       m_aWaypoints {
+        "GD_WP_E_DISMOUNT"
+        "GD_WP_OBJ_ASSAULT"
+       }
+       m_bReplaceExisting 1
+      }
+      GC_AssignWaypointsAction "{1B2B7914687A0748}" {
+       m_bScheduleAction 1
+       m_fActionDelay 325
+       m_sGroupName "OPF_1_E2"
+       m_aWaypoints {
+        "GD_WP_E_DISMOUNT"
+        "GD_WP_OBJ_ASSAULT"
+       }
+       m_bReplaceExisting 1
+      }
+      GC_AssignWaypointsAction "{17123027B84EC5F8}" {
+       m_bScheduleAction 1
+       m_fActionDelay 445
+       m_sGroupName "OPF_1_E2"
+       m_aWaypoints {
+        "GD_WP_E_DISMOUNT"
+        "GD_WP_OBJ_ASSAULT"
+       }
+       m_bReplaceExisting 1
+      }
+      GC_SpawnAction "{2B3A56EB0B04F95B}" {
+       m_bScheduleAction 1
+       m_fActionDelay 10
+       m_Spawn GC_CrewedVehicleSpawn "{CF7F43EBCDA745B9}" {
+        m_sPrefab "{6B7CD408BDFB94F5}Prefabs/Vehicles/Wheeled/TIGR/PKP/GAZ_TIGR_v2_PKM_Green.et"
+        m_sLocation "GD_SPAWN_E3"
+        m_aCrewGroups {
+         GC_SpawnCrewGroup "{4C7F7EB75ED6B556}" {
+          m_bPassengers 0
+          m_aCharacters {
+           "{0848BAB1B94FCBBA}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/Character_RHS_RF_MSV_VKPO_DS_Crew.et"
+           "{0848BAB1B94FCBBA}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/Character_RHS_RF_MSV_VKPO_DS_Crew.et"
+          }
+          m_sGroupName "OPF_1_E3_V"
+          m_aWaypoints {
+           "GD_WP_E_DROP"
+           "GD_WP_E_HOLD"
+           "GD_WP_E_SUPPORT"
+          }
+          m_bKeepGunnersSeated 1
+         }
+         GC_SpawnCrewGroup "{F6D9205FF5547183}" {
+          m_bDriver 0
+          m_bGunners 0
+          m_aCharacters {
+           "{1701B425406974A0}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_SL_Random.et"
+           "{A5548567111B86FD}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_AR_Random.et"
+           "{F11CCA20FCC74AA3}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_AT_Random.et"
+           "{727CB9BA48D9407A}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_SR_GL_Random.et"
+           "{234A37EC8608DFAC}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_Rifleman_Random.et"
+          }
+          m_sGroupName "OPF_1_E3"
+          m_aWaypoints {
+           "GD_WP_E_DISMOUNT"
+           "GD_WP_E_ASSAULT"
+           "GD_WP_OBJ_ASSAULT"
+          }
+          m_fWaypointDelay 150
+         }
+        }
+       }
+      }
+      GC_AssignWaypointsAction "{617F1E0684581C98}" {
+       m_bScheduleAction 1
+       m_fActionDelay 220
+       m_sGroupName "OPF_1_E3"
+       m_aWaypoints {
+        "GD_WP_E_DISMOUNT"
+        "GD_WP_OBJ_ASSAULT"
+       }
+       m_bReplaceExisting 1
+      }
+      GC_AssignWaypointsAction "{932215AE352761B1}" {
+       m_bScheduleAction 1
+       m_fActionDelay 330
+       m_sGroupName "OPF_1_E3"
+       m_aWaypoints {
+        "GD_WP_E_DISMOUNT"
+        "GD_WP_OBJ_ASSAULT"
+       }
+       m_bReplaceExisting 1
+      }
+      GC_AssignWaypointsAction "{8289881B5E09C872}" {
+       m_bScheduleAction 1
+       m_fActionDelay 450
+       m_sGroupName "OPF_1_E3"
+       m_aWaypoints {
+        "GD_WP_E_DISMOUNT"
+        "GD_WP_OBJ_ASSAULT"
+       }
+       m_bReplaceExisting 1
+      }
+      GC_SpawnAction "{3F351E4E2D059210}" {
+       m_bScheduleAction 1
+       m_fActionDelay 15
+       m_Spawn GC_CrewedVehicleSpawn "{B7B18863A6A95BFD}" {
+        m_sPrefab "{D9B91FAB817A6033}Prefabs/Vehicles/Wheeled/Ural4320/Ural4320_transport_covered.et"
+        m_sLocation "GD_SPAWN_E4"
+        m_aCrewGroups {
+         GC_SpawnCrewGroup "{71D0CF84976D21C8}" {
+          m_bPassengers 0
+          m_aCharacters {
+           "{0848BAB1B94FCBBA}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/Character_RHS_RF_MSV_VKPO_DS_Crew.et"
+          }
+          m_sGroupName "OPF_1_E4_V"
+          m_aWaypoints {
+           "GD_WP_E_DROP"
+           "GD_WP_E_HOLD"
+          }
+          m_bKeepGunnersSeated 1
+         }
+         GC_SpawnCrewGroup "{56A823469DFA8173}" {
+          m_bDriver 0
+          m_bGunners 0
+          m_aCharacters {
+           "{1701B425406974A0}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_SL_Random.et"
+           "{A5548567111B86FD}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_AR_Random.et"
+           "{F11CCA20FCC74AA3}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_AT_Random.et"
+           "{AFF07941936347BB}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_AAT_Random.et"
+           "{727CB9BA48D9407A}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_SR_GL_Random.et"
+           "{234A37EC8608DFAC}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_Rifleman_Random.et"
+           "{234A37EC8608DFAC}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_Rifleman_Random.et"
+           "{1701B425406974A0}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_SL_Random.et"
+           "{A5548567111B86FD}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_AR_Random.et"
+           "{F11CCA20FCC74AA3}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_AT_Random.et"
+           "{727CB9BA48D9407A}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_SR_GL_Random.et"
+           "{234A37EC8608DFAC}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_Rifleman_Random.et"
+          }
+          m_sGroupName "OPF_1_E4"
+          m_aWaypoints {
+           "GD_WP_E_DISMOUNT"
+           "GD_WP_E_ASSAULT"
+           "GD_WP_OBJ_ASSAULT"
+          }
+          m_fWaypointDelay 150
+         }
+        }
+       }
+      }
+      GC_AssignWaypointsAction "{4EDF8BD39CE2FD5D}" {
+       m_bScheduleAction 1
+       m_fActionDelay 225
+       m_sGroupName "OPF_1_E4"
+       m_aWaypoints {
+        "GD_WP_E_DISMOUNT"
+        "GD_WP_OBJ_ASSAULT"
+       }
+       m_bReplaceExisting 1
+      }
+      GC_AssignWaypointsAction "{6D994DE022AB5A68}" {
+       m_bScheduleAction 1
+       m_fActionDelay 335
+       m_sGroupName "OPF_1_E4"
+       m_aWaypoints {
+        "GD_WP_E_DISMOUNT"
+        "GD_WP_OBJ_ASSAULT"
+       }
+       m_bReplaceExisting 1
+      }
+      GC_AssignWaypointsAction "{C2DC40100763805C}" {
+       m_bScheduleAction 1
+       m_fActionDelay 455
+       m_sGroupName "OPF_1_E4"
+       m_aWaypoints {
+        "GD_WP_E_DISMOUNT"
+        "GD_WP_OBJ_ASSAULT"
+       }
+       m_bReplaceExisting 1
+      }
+      GC_SpawnAction "{A26BC54C24798278}" {
+       m_bScheduleAction 1
+       m_fActionDelay 100
+       m_Spawn GC_PrefabSpawn "{C0F0653EA7069138}" {
+        m_sPrefab "{2FDF3089DF6EC422}PrefabsEditable/EffectsModules/Mortar/Smoke/EffectModule_Zoned_MortarBarrage_Smoke_Medium.et"
+        m_sLocation "GD_SMOKE_E_1"
+       }
+      }
+      GC_SpawnAction "{BDE3932FA2710C9C}" {
+       m_bScheduleAction 1
+       m_fActionDelay 103
+       m_Spawn GC_PrefabSpawn "{5E7FB7429C6A3795}" {
+        m_sPrefab "{2FDF3089DF6EC422}PrefabsEditable/EffectsModules/Mortar/Smoke/EffectModule_Zoned_MortarBarrage_Smoke_Medium.et"
+        m_sLocation "GD_SMOKE_E_2"
+       }
+      }
+      GC_SpawnAction "{E0193A009AE33577}" {
+       m_bScheduleAction 1
+       m_fActionDelay 106
+       m_Spawn GC_PrefabSpawn "{7D2AD98710129F2C}" {
+        m_sPrefab "{2FDF3089DF6EC422}PrefabsEditable/EffectsModules/Mortar/Smoke/EffectModule_Zoned_MortarBarrage_Smoke_Medium.et"
+        m_sLocation "GD_SMOKE_E_3"
+       }
+      }
+      GC_SpawnAction "{A2BBA349965EA977}" {
+       m_bScheduleAction 1
+       m_fActionDelay 109
+       m_Spawn GC_PrefabSpawn "{6E1C314AD05FFF83}" {
+        m_sPrefab "{2FDF3089DF6EC422}PrefabsEditable/EffectsModules/Mortar/Smoke/EffectModule_Zoned_MortarBarrage_Smoke_Medium.et"
+        m_sLocation "GD_SMOKE_E_4"
+       }
+      }
+      GC_SpawnAction "{F5B5C8F8128269F4}" {
+       m_bScheduleAction 1
+       m_fActionDelay 150
+       m_Spawn GC_PrefabSpawn "{CE4B968272AE7E5E}" {
+        m_sPrefab "{2FDF3089DF6EC422}PrefabsEditable/EffectsModules/Mortar/Smoke/EffectModule_Zoned_MortarBarrage_Smoke_Medium.et"
+        m_sLocation "GD_SMOKE_E_1"
+       }
+      }
+      GC_SpawnAction "{7B689FDAE2398CB6}" {
+       m_bScheduleAction 1
+       m_fActionDelay 153
+       m_Spawn GC_PrefabSpawn "{5FA4B075891270AF}" {
+        m_sPrefab "{2FDF3089DF6EC422}PrefabsEditable/EffectsModules/Mortar/Smoke/EffectModule_Zoned_MortarBarrage_Smoke_Medium.et"
+        m_sLocation "GD_SMOKE_E_2"
+       }
+      }
+      GC_SpawnAction "{F9074583FB7E9639}" {
+       m_bScheduleAction 1
+       m_fActionDelay 156
+       m_Spawn GC_PrefabSpawn "{AA97C38EB6751133}" {
+        m_sPrefab "{2FDF3089DF6EC422}PrefabsEditable/EffectsModules/Mortar/Smoke/EffectModule_Zoned_MortarBarrage_Smoke_Medium.et"
+        m_sLocation "GD_SMOKE_E_3"
+       }
+      }
+      GC_SpawnAction "{F7A82324B5AA7F5C}" {
+       m_bScheduleAction 1
+       m_fActionDelay 159
+       m_Spawn GC_PrefabSpawn "{C6489856334D130F}" {
+        m_sPrefab "{2FDF3089DF6EC422}PrefabsEditable/EffectsModules/Mortar/Smoke/EffectModule_Zoned_MortarBarrage_Smoke_Medium.et"
+        m_sLocation "GD_SMOKE_E_4"
+       }
+      }
+     }
+    }
+    GC_Event "{48F4E701B03FBB79}" {
+     m_sName "1st Company dismounted platoon north-west"
+     m_aConditions {
+      GC_TimerCondition "{C8C042B1C491F87F}" {
+       m_fSeconds 450
+      }
+     }
+     m_aActions {
+      GC_SpawnAction "{971A7820F7289418}" {
+       m_Spawn GC_AIGroupSpawn "{E864BF32E650307C}" {
+        m_sPrefab "{F6CEAA1D2B0A7ED0}Prefabs/Groups/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/Group_RHS_RF_MSV_VKPO_DS_RifleSquad.et"
+        m_sLocation "GD_SPAWN_INF_NW"
+        m_aWaypoints {
+         "GD_WP_NW_APPROACH"
+         "GD_WP_NW_ASSAULT"
+         "GD_WP_OBJ_ASSAULT"
+        }
+       }
+      }
+      GC_SpawnAction "{2CF806AA56CB3BED}" {
+       m_bScheduleAction 1
+       m_fActionDelay 25
+       m_Spawn GC_AIGroupSpawn "{0A8088DDB9F6C7E2}" {
+        m_sPrefab "{F6CEAA1D2B0A7ED0}Prefabs/Groups/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/Group_RHS_RF_MSV_VKPO_DS_RifleSquad.et"
+        m_sLocation "GD_SPAWN_INF_NW"
+        m_aWaypoints {
+         "GD_WP_NW_APPROACH"
+         "GD_WP_NW_ASSAULT"
+         "GD_WP_OBJ_ASSAULT"
+        }
+       }
+      }
+     }
+    }
+    GC_Event "{C929606ED795CBF6}" {
+     m_sName "2nd Company south-west"
+     m_aConditions {
+      GC_TimerCondition "{89F021A932C8FA08}" {
+       m_fSeconds 900
+      }
+     }
+     m_aActions {
+      GC_SpawnAction "{C6EB6F628C08725E}" {
+       m_Spawn GC_CrewedVehicleSpawn "{718439C5569C4310}" {
+        m_sPrefab "{6B7CD408BDFB94F5}Prefabs/Vehicles/Wheeled/TIGR/PKP/GAZ_TIGR_v2_PKM_Green.et"
+        m_sLocation "GD_SPAWN_W1"
+        m_aCrewGroups {
+         GC_SpawnCrewGroup "{00BD62E7CF58B79E}" {
+          m_bPassengers 0
+          m_aCharacters {
+           "{0848BAB1B94FCBBA}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/Character_RHS_RF_MSV_VKPO_DS_Crew.et"
+           "{0848BAB1B94FCBBA}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/Character_RHS_RF_MSV_VKPO_DS_Crew.et"
+          }
+          m_sGroupName "OPF_2_WSBF"
+          m_aWaypoints {
+           "GD_WP_SW_SBF"
+          }
+          m_bKeepGunnersSeated 1
+         }
+        }
+       }
+      }
+      GC_SpawnAction "{83FEE69AD41CC212}" {
+       m_bScheduleAction 1
+       m_fActionDelay 5
+       m_Spawn GC_CrewedVehicleSpawn "{443009111313D0D2}" {
+        m_sPrefab "{6B7CD408BDFB94F5}Prefabs/Vehicles/Wheeled/TIGR/PKP/GAZ_TIGR_v2_PKM_Green.et"
+        m_sLocation "GD_SPAWN_W2"
+        m_aCrewGroups {
+         GC_SpawnCrewGroup "{E1AA20FD61DC258A}" {
+          m_bPassengers 0
+          m_aCharacters {
+           "{0848BAB1B94FCBBA}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/Character_RHS_RF_MSV_VKPO_DS_Crew.et"
+           "{0848BAB1B94FCBBA}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/Character_RHS_RF_MSV_VKPO_DS_Crew.et"
+          }
+          m_sGroupName "OPF_2_W2_V"
+          m_aWaypoints {
+           "GD_WP_SW_DROP"
+           "GD_WP_SW_HOLD"
+           "GD_WP_SW_SUPPORT"
+          }
+          m_bKeepGunnersSeated 1
+         }
+         GC_SpawnCrewGroup "{295F8CE5790296F5}" {
+          m_bDriver 0
+          m_bGunners 0
+          m_aCharacters {
+           "{1701B425406974A0}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_SL_Random.et"
+           "{A5548567111B86FD}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_AR_Random.et"
+           "{F11CCA20FCC74AA3}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_AT_Random.et"
+           "{727CB9BA48D9407A}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_SR_GL_Random.et"
+           "{234A37EC8608DFAC}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_Rifleman_Random.et"
+          }
+          m_sGroupName "OPF_2_W2"
+          m_aWaypoints {
+           "GD_WP_SW_DISMOUNT"
+           "GD_WP_SW_ASSAULT"
+           "GD_WP_OBJ_ASSAULT"
+          }
+          m_fWaypointDelay 150
+         }
+        }
+       }
+      }
+      GC_AssignWaypointsAction "{1D4C28D730DCBCC3}" {
+       m_bScheduleAction 1
+       m_fActionDelay 215
+       m_sGroupName "OPF_2_W2"
+       m_aWaypoints {
+        "GD_WP_SW_DISMOUNT"
+        "GD_WP_OBJ_ASSAULT"
+       }
+       m_bReplaceExisting 1
+      }
+      GC_AssignWaypointsAction "{828317D5A327A26B}" {
+       m_bScheduleAction 1
+       m_fActionDelay 325
+       m_sGroupName "OPF_2_W2"
+       m_aWaypoints {
+        "GD_WP_SW_DISMOUNT"
+        "GD_WP_OBJ_ASSAULT"
+       }
+       m_bReplaceExisting 1
+      }
+      GC_AssignWaypointsAction "{9DF50305A1147269}" {
+       m_bScheduleAction 1
+       m_fActionDelay 445
+       m_sGroupName "OPF_2_W2"
+       m_aWaypoints {
+        "GD_WP_SW_DISMOUNT"
+        "GD_WP_OBJ_ASSAULT"
+       }
+       m_bReplaceExisting 1
+      }
+      GC_SpawnAction "{808F3BA033430C72}" {
+       m_bScheduleAction 1
+       m_fActionDelay 10
+       m_Spawn GC_CrewedVehicleSpawn "{7E5154A2A221892D}" {
+        m_sPrefab "{6B7CD408BDFB94F5}Prefabs/Vehicles/Wheeled/TIGR/PKP/GAZ_TIGR_v2_PKM_Green.et"
+        m_sLocation "GD_SPAWN_W3"
+        m_aCrewGroups {
+         GC_SpawnCrewGroup "{1E1196BA9045ED55}" {
+          m_bPassengers 0
+          m_aCharacters {
+           "{0848BAB1B94FCBBA}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/Character_RHS_RF_MSV_VKPO_DS_Crew.et"
+           "{0848BAB1B94FCBBA}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/Character_RHS_RF_MSV_VKPO_DS_Crew.et"
+          }
+          m_sGroupName "OPF_2_W3_V"
+          m_aWaypoints {
+           "GD_WP_SW_DROP"
+           "GD_WP_SW_HOLD"
+           "GD_WP_SW_SUPPORT"
+          }
+          m_bKeepGunnersSeated 1
+         }
+         GC_SpawnCrewGroup "{7F93A4CE98F28A1F}" {
+          m_bDriver 0
+          m_bGunners 0
+          m_aCharacters {
+           "{1701B425406974A0}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_SL_Random.et"
+           "{A5548567111B86FD}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_AR_Random.et"
+           "{F11CCA20FCC74AA3}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_AT_Random.et"
+           "{727CB9BA48D9407A}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_SR_GL_Random.et"
+           "{234A37EC8608DFAC}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_Rifleman_Random.et"
+          }
+          m_sGroupName "OPF_2_W3"
+          m_aWaypoints {
+           "GD_WP_SW_DISMOUNT"
+           "GD_WP_SW_ASSAULT"
+           "GD_WP_OBJ_ASSAULT"
+          }
+          m_fWaypointDelay 150
+         }
+        }
+       }
+      }
+      GC_AssignWaypointsAction "{84F7041228966564}" {
+       m_bScheduleAction 1
+       m_fActionDelay 220
+       m_sGroupName "OPF_2_W3"
+       m_aWaypoints {
+        "GD_WP_SW_DISMOUNT"
+        "GD_WP_OBJ_ASSAULT"
+       }
+       m_bReplaceExisting 1
+      }
+      GC_AssignWaypointsAction "{34BD3618851A9B46}" {
+       m_bScheduleAction 1
+       m_fActionDelay 330
+       m_sGroupName "OPF_2_W3"
+       m_aWaypoints {
+        "GD_WP_SW_DISMOUNT"
+        "GD_WP_OBJ_ASSAULT"
+       }
+       m_bReplaceExisting 1
+      }
+      GC_AssignWaypointsAction "{C394E8283B7E27C6}" {
+       m_bScheduleAction 1
+       m_fActionDelay 450
+       m_sGroupName "OPF_2_W3"
+       m_aWaypoints {
+        "GD_WP_SW_DISMOUNT"
+        "GD_WP_OBJ_ASSAULT"
+       }
+       m_bReplaceExisting 1
+      }
+      GC_SpawnAction "{DACAC75D4F702FE4}" {
+       m_bScheduleAction 1
+       m_fActionDelay 15
+       m_Spawn GC_CrewedVehicleSpawn "{EFE0BA17893A3A04}" {
+        m_sPrefab "{D9B91FAB817A6033}Prefabs/Vehicles/Wheeled/Ural4320/Ural4320_transport_covered.et"
+        m_sLocation "GD_SPAWN_W4"
+        m_aCrewGroups {
+         GC_SpawnCrewGroup "{CD016C4FC7BF52F8}" {
+          m_bPassengers 0
+          m_aCharacters {
+           "{0848BAB1B94FCBBA}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/Character_RHS_RF_MSV_VKPO_DS_Crew.et"
+          }
+          m_sGroupName "OPF_2_W4_V"
+          m_aWaypoints {
+           "GD_WP_SW_DROP"
+           "GD_WP_SW_HOLD"
+          }
+          m_bKeepGunnersSeated 1
+         }
+         GC_SpawnCrewGroup "{7A3B76C89AA2DD9A}" {
+          m_bDriver 0
+          m_bGunners 0
+          m_aCharacters {
+           "{1701B425406974A0}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_SL_Random.et"
+           "{A5548567111B86FD}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_AR_Random.et"
+           "{F11CCA20FCC74AA3}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_AT_Random.et"
+           "{AFF07941936347BB}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_AAT_Random.et"
+           "{727CB9BA48D9407A}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_SR_GL_Random.et"
+           "{234A37EC8608DFAC}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_Rifleman_Random.et"
+           "{234A37EC8608DFAC}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_Rifleman_Random.et"
+           "{1701B425406974A0}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_SL_Random.et"
+           "{A5548567111B86FD}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_AR_Random.et"
+           "{F11CCA20FCC74AA3}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_AT_Random.et"
+           "{727CB9BA48D9407A}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_SR_GL_Random.et"
+           "{234A37EC8608DFAC}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_Rifleman_Random.et"
+          }
+          m_sGroupName "OPF_2_W4"
+          m_aWaypoints {
+           "GD_WP_SW_DISMOUNT"
+           "GD_WP_SW_ASSAULT"
+           "GD_WP_OBJ_ASSAULT"
+          }
+          m_fWaypointDelay 150
+         }
+        }
+       }
+      }
+      GC_AssignWaypointsAction "{C660C8A5171A74BE}" {
+       m_bScheduleAction 1
+       m_fActionDelay 225
+       m_sGroupName "OPF_2_W4"
+       m_aWaypoints {
+        "GD_WP_SW_DISMOUNT"
+        "GD_WP_OBJ_ASSAULT"
+       }
+       m_bReplaceExisting 1
+      }
+      GC_AssignWaypointsAction "{A1D80188A85315EC}" {
+       m_bScheduleAction 1
+       m_fActionDelay 335
+       m_sGroupName "OPF_2_W4"
+       m_aWaypoints {
+        "GD_WP_SW_DISMOUNT"
+        "GD_WP_OBJ_ASSAULT"
+       }
+       m_bReplaceExisting 1
+      }
+      GC_AssignWaypointsAction "{185C1F906E6C3831}" {
+       m_bScheduleAction 1
+       m_fActionDelay 455
+       m_sGroupName "OPF_2_W4"
+       m_aWaypoints {
+        "GD_WP_SW_DISMOUNT"
+        "GD_WP_OBJ_ASSAULT"
+       }
+       m_bReplaceExisting 1
+      }
+      GC_SpawnAction "{3752B7CA047824AE}" {
+       m_bScheduleAction 1
+       m_fActionDelay 100
+       m_Spawn GC_PrefabSpawn "{35AED1CF97C2DD92}" {
+        m_sPrefab "{2FDF3089DF6EC422}PrefabsEditable/EffectsModules/Mortar/Smoke/EffectModule_Zoned_MortarBarrage_Smoke_Medium.et"
+        m_sLocation "GD_SMOKE_SW_1"
+       }
+      }
+      GC_SpawnAction "{D675D4B792D49DC5}" {
+       m_bScheduleAction 1
+       m_fActionDelay 103
+       m_Spawn GC_PrefabSpawn "{34027EA592418F45}" {
+        m_sPrefab "{2FDF3089DF6EC422}PrefabsEditable/EffectsModules/Mortar/Smoke/EffectModule_Zoned_MortarBarrage_Smoke_Medium.et"
+        m_sLocation "GD_SMOKE_SW_2"
+       }
+      }
+      GC_SpawnAction "{C44EA2A9F819962E}" {
+       m_bScheduleAction 1
+       m_fActionDelay 106
+       m_Spawn GC_PrefabSpawn "{804988149551A445}" {
+        m_sPrefab "{2FDF3089DF6EC422}PrefabsEditable/EffectsModules/Mortar/Smoke/EffectModule_Zoned_MortarBarrage_Smoke_Medium.et"
+        m_sLocation "GD_SMOKE_SW_3"
+       }
+      }
+      GC_SpawnAction "{AF64A7CF8037F40B}" {
+       m_bScheduleAction 1
+       m_fActionDelay 109
+       m_Spawn GC_PrefabSpawn "{4DC8C080755CB8B8}" {
+        m_sPrefab "{2FDF3089DF6EC422}PrefabsEditable/EffectsModules/Mortar/Smoke/EffectModule_Zoned_MortarBarrage_Smoke_Medium.et"
+        m_sLocation "GD_SMOKE_SW_4"
+       }
+      }
+      GC_SpawnAction "{77F88BF6264A4832}" {
+       m_bScheduleAction 1
+       m_fActionDelay 150
+       m_Spawn GC_PrefabSpawn "{EF5515011A8C06FB}" {
+        m_sPrefab "{2FDF3089DF6EC422}PrefabsEditable/EffectsModules/Mortar/Smoke/EffectModule_Zoned_MortarBarrage_Smoke_Medium.et"
+        m_sLocation "GD_SMOKE_SW_1"
+       }
+      }
+      GC_SpawnAction "{740081A3E4DB85D7}" {
+       m_bScheduleAction 1
+       m_fActionDelay 153
+       m_Spawn GC_PrefabSpawn "{D3A85F5DFD898C12}" {
+        m_sPrefab "{2FDF3089DF6EC422}PrefabsEditable/EffectsModules/Mortar/Smoke/EffectModule_Zoned_MortarBarrage_Smoke_Medium.et"
+        m_sLocation "GD_SMOKE_SW_2"
+       }
+      }
+      GC_SpawnAction "{7CEB264AEE764C70}" {
+       m_bScheduleAction 1
+       m_fActionDelay 156
+       m_Spawn GC_PrefabSpawn "{D2A6B9318A229ABB}" {
+        m_sPrefab "{2FDF3089DF6EC422}PrefabsEditable/EffectsModules/Mortar/Smoke/EffectModule_Zoned_MortarBarrage_Smoke_Medium.et"
+        m_sLocation "GD_SMOKE_SW_3"
+       }
+      }
+      GC_SpawnAction "{AED374B86E9437DB}" {
+       m_bScheduleAction 1
+       m_fActionDelay 159
+       m_Spawn GC_PrefabSpawn "{3D427626297EDFBC}" {
+        m_sPrefab "{2FDF3089DF6EC422}PrefabsEditable/EffectsModules/Mortar/Smoke/EffectModule_Zoned_MortarBarrage_Smoke_Medium.et"
+        m_sLocation "GD_SMOKE_SW_4"
+       }
+      }
+     }
+    }
+    GC_Event "{58A1E2BBCE2AEBDE}" {
+     m_sName "2nd Company south-east"
+     m_aConditions {
+      GC_TimerCondition "{2C9A18AC5C9F1183}" {
+       m_fSeconds 910
+      }
+     }
+     m_aActions {
+      GC_SpawnAction "{FA57A48088CA8C82}" {
+       m_Spawn GC_CrewedVehicleSpawn "{E786F1B44B4BA40C}" {
+        m_sPrefab "{6B7CD408BDFB94F5}Prefabs/Vehicles/Wheeled/TIGR/PKP/GAZ_TIGR_v2_PKM_Green.et"
+        m_sLocation "GD_SPAWN_E1"
+        m_aCrewGroups {
+         GC_SpawnCrewGroup "{72BBD3163A7BD646}" {
+          m_bPassengers 0
+          m_aCharacters {
+           "{0848BAB1B94FCBBA}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/Character_RHS_RF_MSV_VKPO_DS_Crew.et"
+           "{0848BAB1B94FCBBA}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/Character_RHS_RF_MSV_VKPO_DS_Crew.et"
+          }
+          m_sGroupName "OPF_2_ESBF"
+          m_aWaypoints {
+           "GD_WP_SE_SBF"
+          }
+          m_bKeepGunnersSeated 1
+         }
+        }
+       }
+      }
+      GC_SpawnAction "{475A2F239BA1A97B}" {
+       m_bScheduleAction 1
+       m_fActionDelay 5
+       m_Spawn GC_CrewedVehicleSpawn "{4F0165AE24EBD837}" {
+        m_sPrefab "{6B7CD408BDFB94F5}Prefabs/Vehicles/Wheeled/TIGR/PKP/GAZ_TIGR_v2_PKM_Green.et"
+        m_sLocation "GD_SPAWN_E2"
+        m_aCrewGroups {
+         GC_SpawnCrewGroup "{9F384A680A4D4327}" {
+          m_bPassengers 0
+          m_aCharacters {
+           "{0848BAB1B94FCBBA}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/Character_RHS_RF_MSV_VKPO_DS_Crew.et"
+           "{0848BAB1B94FCBBA}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/Character_RHS_RF_MSV_VKPO_DS_Crew.et"
+          }
+          m_sGroupName "OPF_2_E2_V"
+          m_aWaypoints {
+           "GD_WP_SE_DROP"
+           "GD_WP_SE_HOLD"
+           "GD_WP_SE_SUPPORT"
+          }
+          m_bKeepGunnersSeated 1
+         }
+         GC_SpawnCrewGroup "{FF3D1CDD3E3A8C7F}" {
+          m_bDriver 0
+          m_bGunners 0
+          m_aCharacters {
+           "{1701B425406974A0}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_SL_Random.et"
+           "{A5548567111B86FD}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_AR_Random.et"
+           "{F11CCA20FCC74AA3}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_AT_Random.et"
+           "{727CB9BA48D9407A}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_SR_GL_Random.et"
+           "{234A37EC8608DFAC}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_Rifleman_Random.et"
+          }
+          m_sGroupName "OPF_2_E2"
+          m_aWaypoints {
+           "GD_WP_SE_DISMOUNT"
+           "GD_WP_SE_ASSAULT"
+           "GD_WP_OBJ_ASSAULT"
+          }
+          m_fWaypointDelay 150
+         }
+        }
+       }
+      }
+      GC_AssignWaypointsAction "{7F9D3921B311A88A}" {
+       m_bScheduleAction 1
+       m_fActionDelay 215
+       m_sGroupName "OPF_2_E2"
+       m_aWaypoints {
+        "GD_WP_SE_DISMOUNT"
+        "GD_WP_OBJ_ASSAULT"
+       }
+       m_bReplaceExisting 1
+      }
+      GC_AssignWaypointsAction "{E7DCF1BCAD163B2D}" {
+       m_bScheduleAction 1
+       m_fActionDelay 325
+       m_sGroupName "OPF_2_E2"
+       m_aWaypoints {
+        "GD_WP_SE_DISMOUNT"
+        "GD_WP_OBJ_ASSAULT"
+       }
+       m_bReplaceExisting 1
+      }
+      GC_AssignWaypointsAction "{06F63767C7F0D693}" {
+       m_bScheduleAction 1
+       m_fActionDelay 445
+       m_sGroupName "OPF_2_E2"
+       m_aWaypoints {
+        "GD_WP_SE_DISMOUNT"
+        "GD_WP_OBJ_ASSAULT"
+       }
+       m_bReplaceExisting 1
+      }
+      GC_SpawnAction "{5EC57DB3AB2235D1}" {
+       m_bScheduleAction 1
+       m_fActionDelay 10
+       m_Spawn GC_CrewedVehicleSpawn "{60DEA33354CC4377}" {
+        m_sPrefab "{6B7CD408BDFB94F5}Prefabs/Vehicles/Wheeled/TIGR/PKP/GAZ_TIGR_v2_PKM_Green.et"
+        m_sLocation "GD_SPAWN_E3"
+        m_aCrewGroups {
+         GC_SpawnCrewGroup "{6A9BA63DB54F9084}" {
+          m_bPassengers 0
+          m_aCharacters {
+           "{0848BAB1B94FCBBA}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/Character_RHS_RF_MSV_VKPO_DS_Crew.et"
+           "{0848BAB1B94FCBBA}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/Character_RHS_RF_MSV_VKPO_DS_Crew.et"
+          }
+          m_sGroupName "OPF_2_E3_V"
+          m_aWaypoints {
+           "GD_WP_SE_DROP"
+           "GD_WP_SE_HOLD"
+           "GD_WP_SE_SUPPORT"
+          }
+          m_bKeepGunnersSeated 1
+         }
+         GC_SpawnCrewGroup "{048DE85AA7ECEA9F}" {
+          m_bDriver 0
+          m_bGunners 0
+          m_aCharacters {
+           "{1701B425406974A0}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_SL_Random.et"
+           "{A5548567111B86FD}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_AR_Random.et"
+           "{F11CCA20FCC74AA3}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_AT_Random.et"
+           "{727CB9BA48D9407A}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_SR_GL_Random.et"
+           "{234A37EC8608DFAC}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_Rifleman_Random.et"
+          }
+          m_sGroupName "OPF_2_E3"
+          m_aWaypoints {
+           "GD_WP_SE_DISMOUNT"
+           "GD_WP_SE_ASSAULT"
+           "GD_WP_OBJ_ASSAULT"
+          }
+          m_fWaypointDelay 150
+         }
+        }
+       }
+      }
+      GC_AssignWaypointsAction "{C9E081F6083F7F7D}" {
+       m_bScheduleAction 1
+       m_fActionDelay 220
+       m_sGroupName "OPF_2_E3"
+       m_aWaypoints {
+        "GD_WP_SE_DISMOUNT"
+        "GD_WP_OBJ_ASSAULT"
+       }
+       m_bReplaceExisting 1
+      }
+      GC_AssignWaypointsAction "{331BC7AF09FFD7BF}" {
+       m_bScheduleAction 1
+       m_fActionDelay 330
+       m_sGroupName "OPF_2_E3"
+       m_aWaypoints {
+        "GD_WP_SE_DISMOUNT"
+        "GD_WP_OBJ_ASSAULT"
+       }
+       m_bReplaceExisting 1
+      }
+      GC_AssignWaypointsAction "{A4556A28CF29DF66}" {
+       m_bScheduleAction 1
+       m_fActionDelay 450
+       m_sGroupName "OPF_2_E3"
+       m_aWaypoints {
+        "GD_WP_SE_DISMOUNT"
+        "GD_WP_OBJ_ASSAULT"
+       }
+       m_bReplaceExisting 1
+      }
+      GC_SpawnAction "{A81EF70F24C0F3BE}" {
+       m_bScheduleAction 1
+       m_fActionDelay 15
+       m_Spawn GC_CrewedVehicleSpawn "{CA9487DAEF370011}" {
+        m_sPrefab "{D9B91FAB817A6033}Prefabs/Vehicles/Wheeled/Ural4320/Ural4320_transport_covered.et"
+        m_sLocation "GD_SPAWN_E4"
+        m_aCrewGroups {
+         GC_SpawnCrewGroup "{CA55BD11417FD448}" {
+          m_bPassengers 0
+          m_aCharacters {
+           "{0848BAB1B94FCBBA}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/Character_RHS_RF_MSV_VKPO_DS_Crew.et"
+          }
+          m_sGroupName "OPF_2_E4_V"
+          m_aWaypoints {
+           "GD_WP_SE_DROP"
+           "GD_WP_SE_HOLD"
+          }
+          m_bKeepGunnersSeated 1
+         }
+         GC_SpawnCrewGroup "{24C81A6C415EE9B2}" {
+          m_bDriver 0
+          m_bGunners 0
+          m_aCharacters {
+           "{1701B425406974A0}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_SL_Random.et"
+           "{A5548567111B86FD}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_AR_Random.et"
+           "{F11CCA20FCC74AA3}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_AT_Random.et"
+           "{AFF07941936347BB}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_AAT_Random.et"
+           "{727CB9BA48D9407A}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_SR_GL_Random.et"
+           "{234A37EC8608DFAC}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_Rifleman_Random.et"
+           "{234A37EC8608DFAC}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_Rifleman_Random.et"
+           "{1701B425406974A0}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_SL_Random.et"
+           "{A5548567111B86FD}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_AR_Random.et"
+           "{F11CCA20FCC74AA3}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_AT_Random.et"
+           "{727CB9BA48D9407A}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_SR_GL_Random.et"
+           "{234A37EC8608DFAC}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_Rifleman_Random.et"
+          }
+          m_sGroupName "OPF_2_E4"
+          m_aWaypoints {
+           "GD_WP_SE_DISMOUNT"
+           "GD_WP_SE_ASSAULT"
+           "GD_WP_OBJ_ASSAULT"
+          }
+          m_fWaypointDelay 150
+         }
+        }
+       }
+      }
+      GC_AssignWaypointsAction "{AF5A47F35224032D}" {
+       m_bScheduleAction 1
+       m_fActionDelay 225
+       m_sGroupName "OPF_2_E4"
+       m_aWaypoints {
+        "GD_WP_SE_DISMOUNT"
+        "GD_WP_OBJ_ASSAULT"
+       }
+       m_bReplaceExisting 1
+      }
+      GC_AssignWaypointsAction "{4E8BC8A8712971D3}" {
+       m_bScheduleAction 1
+       m_fActionDelay 335
+       m_sGroupName "OPF_2_E4"
+       m_aWaypoints {
+        "GD_WP_SE_DISMOUNT"
+        "GD_WP_OBJ_ASSAULT"
+       }
+       m_bReplaceExisting 1
+      }
+      GC_AssignWaypointsAction "{205FF0AEF37C4253}" {
+       m_bScheduleAction 1
+       m_fActionDelay 455
+       m_sGroupName "OPF_2_E4"
+       m_aWaypoints {
+        "GD_WP_SE_DISMOUNT"
+        "GD_WP_OBJ_ASSAULT"
+       }
+       m_bReplaceExisting 1
+      }
+      GC_SpawnAction "{A1425D049B747130}" {
+       m_bScheduleAction 1
+       m_fActionDelay 100
+       m_Spawn GC_PrefabSpawn "{B8F34885C754BCE6}" {
+        m_sPrefab "{2FDF3089DF6EC422}PrefabsEditable/EffectsModules/Mortar/Smoke/EffectModule_Zoned_MortarBarrage_Smoke_Medium.et"
+        m_sLocation "GD_SMOKE_SE_1"
+       }
+      }
+      GC_SpawnAction "{71BF811A4720CF75}" {
+       m_bScheduleAction 1
+       m_fActionDelay 103
+       m_Spawn GC_PrefabSpawn "{62790C0E8FCE38B9}" {
+        m_sPrefab "{2FDF3089DF6EC422}PrefabsEditable/EffectsModules/Mortar/Smoke/EffectModule_Zoned_MortarBarrage_Smoke_Medium.et"
+        m_sLocation "GD_SMOKE_SE_2"
+       }
+      }
+      GC_SpawnAction "{84ECE8AE6A88A59F}" {
+       m_bScheduleAction 1
+       m_fActionDelay 106
+       m_Spawn GC_PrefabSpawn "{ECF1899675849238}" {
+        m_sPrefab "{2FDF3089DF6EC422}PrefabsEditable/EffectsModules/Mortar/Smoke/EffectModule_Zoned_MortarBarrage_Smoke_Medium.et"
+        m_sLocation "GD_SMOKE_SE_3"
+       }
+      }
+      GC_SpawnAction "{09F8E2B835DC543B}" {
+       m_bScheduleAction 1
+       m_fActionDelay 109
+       m_Spawn GC_PrefabSpawn "{E9845533F844CC4B}" {
+        m_sPrefab "{2FDF3089DF6EC422}PrefabsEditable/EffectsModules/Mortar/Smoke/EffectModule_Zoned_MortarBarrage_Smoke_Medium.et"
+        m_sLocation "GD_SMOKE_SE_4"
+       }
+      }
+      GC_SpawnAction "{8A354C12ED1AA4F0}" {
+       m_bScheduleAction 1
+       m_fActionDelay 150
+       m_Spawn GC_PrefabSpawn "{258146674437B8FF}" {
+        m_sPrefab "{2FDF3089DF6EC422}PrefabsEditable/EffectsModules/Mortar/Smoke/EffectModule_Zoned_MortarBarrage_Smoke_Medium.et"
+        m_sLocation "GD_SMOKE_SE_1"
+       }
+      }
+      GC_SpawnAction "{40AC74EC1C2B8DF4}" {
+       m_bScheduleAction 1
+       m_fActionDelay 153
+       m_Spawn GC_PrefabSpawn "{0775C44D2B427A85}" {
+        m_sPrefab "{2FDF3089DF6EC422}PrefabsEditable/EffectsModules/Mortar/Smoke/EffectModule_Zoned_MortarBarrage_Smoke_Medium.et"
+        m_sLocation "GD_SMOKE_SE_2"
+       }
+      }
+      GC_SpawnAction "{04B4AFF88B615F20}" {
+       m_bScheduleAction 1
+       m_fActionDelay 156
+       m_Spawn GC_PrefabSpawn "{93C89B53CEA8E693}" {
+        m_sPrefab "{2FDF3089DF6EC422}PrefabsEditable/EffectsModules/Mortar/Smoke/EffectModule_Zoned_MortarBarrage_Smoke_Medium.et"
+        m_sLocation "GD_SMOKE_SE_3"
+       }
+      }
+      GC_SpawnAction "{44DA01AEF4EA5D08}" {
+       m_bScheduleAction 1
+       m_fActionDelay 159
+       m_Spawn GC_PrefabSpawn "{DAF9B60D29CD2826}" {
+        m_sPrefab "{2FDF3089DF6EC422}PrefabsEditable/EffectsModules/Mortar/Smoke/EffectModule_Zoned_MortarBarrage_Smoke_Medium.et"
+        m_sLocation "GD_SMOKE_SE_4"
+       }
+      }
+     }
+    }
+    GC_Event "{87913D9820775A86}" {
+     m_sName "2nd Company dismounted platoons south"
+     m_aConditions {
+      GC_TimerCondition "{F24C0D8CEECE7FEA}" {
+       m_fSeconds 920
+      }
+     }
+     m_aActions {
+      GC_SpawnAction "{5A00C359AD4BD594}" {
+       m_Spawn GC_AIGroupSpawn "{AAA55F0247AF264B}" {
+        m_sPrefab "{F6CEAA1D2B0A7ED0}Prefabs/Groups/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/Group_RHS_RF_MSV_VKPO_DS_RifleSquad.et"
+        m_sLocation "GD_SPAWN_INF_S"
+        m_aWaypoints {
+         "GD_WP_S_ASSAULT"
+         "GD_WP_OBJ_ASSAULT"
+        }
+       }
+      }
+      GC_SpawnAction "{0BAFF73D5958E6A0}" {
+       m_bScheduleAction 1
+       m_fActionDelay 25
+       m_Spawn GC_AIGroupSpawn "{DCAF9B5342B67E47}" {
+        m_sPrefab "{F6CEAA1D2B0A7ED0}Prefabs/Groups/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/Group_RHS_RF_MSV_VKPO_DS_RifleSquad.et"
+        m_sLocation "GD_SPAWN_INF_S"
+        m_aWaypoints {
+         "GD_WP_S_ASSAULT"
+         "GD_WP_OBJ_ASSAULT"
+        }
+       }
+      }
+      GC_SpawnAction "{4AF1294E5BD60665}" {
+       m_bScheduleAction 1
+       m_fActionDelay 10
+       m_Spawn GC_AIGroupSpawn "{F95C026E13B5DE6B}" {
+        m_sPrefab "{F6CEAA1D2B0A7ED0}Prefabs/Groups/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/Group_RHS_RF_MSV_VKPO_DS_RifleSquad.et"
+        m_sLocation "GD_SPAWN_INF_SSW"
+        m_aWaypoints {
+         "GD_WP_SSW_APPROACH"
+         "GD_WP_SSW_ASSAULT"
+         "GD_WP_OBJ_ASSAULT"
+        }
+       }
+      }
+      GC_SpawnAction "{4051DAF7C1F84362}" {
+       m_bScheduleAction 1
+       m_fActionDelay 35
+       m_Spawn GC_AIGroupSpawn "{91A99D06603FA63A}" {
+        m_sPrefab "{F6CEAA1D2B0A7ED0}Prefabs/Groups/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/Group_RHS_RF_MSV_VKPO_DS_RifleSquad.et"
+        m_sLocation "GD_SPAWN_INF_SSW"
+        m_aWaypoints {
+         "GD_WP_SSW_APPROACH"
+         "GD_WP_SSW_ASSAULT"
+         "GD_WP_OBJ_ASSAULT"
+        }
+       }
+      }
+     }
+    }
+    GC_Event "{A1D1EEE0E678B12F}" {
+     m_sName "Dismounted platoon north-east"
+     m_aConditions {
+      GC_TimerCondition "{20E1AB90617FFB47}" {
+       m_fSeconds 1410
+      }
+     }
+     m_aActions {
+      GC_SpawnAction "{2D4A039D7EDCFF5D}" {
+       m_Spawn GC_AIGroupSpawn "{9FA153EB8FFF5BD8}" {
+        m_sPrefab "{F6CEAA1D2B0A7ED0}Prefabs/Groups/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/Group_RHS_RF_MSV_VKPO_DS_RifleSquad.et"
+        m_sLocation "GD_SPAWN_INF_NE"
+        m_aWaypoints {
+         "GD_WP_NE_ASSAULT"
+         "GD_WP_OBJ_ASSAULT"
+        }
+       }
+      }
+      GC_SpawnAction "{63B04EC0DE99D379}" {
+       m_bScheduleAction 1
+       m_fActionDelay 25
+       m_Spawn GC_AIGroupSpawn "{4B1A177B598BEE0C}" {
+        m_sPrefab "{F6CEAA1D2B0A7ED0}Prefabs/Groups/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/Group_RHS_RF_MSV_VKPO_DS_RifleSquad.et"
+        m_sLocation "GD_SPAWN_INF_NE"
+        m_aWaypoints {
+         "GD_WP_NE_ASSAULT"
+         "GD_WP_OBJ_ASSAULT"
+        }
+       }
+      }
+     }
+    }
+    GC_RandomEventGroup "{C5F537D57D69304E}" {
+     m_sName "3rd Company reserve"
+     m_aConditions {
+      GC_TimerCondition "{25E86ECC37107121}" {
+       m_fSeconds 1380
+      }
+     }
+     m_iPickCount 1
+     m_aEvents {
+      GC_Event "{061EB0B0C95FCBB6}" {
+       m_sName "Reserve western"
+       m_aActions {
+        GC_SpawnAction "{330351F64C6918A1}" {
+         m_Spawn GC_CrewedVehicleSpawn "{5DD83401F8103DC4}" {
+          m_sPrefab "{6B7CD408BDFB94F5}Prefabs/Vehicles/Wheeled/TIGR/PKP/GAZ_TIGR_v2_PKM_Green.et"
+          m_sLocation "GD_SPAWN_W1"
+          m_aCrewGroups {
+           GC_SpawnCrewGroup "{A2E9091BE6D809DB}" {
+            m_bPassengers 0
+            m_aCharacters {
+             "{0848BAB1B94FCBBA}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/Character_RHS_RF_MSV_VKPO_DS_Crew.et"
+             "{0848BAB1B94FCBBA}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/Character_RHS_RF_MSV_VKPO_DS_Crew.et"
+            }
+            m_sGroupName "OPF_3_SBF"
+            m_aWaypoints {
+             "GD_WP_W_SBF"
+            }
+            m_bKeepGunnersSeated 1
+           }
+          }
+         }
+        }
+        GC_SpawnAction "{AB9F775EA198FD30}" {
+         m_bScheduleAction 1
+         m_fActionDelay 5
+         m_Spawn GC_CrewedVehicleSpawn "{FCDA533145573D48}" {
+          m_sPrefab "{6B7CD408BDFB94F5}Prefabs/Vehicles/Wheeled/TIGR/PKP/GAZ_TIGR_v2_PKM_Green.et"
+          m_sLocation "GD_SPAWN_W2"
+          m_aCrewGroups {
+           GC_SpawnCrewGroup "{D97C8A1805533687}" {
+            m_bPassengers 0
+            m_aCharacters {
+             "{0848BAB1B94FCBBA}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/Character_RHS_RF_MSV_VKPO_DS_Crew.et"
+             "{0848BAB1B94FCBBA}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/Character_RHS_RF_MSV_VKPO_DS_Crew.et"
+            }
+            m_sGroupName "OPF_3_2_V"
+            m_aWaypoints {
+             "GD_WP_W_DROP"
+             "GD_WP_W_HOLD"
+             "GD_WP_W_SUPPORT"
+            }
+            m_bKeepGunnersSeated 1
+           }
+           GC_SpawnCrewGroup "{C21CD19F16F4FDBC}" {
+            m_bDriver 0
+            m_bGunners 0
+            m_aCharacters {
+             "{1701B425406974A0}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_SL_Random.et"
+             "{A5548567111B86FD}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_AR_Random.et"
+             "{F11CCA20FCC74AA3}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_AT_Random.et"
+             "{727CB9BA48D9407A}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_SR_GL_Random.et"
+             "{234A37EC8608DFAC}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_Rifleman_Random.et"
+            }
+            m_sGroupName "OPF_3_2"
+            m_aWaypoints {
+             "GD_WP_W_DISMOUNT"
+             "GD_WP_W_ASSAULT"
+             "GD_WP_OBJ_ASSAULT"
+            }
+            m_fWaypointDelay 150
+           }
+          }
+         }
+        }
+        GC_AssignWaypointsAction "{0ED8B298EE7F4285}" {
+         m_bScheduleAction 1
+         m_fActionDelay 215
+         m_sGroupName "OPF_3_2"
+         m_aWaypoints {
+          "GD_WP_W_DISMOUNT"
+          "GD_WP_OBJ_ASSAULT"
+         }
+         m_bReplaceExisting 1
+        }
+        GC_AssignWaypointsAction "{0675A3515F490E2B}" {
+         m_bScheduleAction 1
+         m_fActionDelay 325
+         m_sGroupName "OPF_3_2"
+         m_aWaypoints {
+          "GD_WP_W_DISMOUNT"
+          "GD_WP_OBJ_ASSAULT"
+         }
+         m_bReplaceExisting 1
+        }
+        GC_AssignWaypointsAction "{F47FD8240F73D433}" {
+         m_bScheduleAction 1
+         m_fActionDelay 445
+         m_sGroupName "OPF_3_2"
+         m_aWaypoints {
+          "GD_WP_W_DISMOUNT"
+          "GD_WP_OBJ_ASSAULT"
+         }
+         m_bReplaceExisting 1
+        }
+        GC_SpawnAction "{6606239AF37D6448}" {
+         m_bScheduleAction 1
+         m_fActionDelay 10
+         m_Spawn GC_CrewedVehicleSpawn "{281A62E2140EA98F}" {
+          m_sPrefab "{D9B91FAB817A6033}Prefabs/Vehicles/Wheeled/Ural4320/Ural4320_transport_covered.et"
+          m_sLocation "GD_SPAWN_W3"
+          m_aCrewGroups {
+           GC_SpawnCrewGroup "{5F0CA07957F6C5C3}" {
+            m_bPassengers 0
+            m_aCharacters {
+             "{0848BAB1B94FCBBA}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/Character_RHS_RF_MSV_VKPO_DS_Crew.et"
+            }
+            m_sGroupName "OPF_3_3_V"
+            m_aWaypoints {
+             "GD_WP_W_DROP"
+             "GD_WP_W_HOLD"
+            }
+            m_bKeepGunnersSeated 1
+           }
+           GC_SpawnCrewGroup "{83DEE9520E066F51}" {
+            m_bDriver 0
+            m_bGunners 0
+            m_aCharacters {
+             "{1701B425406974A0}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_SL_Random.et"
+             "{A5548567111B86FD}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_AR_Random.et"
+             "{F11CCA20FCC74AA3}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_AT_Random.et"
+             "{AFF07941936347BB}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_AAT_Random.et"
+             "{727CB9BA48D9407A}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_SR_GL_Random.et"
+             "{234A37EC8608DFAC}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_Rifleman_Random.et"
+             "{234A37EC8608DFAC}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_Rifleman_Random.et"
+             "{1701B425406974A0}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_SL_Random.et"
+             "{A5548567111B86FD}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_AR_Random.et"
+             "{F11CCA20FCC74AA3}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_AT_Random.et"
+             "{727CB9BA48D9407A}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_SR_GL_Random.et"
+             "{234A37EC8608DFAC}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_Rifleman_Random.et"
+            }
+            m_sGroupName "OPF_3_3"
+            m_aWaypoints {
+             "GD_WP_W_DISMOUNT"
+             "GD_WP_W_ASSAULT"
+             "GD_WP_OBJ_ASSAULT"
+            }
+            m_fWaypointDelay 150
+           }
+          }
+         }
+        }
+        GC_AssignWaypointsAction "{87FDF72E833A897A}" {
+         m_bScheduleAction 1
+         m_fActionDelay 220
+         m_sGroupName "OPF_3_3"
+         m_aWaypoints {
+          "GD_WP_W_DISMOUNT"
+          "GD_WP_OBJ_ASSAULT"
+         }
+         m_bReplaceExisting 1
+        }
+        GC_AssignWaypointsAction "{6982ED7A3302B9B4}" {
+         m_bScheduleAction 1
+         m_fActionDelay 330
+         m_sGroupName "OPF_3_3"
+         m_aWaypoints {
+          "GD_WP_W_DISMOUNT"
+          "GD_WP_OBJ_ASSAULT"
+         }
+         m_bReplaceExisting 1
+        }
+        GC_AssignWaypointsAction "{B5FB3ED420E1EF5D}" {
+         m_bScheduleAction 1
+         m_fActionDelay 450
+         m_sGroupName "OPF_3_3"
+         m_aWaypoints {
+          "GD_WP_W_DISMOUNT"
+          "GD_WP_OBJ_ASSAULT"
+         }
+         m_bReplaceExisting 1
+        }
+        GC_SpawnAction "{549F41F96C2B973A}" {
+         m_bScheduleAction 1
+         m_fActionDelay 15
+         m_Spawn GC_CrewedVehicleSpawn "{BF0564EA80F46F3E}" {
+          m_sPrefab "{D9B91FAB817A6033}Prefabs/Vehicles/Wheeled/Ural4320/Ural4320_transport_covered.et"
+          m_sLocation "GD_SPAWN_W4"
+          m_aCrewGroups {
+           GC_SpawnCrewGroup "{522C81893E7B388B}" {
+            m_bPassengers 0
+            m_aCharacters {
+             "{0848BAB1B94FCBBA}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/Character_RHS_RF_MSV_VKPO_DS_Crew.et"
+            }
+            m_sGroupName "OPF_3_4_V"
+            m_aWaypoints {
+             "GD_WP_W_DROP"
+             "GD_WP_W_HOLD"
+            }
+            m_bKeepGunnersSeated 1
+           }
+           GC_SpawnCrewGroup "{9C28FC7D4FB9065E}" {
+            m_bDriver 0
+            m_bGunners 0
+            m_aCharacters {
+             "{1701B425406974A0}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_SL_Random.et"
+             "{A5548567111B86FD}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_AR_Random.et"
+             "{F11CCA20FCC74AA3}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_AT_Random.et"
+             "{AFF07941936347BB}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_AAT_Random.et"
+             "{727CB9BA48D9407A}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_SR_GL_Random.et"
+             "{234A37EC8608DFAC}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_Rifleman_Random.et"
+             "{234A37EC8608DFAC}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_Rifleman_Random.et"
+             "{1701B425406974A0}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_SL_Random.et"
+             "{A5548567111B86FD}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_AR_Random.et"
+             "{F11CCA20FCC74AA3}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_AT_Random.et"
+             "{727CB9BA48D9407A}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_SR_GL_Random.et"
+             "{234A37EC8608DFAC}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_Rifleman_Random.et"
+            }
+            m_sGroupName "OPF_3_4"
+            m_aWaypoints {
+             "GD_WP_W_DISMOUNT"
+             "GD_WP_W_ASSAULT"
+             "GD_WP_OBJ_ASSAULT"
+            }
+            m_fWaypointDelay 150
+           }
+          }
+         }
+        }
+        GC_AssignWaypointsAction "{D4BB9002A59E6683}" {
+         m_bScheduleAction 1
+         m_fActionDelay 225
+         m_sGroupName "OPF_3_4"
+         m_aWaypoints {
+          "GD_WP_W_DISMOUNT"
+          "GD_WP_OBJ_ASSAULT"
+         }
+         m_bReplaceExisting 1
+        }
+        GC_AssignWaypointsAction "{777C6DA83AB3BCF3}" {
+         m_bScheduleAction 1
+         m_fActionDelay 335
+         m_sGroupName "OPF_3_4"
+         m_aWaypoints {
+          "GD_WP_W_DISMOUNT"
+          "GD_WP_OBJ_ASSAULT"
+         }
+         m_bReplaceExisting 1
+        }
+        GC_AssignWaypointsAction "{9B62BDDED970CA47}" {
+         m_bScheduleAction 1
+         m_fActionDelay 455
+         m_sGroupName "OPF_3_4"
+         m_aWaypoints {
+          "GD_WP_W_DISMOUNT"
+          "GD_WP_OBJ_ASSAULT"
+         }
+         m_bReplaceExisting 1
+        }
+        GC_SpawnAction "{3D9088F84058EB7C}" {
+         m_bScheduleAction 1
+         m_fActionDelay 100
+         m_Spawn GC_PrefabSpawn "{77A850A8BF190E6D}" {
+          m_sPrefab "{2FDF3089DF6EC422}PrefabsEditable/EffectsModules/Mortar/Smoke/EffectModule_Zoned_MortarBarrage_Smoke_Medium.et"
+          m_sLocation "GD_SMOKE_W_1"
+         }
+        }
+        GC_SpawnAction "{7085F588367DEC60}" {
+         m_bScheduleAction 1
+         m_fActionDelay 103
+         m_Spawn GC_PrefabSpawn "{205C2A5D25DA0410}" {
+          m_sPrefab "{2FDF3089DF6EC422}PrefabsEditable/EffectsModules/Mortar/Smoke/EffectModule_Zoned_MortarBarrage_Smoke_Medium.et"
+          m_sLocation "GD_SMOKE_W_2"
+         }
+        }
+        GC_SpawnAction "{0966A4C5FF0A9182}" {
+         m_bScheduleAction 1
+         m_fActionDelay 106
+         m_Spawn GC_PrefabSpawn "{4FF54BF1E7D9AECA}" {
+          m_sPrefab "{2FDF3089DF6EC422}PrefabsEditable/EffectsModules/Mortar/Smoke/EffectModule_Zoned_MortarBarrage_Smoke_Medium.et"
+          m_sLocation "GD_SMOKE_W_3"
+         }
+        }
+        GC_SpawnAction "{78F37AC07A53B0DD}" {
+         m_bScheduleAction 1
+         m_fActionDelay 109
+         m_Spawn GC_PrefabSpawn "{C3B473716B8CCFC4}" {
+          m_sPrefab "{2FDF3089DF6EC422}PrefabsEditable/EffectsModules/Mortar/Smoke/EffectModule_Zoned_MortarBarrage_Smoke_Medium.et"
+          m_sLocation "GD_SMOKE_W_4"
+         }
+        }
+        GC_SpawnAction "{DAEB836E7C5422A2}" {
+         m_bScheduleAction 1
+         m_fActionDelay 150
+         m_Spawn GC_PrefabSpawn "{8512E6D0031CEF4D}" {
+          m_sPrefab "{2FDF3089DF6EC422}PrefabsEditable/EffectsModules/Mortar/Smoke/EffectModule_Zoned_MortarBarrage_Smoke_Medium.et"
+          m_sLocation "GD_SMOKE_W_1"
+         }
+        }
+        GC_SpawnAction "{C0CE393FC3CC5E6E}" {
+         m_bScheduleAction 1
+         m_fActionDelay 153
+         m_Spawn GC_PrefabSpawn "{EE0168197BDACE76}" {
+          m_sPrefab "{2FDF3089DF6EC422}PrefabsEditable/EffectsModules/Mortar/Smoke/EffectModule_Zoned_MortarBarrage_Smoke_Medium.et"
+          m_sLocation "GD_SMOKE_W_2"
+         }
+        }
+        GC_SpawnAction "{7A42F0133758AA15}" {
+         m_bScheduleAction 1
+         m_fActionDelay 156
+         m_Spawn GC_PrefabSpawn "{00C3A41DA3DEF76C}" {
+          m_sPrefab "{2FDF3089DF6EC422}PrefabsEditable/EffectsModules/Mortar/Smoke/EffectModule_Zoned_MortarBarrage_Smoke_Medium.et"
+          m_sLocation "GD_SMOKE_W_3"
+         }
+        }
+        GC_SpawnAction "{49F99A94ED0A3EF9}" {
+         m_bScheduleAction 1
+         m_fActionDelay 159
+         m_Spawn GC_PrefabSpawn "{557B6FD70791DAE8}" {
+          m_sPrefab "{2FDF3089DF6EC422}PrefabsEditable/EffectsModules/Mortar/Smoke/EffectModule_Zoned_MortarBarrage_Smoke_Medium.et"
+          m_sLocation "GD_SMOKE_W_4"
+         }
+        }
+       }
+      }
+      GC_Event "{863A5B3A7A8653F0}" {
+       m_sName "Reserve eastern"
+       m_aActions {
+        GC_SpawnAction "{2A0FA56BB1FA8BB2}" {
+         m_Spawn GC_CrewedVehicleSpawn "{170AB670FF5A6A57}" {
+          m_sPrefab "{6B7CD408BDFB94F5}Prefabs/Vehicles/Wheeled/TIGR/PKP/GAZ_TIGR_v2_PKM_Green.et"
+          m_sLocation "GD_SPAWN_E1"
+          m_aCrewGroups {
+           GC_SpawnCrewGroup "{F47C3BD570449A77}" {
+            m_bPassengers 0
+            m_aCharacters {
+             "{0848BAB1B94FCBBA}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/Character_RHS_RF_MSV_VKPO_DS_Crew.et"
+             "{0848BAB1B94FCBBA}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/Character_RHS_RF_MSV_VKPO_DS_Crew.et"
+            }
+            m_sGroupName "OPF_3_SBF"
+            m_aWaypoints {
+             "GD_WP_E_SBF"
+            }
+            m_bKeepGunnersSeated 1
+           }
+          }
+         }
+        }
+        GC_SpawnAction "{5E9A509D3123B707}" {
+         m_bScheduleAction 1
+         m_fActionDelay 5
+         m_Spawn GC_CrewedVehicleSpawn "{74D1D707619A60BC}" {
+          m_sPrefab "{6B7CD408BDFB94F5}Prefabs/Vehicles/Wheeled/TIGR/PKP/GAZ_TIGR_v2_PKM_Green.et"
+          m_sLocation "GD_SPAWN_E2"
+          m_aCrewGroups {
+           GC_SpawnCrewGroup "{D4A77A1C95A65FF6}" {
+            m_bPassengers 0
+            m_aCharacters {
+             "{0848BAB1B94FCBBA}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/Character_RHS_RF_MSV_VKPO_DS_Crew.et"
+             "{0848BAB1B94FCBBA}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/Character_RHS_RF_MSV_VKPO_DS_Crew.et"
+            }
+            m_sGroupName "OPF_3_2_V"
+            m_aWaypoints {
+             "GD_WP_E_DROP"
+             "GD_WP_E_HOLD"
+             "GD_WP_E_SUPPORT"
+            }
+            m_bKeepGunnersSeated 1
+           }
+           GC_SpawnCrewGroup "{3D836F7F2F5FBED5}" {
+            m_bDriver 0
+            m_bGunners 0
+            m_aCharacters {
+             "{1701B425406974A0}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_SL_Random.et"
+             "{A5548567111B86FD}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_AR_Random.et"
+             "{F11CCA20FCC74AA3}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_AT_Random.et"
+             "{727CB9BA48D9407A}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_SR_GL_Random.et"
+             "{234A37EC8608DFAC}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_Rifleman_Random.et"
+            }
+            m_sGroupName "OPF_3_2"
+            m_aWaypoints {
+             "GD_WP_E_DISMOUNT"
+             "GD_WP_E_ASSAULT"
+             "GD_WP_OBJ_ASSAULT"
+            }
+            m_fWaypointDelay 150
+           }
+          }
+         }
+        }
+        GC_AssignWaypointsAction "{FEC4B151674B1597}" {
+         m_bScheduleAction 1
+         m_fActionDelay 215
+         m_sGroupName "OPF_3_2"
+         m_aWaypoints {
+          "GD_WP_E_DISMOUNT"
+          "GD_WP_OBJ_ASSAULT"
+         }
+         m_bReplaceExisting 1
+        }
+        GC_AssignWaypointsAction "{567542D97EE7D0E8}" {
+         m_bScheduleAction 1
+         m_fActionDelay 325
+         m_sGroupName "OPF_3_2"
+         m_aWaypoints {
+          "GD_WP_E_DISMOUNT"
+          "GD_WP_OBJ_ASSAULT"
+         }
+         m_bReplaceExisting 1
+        }
+        GC_AssignWaypointsAction "{3106E8D28C8F72E4}" {
+         m_bScheduleAction 1
+         m_fActionDelay 445
+         m_sGroupName "OPF_3_2"
+         m_aWaypoints {
+          "GD_WP_E_DISMOUNT"
+          "GD_WP_OBJ_ASSAULT"
+         }
+         m_bReplaceExisting 1
+        }
+        GC_SpawnAction "{20547D7664DD2149}" {
+         m_bScheduleAction 1
+         m_fActionDelay 10
+         m_Spawn GC_CrewedVehicleSpawn "{8E100D2F39BB4879}" {
+          m_sPrefab "{D9B91FAB817A6033}Prefabs/Vehicles/Wheeled/Ural4320/Ural4320_transport_covered.et"
+          m_sLocation "GD_SPAWN_E3"
+          m_aCrewGroups {
+           GC_SpawnCrewGroup "{54C8DFF6D00E7A45}" {
+            m_bPassengers 0
+            m_aCharacters {
+             "{0848BAB1B94FCBBA}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/Character_RHS_RF_MSV_VKPO_DS_Crew.et"
+            }
+            m_sGroupName "OPF_3_3_V"
+            m_aWaypoints {
+             "GD_WP_E_DROP"
+             "GD_WP_E_HOLD"
+            }
+            m_bKeepGunnersSeated 1
+           }
+           GC_SpawnCrewGroup "{E49FD9F938DB5D61}" {
+            m_bDriver 0
+            m_bGunners 0
+            m_aCharacters {
+             "{1701B425406974A0}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_SL_Random.et"
+             "{A5548567111B86FD}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_AR_Random.et"
+             "{F11CCA20FCC74AA3}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_AT_Random.et"
+             "{AFF07941936347BB}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_AAT_Random.et"
+             "{727CB9BA48D9407A}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_SR_GL_Random.et"
+             "{234A37EC8608DFAC}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_Rifleman_Random.et"
+             "{234A37EC8608DFAC}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_Rifleman_Random.et"
+             "{1701B425406974A0}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_SL_Random.et"
+             "{A5548567111B86FD}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_AR_Random.et"
+             "{F11CCA20FCC74AA3}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_AT_Random.et"
+             "{727CB9BA48D9407A}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_SR_GL_Random.et"
+             "{234A37EC8608DFAC}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_Rifleman_Random.et"
+            }
+            m_sGroupName "OPF_3_3"
+            m_aWaypoints {
+             "GD_WP_E_DISMOUNT"
+             "GD_WP_E_ASSAULT"
+             "GD_WP_OBJ_ASSAULT"
+            }
+            m_fWaypointDelay 150
+           }
+          }
+         }
+        }
+        GC_AssignWaypointsAction "{4118EBFC7B166AF2}" {
+         m_bScheduleAction 1
+         m_fActionDelay 220
+         m_sGroupName "OPF_3_3"
+         m_aWaypoints {
+          "GD_WP_E_DISMOUNT"
+          "GD_WP_OBJ_ASSAULT"
+         }
+         m_bReplaceExisting 1
+        }
+        GC_AssignWaypointsAction "{145AD4D41B18794A}" {
+         m_bScheduleAction 1
+         m_fActionDelay 330
+         m_sGroupName "OPF_3_3"
+         m_aWaypoints {
+          "GD_WP_E_DISMOUNT"
+          "GD_WP_OBJ_ASSAULT"
+         }
+         m_bReplaceExisting 1
+        }
+        GC_AssignWaypointsAction "{AA70515CEE196EDB}" {
+         m_bScheduleAction 1
+         m_fActionDelay 450
+         m_sGroupName "OPF_3_3"
+         m_aWaypoints {
+          "GD_WP_E_DISMOUNT"
+          "GD_WP_OBJ_ASSAULT"
+         }
+         m_bReplaceExisting 1
+        }
+        GC_SpawnAction "{E50858CF90B1CC0F}" {
+         m_bScheduleAction 1
+         m_fActionDelay 15
+         m_Spawn GC_CrewedVehicleSpawn "{DC11A26A6A38D816}" {
+          m_sPrefab "{D9B91FAB817A6033}Prefabs/Vehicles/Wheeled/Ural4320/Ural4320_transport_covered.et"
+          m_sLocation "GD_SPAWN_E4"
+          m_aCrewGroups {
+           GC_SpawnCrewGroup "{C8DC050F3EA8F74A}" {
+            m_bPassengers 0
+            m_aCharacters {
+             "{0848BAB1B94FCBBA}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/Character_RHS_RF_MSV_VKPO_DS_Crew.et"
+            }
+            m_sGroupName "OPF_3_4_V"
+            m_aWaypoints {
+             "GD_WP_E_DROP"
+             "GD_WP_E_HOLD"
+            }
+            m_bKeepGunnersSeated 1
+           }
+           GC_SpawnCrewGroup "{F4105D301C45E4FB}" {
+            m_bDriver 0
+            m_bGunners 0
+            m_aCharacters {
+             "{1701B425406974A0}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_SL_Random.et"
+             "{A5548567111B86FD}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_AR_Random.et"
+             "{F11CCA20FCC74AA3}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_AT_Random.et"
+             "{AFF07941936347BB}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_AAT_Random.et"
+             "{727CB9BA48D9407A}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_SR_GL_Random.et"
+             "{234A37EC8608DFAC}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_Rifleman_Random.et"
+             "{234A37EC8608DFAC}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_Rifleman_Random.et"
+             "{1701B425406974A0}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_SL_Random.et"
+             "{A5548567111B86FD}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_AR_Random.et"
+             "{F11CCA20FCC74AA3}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_AT_Random.et"
+             "{727CB9BA48D9407A}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_SR_GL_Random.et"
+             "{234A37EC8608DFAC}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/RandomSoldiers/Character_RHS_RF_MSV_VKPO_DS_Rifleman_Random.et"
+            }
+            m_sGroupName "OPF_3_4"
+            m_aWaypoints {
+             "GD_WP_E_DISMOUNT"
+             "GD_WP_E_ASSAULT"
+             "GD_WP_OBJ_ASSAULT"
+            }
+            m_fWaypointDelay 150
+           }
+          }
+         }
+        }
+        GC_AssignWaypointsAction "{2BBB6423AA0C2B2C}" {
+         m_bScheduleAction 1
+         m_fActionDelay 225
+         m_sGroupName "OPF_3_4"
+         m_aWaypoints {
+          "GD_WP_E_DISMOUNT"
+          "GD_WP_OBJ_ASSAULT"
+         }
+         m_bReplaceExisting 1
+        }
+        GC_AssignWaypointsAction "{09ECB2A9D73E5893}" {
+         m_bScheduleAction 1
+         m_fActionDelay 335
+         m_sGroupName "OPF_3_4"
+         m_aWaypoints {
+          "GD_WP_E_DISMOUNT"
+          "GD_WP_OBJ_ASSAULT"
+         }
+         m_bReplaceExisting 1
+        }
+        GC_AssignWaypointsAction "{92F89837C9420883}" {
+         m_bScheduleAction 1
+         m_fActionDelay 455
+         m_sGroupName "OPF_3_4"
+         m_aWaypoints {
+          "GD_WP_E_DISMOUNT"
+          "GD_WP_OBJ_ASSAULT"
+         }
+         m_bReplaceExisting 1
+        }
+        GC_SpawnAction "{06EDCBCB6C471E3A}" {
+         m_bScheduleAction 1
+         m_fActionDelay 100
+         m_Spawn GC_PrefabSpawn "{1DE054F6823A3561}" {
+          m_sPrefab "{2FDF3089DF6EC422}PrefabsEditable/EffectsModules/Mortar/Smoke/EffectModule_Zoned_MortarBarrage_Smoke_Medium.et"
+          m_sLocation "GD_SMOKE_E_1"
+         }
+        }
+        GC_SpawnAction "{83068936576E64C1}" {
+         m_bScheduleAction 1
+         m_fActionDelay 103
+         m_Spawn GC_PrefabSpawn "{F38B6D899EE8DEF0}" {
+          m_sPrefab "{2FDF3089DF6EC422}PrefabsEditable/EffectsModules/Mortar/Smoke/EffectModule_Zoned_MortarBarrage_Smoke_Medium.et"
+          m_sLocation "GD_SMOKE_E_2"
+         }
+        }
+        GC_SpawnAction "{57411AB7FB26F936}" {
+         m_bScheduleAction 1
+         m_fActionDelay 106
+         m_Spawn GC_PrefabSpawn "{B809105604C86EEF}" {
+          m_sPrefab "{2FDF3089DF6EC422}PrefabsEditable/EffectsModules/Mortar/Smoke/EffectModule_Zoned_MortarBarrage_Smoke_Medium.et"
+          m_sLocation "GD_SMOKE_E_3"
+         }
+        }
+        GC_SpawnAction "{59DAD002E690AA6A}" {
+         m_bScheduleAction 1
+         m_fActionDelay 109
+         m_Spawn GC_PrefabSpawn "{B9E6B53D1E7F71BF}" {
+          m_sPrefab "{2FDF3089DF6EC422}PrefabsEditable/EffectsModules/Mortar/Smoke/EffectModule_Zoned_MortarBarrage_Smoke_Medium.et"
+          m_sLocation "GD_SMOKE_E_4"
+         }
+        }
+        GC_SpawnAction "{D21948CD1A714BDD}" {
+         m_bScheduleAction 1
+         m_fActionDelay 150
+         m_Spawn GC_PrefabSpawn "{8A2276D6C83C97D5}" {
+          m_sPrefab "{2FDF3089DF6EC422}PrefabsEditable/EffectsModules/Mortar/Smoke/EffectModule_Zoned_MortarBarrage_Smoke_Medium.et"
+          m_sLocation "GD_SMOKE_E_1"
+         }
+        }
+        GC_SpawnAction "{ACFC61AD575DC0AA}" {
+         m_bScheduleAction 1
+         m_fActionDelay 153
+         m_Spawn GC_PrefabSpawn "{B72E7494ABFA3F64}" {
+          m_sPrefab "{2FDF3089DF6EC422}PrefabsEditable/EffectsModules/Mortar/Smoke/EffectModule_Zoned_MortarBarrage_Smoke_Medium.et"
+          m_sLocation "GD_SMOKE_E_2"
+         }
+        }
+        GC_SpawnAction "{8F91363EA3D429EC}" {
+         m_bScheduleAction 1
+         m_fActionDelay 156
+         m_Spawn GC_PrefabSpawn "{7876B7C11A6C7AD5}" {
+          m_sPrefab "{2FDF3089DF6EC422}PrefabsEditable/EffectsModules/Mortar/Smoke/EffectModule_Zoned_MortarBarrage_Smoke_Medium.et"
+          m_sLocation "GD_SMOKE_E_3"
+         }
+        }
+        GC_SpawnAction "{B706EB6A686308A0}" {
+         m_bScheduleAction 1
+         m_fActionDelay 159
+         m_Spawn GC_PrefabSpawn "{B086BA31AA278A3F}" {
+          m_sPrefab "{2FDF3089DF6EC422}PrefabsEditable/EffectsModules/Mortar/Smoke/EffectModule_Zoned_MortarBarrage_Smoke_Medium.et"
+          m_sLocation "GD_SMOKE_E_4"
+         }
+        }
+       }
+      }
+     }
+    }
+    GC_Event "{D737648CF28E33D8}" {
+     m_sName "Final assault"
+     m_aConditions {
+      GC_TimerCondition "{8ECF8F6AB50D8A4D}" {
+       m_fSeconds 1800
+      }
+     }
+     m_aActions {
+      GC_AssignWaypointsAction "{8CCF69CDB18337D6}" {
+       m_sGroupName "OPF_W_RECON"
+       m_aWaypoints {
+        "GD_WP_OBJ_ASSAULT"
+       }
+       m_bReplaceExisting 1
+      }
+      GC_AssignWaypointsAction "{959BF733CC6146B2}" {
+       m_sGroupName "OPF_E_RECON"
+       m_aWaypoints {
+        "GD_WP_OBJ_ASSAULT"
+       }
+       m_bReplaceExisting 1
+      }
+      GC_AssignWaypointsAction "{8C3DDE320CAFDF3B}" {
+       m_sGroupName "OPF_1_W2"
+       m_aWaypoints {
+        "GD_WP_OBJ_ASSAULT"
+       }
+       m_bReplaceExisting 1
+      }
+      GC_AssignWaypointsAction "{9D75040D7B6C371F}" {
+       m_sGroupName "OPF_1_W3"
+       m_aWaypoints {
+        "GD_WP_OBJ_ASSAULT"
+       }
+       m_bReplaceExisting 1
+      }
+      GC_AssignWaypointsAction "{F6227C95223A4032}" {
+       m_sGroupName "OPF_1_W4"
+       m_aWaypoints {
+        "GD_WP_OBJ_ASSAULT"
+       }
+       m_bReplaceExisting 1
+      }
+      GC_AssignWaypointsAction "{8829662BDF7FF188}" {
+       m_sGroupName "OPF_1_E2"
+       m_aWaypoints {
+        "GD_WP_OBJ_ASSAULT"
+       }
+       m_bReplaceExisting 1
+      }
+      GC_AssignWaypointsAction "{02C4DEAF8FDE9D59}" {
+       m_sGroupName "OPF_1_E3"
+       m_aWaypoints {
+        "GD_WP_OBJ_ASSAULT"
+       }
+       m_bReplaceExisting 1
+      }
+      GC_AssignWaypointsAction "{D93F4F941979DDF2}" {
+       m_sGroupName "OPF_1_E4"
+       m_aWaypoints {
+        "GD_WP_OBJ_ASSAULT"
+       }
+       m_bReplaceExisting 1
+      }
+      GC_AssignWaypointsAction "{D16AC4A9E0DD3E3A}" {
+       m_sGroupName "OPF_2_W2"
+       m_aWaypoints {
+        "GD_WP_OBJ_ASSAULT"
+       }
+       m_bReplaceExisting 1
+      }
+      GC_AssignWaypointsAction "{F5978FD6D46982B0}" {
+       m_sGroupName "OPF_2_W3"
+       m_aWaypoints {
+        "GD_WP_OBJ_ASSAULT"
+       }
+       m_bReplaceExisting 1
+      }
+      GC_AssignWaypointsAction "{1F3270B331B82E80}" {
+       m_sGroupName "OPF_2_W4"
+       m_aWaypoints {
+        "GD_WP_OBJ_ASSAULT"
+       }
+       m_bReplaceExisting 1
+      }
+      GC_AssignWaypointsAction "{A0D3DEFF30F182AA}" {
+       m_sGroupName "OPF_2_E2"
+       m_aWaypoints {
+        "GD_WP_OBJ_ASSAULT"
+       }
+       m_bReplaceExisting 1
+      }
+      GC_AssignWaypointsAction "{60F0E88514989788}" {
+       m_sGroupName "OPF_2_E3"
+       m_aWaypoints {
+        "GD_WP_OBJ_ASSAULT"
+       }
+       m_bReplaceExisting 1
+      }
+      GC_AssignWaypointsAction "{BD4445A9C7D06A46}" {
+       m_sGroupName "OPF_2_E4"
+       m_aWaypoints {
+        "GD_WP_OBJ_ASSAULT"
+       }
+       m_bReplaceExisting 1
+      }
+      GC_AssignWaypointsAction "{EE70CDC86C1AB64E}" {
+       m_sGroupName "OPF_3_2"
+       m_aWaypoints {
+        "GD_WP_OBJ_ASSAULT"
+       }
+       m_bReplaceExisting 1
+      }
+      GC_AssignWaypointsAction "{1E46256AB1CD49E8}" {
+       m_sGroupName "OPF_3_3"
+       m_aWaypoints {
+        "GD_WP_OBJ_ASSAULT"
+       }
+       m_bReplaceExisting 1
+      }
+      GC_AssignWaypointsAction "{520D48D61C7B7562}" {
+       m_sGroupName "OPF_3_4"
+       m_aWaypoints {
+        "GD_WP_OBJ_ASSAULT"
+       }
+       m_bReplaceExisting 1
+      }
+      GC_AssignWaypointsAction "{EBA2E560A04283AF}" {
+       m_sGroupName "OPF_1_W2_V"
+       m_aWaypoints {
+        "GD_WP_W_ASSAULT"
+       }
+       m_bReplaceExisting 1
+      }
+      GC_AssignWaypointsAction "{C0E63A20CB819685}" {
+       m_sGroupName "OPF_1_W3_V"
+       m_aWaypoints {
+        "GD_WP_W_ASSAULT"
+       }
+       m_bReplaceExisting 1
+      }
+      GC_AssignWaypointsAction "{41AFB9BB00301471}" {
+       m_sGroupName "OPF_1_E2_V"
+       m_aWaypoints {
+        "GD_WP_E_ASSAULT"
+       }
+       m_bReplaceExisting 1
+      }
+      GC_AssignWaypointsAction "{4A0DBF28220231C1}" {
+       m_sGroupName "OPF_1_E3_V"
+       m_aWaypoints {
+        "GD_WP_E_ASSAULT"
+       }
+       m_bReplaceExisting 1
+      }
+      GC_AssignWaypointsAction "{57235CD100FA8BC7}" {
+       m_sGroupName "OPF_2_W2_V"
+       m_aWaypoints {
+        "GD_WP_SW_ASSAULT"
+       }
+       m_bReplaceExisting 1
+      }
+      GC_AssignWaypointsAction "{DB56018E6E1F9985}" {
+       m_sGroupName "OPF_2_W3_V"
+       m_aWaypoints {
+        "GD_WP_SW_ASSAULT"
+       }
+       m_bReplaceExisting 1
+      }
+      GC_AssignWaypointsAction "{951A09BFE3BA2D45}" {
+       m_sGroupName "OPF_2_E2_V"
+       m_aWaypoints {
+        "GD_WP_SE_ASSAULT"
+       }
+       m_bReplaceExisting 1
+      }
+      GC_AssignWaypointsAction "{AB6C48D08FF35243}" {
+       m_sGroupName "OPF_2_E3_V"
+       m_aWaypoints {
+        "GD_WP_SE_ASSAULT"
+       }
+       m_bReplaceExisting 1
+      }
+      GC_AssignWaypointsAction "{8AD3FA35A52D3977}" {
+       m_sGroupName "OPF_3_2_V"
+       m_aWaypoints {
+        "GD_WP_W_ASSAULT"
+       }
+       m_bReplaceExisting 1
+      }
+      GC_AssignWaypointsAction "{72C25CC10EFA0E9B}" {
+       m_sGroupName "OPF_3_2_V"
+       m_aWaypoints {
+        "GD_WP_E_ASSAULT"
+       }
+       m_bReplaceExisting 1
+      }
+      GC_SpawnAction "{13190B85ABDF32D9}" {
+       m_bScheduleAction 1
+       m_fActionDelay 15
+       m_Spawn GC_PrefabSpawn "{E83B39A29336607C}" {
+        m_sPrefab "{2FDF3089DF6EC422}PrefabsEditable/EffectsModules/Mortar/Smoke/EffectModule_Zoned_MortarBarrage_Smoke_Medium.et"
+        m_sLocation "GD_SMOKE_W_1"
+       }
+      }
+      GC_SpawnAction "{3B866D1E090A1B33}" {
+       m_bScheduleAction 1
+       m_fActionDelay 18
+       m_Spawn GC_PrefabSpawn "{B43B6BAE26829AFC}" {
+        m_sPrefab "{2FDF3089DF6EC422}PrefabsEditable/EffectsModules/Mortar/Smoke/EffectModule_Zoned_MortarBarrage_Smoke_Medium.et"
+        m_sLocation "GD_SMOKE_W_2"
+       }
+      }
+      GC_SpawnAction "{6BE7AE532CF3CBEA}" {
+       m_bScheduleAction 1
+       m_fActionDelay 21
+       m_Spawn GC_PrefabSpawn "{1FD0A501B9869CD2}" {
+        m_sPrefab "{2FDF3089DF6EC422}PrefabsEditable/EffectsModules/Mortar/Smoke/EffectModule_Zoned_MortarBarrage_Smoke_Medium.et"
+        m_sLocation "GD_SMOKE_W_3"
+       }
+      }
+      GC_SpawnAction "{9288306B626AB55D}" {
+       m_bScheduleAction 1
+       m_fActionDelay 24
+       m_Spawn GC_PrefabSpawn "{DC7A8F7B59479D0B}" {
+        m_sPrefab "{2FDF3089DF6EC422}PrefabsEditable/EffectsModules/Mortar/Smoke/EffectModule_Zoned_MortarBarrage_Smoke_Medium.et"
+        m_sLocation "GD_SMOKE_W_4"
+       }
+      }
+      GC_SpawnAction "{F18B09AFCBDE58E2}" {
+       m_bScheduleAction 1
+       m_fActionDelay 65
+       m_Spawn GC_PrefabSpawn "{30471603B2A411B1}" {
+        m_sPrefab "{2FDF3089DF6EC422}PrefabsEditable/EffectsModules/Mortar/Smoke/EffectModule_Zoned_MortarBarrage_Smoke_Medium.et"
+        m_sLocation "GD_SMOKE_W_1"
+       }
+      }
+      GC_SpawnAction "{F629771646B8BB5E}" {
+       m_bScheduleAction 1
+       m_fActionDelay 68
+       m_Spawn GC_PrefabSpawn "{6D2D8393FC8E0B5B}" {
+        m_sPrefab "{2FDF3089DF6EC422}PrefabsEditable/EffectsModules/Mortar/Smoke/EffectModule_Zoned_MortarBarrage_Smoke_Medium.et"
+        m_sLocation "GD_SMOKE_W_2"
+       }
+      }
+      GC_SpawnAction "{926DAB7472A92EB6}" {
+       m_bScheduleAction 1
+       m_fActionDelay 71
+       m_Spawn GC_PrefabSpawn "{0B13D0E97AF44155}" {
+        m_sPrefab "{2FDF3089DF6EC422}PrefabsEditable/EffectsModules/Mortar/Smoke/EffectModule_Zoned_MortarBarrage_Smoke_Medium.et"
+        m_sLocation "GD_SMOKE_W_3"
+       }
+      }
+      GC_SpawnAction "{515154CABBEDC9E6}" {
+       m_bScheduleAction 1
+       m_fActionDelay 74
+       m_Spawn GC_PrefabSpawn "{0DB4C1FE5D9087A4}" {
+        m_sPrefab "{2FDF3089DF6EC422}PrefabsEditable/EffectsModules/Mortar/Smoke/EffectModule_Zoned_MortarBarrage_Smoke_Medium.et"
+        m_sLocation "GD_SMOKE_W_4"
+       }
+      }
+      GC_SpawnAction "{46BDB74604AA3969}" {
+       m_bScheduleAction 1
+       m_fActionDelay 20
+       m_Spawn GC_PrefabSpawn "{C7A6A94614BF97DB}" {
+        m_sPrefab "{2FDF3089DF6EC422}PrefabsEditable/EffectsModules/Mortar/Smoke/EffectModule_Zoned_MortarBarrage_Smoke_Medium.et"
+        m_sLocation "GD_SMOKE_E_1"
+       }
+      }
+      GC_SpawnAction "{45845E843D99390F}" {
+       m_bScheduleAction 1
+       m_fActionDelay 23
+       m_Spawn GC_PrefabSpawn "{01DDC1C2BCD4FBC6}" {
+        m_sPrefab "{2FDF3089DF6EC422}PrefabsEditable/EffectsModules/Mortar/Smoke/EffectModule_Zoned_MortarBarrage_Smoke_Medium.et"
+        m_sLocation "GD_SMOKE_E_2"
+       }
+      }
+      GC_SpawnAction "{4A7140204C1668B4}" {
+       m_bScheduleAction 1
+       m_fActionDelay 26
+       m_Spawn GC_PrefabSpawn "{F742EC4C9BA7FE1B}" {
+        m_sPrefab "{2FDF3089DF6EC422}PrefabsEditable/EffectsModules/Mortar/Smoke/EffectModule_Zoned_MortarBarrage_Smoke_Medium.et"
+        m_sLocation "GD_SMOKE_E_3"
+       }
+      }
+      GC_SpawnAction "{3BBBE29158707A0F}" {
+       m_bScheduleAction 1
+       m_fActionDelay 29
+       m_Spawn GC_PrefabSpawn "{2017BD39C10DD037}" {
+        m_sPrefab "{2FDF3089DF6EC422}PrefabsEditable/EffectsModules/Mortar/Smoke/EffectModule_Zoned_MortarBarrage_Smoke_Medium.et"
+        m_sLocation "GD_SMOKE_E_4"
+       }
+      }
+      GC_SpawnAction "{E9FCF26CF3617EF4}" {
+       m_bScheduleAction 1
+       m_fActionDelay 70
+       m_Spawn GC_PrefabSpawn "{9FC7407FAB3BF3A9}" {
+        m_sPrefab "{2FDF3089DF6EC422}PrefabsEditable/EffectsModules/Mortar/Smoke/EffectModule_Zoned_MortarBarrage_Smoke_Medium.et"
+        m_sLocation "GD_SMOKE_E_1"
+       }
+      }
+      GC_SpawnAction "{CF50441BF278B775}" {
+       m_bScheduleAction 1
+       m_fActionDelay 73
+       m_Spawn GC_PrefabSpawn "{7032494A281BECBD}" {
+        m_sPrefab "{2FDF3089DF6EC422}PrefabsEditable/EffectsModules/Mortar/Smoke/EffectModule_Zoned_MortarBarrage_Smoke_Medium.et"
+        m_sLocation "GD_SMOKE_E_2"
+       }
+      }
+      GC_SpawnAction "{98646193F2CEAAB7}" {
+       m_bScheduleAction 1
+       m_fActionDelay 76
+       m_Spawn GC_PrefabSpawn "{3C2F0F7CEAA7FA1D}" {
+        m_sPrefab "{2FDF3089DF6EC422}PrefabsEditable/EffectsModules/Mortar/Smoke/EffectModule_Zoned_MortarBarrage_Smoke_Medium.et"
+        m_sLocation "GD_SMOKE_E_3"
+       }
+      }
+      GC_SpawnAction "{200101E867BD154D}" {
+       m_bScheduleAction 1
+       m_fActionDelay 79
+       m_Spawn GC_PrefabSpawn "{005CE4A8934FE170}" {
+        m_sPrefab "{2FDF3089DF6EC422}PrefabsEditable/EffectsModules/Mortar/Smoke/EffectModule_Zoned_MortarBarrage_Smoke_Medium.et"
+        m_sLocation "GD_SMOKE_E_4"
+       }
+      }
+      GC_SpawnAction "{0DB4E7B01122E851}" {
+       m_Spawn GC_AIGroupSpawn "{7F297BCABCBC39A9}" {
+        m_sPrefab "{F6CEAA1D2B0A7ED0}Prefabs/Groups/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/Group_RHS_RF_MSV_VKPO_DS_RifleSquad.et"
+        m_sLocation "GD_SPAWN_INF_NW"
+        m_aWaypoints {
+         "GD_WP_NW_APPROACH"
+         "GD_WP_NW_ASSAULT"
+         "GD_WP_OBJ_ASSAULT"
+        }
+       }
+      }
+      GC_SpawnAction "{9DF705E8D33413B0}" {
+       m_bScheduleAction 1
+       m_fActionDelay 10
+       m_Spawn GC_AIGroupSpawn "{22C4F17DEB27E9EC}" {
+        m_sPrefab "{F6CEAA1D2B0A7ED0}Prefabs/Groups/OPFOR/RHS_AFRF/MSV/VKPO_Demiseason/Group_RHS_RF_MSV_VKPO_DS_RifleSquad.et"
+        m_sLocation "GD_SPAWN_INF_S"
+        m_aWaypoints {
+         "GD_WP_S_ASSAULT"
+         "GD_WP_OBJ_ASSAULT"
+        }
+       }
+      }
+     }
+    }
+    GC_Event "{9A754FDFBA4BA9D3}" {
+     m_sName "QRF inbound"
+     m_aConditions {
+      GC_TimerCondition "{B93CEFF6641D7BEA}" {
+       m_fSeconds 2400
+      }
+     }
+     m_aActions {
+      GC_MessageAction "{A793A5E944E5619B}" {
+       m_sTitle "WARHAMMER"
+       m_sMessage "The QRF is five minutes out. Hold the village."
+       m_aFactions {
+        "RHS_USAF"
+       }
+      }
+     }
+    }
+    GC_Event "{D6A0899E32186C79}" {
+     m_sName "BLUFOR victory - held"
+     m_aConditions {
+      GC_TimerCondition "{EFEF78E638EC0C24}" {
+       m_fSeconds 2700
+      }
+     }
+     m_aActions {
+      GC_EndMissionAction "{333CEDD0A2B65649}" {
+       m_iResult "Faction victory"
+       m_aWinningFactions {
+        "RHS_USAF"
+       }
+       m_sMessage "The QRF has arrived. GRIZZLY held Gorka and the road to the battalion TOC stayed closed."
+      }
+     }
+    }
+    GC_Event "{5B99D66B7F1E422F}" {
+     m_sName "BLUFOR victory - attrition"
+     m_aConditions {
+      GC_TotalDeathsCondition "{8551773267B93C89}" {
+       m_aFactions {
+        "RHS_AFRF"
+       }
+       m_iCount AI
+       m_iRequiredDeaths 170
+      }
+     }
+     m_aActions {
+      GC_EndMissionAction "{25315FB8919BE9B9}" {
+       m_iResult "Faction victory"
+       m_aWinningFactions {
+        "RHS_USAF"
+       }
+       m_sMessage "The Russian motor rifle battalion has been broken in front of Gorka."
+      }
+     }
+    }
+    GC_Event "{DE4B456A38838291}" {
+     m_sName "OPFOR victory - Gorka lost"
+     m_aConditions {
+      GC_AreaControlCondition "{6D697B3FA8A028AF}" {
+       m_sArea "GD_OBJ_GORKA"
+       m_fCaptureSeconds 120
+       m_sFaction "RHS_AFRF"
+       m_iWho 2
+      }
+     }
+     m_aActions {
+      GC_EndMissionAction "{D0375CA0A664D543}" {
+       m_iResult "Faction defeat"
+       m_aWinningFactions {
+        "RHS_USAF"
+       }
+       m_sMessage "Russian forces control the centre of Gorka. The road to the battalion TOC is open."
+      }
+     }
+    }
+    GC_Event "{B42D724A9B4570C2}" {
+     m_sName "OPFOR victory - casualties"
+     m_aConditions {
+      GC_CustomScriptCondition "{C737C16C42EF02D0}" {
+       m_Script GC_PeakFactionPopulationCheck "{3887D925668B600E}" {
+        m_sFaction "RHS_USAF"
+        m_fRatio 0.85
+       }
+      }
+     }
+     m_aActions {
+      GC_EndMissionAction "{7EE50B54937F79E6}" {
+       m_iResult "Faction defeat"
+       m_aWinningFactions {
+        "RHS_USAF"
+       }
+       m_sMessage "GRIZZLY has taken 85 percent casualties and is combat ineffective."
+      }
+     }
+    }
+   }
+   m_aBriefings {
+    GC_Briefing "{72D04783CB2C6860}" {
+     m_iOrder 0
+     m_sTitle "Overview"
+     m_sContent "<h1>Grey Dawn</h1><p>A US Army Ranger platoon holds the village of Gorka to stop a Russian motor rifle battalion from reaching the battalion TOC. Morning rain and low cloud. Co-op, 25 to 30 players, no respawn.</p><p>Map: <marker name=\"GD_MKR_OBJ\">OBJ GORKA</marker></p>"
+    }
+    GC_Briefing "{0E65DEA010EC49E6}" {
+     m_iOrder 1
+     m_sTitle "Situation"
+     m_sContent "<h1>Situation</h1><p>Map: <marker name=\"GD_MKR_RU_AA_W\">enemy assembly area west</marker>, <marker name=\"GD_MKR_RU_AA_E\">enemy assembly area east</marker>, <marker name=\"GD_MKR_RU_RD_W\">recon patrol west</marker>, <marker name=\"GD_MKR_RU_RD_E\">recon patrol east</marker>, <marker name=\"GD_MKR_RU_RSP_W\">dismount line west</marker>, <marker name=\"GD_MKR_RU_RSP_E\">dismount line east</marker>, <marker name=\"GD_MKR_RU_INF_NW\">north-west</marker>, <marker name=\"GD_MKR_RU_INF_NE\">north-east</marker>, <marker name=\"GD_MKR_RU_INF_S\">south</marker>, <marker name=\"GD_MKR_RU_LBZ\">line of immediate mission</marker>, <marker name=\"GD_MKR_RU_LPZ\">line of subsequent mission</marker></p><p><b>Enemy forces.</b> A Russian motor rifle battalion, short one company, with three motor rifle companies in GAZ Tigr armoured cars and Ural troop trucks, BRDM-2 scout cars and dismounted rifle platoons. About 220 men. The enemy plan is shown on the map in Russian symbology, as captured from a Russian battalion command post and translated.</p><p><b>Key to the enemy overlay.</b> Red is enemy. H is H-hour. MRB is motor rifle battalion, MRC is motor rifle company. A dashed outline or arrow is planned, not yet occupied. Unit staffs: three bars battalion, two bars company. A fan in front of a vehicle is its sector of fire.</p><p><b>Friendly forces.</b> 1st Platoon, A Company, 2nd Battalion, 75th Ranger Regiment (call sign GRIZZLY) is the only friendly force in Gorka. The battalion TOC (WARHAMMER) is north of the village and depends on us holding it. The rest of A Company holds a blocking position to the north-east, B Company is in contact to the west, and the battalion QRF is committed to B Company. The QRF is expected at Gorka at about H+45. No fire support is available. Friendly units are shown on the map in blue.</p><p><b>Terrain and weather.</b> West of the village a ridge, the highest ground in the area, overlooks the western road, the plateau beyond it and Gorka itself. The eastern road climbs out of the valley towards us, so the eastern edge overlooks it. The ground falls away to valleys north-east and south of the village. Morning, steady rain, low cloud and light fog. Visibility is reduced. Wrecks from the unit we relieved are still burning around the village.</p>"
+     m_aFactionKeys {
+      "RHS_USAF"
+     }
+    }
+    GC_Briefing "{9FF83297426979B6}" {
+     m_iOrder 2
+     m_sTitle "Mission"
+     m_sContent "<h1>Mission</h1><p>1st Platoon defends Gorka from H+5 until the QRF arrives, to prevent the Russian motor rifle battalion from advancing through the village to the battalion TOC.</p><p>Map: <marker name=\"GD_MKR_OBJ\">OBJ GORKA</marker></p>"
+     m_aFactionKeys {
+      "RHS_USAF"
+     }
+    }
+    GC_Briefing "{3486218B96BA60D8}" {
+     m_iOrder 3
+     m_sTitle "Execution"
+     m_sContent "<h1>Execution</h1><p>Map: <marker name=\"GD_MKR_SETUP\">setup area</marker>, <marker name=\"GD_MKR_OBJ\">OBJ GORKA</marker>, <marker name=\"GD_MKR_BP1\">BP 1</marker>, <marker name=\"GD_MKR_BP2\">BP 2</marker></p><p><b>Commander's intent.</b> Keep the enemy out of the centre of Gorka so the road to the battalion TOC stays closed. Defeat each enemy company before the next one arrives. The end state is Gorka held when the QRF arrives, with the platoon still able to fight.</p><p><b>Concept of operations.</b><br/>Phase 1, prepare (H to H+5): the platoon is held in the setup area and cannot fire. The platoon leader issues the plan, and squads occupy their positions.<br/>Phase 2, defend (H+5 to H+30): defeat the enemy attacks shown on the map overlay.<br/>Phase 3, hold (H+30 to H+45): hold the village until the QRF arrives at H+45.</p><p><b>Tasks.</b> The platoon leader assigns sectors and positions to 1st Squad, 2nd Squad and Weapons Squad during Phase 1. Engineers have prepared two sandbagged battle positions: BP 1 on the hill south-west of the village, covering the southern and south-western approaches, and BP 2 on the eastern edge. Use them or build your own.</p><p><b>Coordinating instructions.</b><br/>H hour is the start of the mission.<br/>Leaving the area of operations kills you after a short warning.<br/>We win if we hold Gorka until H+45, or if we kill about 170 enemy soldiers.<br/>We lose if the enemy holds the village centre for 2 minutes, or if the platoon takes 85 percent casualties.</p>"
+     m_aFactionKeys {
+      "RHS_USAF"
+     }
+    }
+    GC_Briefing "{4AA643672FC93770}" {
+     m_iOrder 4
+     m_sTitle "Sustainment"
+     m_sContent "<h1>Sustainment</h1><p>Map: <marker name=\"GD_MKR_SUPPLY\">supply point</marker>, <marker name=\"GD_MKR_VEH\">JLTV park</marker></p><p><b>Vehicles.</b> Five JLTVs are staged on the north road: two with CROWS M2, one with CROWS M240, one with an open-turret M2 and one with a CROWS II Javelin. The heavy weapons JLTVs outrange the enemy gun trucks.</p><p><b>Supply.</b> The supply point is on the main road beside the platoon, where you spawn. It has three ammunition crates and a crate of 1000 sandbags. Each ammunition crate holds rifle magazines, M249 and M240 belts, 40 mm grenades, hand grenades, smoke, MAAWS rounds and M72 rockets. There is no other resupply.</p><p><b>Medical.</b> The platoon leader sets the casualty collection point during Phase 1. Squad medics treat casualties at the point of injury. There is no casualty evacuation before the QRF arrives, and there is no respawn.</p>"
+     m_aFactionKeys {
+      "RHS_USAF"
+     }
+    }
+    GC_Briefing "{834127FCF6F19B31}" {
+     m_iOrder 5
+     m_sTitle "Command and Signal"
+     m_sContent "<h1>Command and Signal</h1><p><b>Platoon net:</b> 40.0 MHz (GRIZZLY 6)<br/><b>1st Squad net:</b> 42.0 MHz (GRIZZLY 1)<br/><b>2nd Squad net:</b> 44.0 MHz (GRIZZLY 2)<br/><b>Weapons Squad net:</b> 46.0 MHz (GRIZZLY 3)</p><p>Squad leaders set their second channel to the platoon net. Higher headquarters is WARHAMMER.</p>"
+     m_aFactionKeys {
+      "RHS_USAF"
+     }
+    }
+    GC_Briefing "{DF015494DC263156}" {
+     m_iOrder 6
+     m_sTitle "Mission Notes"
+     m_sContent "<h1>Mission notes</h1><p>Missionmaker: Fruz<br/>Ending conditions: BLUFOR victory at H+45, or when 170 enemy soldiers are dead. BLUFOR defeat if Russian forces control the village centre for 2 minutes, or if 85 percent of the platoon is dead.<br/>Russian waves: scouts at H+4.5; 1st Company at H+7 on both roads, with a dismounted platoon down the north-west ridge; 2nd Company at H+15 on the southern tracks, with dismounted platoons from the south and south-west; reserve company on a random road at H+23, with a dismounted platoon from the north-east; final assault at H+30 from several sides. About 220 AI in total. Trucks and Tigrs stop short of the village and drop their squads, which assault on foot; the drivers and Tigr gunners stay mounted, and the Tigrs move up behind the squads in support. Squad orders are re-issued 210, 320 and 440 seconds after each column spawns so no squad is left idle.</p>"
+    }
+   }
+  }
+  GC_PeakFactionPopulationComponent "{E5C2A0C3EC829FD6}" {
+  }
+  SCR_TimeAndWeatherHandlerComponent "{6B71E9A8B1A8C501}" {
+   m_iStartingHours 7
+   m_iStartingMinutes 45
+   m_bRandomStartingDaytime 0
+   m_bRandomStartingWeather 0
+   m_bUsePredefineStartingTimeAndWeather 1
+   m_aStartingWeatherAndTime {
+    SCR_TimeAndWeatherState "{D755E000B76372D9}" {
+     m_sWeatherPresetName "Rainy"
+     m_iStartingHour 7
+     m_iStartingMinutes 45
+    }
+   }
+   m_bRandomWeatherChanges 0
+   m_bAllowHeaderSettings 0
+   m_bFogOverride 1
+   m_fFogAmount 0.2
+   m_fFogHeightDensity 0.3
+   m_bDateOverride 1
+   m_iDay 21
+   m_iMonth 9
+   m_iYear 2025
+  }
+ }
+ coords 9600 300 8806
+}

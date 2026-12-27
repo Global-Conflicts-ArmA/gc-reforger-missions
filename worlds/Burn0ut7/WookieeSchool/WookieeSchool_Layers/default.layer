@@ -1,0 +1,217 @@
+SCR_AIWorld : "{70CCCF16487C927F}Prefabs/AI/SCR_AIWorld_Eden.et" {
+ coords 0 0 0
+}
+GC_LobbyGameMode WookieeSchool : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_LobbyGameMode.et" {
+ components {
+  GC_LobbyManager "{6A137A39106A4973}" {
+   m_bGC_AllowClothingChangesByDefault 1
+   m_bHideCommanderStar 1
+   m_aBriefings {
+    GC_Briefing "{7915F830E63315FF}" {
+     m_iOrder 0
+     m_sTitle "Summary"
+     m_sContent "US, Soviet and FIA sniper teams are fighting for control of a transmitter on Everon. Check the Mission page for this round's objective."
+     m_eAudience LISTED_AND_UNASSIGNED
+     m_eShowAtGameModeState PREGAME
+    }
+    GC_Briefing "{04B1059A0FA56860}" {
+     m_iOrder 1
+     m_sTitle "Enemy Forces"
+     m_sContent "Each enemy faction can deploy up to five three-man sniper teams."
+     m_eAudience ASSIGNED
+     m_eShowAtGameModeState PREGAME
+    }
+    GC_Briefing "{5516D123BA4E69D3}" {
+     m_iOrder 2
+     m_sTitle "Friendly Forces"
+     m_sContent "Five teams on foot, each with a Spotter, a Sniper and a Security soldier. One life per player. Open Inventory during the five-minute setup to change your gear."
+     m_eAudience ASSIGNED
+     m_eShowAtGameModeState PREGAME
+    }
+    GC_Briefing "{C9D1F4C390F0F3E1}" {
+     m_iOrder 3
+     m_sTitle "Mission"
+     m_sContent "Capture the red building to win. Outnumber both enemy factions combined inside to advance. A rival majority erases progress five times as fast."
+     m_eAudience ASSIGNED
+     m_eShowAtGameModeState PREGAME
+    }
+   }
+   m_aParameters {
+    GC_LobbySelectionParameterDefinition "{6B2D25901AF11031}" {
+     m_sLabel "Game mode"
+     m_sDescription "Capture ends when a faction takes the building. Exfil requires starting the download and escaping with the laptop."
+     m_bAdminOnly 1
+     m_sParameterKey "mode"
+     m_sDefaultKey "capture"
+     m_aOptions {
+      GC_LobbyParameterOption "{6B2D25901AF11032}" {
+       m_sLabel "Capture"
+       m_sKey "capture"
+      }
+      GC_LobbyParameterOption "{6B2D25901AF11033}" {
+       m_sLabel "Exfil"
+       m_sKey "exfil"
+      }
+     }
+    }
+    GC_LobbyIntegerParameterDefinition "{7BC8CC1ADA6109F4}" {
+     m_sLabel "Capture time (minutes)"
+     m_sDescription "Time to capture the building or finish the Exfil download. A rival majority erases progress five times as fast."
+     m_bAdminOnly 1
+     m_sParameterKey "download"
+     m_iDefaultValue 15
+     m_iMinimum 15
+     m_iMaximum 30
+     m_iStep 5
+     m_ePresentation SPIN_BOX
+    }
+    GC_LobbyIntegerParameterDefinition "{6B2D25901AF11030}" {
+     m_sLabel "Exfil distance (meters)"
+     m_sDescription "Exfil only. Carry the laptop in hand this far from the center of the objective in any direction."
+     m_bAdminOnly 1
+     m_sParameterKey "exfil"
+     m_iDefaultValue 500
+     m_iMinimum 100
+     m_iMaximum 1500
+     m_iStep 50
+     m_ePresentation SPIN_BOX
+    }
+    GC_LobbyBoolParameterDefinition "{6B225E42D9FD2B00}" {
+     m_sLabel "Spotter loadouts"
+     m_sDescription "Laser rangefinders, observation optics, weather meters and ballistic tables."
+     m_bAdminOnly 1
+     m_sParameterKey "gear_spotter"
+     m_bDefaultValue 1
+    }
+    GC_LobbyBoolParameterDefinition "{6B225E42D9FD2B01}" {
+     m_sLabel "Sniper loadouts"
+     m_sDescription "Scoped rifles, matching magazines and field supplies."
+     m_bAdminOnly 1
+     m_sParameterKey "gear_sniper"
+     m_bDefaultValue 1
+    }
+    GC_LobbyBoolParameterDefinition "{6B225E42D9FD2B02}" {
+     m_sLabel "Security loadouts"
+     m_sDescription "Carbines, magazines, up to five M67 grenades and field supplies."
+     m_bAdminOnly 1
+     m_sParameterKey "gear_security"
+     m_bDefaultValue 1
+    }
+   }
+   m_sFormationSource "{70CCCF16487C927F}Prefabs/AI/SCR_AIWorld_Eden.et"
+  }
+  SCR_TimeAndWeatherHandlerComponent "{6B71E9A8B1A8C501}" {
+   m_bRandomStartingDaytime 1
+   m_bRandomStartingWeather 1
+   m_bRandomWeatherChanges 1
+  }
+  GC_WookieeSchoolComponent "{1051D7982FD8E4A1}" {
+  }
+ }
+ {
+  SCR_FactionManager "6B22478A3D309453" {
+   ID "6ADC9BB66394BE46"
+   Factions {
+    SCR_Faction "{56DEAC40D2DBC8B1}" {
+     m_aFriendlyFactionsIds {
+      "CIV"
+     }
+    }
+    SCR_Faction "{56DEAC40D3C2E623}" {
+     m_aFriendlyFactionsIds {
+      "CIV"
+     }
+    }
+    SCR_Faction "{56DEAC40D132400B}" {
+     m_aFriendlyFactionsIds {
+      "CIV"
+     }
+    }
+    SCR_Faction "{607AA5C7A94496DA}" {
+     m_aFriendlyFactionsIds {
+     }
+    }
+   }
+  }
+ }
+}
+$grp PolylineShapeEntity : "{8F470B543A20D963}Prefabs/Logic/Mission/MapShape.et" {
+ WS_SearchArea {
+  components {
+   GC_MapShapeComponent "{8F470B543A20D962}" {
+    m_bEnabled 0
+    m_bAutoFrameMap 1
+    m_LineColor 0 0 0 1
+    m_bInvertFill 1
+    m_FillColor 0 0 0 0.77
+   }
+  }
+  Points {
+   ShapePoint "{64069BA7C71918EF}" {
+    Position 0 0 0
+   }
+   ShapePoint "{E411289093470BFD}" {
+    Position 0 0 10
+   }
+   ShapePoint "{92B63803671FB85B}" {
+    Position 10 0 10
+   }
+   ShapePoint "{8830753310A23290}" {
+    Position 10 0 0
+   }
+  }
+ }
+ WS_Exfil {
+  components {
+   GC_MapShapeComponent "{8F470B543A20D962}" {
+    m_bEnabled 0
+    m_bAutoFrameMap 0
+    m_LineColor 0.96 0.62 0.05 1
+    m_bFillEnabled 0
+    m_bInvertFill 0
+   }
+  }
+  Points {
+   ShapePoint "{6B2D25901AF11026}" {
+    Position 0 0 0
+   }
+   ShapePoint "{6B2D25901AF11027}" {
+    Position 0 0 10
+   }
+   ShapePoint "{6B2D25901AF11028}" {
+    Position 10 0 10
+   }
+   ShapePoint "{6B2D25901AF11029}" {
+    Position 10 0 0
+   }
+  }
+ }
+ WS_Building {
+  components {
+   GC_MapShapeComponent "{8F470B543A20D962}" {
+    m_bEnabled 0
+    m_bAutoFrameMap 0
+    m_LineColor 0.85 0.09 0.04 1
+    m_bInvertFill 0
+    m_FillColor 0.85 0.09 0.04 0.22
+   }
+  }
+  Points {
+   ShapePoint "{00EBF73C9C2DBA03}" {
+    Position 0 0 0
+   }
+   ShapePoint "{4C783B2E72F86740}" {
+    Position 0 0 10
+   }
+   ShapePoint "{B2F2119CC3BEC8EA}" {
+    Position 10 0 10
+   }
+   ShapePoint "{FB591844985FF017}" {
+    Position 10 0 0
+   }
+  }
+ }
+}
+SCR_LoadoutManager WS_Loadouts : "{AA4E7419A1FF65B0}Prefabs/MP/Managers/Loadouts/LoadoutManager_Base.et" {
+ coords 0 0 0
+}

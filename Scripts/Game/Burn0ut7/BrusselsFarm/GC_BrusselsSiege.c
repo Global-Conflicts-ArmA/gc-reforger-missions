@@ -104,9 +104,17 @@ class GC_BrusselsSiege : GC_MissionScript
 		m_iNextVehicle = FIRST_WAVE_SECONDS + Math.RandomIntInclusive(60, 210);
 		m_iNextBarrage = FIRST_BARRAGE;
 		m_iRespawn = 45;
+		AnnounceRespawn();
 		GetGame().GetCallqueue().Remove(Tick);
 		GetGame().GetCallqueue().CallLater(Tick, 1000, true);
 		return true;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void AnnounceRespawn()
+	{
+		if (m_iRespawn < GC_BrusselsDeadline.DURATION)
+			m_Manager.GC_AnnounceRespawnWave("GC_CDF", Math.Max(0, m_iRespawn - m_Manager.GetPhaseElapsedTime()));
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -130,7 +138,8 @@ class GC_BrusselsSiege : GC_MissionScript
 		{
 			m_iRespawn = now + 45;
 			if (m_Manager.GC_GetFactionRespawnTickets("GC_CDF") > 0)
-				m_Manager.GC_QueueRespawnWave({"GC_CDF"}, 0, true, true);
+				m_Manager.GC_QueueRespawnWave({"GC_CDF"}, 0, true);
+			AnnounceRespawn();
 		}
 
 		if (now >= FIRST_WAVE_SECONDS && now >= m_iNextCheck && GetGame().GetAIWorld())

@@ -1,0 +1,284 @@
+SCR_AIWorld GC_MissionAIWorld : "{70CCCF16487C927F}Prefabs/AI/SCR_AIWorld_Eden.et" {
+ coords 0 0 0
+}
+GC_LobbyGameMode GC_LobbyGameMode : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_LobbyGameMode.et" {
+ components {
+  GC_LobbyManager "{6A137A39106A4973}" {
+   m_aBriefings {
+    GC_Briefing "{75A35088E2231F7F}" {
+     m_iOrder 0
+     m_sTitle "Summary"
+     m_sContent "Russian troops and local militia race to recover a weapons truck from FIA forces in Chotain."
+     m_eAudience LISTED_AND_UNASSIGNED
+     m_eShowAtGameModeState PREGAME
+    }
+    GC_Briefing "{563C630B44AA273F}" {
+     m_iOrder 2
+     m_sTitle "Enemy Forces"
+     m_sContent "Russian infantry have two Tigrs, one with a machine gun. FIA infantry hold Chotain with a BTR."
+     m_aFactionKeys {
+      "US"
+     }
+     m_eShowAtGameModeState PREGAME
+    }
+    GC_Briefing "{D5250FC0C73EA60E}" {
+     m_iOrder 3
+     m_sTitle "Friendly Forces"
+     m_sContent "Two militia groups have three civilian vehicles and five disposable launchers."
+     m_aFactionKeys {
+      "US"
+     }
+     m_eShowAtGameModeState PREGAME
+    }
+    GC_Briefing "{1C9F16A614AC40EF}" {
+     m_iOrder 4
+     m_sTitle "Mission"
+     m_sContent "Seize the FIA weapons truck in Chotain and bring it to the militia extraction marker at 065 053 within 35 minutes. Keep a member of your force with the truck at extraction."
+     m_aFactionKeys {
+      "US"
+     }
+     m_eShowAtGameModeState PREGAME
+    }
+    GC_Briefing "{586DA63EC575779D}" {
+     m_iOrder 10
+     m_sTitle "Mission Notes"
+     m_sContent "There is no setup period. If neither side extracts the truck in time, both sides lose."
+     m_aFactionKeys {
+      "US"
+     }
+     m_eShowAtGameModeState PREGAME
+    }
+    GC_Briefing "{0205E489DB949C5D}" {
+     m_iOrder 12
+     m_sTitle "Enemy Forces"
+     m_sContent "Local militia have rifles, disposable launchers and civilian vehicles. FIA infantry hold Chotain with a BTR."
+     m_aFactionKeys {
+      "RHS_AFRF"
+     }
+     m_eShowAtGameModeState PREGAME
+    }
+    GC_Briefing "{40A612F381C88C83}" {
+     m_iOrder 13
+     m_sTitle "Friendly Forces"
+     m_sContent "One Russian rifle squad has two Tigrs, one with a machine gun."
+     m_aFactionKeys {
+      "RHS_AFRF"
+     }
+     m_eShowAtGameModeState PREGAME
+    }
+    GC_Briefing "{A552C6703E826311}" {
+     m_iOrder 14
+     m_sTitle "Mission"
+     m_sContent "Seize the FIA weapons truck in Chotain and bring it to the russian extraction marker at 069 069 within 35 minutes. Keep a member of your force with the truck at extraction."
+     m_aFactionKeys {
+      "RHS_AFRF"
+     }
+     m_eShowAtGameModeState PREGAME
+    }
+    GC_Briefing "{926B6EB79B4CBCA3}" {
+     m_iOrder 20
+     m_sTitle "Mission Notes"
+     m_sContent "There is no setup period. If neither side extracts the truck in time, both sides lose."
+     m_aFactionKeys {
+      "RHS_AFRF"
+     }
+     m_eShowAtGameModeState PREGAME
+    }
+   }
+   m_aMissionEvents {
+    GC_Event "{AFA4A0A64F026E4E}" {
+     m_sName "Militia extraction"
+     m_aConditions {
+      GC_AreaCondition "{45903FDAA61B0910}" {
+       m_sArea "MilitiaExtract"
+       m_Targets GC_NamedAreaTargets "{9502CCEB4A929C7E}" {
+        m_aNames {
+         "truck"
+        }
+        m_bExcludeDestroyed 1
+       }
+      }
+      GC_AreaCondition "{4027D1821120A3AF}" {
+       m_sArea "MilitiaExtract"
+       m_Targets GC_CharacterAreaTargets "{A7CA3E68820D287B}" {
+        m_aFactions {
+         "US"
+        }
+       }
+      }
+     }
+     m_aActions {
+      GC_EndMissionAction "{B25638F83AA8D742}" {
+       m_iResult 1
+       m_aWinningFactions {
+        "US"
+       }
+       m_sMessage "Militia forces extracted the weapons truck."
+      }
+     }
+    }
+    GC_Event "{478D0924D213661D}" {
+     m_sName "Militia losses"
+     m_aConditions {
+      GC_CasualtiesCondition "{25CA1AD31FB82BD7}" {
+       m_aFactions {
+        "US"
+       }
+       m_fCasualtyRatio 0.9
+      }
+     }
+     m_aActions {
+      GC_MessageAction "{656031916A515AFE}" {
+       m_sTitle "Militia losses"
+       m_sMessage "Militia forces have lost combat effectiveness."
+      }
+     }
+    }
+    GC_Event "{9B758DBE979BA756}" {
+     m_sName "Russian extraction"
+     m_aConditions {
+      GC_AreaCondition "{AD106ADFE4FA77DF}" {
+       m_sArea "RussianExtract"
+       m_Targets GC_NamedAreaTargets "{C9DA18F551DC422C}" {
+        m_aNames {
+         "truck"
+        }
+        m_bExcludeDestroyed 1
+       }
+      }
+      GC_AreaCondition "{39C70DDBC4D6C05B}" {
+       m_sArea "RussianExtract"
+       m_Targets GC_CharacterAreaTargets "{71ECED4D5E7DD91E}" {
+        m_aFactions {
+         "RHS_AFRF"
+        }
+       }
+      }
+     }
+     m_aActions {
+      GC_EndMissionAction "{592E5ABC13DF27EB}" {
+       m_iResult 1
+       m_aWinningFactions {
+        "RHS_AFRF"
+       }
+       m_sMessage "Russian forces extracted the weapons truck."
+      }
+     }
+    }
+    GC_Event "{5D5CC7232ACF96B1}" {
+     m_sName "Russian losses"
+     m_aConditions {
+      GC_CasualtiesCondition "{83FC952371079CC0}" {
+       m_aFactions {
+        "RHS_AFRF"
+       }
+       m_fCasualtyRatio 0.9
+      }
+     }
+     m_aActions {
+      GC_MessageAction "{4A1C9ACB76C075C6}" {
+       m_sTitle "Russian losses"
+       m_sMessage "Russian forces have lost combat effectiveness."
+      }
+     }
+    }
+    GC_Event "{87D16B2506F30260}" {
+     m_sName "Extraction deadline"
+     m_aConditions {
+      GC_TimerCondition "{49418BD8BCC5963A}" {
+       m_fSeconds 2100
+      }
+     }
+     m_aActions {
+      GC_EndMissionAction "{3F6DC592427D05A7}" {
+       m_iResult 4
+       m_sMessage "Neither force extracted the weapons truck. The FIA held out."
+      }
+     }
+    }
+    GC_Event "{B305257B7E2AA177}" {
+     m_sName "FIAArmor deployment"
+     m_aActions {
+      GC_SpawnAction "{ACC721D0351F7B93}" {
+       m_Spawn GC_CrewedVehicleSpawn "{C7E1B3C2D4C39F79}" {
+        m_sLocation "FIAArmor"
+        m_sPrefab "{B47110AA1A806556}Prefabs/Vehicles/Wheeled/BTR70/BTR70_FIA.et"
+        m_aCrewGroups {
+         GC_SpawnCrewGroup "{E362F946CC11D5A5}" {
+          m_bPassengers 0
+          m_bKeepGunnersSeated 1
+         }
+        }
+       }
+      }
+     }
+    }
+    GC_Event "{14621CD4843114C5}" {
+     m_sName "FIAReserve deployment"
+     m_aActions {
+      GC_SpawnAction "{B73BC117C654C2C2}" {
+       m_Spawn GC_AIGroupSpawn "{5BC32D7A028D2DFB}" {
+        m_sLocation "FIAReserve"
+        m_sPrefab "{3E19B428E9137511}Prefabs/Groups/INDFOR/FIA/FIA_Modern/Group_FIAModern_RifleSquad.et"
+        m_aWaypoints {
+         "defend"
+        }
+       }
+      }
+     }
+     m_Advanced GC_EventOptions "{16D72EA3D0F6EEB5}" {
+      m_fRandomChance 0.333333
+     }
+    }
+   }
+  }
+ }
+ coords 5930.54 150.54 6292.653
+}
+GC_RadiusAreaEntity MilitiaExtract : "{2C4447C53A1E450B}Prefabs/Logic/Mission/RadiusArea.et" {
+ coords 6587.896 87.656 5306.365
+ m_fRadius 25
+}
+GC_RadiusAreaEntity RussianExtract : "{2C4447C53A1E450B}Prefabs/Logic/Mission/RadiusArea.et" {
+ coords 6981.163 105.204 6909.351
+ m_fRadius 25
+}
+GenericEntity FIAArmor {
+ coords 7085.404 119.206 6029.479
+ angles 0 35.245 0
+}
+GenericEntity FIAReserve {
+ coords 7006.385 115.235 5970.803
+ angles 0 -89.954 0
+}
+GC_AOLimitEntity ChotainAO : "{8F470B543A20D944}Prefabs/Logic/Mission/AOLimit.et" {
+ coords 6350.317 85.746 5598.68
+ Points {
+  ShapePoint "{FF23659431A95A9E}" {
+   Position -438.22 0 394.458
+  }
+  ShapePoint "{FDB9509EECAFBC2E}" {
+   Position 239.916 0 -608.982
+  }
+  ShapePoint "{1DEF41ADF1D5361E}" {
+   Position 607.125 0 -980.01
+  }
+  ShapePoint "{DE45FD6C8AE3E86C}" {
+   Position 1665.754 0 -24.9
+  }
+  ShapePoint "{D48B17F9F1500870}" {
+   Position 697.627 0 1496.149
+  }
+  ShapePoint "{3F30C8C451662F87}" {
+   Position -558.616 0 566.366
+  }
+ }
+ components {
+  GC_MapShapeComponent "{8F470B543A20D964}" {
+   m_bEnabled 1
+   m_bAutoFrameMap 1
+   m_bFactionColor 0
+   m_LineColor 0 0 0 1
+  }
+ }
+}

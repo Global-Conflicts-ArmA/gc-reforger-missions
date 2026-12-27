@@ -1,0 +1,70 @@
+GenericEntity : "{C95E11C60810F432}Prefabs/Items/Core/Item_Base.et" {
+ ID "6B2D25901AF11015"
+ components {
+  GC_WSIntelComponent "{6B2D25901AF11020}" {
+   m_eAnimVariable ADRIANOV
+   m_bCanBeHeld 1
+  }
+  ActionsManagerComponent "{508AB5952B584B2E}" {
+   ActionContexts {
+    UserActionContext "{508AC2ABEC97066C}" {
+     Radius 1.5
+    }
+   }
+   additionalActions {
+    SCR_PickUpItemAction "{51EC842E3A187379}" {
+     ParentContextList {
+      "default"
+     }
+     UIInfo SCR_ActionUIInfo "{51EC842E413D3E1D}" {
+      Name "Carry intel laptop"
+      m_sIconName "pick-up"
+     }
+    }
+   }
+  }
+  MeshObject "{6B2D25901AF11016}" {
+   InheritVisibility 1
+   Object "{BCA15520C5F1D492}worlds/Burn0ut7/WookieeSchool/WookieeSchool/Laptop/WS_Laptop_Closed.xob"
+  }
+  RigidBody "{6B2D25901AF1101E}" {
+   Mass 1
+   ModelGeometry 1
+  }
+  GC_GarbageProtectionComponent "{6B2D25901AF1101F}" {
+  }
+  InventoryItemComponent "{5222EB4D0C73006B}" {
+   Attributes SCR_ItemAttributeCollection "{5222EB4D0A2B466B}" {
+    ItemDisplayName UIInfo "{5222EB4D07D865FA}" {
+     Name "Intel laptop"
+     Description "Carry this laptop in your hand beyond the amber circle to extract the intel."
+    }
+    ItemPhysAttributes ItemPhysicalAttributes PhysicalAttributes {
+     Weight 1
+     SizeSetupStrategy Manual
+     ItemDimensions 100 100 100
+     ItemVolume 1000000
+    }
+    ItemAnimationAttributes ItemAnimationAttributes "{6B2D25901AF11023}" {
+     AnimationAttachments {
+      AnimationAttachmentInfo "{6B2D25901AF11024}" {
+       AnimGraph "{44A1E0130301E5F5}Assets/Items/Equipment/workspaces/MedicalKit_supplies.agr"
+       AnimInstance "{A9CBB5C81F08B71B}Assets/Items/Equipment/workspaces/MedicalKit_supplies.asi"
+       BindingName "Gadget"
+      }
+     }
+    }
+    CustomAttributes {
+     CharacterModifierAttributes "{6B2D25901AF11025}" {
+      Supress1hShooting 1
+      AllowGadgetUse 1
+     }
+    }
+    m_Size SLOT_2x2
+    m_SlotType SLOT_GADGETS_STORAGE
+    m_bRefundable 0
+    m_bStackable 0
+   }
+  }
+ }
+}
