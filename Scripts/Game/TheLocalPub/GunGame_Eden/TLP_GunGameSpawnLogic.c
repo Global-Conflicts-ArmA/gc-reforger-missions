@@ -23,6 +23,7 @@ class TLP_GunGameSpawnLogic : SCR_AutoSpawnLogic
 	protected bool m_bReady;
 	protected bool m_bSearching;
 	protected bool m_bMonitoring;
+	protected bool m_bMissionEnded;
 	protected bool m_bArenaAssigned;
 	protected ref set<string> m_Visitors = new set<string>();
 	protected ref map<int, ref TLP_GunGameVisit> m_Visits = new map<int, ref TLP_GunGameVisit>();
@@ -395,6 +396,28 @@ class TLP_GunGameSpawnLogic : SCR_AutoSpawnLogic
 	}
 
 	//------------------------------------------------------------------------------------------------
+	protected void OnMissionResult(SCR_GameModeEndData endData)
+	{
+		StopMonitor();
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void StopMonitor()
+	{
+		m_bMissionEnded = true;
+		GetGame().GetCallqueue().Remove(Monitor);
+		m_bMonitoring = false;
+
+		SCR_BaseGameMode mode = SCR_BaseGameMode.Cast(GetGame().GetGameMode());
+		if (mode)
+		{
+			mode.GetOnGameModeEnd().Remove(OnMissionResult);
+			mode.GetOnGameEnd().Remove(StopMonitor);
+		}
+		Print("Gun Game monitor stopped");
+	}
+
+	//------------------------------------------------------------------------------------------------
 	protected void Monitor()
 	{
 		PlayerManager players = GetGame().GetPlayerManager();
@@ -538,11 +561,19 @@ class TLP_GunGameSpawnLogic : SCR_AutoSpawnLogic
 			m_Relocation.Schedule(playerId, entity);
 		}
 
-		if (!m_bMonitoring)
-		{
-			GetGame().GetCallqueue().CallLater(Monitor, 200, true);
-			m_bMonitoring = true;
-		}
+		if (m_bMonitoring || m_bMissionEnded)
+			return;
+
+		// Round results stay inside the mission. Only postgame or world shutdown stops the timer.
+		SCR_BaseGameMode mode = SCR_BaseGameMode.Cast(GetGame().GetGameMode());
+		if (!mode || mode.GetState() == SCR_EGameModeState.POSTGAME)
+			return;
+
+		mode.GetOnGameModeEnd().Insert(OnMissionResult);
+		mode.GetOnGameEnd().Insert(StopMonitor);
+		GetGame().GetCallqueue().CallLater(Monitor, 200, true);
+		m_bMonitoring = true;
+		Print("Gun Game monitor started");
 	}
 
 	//------------------------------------------------------------------------------------------------

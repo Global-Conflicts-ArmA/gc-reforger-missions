@@ -165,37 +165,90 @@ class TLP_GunGameMap
 	}
 }
 
-// Use Everon's native layers without opening a map menu or taking player input.
-modded class SCR_MapEntity
-{
-	void TLP_DrawArena(CanvasWidget terrain, vector center, float scale, vector pan, int radius)
-	{
-		if (IsOpen())
-			return;
-
-		Resource resource = BaseContainerTools.LoadContainer("{1B8AC767E06A0ACD}Configs/Map/MapFullscreen.conf");
-		if (!resource || !resource.IsValid())
-			return;
-
-		SCR_MapConfig config = SCR_MapConfig.Cast(BaseContainerTools.CreateInstanceFromContainer(resource.GetResource().ToBaseContainer()));
-		MapConfiguration layers = new MapConfiguration();
-		SetupLayersAndProps(layers, config);
-		SetupDescriptorTypes(layers.DescriptorDefsConfig);
-		InitLayers(layers);
-		SetLayer(0);
-		EnableGrid(false);
-		EnableOverlay(false);
-		EnableVisualisation(true);
-		ZoomChange(scale / Math.Max(terrain.PixelPerUnit(), 0.0001));
-		PosChange(pan[0], pan[1]);
-		float halfSpan = radius * 1.125;
-		vector extent = Vector(halfSpan, 0, halfSpan);
-		SetFrame(center - extent, center + extent);
-	}
-}
-
 class TLP_GunGameRadar
 {
+	// The radar only needs layer zero. Opening the GM map initialises its own layers.
+	protected void DrawArena(SCR_MapEntity source, CanvasWidget terrain, vector center, float scale, vector pan, int radius)
+	{
+		if (source.IsOpen())
+			return;
+
+		SCR_MapConfig config = SCR_MapConfig.Cast(LoadDefaults("{1B8AC767E06A0ACD}Configs/Map/MapFullscreen.conf"));
+		if (!config)
+			return;
+
+		SCR_MapLayersBase layers = config.m_LayersConfig;
+		SCR_MapPropsBase props = config.m_MapPropsConfig;
+		SCR_MapDescriptorDefaults icons = config.m_DescriptorDefaultsConfig;
+		if (!layers)
+			layers = SCR_MapLayersBase.Cast(LoadDefaults(SCR_MapConstants.CFG_LAYERS_DEFAULT));
+		if (!props)
+			props = SCR_MapPropsBase.Cast(LoadDefaults(SCR_MapConstants.CFG_PROPS_DEFAULT));
+		if (!icons)
+			icons = SCR_MapDescriptorDefaults.Cast(LoadDefaults(SCR_MapConstants.CFG_DESCTYPES_DEFAULT));
+		if (!layers || layers.m_aLayers.IsEmpty() || !props || !icons)
+			return;
+
+		source.InitializeLayers(1);
+		MapLayer layer = source.GetLayer(0);
+		if (!layer)
+			return;
+
+		layers.m_aLayers[0].SetLayerProps(layer);
+		foreach (SCR_MapPropsConfig defaults : props.m_aMapPropConfigs)
+			defaults.SetDefaults(layer);
+
+		array<int> mapping = {};
+		for (int i = 0; i < EMapDescriptorType.MDT_COUNT; i++)
+			mapping.Insert(-1);
+
+		foreach (SCR_DescriptorDefaultsBase icon : icons.m_aDescriptorDefaults)
+		{
+			mapping[icon.m_iDescriptorType] = icon.m_iImageSetIndex;
+			if (icon.m_bUseFactionColors)
+			{
+				foreach (SCR_FactionColorDefaults faction : icons.m_aFactionColors)
+				{
+					MapDescriptorProps coloured = layer.GetPropsFor(faction.m_iFaction, icon.m_iDescriptorType);
+					if (coloured)
+					{
+						icon.SetDefaults(coloured);
+						faction.SetColors(coloured);
+					}
+				}
+				continue;
+			}
+
+			MapDescriptorProps neutral = layer.GetPropsFor(EFactionMapID.UNKNOWN, icon.m_iDescriptorType);
+			if (neutral)
+			{
+				icon.SetDefaults(neutral);
+				icon.SetColors(neutral);
+			}
+		}
+
+		source.SetImagesetMapping(mapping);
+		source.SetLayer(0);
+		source.EnableGrid(false);
+		source.EnableOverlay(false);
+		source.EnableVisualisation(true);
+		source.ZoomChange(scale / Math.Max(terrain.PixelPerUnit(), 0.0001));
+		source.PosChange(pan[0], pan[1]);
+		float halfSpan = radius * 1.125;
+		vector extent = Vector(halfSpan, 0, halfSpan);
+		source.SetFrame(center - extent, center + extent);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected Managed LoadDefaults(ResourceName path)
+	{
+		Resource resource = BaseContainerTools.LoadContainer(path);
+		if (!resource || !resource.IsValid())
+			return null;
+
+		return BaseContainerTools.CreateInstanceFromContainer(resource.GetResource().ToBaseContainer());
+	}
+
 	protected ref TLP_GunGameOverlay m_Overlay = new TLP_GunGameOverlay(1.5, 0xEEFFFFFF, 0x8A101518);
 	protected float m_fHeight;
 	protected ref array<ref CanvasWidgetCommand> m_Draw = {};
@@ -346,7 +399,7 @@ class TLP_GunGameRadar
 			terrain.SetSizeInUnits(Vector(sourceMap.GetMapSizeX(), sourceMap.GetMapSizeY(), 0));
 			vector offset = sourceMap.Offset();
 			vector pan = mid - Vector(center[0] - offset[0], sourceMap.GetMapSizeY() - center[2] + offset[2], 0) * scale;
-			sourceMap.TLP_DrawArena(terrain, center, scale, pan, radiusMetres);
+			DrawArena(sourceMap, terrain, center, scale, pan, radiusMetres);
 			m_Overlay.Build(canvas, mid, radiusMetres, scale, w, h);
 			m_fHeight = h;
 		}

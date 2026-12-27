@@ -57,7 +57,7 @@ class TLP_GunGameGuide
 			return;
 		}
 		if (panel && panel.GetRootWidget())
-			TLP_GunGameDisplayComponent.Write(panel.GetRootWidget(), "Timeout", string.Format("Closes in %1s", Math.Ceil(remaining * 0.001)));
+			TLP_GunGameDisplayComponent.Write(panel.GetRootWidget(), "Timeout", string.Format("Protection while open - closes in %1s", Math.Ceil(remaining * 0.001)));
 	}
 }
 
