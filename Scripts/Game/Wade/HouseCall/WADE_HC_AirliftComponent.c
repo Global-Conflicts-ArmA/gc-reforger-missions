@@ -60,13 +60,13 @@ class WADE_HC_ShieldedPassenger
 }
 
 [ComponentEditorProps(category: "GC Missions/Wade", description: "House Call: the Little Bird crews. They wait for the platoon, fly it in, go home, and come back when the JTAC calls.")]
-class WADE_HC_AirliftComponentClass : SCR_BaseGameModeComponentClass
+class WADE_HC_AirliftComponentClass : GC_MissionRadioCallComponentClass
 {
 }
 
 //! Add to the mission's GC_LobbyGameMode. The server runs the crews; clients only know the state, which
 //! decides what the button in the JTAC's radio menu does.
-class WADE_HC_AirliftComponent : SCR_BaseGameModeComponent
+class WADE_HC_AirliftComponent : GC_MissionRadioCallComponent
 {
 	[Attribute("", UIWidgets.EditBox, "Names of the helicopters, in the order they lift off.")]
 	protected ref array<string> m_aBirdNames;
@@ -76,9 +76,6 @@ class WADE_HC_AirliftComponent : SCR_BaseGameModeComponent
 
 	[Attribute("Sparrow", UIWidgets.EditBox, "Callsign of the crews.")]
 	protected string m_sCallsign;
-
-	[Attribute("52000", UIWidgets.EditBox, "Air net in kHz. A backpack radio or a radio in hand on this channel can call the helicopters.")]
-	protected int m_iAirNet;
 
 	[Attribute("40", UIWidgets.EditBox, "Distance in meters at which a waiting crew notices the platoon and starts the engine.", params: "5 200")]
 	protected float m_fNoticeRadius;
@@ -109,7 +106,6 @@ class WADE_HC_AirliftComponent : SCR_BaseGameModeComponent
 	protected ref array<IEntity> m_aGuests = {};
 	protected ref array<IEntity> m_aBystanders = {};
 	protected ref array<ref WADE_HC_ShieldedPassenger> m_aShielded = {};
-	protected ref array<IEntity> m_aTunedRadios = {};
 	protected float m_fStateTime;
 	protected float m_fSeated;
 	protected float m_fCountdown;
@@ -1173,7 +1169,6 @@ class WADE_HC_AirliftComponent : SCR_BaseGameModeComponent
 			return;
 
 		m_fStateTime += UPDATE_SECONDS;
-		TuneAirNet();
 		UpdateBirds();
 		UpdateShields();
 		UpdateLoneFlights();
@@ -1315,36 +1310,6 @@ class WADE_HC_AirliftComponent : SCR_BaseGameModeComponent
 	//------------------------------------------------------------------------------------------------
 	// The air net
 	//------------------------------------------------------------------------------------------------
-	//! Puts the second channel of every backpack radio on the air net, once. The operator may change it later.
-	protected void TuneAirNet()
-	{
-		array<IEntity> passengers = {};
-		FindPassengers(passengers);
-		foreach (IEntity passenger : passengers)
-		{
-			SCR_GadgetManagerComponent gadgets = SCR_GadgetManagerComponent.GetGadgetManager(passenger);
-			if (!gadgets)
-				continue;
-
-			array<SCR_GadgetComponent> radios = gadgets.GetGadgetsByType(EGadgetType.RADIO_BACKPACK);
-			if (!radios)
-				continue;
-
-			foreach (SCR_GadgetComponent radio : radios)
-			{
-				IEntity item = radio.GetOwner();
-				if (m_aTunedRadios.Contains(item))
-					continue;
-
-				m_aTunedRadios.Insert(item);
-				BaseRadioComponent device = BaseRadioComponent.Cast(item.FindComponent(BaseRadioComponent));
-				if (device && device.TransceiversCount() > 0)
-					device.GetTransceiver(device.TransceiversCount() - 1).SetFrequency(m_iAirNet);
-			}
-		}
-	}
-
-	//------------------------------------------------------------------------------------------------
 	//! True for a conscious member of the platoon who carries any radio that is on the air net.
 	bool IsOnAirNet(IEntity person)
 	{
@@ -1356,11 +1321,16 @@ class WADE_HC_AirliftComponent : SCR_BaseGameModeComponent
 		if (!gadgets)
 			return false;
 
-		return HasTunedRadio(gadgets, EGadgetType.RADIO_BACKPACK) || HasTunedRadio(gadgets, EGadgetType.RADIO);
+		SCR_Faction faction = SCR_Faction.Cast(character.GetFaction());
+		if (!faction || faction.GetFactionRadioFrequency() <= 0)
+			return false;
+
+		int net = faction.GetFactionRadioFrequency();
+		return HasTunedRadio(gadgets, EGadgetType.RADIO_BACKPACK, net) || HasTunedRadio(gadgets, EGadgetType.RADIO, net);
 	}
 
 	//------------------------------------------------------------------------------------------------
-	protected bool HasTunedRadio(SCR_GadgetManagerComponent gadgets, EGadgetType type)
+	protected bool HasTunedRadio(SCR_GadgetManagerComponent gadgets, EGadgetType type, int net)
 	{
 		array<SCR_GadgetComponent> radios = gadgets.GetGadgetsByType(type);
 		if (!radios)
@@ -1368,7 +1338,7 @@ class WADE_HC_AirliftComponent : SCR_BaseGameModeComponent
 
 		foreach (SCR_GadgetComponent radio : radios)
 		{
-			if (radio && IsTuned(radio))
+			if (radio && IsTuned(radio, net))
 				return true;
 		}
 
@@ -1376,7 +1346,7 @@ class WADE_HC_AirliftComponent : SCR_BaseGameModeComponent
 	}
 
 	//------------------------------------------------------------------------------------------------
-	protected bool IsTuned(SCR_GadgetComponent radio)
+	protected bool IsTuned(SCR_GadgetComponent radio, int net)
 	{
 		BaseRadioComponent device = BaseRadioComponent.Cast(radio.GetOwner().FindComponent(BaseRadioComponent));
 		if (!device || !device.IsPowered())
@@ -1384,7 +1354,7 @@ class WADE_HC_AirliftComponent : SCR_BaseGameModeComponent
 
 		for (int i; i < device.TransceiversCount(); i++)
 		{
-			if (device.GetTransceiver(i).GetFrequency() == m_iAirNet)
+			if (device.GetTransceiver(i).GetFrequency() == net)
 				return true;
 		}
 
@@ -1471,7 +1441,7 @@ class WADE_HC_AirliftComponent : SCR_BaseGameModeComponent
 
 	//------------------------------------------------------------------------------------------------
 	//! Server side of the radio button. Every call gets an answer.
-	void OnRadioCall(IEntity caller)
+	override void OnRadioCall(IEntity caller)
 	{
 		if (!Replication.IsServer() || !IsOnAirNet(caller))
 			return;
@@ -1513,8 +1483,8 @@ class WADE_HC_AirliftComponent : SCR_BaseGameModeComponent
 	protected void OnRadioButton()
 	{
 		GC_LobbyPlayerController controller = GC_LobbyPlayerController.Cast(GetGame().GetPlayerController());
-		if (controller && !GetButtonText().IsEmpty() && IsOnAirNet(controller.GetControlledEntity()))
-			controller.WADE_HC_CallLittleBirds();
+		if (controller && IsRadioMenuOpen(controller) && !GetButtonText().IsEmpty() && IsOnAirNet(controller.GetControlledEntity()))
+			controller.RequestMissionRadioCall();
 	}
 
 	//------------------------------------------------------------------------------------------------
