@@ -17,7 +17,7 @@ class WADE_CL_CivilianPlace
 	[Attribute("2", UIWidgets.EditBox, "How many walk in groups of two or three.", params: "0 20")]
 	int m_iGroups;
 
-	//! Points on its streets.
+	//! Points on the edges of its streets.
 	ref array<vector> m_aStreets = {};
 	//! Where people stroll to.
 	ref array<AIWaypoint> m_aStrolls = {};
@@ -58,7 +58,7 @@ class WADE_CL_CivilianScript : GC_MissionScript
 	[Attribute("450", UIWidgets.EditBox, "People leave when a player is this close to the center of the town, in meters.", params: "0 3000")]
 	protected float m_fNear;
 
-	[Attribute("750", UIWidgets.EditBox, "From this distance on they leave as soon as they hear shooting, in meters.", params: "0 3000")]
+	[Attribute("1200", UIWidgets.EditBox, "From this distance on they leave as soon as they hear shooting, in meters.", params: "0 3000")]
 	protected float m_fShooting;
 
 	[Attribute("20", UIWidgets.EditBox, "Longest time until somebody starts to run, in seconds.", params: "0 600")]
@@ -100,6 +100,11 @@ class WADE_CL_CivilianScript : GC_MissionScript
 	//! Meters from the middle of the road to the people who run along it.
 	protected static const float LANE = 3.5;
 	protected static const float LANE_REACH = 8;
+	//! Meters from the middle of a street to the people who stroll along it, so the cars get past them.
+	protected static const float STREET_EDGE = 4.5;
+	//! Height above the ground that has to be free where somebody appears, so nobody starts out on a roof.
+	protected static const float ROOM = 6;
+	protected static const int ROOM_TRIES = 6;
 
 	//------------------------------------------------------------------------------------------------
 	override bool IsValid()
@@ -246,12 +251,18 @@ class WADE_CL_CivilianScript : GC_MissionScript
 			array<vector> points = {};
 			road.GetPoints(points);
 			vector last = vector.Zero;
-			foreach (vector point : points)
+			int end = points.Count() - 1;
+			foreach (int i, vector point : points)
 			{
-				if (vector.DistanceXZ(point, place.m_vCenter) > place.m_fRadius || vector.DistanceXZ(point, last) < STREET_STEP)
+				if (end < 1 || vector.DistanceXZ(point, place.m_vCenter) > place.m_fRadius || vector.DistanceXZ(point, last) < STREET_STEP)
 					continue;
 
-				place.m_aStreets.Insert(point);
+				vector ahead = Level(points[Math.Min(i + 1, end)] - points[Math.Max(i - 1, 0)]);
+				float side = STREET_EDGE;
+				if (Math.RandomFloat01() < 0.5)
+					side = -side;
+
+				place.m_aStreets.Insert(point + Vector(ahead[2], 0, -ahead[0]) * side);
 				last = point;
 			}
 		}
@@ -269,15 +280,33 @@ class WADE_CL_CivilianScript : GC_MissionScript
 
 		for (int i = 0; i < arrival.m_iPeople; i++)
 		{
-			vector spot = WADE_CL_Tools.Scatter(street, 7);
-			vector clear;
-			if (SCR_WorldTools.FindEmptyTerrainPosition(clear, spot, 10, 0.6, 2))
-				spot = clear;
-
-			WADE_CL_Tools.SpawnSoldier(PickPerson(), people.m_Group, spot, Math.RandomFloat(0, 360));
+			WADE_CL_Tools.SpawnSoldier(PickPerson(), people.m_Group, FindRoom(street), Math.RandomFloat(0, 360));
 		}
 
 		m_aGroups.Insert(people);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! A place on the ground close to a point of the street, with nothing above it.
+	protected vector FindRoom(vector street)
+	{
+		for (int i = 0; i < ROOM_TRIES; i++)
+		{
+			vector clear;
+			if (!SCR_WorldTools.FindEmptyTerrainPosition(clear, WADE_CL_Tools.Scatter(street, 4), 5, 0.6, 2))
+				continue;
+
+			clear = WADE_CL_Tools.Ground(clear);
+			TraceParam trace = new TraceParam();
+			trace.Start = clear + Vector(0, ROOM, 0);
+			trace.End = clear + "0 0.3 0";
+			trace.Flags = TraceFlags.WORLD | TraceFlags.ENTS;
+			trace.LayerMask = EPhysicsLayerPresets.Projectile;
+			if (GetGame().GetWorld().TraceMove(trace, null) >= 1)
+				return clear;
+		}
+
+		return WADE_CL_Tools.Ground(street);
 	}
 
 	//------------------------------------------------------------------------------------------------
