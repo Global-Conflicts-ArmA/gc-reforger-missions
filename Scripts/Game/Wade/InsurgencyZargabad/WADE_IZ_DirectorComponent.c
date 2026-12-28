@@ -1,45 +1,38 @@
-[ComponentEditorProps(category: "GC Missions/Wade", description: "Insurgency on Zargabad: red squares, ammo caches, intel, bomb strikes and the mobile headquarters.")]
-class WADE_IZ_DirectorComponentClass : SCR_BaseGameModeComponentClass
+[ComponentEditorProps(category: "GC Missions/Wade", description: "Insurgency on Zargabad: the Insurgency mission with Darksidesix's ammo caches, intel, bomb strikes and mobile headquarters.")]
+class WADE_IZ_DirectorComponentClass : WADE_INS_DirectorComponentClass
 {
 }
 
-//! Insurgency on Zargabad: the mission itself, after the Arma 3 mission by J0K3R and Darksidesix. Everything is decided on the server.
-class WADE_IZ_DirectorComponent : SCR_BaseGameModeComponent
+//! Insurgency on Zargabad: the Insurgency mission plus what is special about the Arma 3 mission by J0K3R and Darksidesix.
+//! Everything is decided on the server.
+class WADE_IZ_DirectorComponent : WADE_INS_DirectorComponent
 {
 	static const int RED = 0xFFE60000;
-	protected static const int KHAKI = 0xFF7D7A4B;
 	protected static const int GREY = 0xFF303030;
 	protected static const string TITLE = "Insurgency";
-	protected static const string CACHES_KEY = "caches"; // Lobby parameter of the squad leader
+	protected static const string CACHES_KEY = "caches"; // Lobby parameters of the squad leader
+	protected static const string RESPAWNS_KEY = "respawns";
 
-	protected static const int TICK_MS = 250;
-	protected static const int PER_SECOND = 4;
-	protected static const int HEADQUARTERS_SECONDS = 30; // Between two updates of its map marker
+	protected static const float NEAR_WAKE = 350;
+	protected static const float FAR_WAKE = 750;
 	protected static const float KEEP = 60; // An awake square counts as this much closer, so squares don't take turns
+	protected static const int HEADQUARTERS_SECONDS = 30; // Between two updates of its map marker
+	protected static const float WATCHED = 150; // Bodies and wrecks this close to players stay
 
-	[Attribute("", UIWidgets.Object, "Numbers of the mission.")]
-	protected ref WADE_IZ_Settings m_Settings;
+	[Attribute("", UIWidgets.Object, "Numbers that only this version of the mission has.")]
+	protected ref WADE_IZ_Settings m_Extra;
 
-	[Attribute("", UIWidgets.EditBox, "Names of the squares whose insurgents appear at 350 meters.")]
+	[Attribute("", UIWidgets.EditBox, "Names of the squares whose insurgents appear at 350 meters. Those of all others appear at 750 meters.")]
 	protected ref array<string> m_aNearSquares;
-
-	[Attribute("", UIWidgets.EditBox, "Names of the squares whose insurgents appear at 750 meters.")]
-	protected ref array<string> m_aFarSquares;
 
 	[Attribute("", UIWidgets.EditBox, "Names of the squares that can have an armored vehicle.")]
 	protected ref array<string> m_aArmorSquares;
-
-	[Attribute("", UIWidgets.Object, "Towns where the ammo cache can be.")]
-	protected ref array<ref WADE_IZ_Town> m_aTowns;
 
 	[Attribute("", UIWidgets.Object, "Vehicles that are replaced.")]
 	protected ref array<ref WADE_IZ_VehicleSet> m_aVehicleSets;
 
 	[Attribute("", UIWidgets.Object, "Service pads.")]
 	protected ref array<ref WADE_IZ_PadConfig> m_aPadConfigs;
-
-	[Attribute("IZ_Respawn", UIWidgets.EditBox, "Name of an entity where players arrive at the base.")]
-	protected string m_sBase;
 
 	[Attribute("IZ_MHQ", UIWidgets.EditBox, "Name of the vehicle that is the mobile headquarters.")]
 	protected string m_sHeadquarters;
@@ -55,43 +48,32 @@ class WADE_IZ_DirectorComponent : SCR_BaseGameModeComponent
 	[RplProp()]
 	protected bool m_bHeadquartersReady;
 
+	//! The base, known to every player's game.
 	[RplProp()]
-	protected vector m_vBase;
+	protected vector m_vHome;
 
-	protected static WADE_IZ_DirectorComponent s_Instance;
-
-	protected ref WADE_INS_Players m_Players = new WADE_INS_Players();
-	protected ref WADE_INS_Map m_Map = new WADE_INS_Map();
 	protected ref WADE_INS_Houses m_Houses = new WADE_INS_Houses();
 	protected ref WADE_IZ_Strikes m_Strikes;
-	protected ref WADE_IZ_Cache m_Cache;
-	protected ref array<ref WADE_IZ_Square> m_aSquares = {};
+	protected ref array<WADE_IZ_Square> m_aGrid = {};
 	protected ref array<ref WADE_IZ_PoolVehicle> m_aPool = {};
 	protected ref array<ref WADE_IZ_Pad> m_aPads = {};
 	protected ref array<IEntity> m_aRemains = {}; // Bodies and wrecks
 	protected ref array<vector> m_aBlasts = {};
 	protected WADE_IZ_PoolVehicle m_Headquarters;
-	protected int m_iTick;
+	protected int m_iSecond;
 	protected int m_iDestroyed;
-	protected bool m_bRunning;
-	protected bool m_bFailed;
+	protected bool m_bNextCache;
 
 	//------------------------------------------------------------------------------------------------
-	static WADE_IZ_DirectorComponent GetInstance()
+	static WADE_IZ_DirectorComponent Get()
 	{
-		return s_Instance;
+		return WADE_IZ_DirectorComponent.Cast(WADE_INS_DirectorComponent.GetInstance());
 	}
 
 	//------------------------------------------------------------------------------------------------
-	WADE_IZ_Settings GetSettings()
+	WADE_IZ_Settings GetExtraSettings()
 	{
-		return m_Settings;
-	}
-
-	//------------------------------------------------------------------------------------------------
-	WADE_INS_Map GetMap()
-	{
-		return m_Map;
+		return m_Extra;
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -101,9 +83,9 @@ class WADE_IZ_DirectorComponent : SCR_BaseGameModeComponent
 	}
 
 	//------------------------------------------------------------------------------------------------
-	vector GetBase()
+	vector GetHome()
 	{
-		return m_vBase;
+		return m_vHome;
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -119,9 +101,22 @@ class WADE_IZ_DirectorComponent : SCR_BaseGameModeComponent
 	}
 
 	//------------------------------------------------------------------------------------------------
-	bool IsWon()
+	//! Enough points win, and so does the last ammo cache.
+	override bool IsWon()
 	{
-		return m_bRunning && m_iDestroyed >= m_Settings.m_iCaches;
+		return super.IsWon() || (m_bRunning && m_iDestroyed >= m_Extra.m_iCaches);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	override int CountCaches()
+	{
+		return m_Extra.m_iCaches;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	override int CountCachesDestroyed()
+	{
+		return m_iDestroyed;
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -131,61 +126,56 @@ class WADE_IZ_DirectorComponent : SCR_BaseGameModeComponent
 		GC_AdminSession session = GC_AdminSession.GetManager();
 		GC_LobbyPlayerController controller = GC_LobbyPlayerController.Cast(GetGame().GetPlayerManager().GetPlayerController(player));
 		if (session && controller)
-			controller.DeliverAdminMessage(session.NextMessageId(), 0, "Mission", GC_EAdminMessageAudience.FACTION, text, true, false, true, title);
+			controller.DeliverAdminMessage(session.NextMessageId(), 0, "Mission", GC_EAdminMessageAudience.SELECTED_PLAYERS, text, true, false, true, title);
 	}
 
 	//------------------------------------------------------------------------------------------------
 	//! Start
 	//------------------------------------------------------------------------------------------------
-	protected bool Begin()
+	override protected bool Begin()
 	{
-		IEntity base = GetGame().GetWorld().FindEntityByName(m_sBase);
-		if (!base || !m_Settings || !m_aTowns || m_aTowns.IsEmpty())
+		if (!m_Extra || !m_Settings)
 		{
-			Print("WADE_IZ | Base, settings or towns missing", LogLevel.ERROR);
+			Print("WADE_IZ | Settings missing", LogLevel.ERROR);
 			return false;
 		}
 
-		m_vBase = base.GetOrigin();
-		Replication.BumpMe();
-		ReadCaches();
-		m_Strikes = new WADE_IZ_Strikes(this);
-		AddSquares(m_aNearSquares, 350);
-		AddSquares(m_aFarSquares, 750);
-		CollectVehicles();
-		CollectPads();
-		if (!HideCache())
+		ReadChoices();
+		if (!super.Begin())
 			return false;
 
-		m_bRunning = true;
-		PrintFormat("WADE_IZ | Start: %1 squares, %2 vehicles, %3 pads, %4 caches", m_aSquares.Count(), m_aPool.Count(), m_aPads.Count(), m_Settings.m_iCaches);
+		m_vHome = m_vBase;
+		Replication.BumpMe();
+		m_Strikes = new WADE_IZ_Strikes(this);
+		CollectVehicles();
+		CollectPads();
+		PrintFormat("WADE_IZ | Start: %1 squares, %2 vehicles, %3 pads, %4 caches, %5 respawns", m_aGrid.Count(), m_aPool.Count(), m_aPads.Count(), m_Extra.m_iCaches, m_Settings.m_iTickets);
 		return true;
 	}
 
 	//------------------------------------------------------------------------------------------------
-	//! The number the squad leader picked in the briefing.
-	protected void ReadCaches()
+	//! What the squad leader picked in the briefing.
+	protected void ReadChoices()
 	{
-		GC_LobbyParameterValue choice = GC_LobbyManager.GetManager().GC_ReadParameter(WADE_INS_Tools.PLAYERS, CACHES_KEY);
-		if (!choice)
-			return;
+		GC_LobbyParameterValue caches = GC_LobbyManager.GetManager().GC_ReadParameter(WADE_INS_Tools.PLAYERS, CACHES_KEY);
+		if (caches && caches.GetSelectionKey().ToInt() > 0)
+			m_Extra.m_iCaches = caches.GetSelectionKey().ToInt();
 
-		int caches = choice.GetSelectionKey().ToInt();
-		if (caches > 0)
-			m_Settings.m_iCaches = caches;
+		GC_LobbyParameterValue respawns = GC_LobbyManager.GetManager().GC_ReadParameter(WADE_INS_Tools.PLAYERS, RESPAWNS_KEY);
+		if (respawns && respawns.GetIntValue() > 0)
+			m_Settings.m_iTickets = respawns.GetIntValue();
 	}
 
 	//------------------------------------------------------------------------------------------------
-	protected void AddSquares(array<string> names, float wake)
+	//! The towns call this for each of their squares.
+	void AddSquare(WADE_IZ_Square square, string name)
 	{
-		foreach (string name : names)
-		{
-			IEntity marker = GetGame().GetWorld().FindEntityByName(name);
-			if (marker)
-				m_aSquares.Insert(new WADE_IZ_Square(this, marker, wake, m_aArmorSquares.Contains(name)));
-			else
-				PrintFormat("WADE_IZ | Square missing: %1", name, level: LogLevel.ERROR);
-		}
+		float wake = FAR_WAKE;
+		if (m_aNearSquares.Contains(name))
+			wake = NEAR_WAKE;
+
+		square.Set(wake, m_aArmorSquares.Contains(name));
+		m_aGrid.Insert(square);
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -222,76 +212,15 @@ class WADE_IZ_DirectorComponent : SCR_BaseGameModeComponent
 	}
 
 	//------------------------------------------------------------------------------------------------
-	//! Every town is as likely as any other, and so is every house in it.
-	protected bool HideCache()
-	{
-		vector spot;
-		float heading;
-		for (int i = 0; i < 30; i++)
-		{
-			WADE_IZ_Town town = m_aTowns.GetRandomElement();
-			if (!m_Houses.FindRoom(WADE_INS_Tools.Ground(town.m_vCenter), town.m_fRadius, spot, heading))
-				continue;
-
-			m_Cache = new WADE_IZ_Cache(m_iDestroyed);
-			if (!m_Cache.Place(spot, heading))
-				return false;
-
-			PrintFormat("WADE_IZ | Cache in %1 at %2", town.m_sName, spot);
-			return true;
-		}
-
-		Print("WADE_IZ | No house with a room for the cache", LogLevel.ERROR);
-		return false;
-	}
-
-	//------------------------------------------------------------------------------------------------
 	//! Course of the mission
 	//------------------------------------------------------------------------------------------------
-	protected void Tick()
+	override protected void UpdateSecond()
 	{
-		GC_LobbyManager manager = GC_LobbyManager.GetManager();
-		if (!manager)
-			return;
-
-		if (m_bFailed || manager.GetLobbyPhase() != SCR_EGameModeState.GAME)
-		{
-			// The mission is over, or never got going.
-			if (m_bFailed || m_bRunning)
-				GetGame().GetCallqueue().Remove(Tick);
-
-			return;
-		}
-
-		m_Players.Update(TICK_MS * 0.001);
-		if (!m_bRunning)
-		{
-			m_bFailed = !Begin();
-			return;
-		}
-
-		if (m_Cache)
-		{
-			m_Cache.Watch();
-			if (m_Cache.IsDestroyed())
-				OnCacheDestroyed();
-		}
-
-		SpawnSome();
-		m_iTick++;
-		if (m_iTick % PER_SECOND == 0)
-			UpdateSecond(m_iTick / PER_SECOND);
-	}
-
-	//------------------------------------------------------------------------------------------------
-	protected void UpdateSecond(int second)
-	{
+		m_iSecond++;
 		WakeSquares();
-		foreach (WADE_IZ_Square square : m_aSquares)
-		{
-			if (square.IsAwake())
-				square.Update();
-		}
+		super.UpdateSecond();
+		if (m_bNextCache)
+			HideNextCache();
 
 		foreach (WADE_IZ_PoolVehicle vehicle : m_aPool)
 		{
@@ -304,61 +233,10 @@ class WADE_IZ_DirectorComponent : SCR_BaseGameModeComponent
 		}
 
 		m_Strikes.Update();
-		UpdateHeadquarters(second);
+		UpdateHeadquarters();
 		Explode();
-		if (second % m_Settings.m_iCleanup == 0)
+		if (m_iSecond % m_Extra.m_iCleanup == 0)
 			CleanUp();
-	}
-
-	//------------------------------------------------------------------------------------------------
-	//! Distance to the nearest player. Those in aircraft count too.
-	float GetDistance(vector place)
-	{
-		float nearest = float.MAX;
-		foreach (WADE_INS_Player player : m_Players.GetAll())
-		{
-			nearest = Math.Min(nearest, vector.DistanceXZ(player.m_vPosition, place));
-		}
-
-		return nearest;
-	}
-
-	//------------------------------------------------------------------------------------------------
-	bool IsPlayerInside(WADE_IZ_Square square, float height)
-	{
-		foreach (WADE_INS_Player player : m_Players.GetAll())
-		{
-			if (!square.Contains(player.m_vPosition))
-				continue;
-
-			vector ground = WADE_INS_Tools.Ground(player.m_vPosition);
-			if (player.m_vPosition[1] - ground[1] < height)
-				return true;
-		}
-
-		return false;
-	}
-
-	//------------------------------------------------------------------------------------------------
-	//! Insurgents of any square. The unconscious don't hold one.
-	bool IsFighterInside(WADE_IZ_Square square)
-	{
-		foreach (WADE_IZ_Square home : m_aSquares)
-		{
-			if (!home.IsAwake())
-				continue;
-
-			foreach (WADE_IZ_Squad squad : home.GetSquads())
-			{
-				foreach (IEntity man : squad.GetMen())
-				{
-					if (man && square.Contains(man.GetOrigin()) && WADE_INS_Tools.IsFit(man))
-						return true;
-				}
-			}
-		}
-
-		return false;
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -367,8 +245,11 @@ class WADE_IZ_DirectorComponent : SCR_BaseGameModeComponent
 	{
 		array<WADE_IZ_Square> near = {};
 		array<float> distances = {};
-		foreach (WADE_IZ_Square square : m_aSquares)
+		foreach (WADE_IZ_Square square : m_aGrid)
 		{
+			if (square.IsClear())
+				continue;
+
 			square.Measure();
 			if (!square.IsNear())
 			{
@@ -382,7 +263,7 @@ class WADE_IZ_DirectorComponent : SCR_BaseGameModeComponent
 			if (square.IsAwake())
 				distance -= KEEP;
 
-			int index;
+			int index = 0;
 			while (index < distances.Count() && distances[index] < distance)
 			{
 				index++;
@@ -397,54 +278,126 @@ class WADE_IZ_DirectorComponent : SCR_BaseGameModeComponent
 		{
 			int more = candidate.CountFighters();
 			fighters += more;
-			if (more > 0 && fighters > m_Settings.m_iMostFighters)
+			if (more > 0 && fighters > m_Extra.m_iMostFighters)
 			{
 				if (candidate.IsAwake())
 					candidate.Sleep();
 			}
 			else if (!candidate.IsAwake())
 			{
-				candidate.Wake();
+				candidate.WakeUp();
 			}
 		}
 	}
 
 	//------------------------------------------------------------------------------------------------
-	//! Puts two men into the world per tick, for the closest squares first.
-	protected void SpawnSome()
+	override protected void GetSquads(notnull array<WADE_INS_Squad> squads)
 	{
-		for (int i = 0; i < 2; i++)
+		super.GetSquads(squads);
+		foreach (WADE_IZ_Square square : m_aGrid)
 		{
-			WADE_IZ_Squad next;
-			float nearest = float.MAX;
-			foreach (WADE_IZ_Square square : m_aSquares)
-			{
-				if (!square.IsAwake() || square.GetDistance() >= nearest)
-					continue;
-
-				WADE_IZ_Squad squad = square.FindWaiting();
-				if (!squad)
-					continue;
-
-				next = squad;
-				nearest = square.GetDistance();
-			}
-
-			if (!next)
-				return;
-
-			next.SpawnNext();
+			square.GetExtras(squads);
 		}
 	}
 
 	//------------------------------------------------------------------------------------------------
 	//! Caches and intel
 	//------------------------------------------------------------------------------------------------
-	void OnFighterKilled(IEntity man)
+	override protected WADE_INS_Cache MakeCache(string name, vector spot)
 	{
-		m_aRemains.Insert(man);
-		if (WADE_INS_Tools.Chance(m_Settings.m_iIntel * 0.01))
-			WADE_INS_Tools.SpawnAt(WADE_IZ_Prefabs.SUITCASE, man.GetOrigin(), Math.RandomFloat(0, 360));
+		return new WADE_IZ_Cache(this, name, spot);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! The cache that is in place at the moment.
+	WADE_IZ_Cache GetCache()
+	{
+		foreach (WADE_INS_Cache cache : m_aCaches)
+		{
+			if (cache.IsOpen())
+				return WADE_IZ_Cache.Cast(cache);
+		}
+
+		return null;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! The next cache is there at once, in a square the insurgents still hold. The list of caches is in use while one goes up.
+	override void OnCacheDestroyed(WADE_INS_Cache cache)
+	{
+		m_iDestroyed++;
+		super.OnCacheDestroyed(cache);
+		for (int i = 0; i <= 20; i += Math.RandomIntInclusive(1, 5))
+		{
+			m_aBlasts.Insert(cache.GetPlace());
+		}
+
+		if (m_iDestroyed >= m_Extra.m_iCaches)
+		{
+			WADE_INS_Tools.Tell(TITLE, "All ammo caches have been destroyed!");
+			return;
+		}
+
+		WADE_INS_Tools.Tell(TITLE, string.Format("%1 / %2 ammo caches have been destroyed.", m_iDestroyed, m_Extra.m_iCaches));
+		m_bNextCache = true;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void HideNextCache()
+	{
+		m_bNextCache = false;
+		array<vector> used = {};
+		foreach (WADE_INS_Cache cache : m_aCaches)
+		{
+			used.Insert(cache.GetPlace());
+		}
+
+		// Away from the players if there is still a red square like that.
+		array<WADE_INS_Square> squares = {};
+		CollectSquares(squares, true);
+		if (!HideCacheIn(squares, used))
+		{
+			squares.Clear();
+			CollectSquares(squares, false);
+			HideCacheIn(squares, used);
+		}
+
+		// Nowhere left to hide one, so there is nothing left to find either.
+		if (!GetCache())
+			m_Extra.m_iCaches = m_iDestroyed;
+
+		ShowPage();
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected bool HideCacheIn(notnull array<WADE_INS_Square> squares, notnull array<vector> used)
+	{
+		vector spot;
+		float heading;
+		WADE_INS_Square square = FindRoom(squares, used, spot, heading);
+		if (!square)
+			return false;
+
+		HideCache(square, spot, heading);
+		return GetCache() != null;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Dead insurgents sometimes leave a suitcase.
+	override void OnControllableDestroyed(notnull SCR_InstigatorContextData instigatorContextData)
+	{
+		super.OnControllableDestroyed(instigatorContextData);
+		IEntity victim = instigatorContextData.GetVictimEntity();
+		if (!m_bRunning || !Replication.IsServer() || !victim)
+			return;
+
+		WADE_INS_PersonComponent person = WADE_INS_PersonComponent.Find(victim);
+		if (!person || person.GetPerson() != WADE_INS_EPerson.FIGHTER)
+			return;
+
+		m_aRemains.Insert(victim);
+		if (WADE_INS_Tools.Chance(m_Extra.m_iIntel * 0.01))
+			WADE_INS_Tools.SpawnAt(WADE_IZ_Prefabs.SUITCASE, victim.GetOrigin(), Math.RandomFloat(0, 360));
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -454,34 +407,13 @@ class WADE_IZ_DirectorComponent : SCR_BaseGameModeComponent
 			return;
 
 		WADE_INS_Tools.Remove(suitcase);
-		if (!m_Cache)
+		WADE_IZ_Cache cache = GetCache();
+		if (!cache)
 			return;
 
-		m_Cache.Hint();
+		cache.Reveal(0, 0);
+		m_Intel.Log("Papers in a suitcase show where an ammo cache could be.");
 		WADE_INS_Tools.Tell(TITLE, "New intel received on the location of an ammo cache. A marker has been added to the map.");
-	}
-
-	//------------------------------------------------------------------------------------------------
-	//! The next cache is there at once.
-	protected void OnCacheDestroyed()
-	{
-		vector place = m_Cache.GetPlace();
-		m_iDestroyed++;
-		m_Map.Mark("IZ_Destroyed_" + m_iDestroyed, "join", KHAKI, place, "");
-		for (int i = 0; i <= 20; i += Math.RandomIntInclusive(1, 5))
-		{
-			m_aBlasts.Insert(place);
-		}
-
-		m_Cache = null;
-		if (m_iDestroyed >= m_Settings.m_iCaches)
-		{
-			WADE_INS_Tools.Tell(TITLE, "All ammo caches have been destroyed!");
-			return;
-		}
-
-		WADE_INS_Tools.Tell(TITLE, string.Format("%1 / %2 Ammo Caches have been destroyed", m_iDestroyed, m_Settings.m_iCaches));
-		HideCache();
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -493,7 +425,7 @@ class WADE_IZ_DirectorComponent : SCR_BaseGameModeComponent
 
 		vector place = m_aBlasts[0];
 		m_aBlasts.RemoveOrdered(0);
-		WADE_INS_Tools.SpawnAt(WADE_IZ_Prefabs.BLAST, place + "0 0.5 0", 0);
+		WADE_INS_Tools.SpawnAt(WADE_INS_Prefabs.BLAST_CACHE, place + "0 0.5 0", 0);
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -509,7 +441,7 @@ class WADE_IZ_DirectorComponent : SCR_BaseGameModeComponent
 	}
 
 	//------------------------------------------------------------------------------------------------
-	protected void UpdateHeadquarters(int second)
+	protected void UpdateHeadquarters()
 	{
 		if (!m_Headquarters)
 			return;
@@ -518,10 +450,10 @@ class WADE_IZ_DirectorComponent : SCR_BaseGameModeComponent
 		bool ready = vehicle && !m_Headquarters.IsLost() && WADE_IZ_Vehicles.GetSpeed(vehicle) < 0.5;
 		if (ready)
 		{
-			vector exit = WADE_INS_Tools.Ground(vehicle.CoordToParent("-3 0 -5"));
-			if (!m_bHeadquartersReady || vector.Distance(exit, m_vHeadquarters) > 1)
+			vector place = WADE_INS_Tools.Ground(vehicle.CoordToParent("-3 0 -5"));
+			if (!m_bHeadquartersReady || vector.Distance(place, m_vHeadquarters) > 1)
 			{
-				m_vHeadquarters = exit;
+				m_vHeadquarters = place;
 				Replication.BumpMe();
 			}
 		}
@@ -532,45 +464,28 @@ class WADE_IZ_DirectorComponent : SCR_BaseGameModeComponent
 			Replication.BumpMe();
 		}
 
-		if (vehicle && second % HEADQUARTERS_SECONDS == 1)
+		if (vehicle && m_iSecond % HEADQUARTERS_SECONDS == 1)
 			m_Map.Mark("IZ_MHQ_Mark", "flag", GREY, vehicle.GetOrigin(), "MHQ");
 	}
 
 	//------------------------------------------------------------------------------------------------
-	void AddWreck(IEntity wreck)
+	void AddRemains(IEntity remains)
 	{
-		m_aRemains.Insert(wreck);
+		m_aRemains.Insert(remains);
 	}
 
 	//------------------------------------------------------------------------------------------------
+	//! Bodies near players stay, because the platoon may want to search them or take them along.
 	protected void CleanUp()
 	{
-		foreach (IEntity remains : m_aRemains)
+		for (int i = m_aRemains.Count() - 1; i >= 0; i--)
 		{
+			IEntity remains = m_aRemains[i];
+			if (remains && m_Players.GetDistance(remains.GetOrigin()) < WATCHED)
+				continue;
+
 			WADE_INS_Tools.Remove(remains);
+			m_aRemains.Remove(i);
 		}
-
-		m_aRemains.Clear();
-	}
-
-	//------------------------------------------------------------------------------------------------
-	override void OnWorldPostProcess(World world)
-	{
-		super.OnWorldPostProcess(world);
-		s_Instance = this;
-		if (!SCR_Global.IsEditMode() && Replication.IsServer())
-			GetGame().GetCallqueue().CallLater(Tick, TICK_MS, true);
-	}
-
-	//------------------------------------------------------------------------------------------------
-	override void OnDelete(IEntity owner)
-	{
-		if (GetGame() && GetGame().GetCallqueue())
-			GetGame().GetCallqueue().Remove(Tick);
-
-		if (s_Instance == this)
-			s_Instance = null;
-
-		super.OnDelete(owner);
 	}
 }

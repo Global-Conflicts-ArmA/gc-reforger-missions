@@ -1,34 +1,23 @@
-//! Insurgency on Zargabad: the ammo cache. Only a demolition charge destroys it, and every suitcase narrows down where it is.
-class WADE_IZ_Cache
+//! Insurgency on Zargabad: an ammo cache. Only a demolition charge destroys it, and every hint puts a question mark on the map that is closer than the last one.
+class WADE_IZ_Cache : WADE_INS_Cache
 {
 	protected static const float REACH = 4; // A charge has to be this close
 	protected static const float WIDEST = 500;
 	protected static const float STEP = 50;
 
-	protected int m_iNumber;
 	protected int m_iHints;
-	protected vector m_vPlace;
-	protected IEntity m_Crate;
-	protected bool m_bDestroyed;
 	protected ref array<IEntity> m_aArmed = {};
 	protected ref array<IEntity> m_aSeen = {};
 
 	//------------------------------------------------------------------------------------------------
-	void WADE_IZ_Cache(int number)
+	override bool Place(float heading)
 	{
-		m_iNumber = number;
-	}
-
-	//------------------------------------------------------------------------------------------------
-	bool Place(vector place, float heading)
-	{
-		m_vPlace = place;
-		m_Crate = WADE_INS_Tools.SpawnAt(WADE_IZ_Prefabs.CACHE, place, heading);
-		if (!m_Crate)
+		m_Crates = WADE_INS_Tools.SpawnAt(WADE_IZ_Prefabs.CACHE, m_vPlace, heading);
+		if (!m_Crates)
 			return false;
 
 		// Bullets, grenades and bombs don't hurt it.
-		SCR_DamageManagerComponent damage = SCR_DamageManagerComponent.GetDamageManager(m_Crate);
+		SCR_DamageManagerComponent damage = SCR_DamageManagerComponent.GetDamageManager(m_Crates);
 		if (damage)
 			damage.EnableDamageHandling(false);
 
@@ -36,15 +25,9 @@ class WADE_IZ_Cache
 	}
 
 	//------------------------------------------------------------------------------------------------
-	vector GetPlace()
+	override string GetLabel()
 	{
-		return m_vPlace;
-	}
-
-	//------------------------------------------------------------------------------------------------
-	bool IsDestroyed()
-	{
-		return m_bDestroyed;
+		return "Ammo cache";
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -58,8 +41,8 @@ class WADE_IZ_Cache
 	}
 
 	//------------------------------------------------------------------------------------------------
-	//! Call every tick. An armed charge can't be picked up, so one that is gone has gone off.
-	void Watch()
+	//! An armed charge can't be picked up, so one that is gone has gone off.
+	override void Update()
 	{
 		if (m_bDestroyed)
 			return;
@@ -83,20 +66,46 @@ class WADE_IZ_Cache
 	{
 		m_bDestroyed = true;
 		m_aArmed.Clear();
-		WADE_INS_Tools.Remove(m_Crate);
-		m_Crate = null;
+		WADE_INS_Tools.Remove(m_Crates);
+		m_Crates = null;
+		Forget();
+		m_Director.GetMap().Mark(m_sName + "_Destroyed", "destroy", WADE_INS_Map.CACHE, m_vPlace, "Cache destroyed");
+		m_Director.OnCacheDestroyed(this);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected string GetHintName(int hint)
+	{
+		return m_sName + "_Hint_" + hint;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! The next hint could hardly be any better.
+	override bool IsPrecise()
+	{
+		return m_iHints * STEP >= WIDEST;
 	}
 
 	//------------------------------------------------------------------------------------------------
 	//! Puts a question mark on the map, somewhere around the cache. It says how far off it can be.
-	void Hint()
+	override float Reveal(float least, float most)
 	{
 		float radius = Math.Max(WIDEST - m_iHints * STEP, STEP);
 		vector place = m_vPlace + Vector(Math.RandomFloat(-radius, radius), 0, Math.RandomFloat(-radius, radius));
 		int range = Math.Round(Math.Sqrt(radius * radius * 2));
 		range -= range % 50;
-		string name = string.Format("IZ_Intel_%1_%2", m_iNumber, m_iHints);
-		WADE_IZ_DirectorComponent.GetInstance().GetMap().Mark(name, "mark-question", WADE_IZ_DirectorComponent.RED, place, range.ToString() + "m");
+		m_Director.GetMap().Mark(GetHintName(m_iHints), "mark-question", WADE_IZ_DirectorComponent.RED, place, range.ToString() + "m");
 		m_iHints++;
+		m_fKnown = range;
+		return range;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	override protected void Forget()
+	{
+		for (int i = 0; i < m_iHints; i++)
+		{
+			m_Director.GetMap().Unmark(GetHintName(i));
+		}
 	}
 }

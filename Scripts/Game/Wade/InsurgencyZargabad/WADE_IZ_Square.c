@@ -1,69 +1,48 @@
-//! Insurgency on Zargabad: a square of 100 by 100 meters. Players and insurgents count as inside within 50 meters of the middle. Its insurgents exist only while players are near.
-class WADE_IZ_Square
+//! Insurgency on Zargabad: a square of 100 by 100 meters. Players and insurgents count as inside within 50 meters of the middle.
+//! Men stand in its houses, and some squares also have a patrol or a vehicle. The director wakes the squares closest to the players.
+class WADE_IZ_Square : WADE_INS_Square
 {
-	protected static const float HALF = 50;
 	protected static const float LOW = 30; // Players higher than this don't take a square
 
-	protected WADE_IZ_DirectorComponent m_Director;
-	protected GC_MapShapeComponent m_Shape;
-	protected vector m_vCenter;
-	protected float m_fWake;
-	protected int m_iHouse;
+	protected float m_fWake = 750;
 	protected int m_iPatrol;
 	protected bool m_bCar;
 	protected bool m_bArmor;
 	protected bool m_bAwake;
-	protected bool m_bTaken; // Since the players came
-	protected bool m_bRed = true;
 	protected float m_fDistance = float.MAX;
-	protected ref array<ref WADE_IZ_Squad> m_aSquads = {};
+	protected ref WADE_INS_Squad m_Patrol;
+	protected ref WADE_IZ_CrewSquad m_Car;
+	protected ref WADE_IZ_CrewSquad m_Armor;
 
 	//------------------------------------------------------------------------------------------------
 	//! \param[in] wake insurgents appear when a player is this close to the middle
-	void WADE_IZ_Square(WADE_IZ_DirectorComponent director, IEntity marker, float wake, bool armor)
+	void Set(float wake, bool armor)
 	{
-		m_Director = director;
-		m_vCenter = WADE_INS_Tools.Ground(marker.GetOrigin()); // Markers lie at sea level
+		WADE_IZ_Settings settings = WADE_IZ_DirectorComponent.Get().GetExtraSettings();
 		m_fWake = wake;
-		m_Shape = GC_MapShapeComponent.Cast(marker.FindComponent(GC_MapShapeComponent));
-
-		WADE_IZ_Settings settings = director.GetSettings();
-		m_iHouse = Math.RandomIntInclusive(4, 7);
 		if (WADE_INS_Tools.Chance(settings.m_iPatrol * 0.01))
 			m_iPatrol = Math.RandomIntInclusive(8, 11);
 
 		m_bCar = WADE_INS_Tools.Chance(settings.m_iCar * 0.01);
 		m_bArmor = armor && WADE_INS_Tools.Chance(settings.m_iArmor * 0.01);
-		Paint();
 	}
 
 	//------------------------------------------------------------------------------------------------
-	//! One flat color, no outline.
-	protected void Paint()
+	//! The same number of men as in Darksidesix's mission at the start, more or fewer as the morale of the insurgents changes.
+	override protected int DecideMen()
 	{
-		if (!m_Shape)
-			return;
-
-		if (m_bRed)
-			m_Shape.SetStyle(0, 1, false, true, WADE_INS_Map.HOSTILE);
-		else
-			m_Shape.SetStyle(0, 1, false, true, WADE_INS_Map.LIBERATED);
+		int men = Math.RandomIntInclusive(4, 7) + m_iGuards;
+		return Math.ClampInt(Math.Round(men * m_Director.GetMorale().GetStrength()), 1, 16);
 	}
 
 	//------------------------------------------------------------------------------------------------
-	protected void SetRed(bool red)
+	//! Those who come back come on foot.
+	override void FillAgain()
 	{
-		if (red == m_bRed)
-			return;
-
-		m_bRed = red;
-		Paint();
-	}
-
-	//------------------------------------------------------------------------------------------------
-	bool IsRed()
-	{
-		return m_bRed;
+		m_iPatrol = 0;
+		m_bCar = false;
+		m_bArmor = false;
+		super.FillAgain();
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -73,43 +52,9 @@ class WADE_IZ_Square
 	}
 
 	//------------------------------------------------------------------------------------------------
-	vector GetCenter()
-	{
-		return m_vCenter;
-	}
-
-	//------------------------------------------------------------------------------------------------
-	vector GetRandomPlace()
-	{
-		return WADE_INS_Tools.Ground(m_vCenter + Vector(Math.RandomFloat(-HALF, HALF), 0, Math.RandomFloat(-HALF, HALF)));
-	}
-
-	//------------------------------------------------------------------------------------------------
-	//! The corners don't count, as in the Arma 3 mission.
-	bool Contains(vector place)
-	{
-		return vector.DistanceXZ(place, m_vCenter) < HALF;
-	}
-
-	//------------------------------------------------------------------------------------------------
 	float GetDistance()
 	{
 		return m_fDistance;
-	}
-
-	//------------------------------------------------------------------------------------------------
-	//! Distance from the nearest player to the square, or to one of its men if one is closer.
-	void Measure()
-	{
-		m_fDistance = m_Director.GetDistance(m_vCenter);
-		foreach (WADE_IZ_Squad squad : m_aSquads)
-		{
-			foreach (IEntity man : squad.GetMen())
-			{
-				if (man)
-					m_fDistance = Math.Min(m_fDistance, m_Director.GetDistance(man.GetOrigin()));
-			}
-		}
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -119,12 +64,52 @@ class WADE_IZ_Square
 	}
 
 	//------------------------------------------------------------------------------------------------
+	//! Every squad of the square that is in the world.
+	void GetSquads(notnull array<WADE_INS_Squad> squads)
+	{
+		if (m_Squad)
+			squads.Insert(m_Squad);
+
+		GetExtras(squads);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! The patrol and the crews.
+	void GetExtras(notnull array<WADE_INS_Squad> squads)
+	{
+		if (m_Patrol)
+			squads.Insert(m_Patrol);
+
+		if (m_Car)
+			squads.Insert(m_Car);
+
+		if (m_Armor)
+			squads.Insert(m_Armor);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Distance from the nearest player to the square, or to one of its men if one is closer.
+	void Measure()
+	{
+		m_fDistance = m_Director.GetPlayers().GetDistance(m_vCenter);
+		array<WADE_INS_Squad> squads = {};
+		GetSquads(squads);
+		foreach (WADE_INS_Squad squad : squads)
+		{
+			m_fDistance = Math.Min(m_fDistance, m_Director.GetPlayers().GetDistance(squad.GetPosition()));
+		}
+	}
+
+	//------------------------------------------------------------------------------------------------
 	//! How many insurgents the square has, or will have once it wakes.
 	int CountFighters()
 	{
 		if (!m_bAwake)
 		{
-			int planned = m_iHouse + m_iPatrol;
+			if (m_iMen < 0)
+				m_iMen = DecideMen();
+
+			int planned = m_iMen + m_iPatrol;
 			if (m_bCar)
 				planned += 2;
 
@@ -134,8 +119,10 @@ class WADE_IZ_Square
 			return planned;
 		}
 
+		array<WADE_INS_Squad> squads = {};
+		GetSquads(squads);
 		int count;
-		foreach (WADE_IZ_Squad squad : m_aSquads)
+		foreach (WADE_INS_Squad squad : squads)
 		{
 			count += squad.CountLeft();
 		}
@@ -144,89 +131,125 @@ class WADE_IZ_Square
 	}
 
 	//------------------------------------------------------------------------------------------------
-	array<ref WADE_IZ_Squad> GetSquads()
-	{
-		return m_aSquads;
-	}
-
-	//------------------------------------------------------------------------------------------------
-	void Wake()
+	void WakeUp()
 	{
 		m_bAwake = true;
-		m_bTaken = false;
-		AddSquad(WADE_IZ_EJob.HOUSE, m_iHouse);
-		AddSquad(WADE_IZ_EJob.PATROL, m_iPatrol);
+		m_fQuiet = 0;
+		if (m_iMen < 0)
+			m_iMen = DecideMen();
+
+		m_Squad = new WADE_IZ_HouseSquad(m_Director, m_iMen, m_vCenter, m_fHalf, WADE_INS_EOrder.HOLD, m_vCenter);
+		if (m_iPatrol > 0)
+			m_Patrol = new WADE_INS_Squad(m_Director, m_iPatrol, m_vCenter, m_fHalf, WADE_INS_EOrder.WALK, m_vCenter);
+
 		if (m_bCar)
-			AddSquad(WADE_IZ_EJob.CAR, 1);
+			m_Car = MakeCrew(WADE_IZ_Prefabs.GetCar());
 
 		if (m_bArmor)
-			AddSquad(WADE_IZ_EJob.ARMOR, 1);
+			m_Armor = MakeCrew(WADE_IZ_Prefabs.ARMOR);
 	}
 
 	//------------------------------------------------------------------------------------------------
-	protected void AddSquad(WADE_IZ_EJob job, int men)
+	protected WADE_IZ_CrewSquad MakeCrew(ResourceName vehicle)
 	{
-		if (men > 0)
-			m_aSquads.Insert(new WADE_IZ_Squad(m_Director, this, job, men));
+		WADE_IZ_CrewSquad crew = new WADE_IZ_CrewSquad(m_Director, 1, m_vCenter, m_fHalf, WADE_INS_EOrder.WALK, m_vCenter);
+		crew.SetVehicle(vehicle);
+		return crew;
 	}
 
 	//------------------------------------------------------------------------------------------------
-	//! Nobody comes back to a square the platoon has taken. The others keep their survivors.
+	//! The survivors are back when players are.
 	void Sleep()
 	{
 		m_bAwake = false;
-		m_iHouse = 0;
+		if (m_Squad)
+		{
+			m_iMen = m_Squad.CountLeft();
+			m_Squad.Remove();
+		}
+
 		m_iPatrol = 0;
-		m_bCar = false;
-		m_bArmor = false;
-		foreach (WADE_IZ_Squad squad : m_aSquads)
+		if (m_Patrol)
 		{
-			int left = squad.Remove();
-			if (m_bTaken || left == 0)
-				continue;
-
-			switch (squad.GetJob())
-			{
-				case WADE_IZ_EJob.HOUSE: m_iHouse = left; break;
-				case WADE_IZ_EJob.PATROL: m_iPatrol = left; break;
-				case WADE_IZ_EJob.CAR: m_bCar = true; break;
-				case WADE_IZ_EJob.ARMOR: m_bArmor = true; break;
-			}
+			m_iPatrol = m_Patrol.CountLeft();
+			m_Patrol.Remove();
 		}
 
-		m_aSquads.Clear();
+		m_bCar = m_Car && m_Car.CanReturn();
+		if (m_Car)
+			m_Car.Remove();
+
+		m_bArmor = m_Armor && m_Armor.CanReturn();
+		if (m_Armor)
+			m_Armor.Remove();
+
+		m_Squad = null;
+		m_Patrol = null;
+		m_Car = null;
+		m_Armor = null;
 	}
 
 	//------------------------------------------------------------------------------------------------
-	//! The next squad that still has somebody to put into the world.
-	WADE_IZ_Squad FindWaiting()
+	//! Call every second. Turns green once players hold it and no insurgent is inside, whichever square he belongs to.
+	override void Update()
 	{
-		foreach (WADE_IZ_Squad squad : m_aSquads)
-		{
-			if (squad.IsWaiting())
-				return squad;
-		}
+		if (m_bClear || !m_bAwake)
+			return;
 
-		return null;
-	}
-
-	//------------------------------------------------------------------------------------------------
-	//! Call every second while awake. Red as long as insurgents are inside, green once players took it.
-	void Update()
-	{
-		foreach (WADE_IZ_Squad squad : m_aSquads)
+		array<WADE_INS_Squad> squads = {};
+		GetSquads(squads);
+		int waiting;
+		int fit;
+		foreach (WADE_INS_Squad squad : squads)
 		{
 			squad.Update();
+			waiting += squad.CountWaiting();
+			fit += squad.CountFit();
 		}
 
-		if (!m_bTaken)
+		if (waiting > 0 || !IsPlayerInside() || m_Director.IsEnemyNear(m_vCenter, m_fHalf))
 		{
-			if (FindWaiting() || !m_Director.IsPlayerInside(this, LOW) || m_Director.IsFighterInside(this))
-				return;
-
-			m_bTaken = true;
+			m_fQuiet = 0;
+			return;
 		}
 
-		SetRed(m_Director.IsFighterInside(this));
+		// Men of this square who are still on their feet elsewhere may be on their way back.
+		if (fit > 0)
+			m_fQuiet += 0.15;
+		else
+			m_fQuiet += 1;
+
+		if (m_fQuiet >= CLEAR_AFTER)
+			SetClear();
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! The corners don't count, and neither do players in the air.
+	override protected bool IsPlayerInside()
+	{
+		foreach (WADE_INS_Player player : m_Director.GetPlayers().GetAll())
+		{
+			if (vector.DistanceXZ(player.m_vPosition, m_vCenter) > m_fHalf)
+				continue;
+
+			vector ground = WADE_INS_Tools.Ground(player.m_vPosition);
+			if (player.m_vPosition[1] - ground[1] < LOW)
+				return true;
+		}
+
+		return false;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	override protected void SetClear()
+	{
+		m_bAwake = false;
+		m_Director.AddStray(m_Patrol);
+		m_Director.AddStray(m_Car);
+		m_Director.AddStray(m_Armor);
+		m_Patrol = null;
+		m_Car = null;
+		m_Armor = null;
+		super.SetClear();
 	}
 }

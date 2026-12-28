@@ -10,7 +10,7 @@ class WADE_IZ_IntelAction : ScriptedUserAction
 	//------------------------------------------------------------------------------------------------
 	override void PerformAction(IEntity pOwnerEntity, IEntity pUserEntity)
 	{
-		WADE_IZ_DirectorComponent director = WADE_IZ_DirectorComponent.GetInstance();
+		WADE_IZ_DirectorComponent director = WADE_IZ_DirectorComponent.Get();
 		if (Replication.IsServer() && director)
 			director.TakeIntel(pOwnerEntity);
 	}
@@ -37,14 +37,14 @@ class WADE_IZ_TeleportAction : ScriptedUserAction
 	//------------------------------------------------------------------------------------------------
 	protected bool IsPossible(IEntity user)
 	{
-		return IsOnFoot(user) && (m_bToBase || WADE_IZ_DirectorComponent.GetInstance().IsHeadquartersReady());
+		return IsOnFoot(user) && (m_bToBase || WADE_IZ_DirectorComponent.Get().IsHeadquartersReady());
 	}
 
 	//------------------------------------------------------------------------------------------------
 	protected bool IsOnFoot(IEntity user)
 	{
 		ChimeraCharacter character = ChimeraCharacter.Cast(user);
-		return character && WADE_IZ_DirectorComponent.GetInstance() && !character.IsInVehicle();
+		return character && WADE_IZ_DirectorComponent.Get() && !character.IsInVehicle();
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -69,10 +69,10 @@ class WADE_IZ_TeleportAction : ScriptedUserAction
 		if (!pUserEntity || pUserEntity != SCR_PlayerController.GetLocalControlledEntity() || !IsPossible(pUserEntity))
 			return;
 
-		WADE_IZ_DirectorComponent director = WADE_IZ_DirectorComponent.GetInstance();
+		WADE_IZ_DirectorComponent director = WADE_IZ_DirectorComponent.Get();
 		vector place = director.GetHeadquarters();
 		if (m_bToBase)
-			place = director.GetBase();
+			place = director.GetHome();
 
 		SCR_Global.TeleportPlayer(SCR_PlayerController.GetLocalPlayerId(), place);
 	}

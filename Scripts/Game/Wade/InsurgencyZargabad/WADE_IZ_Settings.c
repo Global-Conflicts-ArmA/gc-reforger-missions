@@ -1,4 +1,4 @@
-//! Insurgency on Zargabad: the numbers a mission maker may want to change. The defaults are those of the Arma 3 mission.
+//! Insurgency on Zargabad: the numbers that come from the Arma 3 mission.
 [BaseContainerProps()]
 class WADE_IZ_Settings
 {
@@ -17,7 +17,7 @@ class WADE_IZ_Settings
 	[Attribute("20", UIWidgets.Slider, "Chance in percent that one of the armor squares has an armored vehicle.", params: "0 100 1")]
 	int m_iArmor;
 
-	[Attribute("120", UIWidgets.EditBox, "Most insurgents at the same time. The squares closest to the players come first.", params: "10 300")]
+	[Attribute("80", UIWidgets.EditBox, "Most insurgents of the squares at the same time. The squares closest to the players come first.", params: "10 300")]
 	int m_iMostFighters;
 
 	[Attribute("10", UIWidgets.EditBox, "Bomb strikes the squad leader can call.", params: "0 100")]
@@ -28,20 +28,6 @@ class WADE_IZ_Settings
 
 	[Attribute("300", UIWidgets.EditBox, "Seconds between two cleanups of bodies and wrecks.", params: "30 3600")]
 	int m_iCleanup;
-}
-
-//! Insurgency on Zargabad: a town where the ammo cache can be.
-[BaseContainerProps(), SCR_BaseContainerCustomTitleField("m_sName")]
-class WADE_IZ_Town
-{
-	[Attribute("", UIWidgets.EditBox, "Name, for the log.")]
-	string m_sName;
-
-	[Attribute("0 0 0", UIWidgets.EditBox, "Middle of the town.", params: "inf inf 0 purpose=coords space=world")]
-	vector m_vCenter;
-
-	[Attribute("300", UIWidgets.EditBox, "Radius in meters.", params: "50 2000")]
-	float m_fRadius;
 }
 
 //! Insurgency on Zargabad: vehicles of the platoon that come back to where they started.

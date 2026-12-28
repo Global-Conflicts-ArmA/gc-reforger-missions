@@ -12,7 +12,7 @@ class WADE_IZ_Strikes
 	void WADE_IZ_Strikes(WADE_IZ_DirectorComponent director)
 	{
 		m_Director = director;
-		m_iLeft = director.GetSettings().m_iStrikes;
+		m_iLeft = director.GetExtraSettings().m_iStrikes;
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -67,7 +67,7 @@ class WADE_IZ_Strikes
 			return;
 
 		m_iLeft--;
-		m_fPause = m_Director.GetSettings().m_fStrikePause;
+		m_fPause = m_Director.GetExtraSettings().m_fStrikePause;
 		WADE_IZ_DirectorComponent.TellPlayer(player, TITLE, string.Format("Bomb on the way. %1 left.", m_iLeft));
 	}
 
