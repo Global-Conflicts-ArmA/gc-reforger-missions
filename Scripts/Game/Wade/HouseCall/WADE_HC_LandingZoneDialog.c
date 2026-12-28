@@ -1,7 +1,7 @@
 //! Lists the extraction landing zones. A click sends the pickup call for that one.
 class WADE_HC_LandingZoneDialog : SCR_ConfigurableDialogUi
 {
-	protected ref array<SCR_ButtonTextComponent> m_aButtons = {};
+	protected ref array<SCR_ButtonTextComponent> m_aLandingZoneButtons = {};
 
 	protected static const ResourceName PRESETS = "{272BAC248318C3EC}worlds/Wade/HouseCall/HC_LandingZoneDialog.conf";
 	protected static const string PRESET = "landing_zones";
@@ -32,11 +32,11 @@ class WADE_HC_LandingZoneDialog : SCR_ConfigurableDialogUi
 
 			button.SetText("LZ " + name);
 			button.m_OnClicked.Insert(OnLandingZone);
-			m_aButtons.Insert(button);
+			m_aLandingZoneButtons.Insert(button);
 		}
 
-		if (!m_aButtons.IsEmpty())
-			GetGame().GetWorkspace().SetFocusedWidget(m_aButtons[0].GetRootWidget());
+		if (!m_aLandingZoneButtons.IsEmpty())
+			GetGame().GetWorkspace().SetFocusedWidget(m_aLandingZoneButtons[0].GetRootWidget());
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -46,7 +46,7 @@ class WADE_HC_LandingZoneDialog : SCR_ConfigurableDialogUi
 			return;
 
 		WADE_HC_PickupRequestComponent request = WADE_HC_PickupRequestComponent.GetLocal();
-		int index = m_aButtons.Find(button);
+		int index = m_aLandingZoneButtons.Find(button);
 		if (request && index >= 0)
 			request.Request(index);
 
