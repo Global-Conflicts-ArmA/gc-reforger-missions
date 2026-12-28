@@ -120,13 +120,35 @@ class WADE_RR_CivilianTrafficScript : GC_MissionScript
 
 		s_Config = this;
 		s_Manager = manager;
-		WADE_RR_CivilianRelations.Ensure();
 		s_aActive = {};
 		// First vehicle shortly after Match starts, then on the random interval.
 		s_fNextSpawnAt = Now() + 10;
 		GetGame().GetCallqueue().Remove(Tick);
 		GetGame().GetCallqueue().CallLater(Tick, TICK_MS, true);
 		PrintFormat("WADE_RR | Civilian traffic active: %1 routes, up to %2 vehicles", m_aRoutes.Count(), m_iMaxActive);
+		return true;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	static bool StopTraffic(GC_LobbyManager manager)
+	{
+		if (!Replication.IsServer() || !manager || s_Manager != manager || manager != GC_LobbyManager.GetManager())
+			return false;
+
+		if (!s_Config || !s_aActive)
+			return true;
+
+		s_Config.m_iMaxActive = 0;
+		for (int i = s_aActive.Count() - 1; i >= 0; i--)
+		{
+			WADE_RR_TrafficEntry entry = s_aActive[i];
+			if (!entry.m_Vehicle || PlayerWithin(entry.m_Vehicle.GetOrigin(), s_Config.m_fPlayerClearance))
+				continue;
+
+			Despawn(entry);
+			s_aActive.Remove(i);
+		}
+
 		return true;
 	}
 
