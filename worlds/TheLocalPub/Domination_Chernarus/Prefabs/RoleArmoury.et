@@ -1,0 +1,65 @@
+GenericEntity {
+ ID "6B372E9FA3905A22"
+ components {
+  MeshObject "{56F2C6D1431AD85A}" {
+   Object "{56326B665211D386}Assets/Props/Military/AmmoBox/ArsenalBox_01/ArsenalBox_01.xob"
+  }
+  RigidBody "{56F2C6D1431AD9DF}" {
+   Mass 10
+   ModelGeometry 1
+   Static 1
+  }
+  RplComponent "{6B372E9FA3905A23}" {
+   Streamable Disabled
+  }
+  TLP_ArmouryComponent "{6B372E9FA3905A24}" {
+  }
+  TLP_SlotArsenalComponent "{A39D81F0B6CE52A0}" {
+   m_eArsenalSaveType SAVING_DISABLED
+   m_bRefundEnabled 0
+  }
+  SCR_ResourceComponent "{A39D81F0B6CE52A1}" {
+   m_aConsumers {
+    SCR_ResourceConsumerServicePoint "{A39D81F0B6CE52A7}" : "{58975F3848094B6F}Configs/Resources/Supplies/Consumers/Generic/Base_Consumer.conf" {
+     m_fResourceRange 0
+    }
+   }
+   m_aGenerators {
+    SCR_ResourceGeneratorServicePoint "{A39D81F0B6CE52A8}" : "{533DCE4784CCA188}Configs/Resources/Supplies/Generators/Specific/Generator_Arsenal.conf" {
+    }
+   }
+  }
+  UniversalInventoryStorageComponent "{A39D81F0B6CE52A2}" {
+   Attributes SCR_ItemAttributeCollection "{A39D81F0B6CE52A3}" {
+    ItemDisplayName SCR_InventoryUIInfo "{A39D81F0B6CE52A4}" {
+     Name "#AR-Arsenal_Name"
+    }
+    m_bDraggable 0
+   }
+   Priority 1000
+  }
+  SCR_ArsenalInventoryStorageManagerComponent "{A39D81F0B6CE52A5}" {
+  }
+  ActionsManagerComponent "{56F2C6D1431ADB12}" {
+   ActionContexts {
+    UserActionContext "{56F2C6D1431ADB6E}" {
+     ContextName "RoleArmoury"
+     Position PointInfo "{56F2C6D1431ADB9D}" {
+      Offset 0 0.464 0
+     }
+     Radius 2
+    }
+   }
+   additionalActions {
+    SCR_OpenStorageAction "{6B372E9FA3905B00}" {
+     ParentContextList {
+      "RoleArmoury"
+     }
+     UIInfo UIInfo "{A39D81F0B6CE52A6}" {
+      Name "#AR-Inventory_OpenArsenalStorage"
+     }
+    }
+   }
+  }
+ }
+}

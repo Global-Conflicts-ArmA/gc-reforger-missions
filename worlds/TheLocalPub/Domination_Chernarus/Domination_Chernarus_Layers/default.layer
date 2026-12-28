@@ -25,18 +25,96 @@ SCR_AIWorld GC_MissionAIWorld : "{01DC74137CFDDB6A}Prefabs/AI/SCR_AIWorld_Arland
  coords 0 0 0
 }
 GC_LobbyGameMode GC_LobbyGameMode : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_LobbyGameMode.et" {
+ components {
+  GC_LobbyManager "{6A137A39106A4973}" {
+   m_aMissionEvents {
+    GC_Event "{6B372DE599C3CE7C}" {
+     m_sName "Domination_SelectArea"
+     m_aActions {
+      GC_CustomScriptAction "{6B372DE597195ECA}" {
+       m_Script TLP_DominationArea "{6B372DE597195ECB}" {
+       }
+      }
+     }
+    }
+   }
+  }
+ }
  coords 0 0 0
-}
-GenericEntity : "{54986385A6AF77B2}Prefabs/Props/Military/Arsenal/ArsenalBoxes/ArsenalBox_Base.et" {
- coords 4780.608 339 10240.979
+ PlayerControllerPrefab "{A39D81F0B6CE529B}worlds/TheLocalPub/Domination_Chernarus/Prefabs/RoleController.et"
+ {
+  SCR_FactionManager "6B38A0DE171BD8BB" {
+   ID "6ADC9BB66394BE46"
+   Factions {
+    SCR_Faction "{56DEAC40D2DBC8B1}" {
+     FactionKey "COAL"
+     UIInfo SCR_FactionUIInfo "{528C961236B7DCD3}" {
+      Name "Coalition"
+      Icon "{9B580D476238F653}worlds/TheLocalPub/Domination_Chernarus/Images/Factions/Coalition/EditableEntity_Faction_TLP_Coalition.edds"
+      m_sNameUpper "COALITION"
+     }
+    }
+   }
+  }
+ }
 }
 TILW_PresenceTriggerEntity Area_1150m : "{826E6F2246328952}Prefabs/Logic/Triggers/TILW_PresenceTrigger.et" {
  coords 4537.394 339 10277.562
  angles 0 -30.063 0
  m_queryRadius 1150
+ m_setShapeColor 0.102 0.445 1 1
 }
-TILW_MissionFrameworkEntity : "{8F846D0FD5D6EA51}Prefabs/MP/TILW_MissionFramework.et" {
+$grp PolylineShapeEntity : "{8F470B543A20D963}Prefabs/Logic/Mission/MapShape.et" {
+ DomZone0 {
+  components {
+   GC_MapShapeComponent "{8F470B543A20D962}" {
+    m_bEnabled 0
+   }
+  }
+  coords 0 0 0
+ }
+ DomZone1 {
+  components {
+   GC_MapShapeComponent "{8F470B543A20D962}" {
+    m_bEnabled 0
+   }
+  }
+  coords 0 0 0
+ }
+ DomZone2 {
+  components {
+   GC_MapShapeComponent "{8F470B543A20D962}" {
+    m_bEnabled 0
+   }
+  }
+  coords 0 0 0
+ }
+ DomZone3 {
+  components {
+   GC_MapShapeComponent "{8F470B543A20D962}" {
+    m_bEnabled 0
+   }
+  }
+  coords 0 0 0
+ }
+}
+TILW_MissionFrameworkEntity DomFramework : "{8F846D0FD5D6EA51}Prefabs/MP/TILW_MissionFramework.et" {
  coords -1.791 -2.413 -2.353
+ m_missionEvents {
+  TILW_MissionEvent "{6B372E9FA3905A10}" {
+   m_name "Domination Victory"
+   m_instructions {
+    TILW_SendMessageInstruction "{6B372E9FA3905A11}" {
+     m_executionDelay 0
+     m_messageTitle "Western Task Force Victory"
+     m_messageBody "The Western Task Force has captured all four zones and won the campaign."
+    }
+   }
+   m_condition TILW_LiteralTerm "{6B372E9FA3905A12}" {
+    m_flagName "DomVictory"
+   }
+  }
+ }
 }
 SCR_LoadoutManager : "{AA4E7419A1FF65B0}Prefabs/MP/Managers/Loadouts/LoadoutManager_Base.et" {
  coords 0 0 0
