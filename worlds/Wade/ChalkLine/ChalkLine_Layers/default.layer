@@ -787,11 +787,6 @@ GC_LobbyGameMode GC_LobbyGameMode : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_Lobby
          "Medic"
          "CL_Mortar_"
         }
-        m_aCommandRoles {
-         "Section1IC"
-         "Section2IC"
-         "CL_Mortar_Commander"
-        }
         m_sBackpack "{091FD27A4C4A6177}Prefabs/Characters/Backpacks/Daysacks/Defcon_Ares/Defcon_Ares.et"
        }
       }
@@ -1133,7 +1128,7 @@ GC_LobbyGameMode GC_LobbyGameMode : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_Lobby
     GC_Briefing "{A4A2F02B2849C8B7}" {
      m_iOrder 5
      m_sTitle "Comsig"
-     m_sContent "<h1>Command and signal</h1><p><b>48.0 MHz</b> Platoon net, platoon headquarters is 11<br/><b>49.0 MHz</b> 1 Section, 11A<br/><b>50.0 MHz</b> 2 Section, 11B<br/><b>51.0 MHz</b> Mortar team, 11C</p><p>Everyone has a small radio on the net of their own section. Section commanders, their seconds in command and the mortar detachment commander have a second one on the platoon net. The signaller and the mortar fire controller carry a large one on the platoon net. All radios are already tuned.</p><p>Succession of command: platoon commander, platoon sergeant, 1 Section commander, 2 Section commander.</p>"
+     m_sContent "<h1>Command and signal</h1><p><b>48.0 MHz</b> Platoon net, including 11 headquarters (47.0 MHz for internal HQ traffic)<br/><b>49.0 MHz</b> 1 Section, 11A<br/><b>50.0 MHz</b> 2 Section, 11B<br/><b>51.0 MHz</b> Mortar team, 11C</p><p>Handhelds start on the section net, or the platoon net for HQ. Manpacks start on the platoon net. Select the platoon entry on the radio wheel to reach HQ.</p><p>Succession of command: platoon commander, platoon sergeant, 1 Section commander, 2 Section commander.</p>"
     }
     GC_Briefing "{7EEFC85DB797DC9F}" {
      m_iOrder 6
@@ -1145,4 +1140,27 @@ GC_LobbyGameMode GC_LobbyGameMode : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_Lobby
  }
  coords 0 0 0
  m_eJipMode DISABLED
+ {
+  SCR_FactionManager {
+   ID "6ADC9BB66394BE46"
+   Factions + {
+    SCR_Faction "{61500924662B6062}" {
+     m_iFactionRadioFrequency 48000
+     m_aFriendlyFactionsIds +{
+      "CIV"
+     }
+    }
+    SCR_Faction "{5978B9CE6585BBE8}" {
+     m_aFriendlyFactionsIds +{
+      "CIV"
+     }
+    }
+    SCR_Faction "{607AA5C7A94496DA}" {
+     m_aFriendlyFactionsIds +{
+      "UK" "RHS_AFRF"
+     }
+    }
+   }
+  }
+ }
 }

@@ -1,34 +1,3 @@
-//! Ranger Raid: makes sure civilians and both sides treat each other as friendly, so AI never
-//! engages civilians on sight. Players can still shoot them.
-class WADE_RR_CivilianRelations
-{
-	static void Ensure(string civilianKey = "CIV")
-	{
-		SCR_FactionManager factionManager = SCR_FactionManager.Cast(GetGame().GetFactionManager());
-		if (!factionManager)
-			return;
-
-		SCR_Faction civilians = SCR_Faction.Cast(factionManager.GetFactionByKey(civilianKey));
-		if (!civilians)
-		{
-			Print(string.Format("WADE_RR | Civilians: faction '%1' not found", civilianKey), LogLevel.WARNING);
-			return;
-		}
-
-		array<Faction> factions = {};
-		factionManager.GetFactionsList(factions);
-		foreach (Faction faction : factions)
-		{
-			SCR_Faction other = SCR_Faction.Cast(faction);
-			if (!other || other == civilians || civilians.IsFactionFriendly(other))
-				continue;
-
-			factionManager.SetFactionsFriendly(civilians, other);
-			PrintFormat("WADE_RR | Civilians: %1 now friendly with %2", civilianKey, other.GetFactionKey());
-		}
-	}
-}
-
 //! Ranger Raid: one populated place. Civilians spawn on its streets, some strolling between
 //! street points and some just hanging around where they spawned.
 [BaseContainerProps(), BaseContainerCustomStringTitleField("Civilian area")]
@@ -95,7 +64,6 @@ class WADE_RR_CivilianPopulationScript : GC_MissionScript
 
 		s_Config = this;
 		s_Manager = manager;
-		WADE_RR_CivilianRelations.Ensure();
 		s_aWalkers = {};
 		s_aWalkerAreas = {};
 
