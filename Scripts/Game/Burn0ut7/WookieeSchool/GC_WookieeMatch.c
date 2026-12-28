@@ -42,6 +42,8 @@ class GC_WookieeMatch : GC_MissionAreaTracker
 	protected ref array<string> m_aKeys = {"US", "USSR", "FIA"};
 	protected ref array<ref GC_RuleCondition> m_aSides = {};
 	protected int m_iLastSample = -1;
+	protected int m_iAllDeadSince = -1;
+	protected static const int DRAW_GRACE_SECONDS = 15;
 
 	//------------------------------------------------------------------------------------------------
 	bool Start(GC_WookieeDeployment plan)
@@ -188,11 +190,47 @@ class GC_WookieeMatch : GC_MissionAreaTracker
 	}
 
 	//------------------------------------------------------------------------------------------------
+	//! An empty lobby or a missing controller is never proof of elimination.
+	//! Use the same KIA state Lobby updates on death and clears on respawn.
+	protected bool AllParticipantsDead()
+	{
+		bool casualty;
+		foreach (GC_Slot slot : m_Manager.GetSlots())
+		{
+			if (!slot || !slot.HasClaim())
+				continue;
+			if (!slot.IsKIA())
+				return false;
+			casualty = true;
+		}
+		if (!casualty)
+			return false;
+		PlayerManager players = GetGame().GetPlayerManager();
+		array<int> ids = {};
+		players.GetPlayers(ids);
+		foreach (int id : ids)
+		{
+			if (GC_LobbyPlayerController.ResolvePlayingCharacter(players, id))
+				return false;
+		}
+		return true;
+	}
+
+	//------------------------------------------------------------------------------------------------
 	bool Update()
 	{
 		int now = m_Manager.GetPhaseElapsedSeconds();
 		if (!m_Intel && now <= m_iLastSample)
 			return false;
+		if (now > m_iLastSample)
+		{
+			if (!AllParticipantsDead())
+				m_iAllDeadSince = -1;
+			else if (m_iAllDeadSince < 0)
+				m_iAllDeadSince = now;
+			else if (now - m_iAllDeadSince >= DRAW_GRACE_SECONDS)
+				return EndMatch(GC_MissionResult.Build(3, m_aKeys), "All remaining combatants were killed. The mission is a draw.");
+		}
 		m_iLastSample = now;
 		if (!m_bStarted)
 		{
@@ -251,7 +289,12 @@ class GC_WookieeMatch : GC_MissionAreaTracker
 	protected bool Finish(string faction, string message)
 	{
 		array<string> factions = {faction};
-		ref SCR_GameModeEndData data = GC_MissionResult.Build(1, factions);
+		return EndMatch(GC_MissionResult.Build(1, factions), message);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected bool EndMatch(SCR_GameModeEndData data, string message)
+	{
 		GC_LobbyGameMode mode = GC_LobbyGameMode.GetGameMode();
 		if (!data || !mode || !mode.GetBoundaryAdmin())
 			return false;
