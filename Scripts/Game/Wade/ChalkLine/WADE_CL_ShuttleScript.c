@@ -33,9 +33,18 @@ class WADE_CL_ShuttleBird
 	ref array<IEntity> m_aHidden = {};
 }
 
+//! Somebody who cannot be hurt because he is aboard, or has just got out.
+class WADE_CL_Shield
+{
+	IEntity m_Person;
+	//! Seconds since he left his seat.
+	float m_fOut;
+}
+
 //! Chalk Line: two helicopters that carry the platoon from the airfield to the landing zone in chalks, over
 //! and over. Each waits a minute after its first passenger boards, flies in, waits until everyone is out,
 //! flies back and loads again. When both are loading they go as one formation. Late joiners just get on.
+//! The commander picks the landing zone on the briefing screen.
 [BaseContainerProps(), BaseContainerCustomStringTitleField("Chalk Line helicopter shuttle")]
 class WADE_CL_ShuttleScript : GC_MissionScript
 {
@@ -66,14 +75,22 @@ class WADE_CL_ShuttleScript : GC_MissionScript
 	[Attribute("45", UIWidgets.EditBox, "Closest two helicopters may come to each other in the air, in meters.", params: "20 500")]
 	protected float m_fSeparation;
 
+	[Attribute("10", UIWidgets.EditBox, "Seconds after getting out during which a passenger still cannot be hurt. Aboard he never is.", params: "0 120")]
+	protected float m_fShieldSeconds;
+
 	[Attribute("UK", UIWidgets.EditBox, "Faction whose players ride along.")]
 	protected FactionKey m_sFaction;
 
-	[Attribute("CIV", UIWidgets.EditBox, "Faction that AI soldiers take the helicopters for while they must not be shot at. It has to be friendly with both sides.")]
+	[Attribute("lz", UIWidgets.EditBox, "Key of the mission parameter in which that faction chooses its landing zone.")]
+	protected string m_sZoneParameter;
+
+	[Attribute("CIV", UIWidgets.EditBox, "Faction that AI soldiers take the helicopters for while they must not be shot at. The faction manager of the mission has to make it friendly with both sides.")]
 	protected FactionKey m_sDisguise;
 
 	protected GC_LobbyManager m_Manager;
 	protected ref array<ref WADE_CL_ShuttleBird> m_aBirds = {};
+	protected ref array<ref WADE_CL_Shield> m_aShields = {};
+	protected string m_sZone;
 	protected float m_fTime;
 	protected int m_iDepartures;
 
@@ -107,6 +124,7 @@ class WADE_CL_ShuttleScript : GC_MissionScript
 		if (s_aRunning.Contains(this))
 			return true;
 
+		m_sZone = WADE_CL_Tools.ReadChoice(manager, m_sFaction, m_sZoneParameter);
 		foreach (int i, string name : m_aBirdNames)
 		{
 			IEntity helicopter = GetGame().GetWorld().FindEntityByName(name);
@@ -125,6 +143,12 @@ class WADE_CL_ShuttleScript : GC_MissionScript
 			bird.m_sPrefab = helicopter.GetPrefabData().GetPrefabName();
 			helicopter.GetWorldTransform(bird.m_vPad);
 			bird.m_Flight = WADE_CL_FlightComponent.Cast(helicopter.FindComponent(WADE_CL_FlightComponent));
+			if (!bird.m_Flight || !bird.m_Flight.SelectZone(m_sZone))
+			{
+				PrintFormat("WADE_CL | Helicopter %1 has no flights", name, level: LogLevel.ERROR);
+				continue;
+			}
+
 			m_aBirds.Insert(bird);
 		}
 
@@ -134,7 +158,7 @@ class WADE_CL_ShuttleScript : GC_MissionScript
 		m_Manager = manager;
 		s_aRunning.Insert(this);
 		GetGame().GetCallqueue().CallLater(Update, UPDATE_MS, true);
-		PrintFormat("WADE_CL | Shuttle running with %1 helicopters", m_aBirds.Count());
+		PrintFormat("WADE_CL | Shuttle running with %1 helicopters to landing zone '%2'", m_aBirds.Count(), m_sZone);
 		return true;
 	}
 
@@ -142,6 +166,7 @@ class WADE_CL_ShuttleScript : GC_MissionScript
 	protected void Stop()
 	{
 		GetGame().GetCallqueue().Remove(Update);
+		DropShields();
 		m_aBirds.Clear();
 		if (s_aRunning)
 			s_aRunning.RemoveItem(this);
@@ -158,10 +183,25 @@ class WADE_CL_ShuttleScript : GC_MissionScript
 		}
 
 		m_fTime += UPDATE_SECONDS;
+		FollowChoice();
 		foreach (WADE_CL_ShuttleBird bird : m_aBirds)
 		{
 			bird.m_fStateTime += UPDATE_SECONDS;
 			UpdateBird(bird);
+		}
+
+		UpdateShields();
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! An admin can still move the landing zone during the match. It counts from the next flight in.
+	protected void FollowChoice()
+	{
+		m_sZone = WADE_CL_Tools.ReadChoice(m_Manager, m_sFaction, m_sZoneParameter);
+		foreach (WADE_CL_ShuttleBird bird : m_aBirds)
+		{
+			if (bird.m_eState == WADE_CL_EShuttleState.LOADING && bird.m_Flight)
+				bird.m_Flight.SelectZone(m_sZone);
 		}
 	}
 
@@ -193,7 +233,8 @@ class WADE_CL_ShuttleScript : GC_MissionScript
 		if (!bird.m_Flight || !bird.m_Flight.CanFly())
 		{
 			ShowRiders(bird, true);
-			Announce(string.Format("%1 is down. A replacement is on its way to the airfield.", bird.m_sCallsign), bird.m_sCallsign);
+			bird.m_aRiders.Clear();
+			Announce(string.Format("We lost %1. Another helicopter is on its way to the airfield.", bird.m_sCallsign), bird.m_sCallsign);
 			SetState(bird, WADE_CL_EShuttleState.LOST);
 			return;
 		}
@@ -542,6 +583,68 @@ class WADE_CL_ShuttleScript : GC_MissionScript
 	}
 
 	//------------------------------------------------------------------------------------------------
+	//! Nobody gets hurt aboard, nor in the first seconds after he got out.
+	protected void UpdateShields()
+	{
+		array<IEntity> aboard = {};
+		foreach (WADE_CL_ShuttleBird bird : m_aBirds)
+		{
+			foreach (IEntity rider : bird.m_aRiders)
+			{
+				aboard.Insert(rider);
+				SCR_DamageManagerComponent damage = SCR_DamageManagerComponent.GetDamageManager(rider);
+				// Somebody else's protection is not ours to take away later.
+				if (!damage || !damage.IsDamageHandlingEnabled())
+					continue;
+
+				damage.EnableDamageHandling(false);
+				WADE_CL_Shield shield = new WADE_CL_Shield();
+				shield.m_Person = rider;
+				m_aShields.Insert(shield);
+			}
+		}
+
+		for (int i = m_aShields.Count() - 1; i >= 0; i--)
+		{
+			WADE_CL_Shield shield = m_aShields[i];
+			if (shield.m_Person && aboard.Contains(shield.m_Person))
+			{
+				shield.m_fOut = 0;
+				continue;
+			}
+
+			shield.m_fOut += UPDATE_SECONDS;
+			if (shield.m_Person && shield.m_fOut < m_fShieldSeconds)
+				continue;
+
+			DropShield(shield);
+			m_aShields.Remove(i);
+		}
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void DropShield(notnull WADE_CL_Shield shield)
+	{
+		if (!shield.m_Person)
+			return;
+
+		SCR_DamageManagerComponent damage = SCR_DamageManagerComponent.GetDamageManager(shield.m_Person);
+		if (damage)
+			damage.EnableDamageHandling(true);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void DropShields()
+	{
+		foreach (WADE_CL_Shield shield : m_aShields)
+		{
+			DropShield(shield);
+		}
+
+		m_aShields.Clear();
+	}
+
+	//------------------------------------------------------------------------------------------------
 	protected Faction GetDisguise()
 	{
 		FactionManager factions = GetGame().GetFactionManager();
@@ -635,6 +738,9 @@ class WADE_CL_ShuttleScript : GC_MissionScript
 			return;
 
 		bird.m_Flight = WADE_CL_FlightComponent.Cast(helicopter.FindComponent(WADE_CL_FlightComponent));
+		if (bird.m_Flight)
+			bird.m_Flight.SelectZone(m_sZone);
+
 		SetState(bird, WADE_CL_EShuttleState.LOADING);
 	}
 }

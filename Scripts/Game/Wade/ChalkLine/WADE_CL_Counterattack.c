@@ -65,6 +65,10 @@ class WADE_CL_Counterattack
 	protected ref array<float> m_aStopped = {};
 	protected ref array<int> m_aFiringPlace = {};
 
+	//! Nobody should see the vehicles appear, so they wait while a player is this close to their start, in meters.
+	protected static const float UNSEEN_REACH = 250;
+	//! But they do not wait longer than this many seconds.
+	protected static const float MAX_WAIT_SECONDS = 120;
 	//! Seconds between two vehicles that set out.
 	protected static const float START_SECONDS = 15;
 	//! How close a driver has to come to a place on the road before he heads for the next one, in meters.
@@ -124,7 +128,7 @@ class WADE_CL_Counterattack
 		float now = WADE_CL_Tools.Now();
 		if (m_eState == WADE_CL_EAttackState.WAITING)
 		{
-			if (now >= m_fLaunchAt)
+			if (CanSetOut(players, now))
 				SetOut(players.Count());
 
 			return;
@@ -170,6 +174,16 @@ class WADE_CL_Counterattack
 			return true;
 
 		return m_eState == WADE_CL_EAttackState.ATTACKING && now - m_fStateSince > MAX_SECONDS;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected bool CanSetOut(notnull array<IEntity> players, float now)
+	{
+		if (now < m_fLaunchAt)
+			return false;
+
+		array<vector> starts = WADE_CL_Tools.ReadPlaces(m_sStart);
+		return starts.IsEmpty() || now >= m_fLaunchAt + MAX_WAIT_SECONDS || !WADE_CL_Tools.FindNearest(players, starts[0], UNSEEN_REACH);
 	}
 
 	//------------------------------------------------------------------------------------------------

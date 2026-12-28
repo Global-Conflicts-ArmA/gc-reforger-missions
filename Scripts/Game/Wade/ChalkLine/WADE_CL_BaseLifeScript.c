@@ -1,4 +1,4 @@
-//! Chalk Line: sets the parked vehicles down on their wheels before anyone sees them. The American ones have empty
+//! Chalk Line: sets the parked vehicles down on their wheels before anyone sees them. The platoon's own have empty
 //! tanks, because the way to Orlovets is by air.
 [BaseContainerProps(), BaseContainerCustomStringTitleField("Chalk Line parked vehicles")]
 class WADE_CL_BaseLifeScript : GC_MissionScript
@@ -83,23 +83,5 @@ class WADE_CL_BaseLifeScript : GC_MissionScript
 		{
 			tank.SetFuel(0);
 		}
-	}
-}
-
-//! Chalk Line: keeps civilian cars away once the town has been taken. Cars that nobody is close to disappear, the
-//! others drive on.
-[BaseContainerProps(), BaseContainerCustomStringTitleField("Chalk Line traffic stop")]
-class WADE_CL_TrafficStopScript : GC_MissionScript
-{
-	//------------------------------------------------------------------------------------------------
-	override bool IsValid()
-	{
-		return true;
-	}
-
-	//------------------------------------------------------------------------------------------------
-	override bool Run(GC_LobbyManager manager)
-	{
-		return WADE_RR_CivilianTrafficScript.StopTraffic(manager);
 	}
 }
