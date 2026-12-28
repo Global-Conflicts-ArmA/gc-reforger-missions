@@ -116,36 +116,153 @@ GC_LobbyGameMode GC_LobbyGameMode : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_Lobby
     GC_Briefing "{0C7A8EE06EF22F19}" {
      m_iOrder 0
      m_sTitle "Summary"
-     m_sContent "<h1>Insurgency: Zargabad</h1><p>Classic insurgency gamemode. Clear out squares and find intel in order to locate and destroy ammo caches.</p><p>Co-op for up to 20 players: one US squad in three teams and two helicopter pilots. June 8, 2017, 0600.</p><p>Remake of CO20 Insurgency V3 for Arma 3 by J0K3R, modified by Darksidesix.</p>"
+     m_sContent "<p>Insurgents hold Zargabad. A US squad clears the city square by square and looks for intel to find and destroy the ammo caches.</p><p>After the Arma 3 mission by J0K3R and Darksidesix.</p>"
+     m_eAudience LISTED_AND_UNASSIGNED
     }
     GC_Briefing "{5A1B1EB9B80DAB08}" {
      m_iOrder 1
      m_sTitle "Insurgency"
-     m_sContent "<h1>Insurgency</h1><h2>What is insurgency?</h2><p>Red grid squares are areas occupied by enemies. Once you have eliminated all enemies in the area, the grid turns green. Clear all red grid squares on Zargabad!</p><h2>What is the objective?</h2><p>- Search dead enemies for intel, a black suitcase.<br/>- Once intel is acquired, a red ? appears on the map.<br/>- The ? markers are clues within the vicinity of an ammo cache.<br/>- The more intel you find, the closer the ? markers appear.<br/>- Ammo caches can only be destroyed with demolition charges.<br/>- Destroy 12 caches. There is one at a time.</p><h2>Enemy</h2><p>Insurgents on foot, in light vehicles and now and then in an armored vehicle.</p>"
+     m_sContent "<p>Red squares on the map are held by insurgents. A square turns green once everybody in it is dead. Clear all red squares on Zargabad!</p><h2>Finding the ammo caches</h2><p>- Search dead insurgents for intel, a black suitcase.<br/>- Each suitcase puts a red ? on the map, somewhere around the ammo cache.<br/>- The more intel you find, the closer the ? gets.<br/>- Only demolition charges destroy a cache. The engineer in Alpha 1 carries four.</p>"
+     m_aFactionKeys {
+      "RHS_USAF"
+     }
+    }
+    GC_Briefing "{3D92529BC6CA5307}" {
+     m_iOrder 2
+     m_sTitle "Enemy Forces"
+     m_sContent "<p>Insurgents on foot and in light vehicles. Expect an armored vehicle now and then.</p>"
      m_aFactionKeys {
       "RHS_USAF"
      }
     }
     GC_Briefing "{28955281897399CA}" {
-     m_iOrder 2
+     m_iOrder 4
      m_sTitle "Mission"
-     m_sContent "<h1>Mission</h1><p>Destroy all 12 ammo caches. See the Insurgency page.</p>"
+     m_sContent "<p>Find and destroy the ammo caches. There are 12, unless the squad leader picks another number before the start. Only one is in place at a time.</p>"
      m_aFactionKeys {
       "RHS_USAF"
      }
     }
     GC_Briefing "{0DCDE7232A342B31}" {
-     m_iOrder 6
+     m_iOrder 5
      m_sTitle "Comsig"
-     m_sContent "<h1>Command and signals</h1><h2>Command</h2><p>Alpha 0</p><h2>Radio frequencies</h2><p><b>36.6 MHz</b> 1 Platoon, A Squad<br/><b>44.7 MHz</b> Air net</p><h2>Special signals</h2><p>Yellow smoke or light: landing zone.</p><h2>Callsigns</h2><p>Alpha 0: squad leader<br/>Alpha 1: team 1<br/>Alpha 2: team 2<br/>Alpha 3: team 3<br/>Kilo 1: pilot 1<br/>Kilo 2: pilot 2</p>"
+     m_sContent "<p>Alpha 0 is in command.</p><p><b>36.6 MHz</b> Alpha 0, 1, 2 and 3<br/><b>44.7 MHz</b> Air net: Kilo 1, Kilo 2 and the second radio of the squad leader and team leaders</p><p>Yellow smoke or light marks a landing zone.</p>"
      m_aFactionKeys {
       "RHS_USAF"
      }
     }
     GC_Briefing "{A544C47A7B7F38DE}" {
-     m_iOrder 7
+     m_iOrder 10
      m_sTitle "Mission Notes"
-     m_sContent "<h1>Mission notes</h1><h2>Mobile headquarters</h2><p>The covered truck marked MHQ. While it stands still, everybody can teleport to it from the board at the Teleport marker in the base, and back to the base with the action at its hood.</p><h2>Close air support</h2><p>The squad leader has 10 bomb strikes with a 5 minute cooldown. Place a map marker with the text CAS where the bomb should fall.</p><h2>Vehicles</h2><p>Lost helicopters and vehicles are replaced after 5 minutes, motorbikes after 2 minutes. Stop on a service pad to repair, refuel and rearm. Use of enemy vehicles is allowed.</p><h2>Respawn</h2><p>One minute after death, at the base, as often as you like.</p><h2>Mission complete</h2><p>All 12 ammo caches are destroyed. There is no time limit and no way to lose.</p><h2>Credits</h2><p>Original mission: J0K3R, Darksidesix.</p>"
+     m_sContent "<h2>MHQ</h2><p>The covered truck marked MHQ. While it stands still, you can teleport to it from the board in the base, and back to the base from its hood.</p><h2>Close air support</h2><p>The squad leader can call 10 bombs, one every 5 minutes. Put a marker with the text CAS on the map where the bomb should fall.</p><h2>Vehicles</h2><p>Lost vehicles and helicopters come back after 5 minutes, motorbikes after 2. Stop on a service pad to repair, refuel and rearm. You may use enemy vehicles.</p>"
+     m_aFactionKeys {
+      "RHS_USAF"
+     }
+    }
+   }
+   m_aParameters {
+    GC_LobbySelectionParameterDefinition "{1B0A2FB91EB159C2}" {
+     m_sLabel "Ammo caches to destroy"
+     m_sOwnerFactionKey "RHS_USAF"
+     m_sParameterKey "caches"
+     m_sDefaultKey "12"
+     m_aOptions {
+      GC_LobbyParameterOption "{BE44AF816980AAA9}" {
+       m_sLabel "2"
+       m_sKey "2"
+      }
+      GC_LobbyParameterOption "{9021FE3A21234368}" {
+       m_sLabel "4"
+       m_sKey "4"
+      }
+      GC_LobbyParameterOption "{F90902C0CB68A521}" {
+       m_sLabel "6"
+       m_sKey "6"
+      }
+      GC_LobbyParameterOption "{B19874BE078819CC}" {
+       m_sLabel "8"
+       m_sKey "8"
+      }
+      GC_LobbyParameterOption "{4AD57750E85216AE}" {
+       m_sLabel "10"
+       m_sKey "10"
+      }
+      GC_LobbyParameterOption "{72490B41B4525666}" {
+       m_sLabel "12"
+       m_sKey "12"
+      }
+      GC_LobbyParameterOption "{57AC58C6854317E6}" {
+       m_sLabel "14"
+       m_sKey "14"
+      }
+      GC_LobbyParameterOption "{F622539B61B06305}" {
+       m_sLabel "16"
+       m_sKey "16"
+      }
+     }
+    }
+    GC_LobbySelectionParameterDefinition "{B505C8BC5AE980EC}" {
+     m_sLabel "Time of day"
+     m_sOwnerFactionKey "RHS_USAF"
+     m_sParameterKey "time"
+     m_sDefaultKey "6"
+     m_aOptions {
+      GC_LobbyParameterOption "{58765C49C82FAF26}" {
+       m_sLabel "0400, dawn"
+       m_sKey "4"
+      }
+      GC_LobbyParameterOption "{21BF018469FB5294}" {
+       m_sLabel "0600, morning"
+       m_sKey "6"
+      }
+      GC_LobbyParameterOption "{02F426D171B66375}" {
+       m_sLabel "1200, noon"
+       m_sKey "12"
+      }
+      GC_LobbyParameterOption "{FD22CBC13870A890}" {
+       m_sLabel "2000, evening"
+       m_sKey "20"
+      }
+      GC_LobbyParameterOption "{60D99F2644E601A8}" {
+       m_sLabel "0000, midnight"
+       m_sKey "0"
+      }
+     }
+    }
+    GC_LobbySelectionParameterDefinition "{65753B7EF06BDEB4}" {
+     m_sLabel "Weather"
+     m_sOwnerFactionKey "RHS_USAF"
+     m_sParameterKey "weather"
+     m_sDefaultKey "clear"
+     m_aOptions {
+      GC_LobbyParameterOption "{004C371B781FCD8F}" {
+       m_sLabel "Clear"
+       m_sKey "clear"
+      }
+      GC_LobbyParameterOption "{431D81C6C2DCDD39}" {
+       m_sLabel "Cloudy"
+       m_sKey "cloudy"
+      }
+      GC_LobbyParameterOption "{5BAD445846942D46}" {
+       m_sLabel "Overcast"
+       m_sKey "overcast"
+      }
+      GC_LobbyParameterOption "{DBF8BED2521FEE4A}" {
+       m_sLabel "Rain"
+       m_sKey "rain"
+      }
+     }
+    }
+    GC_LobbyIntegerParameterDefinition "{67479AB757BB7E95}" {
+     m_sLabel "Respawns"
+     m_sDescription "For the whole squad. 9999 is as good as unlimited."
+     m_sOwnerFactionKey "RHS_USAF"
+     m_sParameterKey "respawns"
+     m_eEffect RESPAWN_BUDGET
+     m_iDefaultValue 9999
+     m_iMinimum 100
+     m_iMaximum 9999
+     m_iStep 1
     }
    }
    m_aMissionEvents + {
@@ -168,8 +285,170 @@ GC_LobbyGameMode GC_LobbyGameMode : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_Lobby
       }
      }
     }
+    GC_Event "{3EA0572E4A92439F}" {
+     m_sName "iz_time_4"
+     m_aConditions {
+      GC_GameModeStateCondition "{26928D61B66ABA60}" {
+       m_eGameModeState 1
+      }
+      GC_ParameterCondition "{9006D623E8283366}" {
+       m_sFaction "RHS_USAF"
+       m_sKey "time"
+       m_sValue "4"
+      }
+     }
+     m_aActions {
+      GC_WeatherAction "{1AF07619D04E055B}" {
+       m_bChangeWeather 0
+       m_bChangeTime 1
+       m_iHours 4
+      }
+     }
+    }
+    GC_Event "{9DB7D1A0E49C71FB}" {
+     m_sName "iz_time_12"
+     m_aConditions {
+      GC_GameModeStateCondition "{56435F9315FCB555}" {
+       m_eGameModeState 1
+      }
+      GC_ParameterCondition "{67BC2B78B478AD31}" {
+       m_sFaction "RHS_USAF"
+       m_sKey "time"
+       m_sValue "12"
+      }
+     }
+     m_aActions {
+      GC_WeatherAction "{AFCEFE112D865A3A}" {
+       m_bChangeWeather 0
+       m_bChangeTime 1
+       m_iHours 12
+      }
+     }
+    }
+    GC_Event "{F0BD5E5BB9F1FE8D}" {
+     m_sName "iz_time_20"
+     m_aConditions {
+      GC_GameModeStateCondition "{FA23086FD66F55F2}" {
+       m_eGameModeState 1
+      }
+      GC_ParameterCondition "{1E5872863EE44EC6}" {
+       m_sFaction "RHS_USAF"
+       m_sKey "time"
+       m_sValue "20"
+      }
+     }
+     m_aActions {
+      GC_WeatherAction "{9DD9A3833E06B219}" {
+       m_bChangeWeather 0
+       m_bChangeTime 1
+       m_iHours 20
+      }
+     }
+    }
+    GC_Event "{4F662934BCF925C7}" {
+     m_sName "iz_time_0"
+     m_aConditions {
+      GC_GameModeStateCondition "{D23D18C9315FEF49}" {
+       m_eGameModeState 1
+      }
+      GC_ParameterCondition "{FD77B685225B7D71}" {
+       m_sFaction "RHS_USAF"
+       m_sKey "time"
+       m_sValue "0"
+      }
+     }
+     m_aActions {
+      GC_WeatherAction "{034949AE8272BC4C}" {
+       m_bChangeWeather 0
+       m_bChangeTime 1
+       m_iHours 0
+      }
+     }
+    }
+    GC_Event "{363BE8B4BE7EF436}" {
+     m_sName "iz_weather_clear"
+     m_aConditions {
+      GC_GameModeStateCondition "{80D3B8BD3ACF0D3D}" {
+       m_eGameModeState 1
+      }
+      GC_ParameterCondition "{9A476B53053BB19D}" {
+       m_sFaction "RHS_USAF"
+       m_sKey "weather"
+       m_sValue "clear"
+      }
+     }
+     m_aActions {
+      GC_WeatherAction "{482A5960F9EE5E13}" {
+       m_sWeatherPreset "Clear"
+      }
+     }
+    }
+    GC_Event "{A4E01B0263537432}" {
+     m_sName "iz_weather_cloudy"
+     m_aConditions {
+      GC_GameModeStateCondition "{C5022F8CBCF189C6}" {
+       m_eGameModeState 1
+      }
+      GC_ParameterCondition "{EA090A1B073145DA}" {
+       m_sFaction "RHS_USAF"
+       m_sKey "weather"
+       m_sValue "cloudy"
+      }
+     }
+     m_aActions {
+      GC_WeatherAction "{9D97F8DFC992A9C0}" {
+       m_sWeatherPreset "Cloudy"
+      }
+     }
+    }
+    GC_Event "{4CC44D5E50E53F30}" {
+     m_sName "iz_weather_overcast"
+     m_aConditions {
+      GC_GameModeStateCondition "{4ED0CE96C539C083}" {
+       m_eGameModeState 1
+      }
+      GC_ParameterCondition "{8A8E90CB2DAAAFA0}" {
+       m_sFaction "RHS_USAF"
+       m_sKey "weather"
+       m_sValue "overcast"
+      }
+     }
+     m_aActions {
+      GC_WeatherAction "{88E742A6AD3931C8}" {
+       m_sWeatherPreset "Overcast"
+      }
+     }
+    }
+    GC_Event "{C878A3355B4ADBBF}" {
+     m_sName "iz_weather_rain"
+     m_aConditions {
+      GC_GameModeStateCondition "{5FF8F30176B70132}" {
+       m_eGameModeState 1
+      }
+      GC_ParameterCondition "{5CE48317BD36182E}" {
+       m_sFaction "RHS_USAF"
+       m_sKey "weather"
+       m_sValue "rain"
+      }
+     }
+     m_aActions {
+      GC_WeatherAction "{4BEA04F311B075EB}" {
+       m_sWeatherPreset "Rainy"
+      }
+     }
+    }
    }
   }
  }
- coords 4954.100 0.000 475.000
+ coords 4954.100 68.625 475.000
+ {
+  SCR_FactionManager {
+   ID "6ADC9BB66394BE46"
+   Factions + {
+    SCR_Faction "{56DEAC40D2DBC8B1}" {
+     m_iFactionRadioFrequency 44700
+    }
+   }
+  }
+ }
 }

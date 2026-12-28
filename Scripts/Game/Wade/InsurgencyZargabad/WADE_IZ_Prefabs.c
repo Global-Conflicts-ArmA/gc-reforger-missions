@@ -17,15 +17,30 @@ class WADE_IZ_Prefabs
 		"{16A674FE31B0921C}Prefabs/Vehicles/Wheeled/UAZ469/UAZ469_uncovered.et"
 	};
 
+	//! The nine types of the Arma 3 mission, four of them riflemen.
 	protected static const ref array<ResourceName> MEN = {
 		"{756CF0BB5ACB956E}Prefabs/Characters/Factions/OPFOR/GC_INSURGENT/Afghan Insurgents/Character_GC_INS_Afghan_SL.et",
 		"{C04C686511C62921}Prefabs/Characters/Factions/OPFOR/GC_INSURGENT/Afghan Insurgents/Character_GC_INS_Afghan_AT.et",
 		"{1400710845635A54}Prefabs/Characters/Factions/OPFOR/GC_INSURGENT/Afghan Insurgents/Character_GC_INS_Afghan_Machinegunner.et",
-		"{E5F99A8C0A000A59}Prefabs/Characters/Factions/OPFOR/GC_INSURGENT/Afghan Insurgents/Character_GC_INS_Afghan_Machinegunner_RPD.et",
+		"{1C36EE8051909A81}Prefabs/Characters/Factions/OPFOR/GC_INSURGENT/Character_GC_INSURGENT_GL.et",
 		"{194436870AE9258D}Prefabs/Characters/Factions/OPFOR/GC_INSURGENT/Afghan Insurgents/Character_GC_INS_Afghan_Rifleman.et",
-		"{AC48642EC0048861}Prefabs/Characters/Factions/OPFOR/GC_INSURGENT/Afghan Insurgents/Character_GC_INS_Afghan_Rifleman_RPO.et",
-		"{656C3D2563E79F50}Prefabs/Characters/Factions/OPFOR/GC_INSURGENT/Afghan Insurgents/Character_GC_INS_Afghan_Sapper.et",
-		"{4BFFCBD48269E89A}Prefabs/Characters/Factions/OPFOR/GC_INSURGENT/Afghan Insurgents/Character_GC_INS_Afghan_Marksman.et"
+		"{194436870AE9258D}Prefabs/Characters/Factions/OPFOR/GC_INSURGENT/Afghan Insurgents/Character_GC_INS_Afghan_Rifleman.et",
+		"{194436870AE9258D}Prefabs/Characters/Factions/OPFOR/GC_INSURGENT/Afghan Insurgents/Character_GC_INS_Afghan_Rifleman.et",
+		"{194436870AE9258D}Prefabs/Characters/Factions/OPFOR/GC_INSURGENT/Afghan Insurgents/Character_GC_INS_Afghan_Rifleman.et",
+		"{4897891FB9800F99}Prefabs/Characters/Factions/OPFOR/GC_INSURGENT/Afghan Insurgents/Character_GC_INS_Afghan_Medic.et"
+	};
+
+	//! The same men, but they stay where they are put.
+	protected static const ref array<ResourceName> GUARDS = {
+		"{96F4838152A32B83}worlds/Wade/InsurgencyZargabad/Prefabs/IZ_Guard_SL.et",
+		"{67F2243636D2560F}worlds/Wade/InsurgencyZargabad/Prefabs/IZ_Guard_AT.et",
+		"{097B60497025E109}worlds/Wade/InsurgencyZargabad/Prefabs/IZ_Guard_MG.et",
+		"{47513B385F25A95A}worlds/Wade/InsurgencyZargabad/Prefabs/IZ_Guard_GL.et",
+		"{D3403328B8318E3D}worlds/Wade/InsurgencyZargabad/Prefabs/IZ_Guard_Rifleman.et",
+		"{D3403328B8318E3D}worlds/Wade/InsurgencyZargabad/Prefabs/IZ_Guard_Rifleman.et",
+		"{D3403328B8318E3D}worlds/Wade/InsurgencyZargabad/Prefabs/IZ_Guard_Rifleman.et",
+		"{D3403328B8318E3D}worlds/Wade/InsurgencyZargabad/Prefabs/IZ_Guard_Rifleman.et",
+		"{83CA9F3407236800}worlds/Wade/InsurgencyZargabad/Prefabs/IZ_Guard_Medic.et"
 	};
 
 	//------------------------------------------------------------------------------------------------
@@ -33,6 +48,13 @@ class WADE_IZ_Prefabs
 	static ResourceName GetMan()
 	{
 		return MEN.GetRandomElement();
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Any kind of fighter who holds a room.
+	static ResourceName GetGuard()
+	{
+		return GUARDS.GetRandomElement();
 	}
 
 	//------------------------------------------------------------------------------------------------

@@ -1,7 +1,7 @@
 //! What the men of a squad do.
 enum WADE_IZ_EJob
 {
-	HOUSE, // Stand in the houses
+	HOUSE, // Stand in the houses and stay there
 	PATROL, // Walk around inside the square
 	CAR, // Drive around inside the square
 	ARMOR
@@ -11,7 +11,8 @@ enum WADE_IZ_EJob
 class WADE_IZ_Squad
 {
 	protected static const float HOUSE_RADIUS = 50;
-	protected static const int STOPS = 7;
+	protected static const int FEWEST_STOPS = 5;
+	protected static const int MOST_STOPS = 7;
 
 	protected WADE_IZ_DirectorComponent m_Director;
 	protected WADE_IZ_Square m_Square;
@@ -104,12 +105,20 @@ class WADE_IZ_Squad
 	{
 		vector spot;
 		float heading = Math.RandomFloat(0, 360);
+		ResourceName prefab;
 		if (m_eJob == WADE_IZ_EJob.HOUSE)
+		{
 			FindRoom(spot);
+			heading = WADE_INS_Tools.HeadingTo(m_Square.GetCenter(), spot);
+			prefab = WADE_IZ_Prefabs.GetGuard();
+		}
 		else
+		{
 			FindGround(m_vStart, 10, spot);
+			prefab = WADE_IZ_Prefabs.GetMan();
+		}
 
-		IEntity man = WADE_INS_Tools.SpawnAt(WADE_IZ_Prefabs.GetMan(), spot, heading);
+		IEntity man = WADE_INS_Tools.SpawnAt(prefab, spot, heading);
 		if (!man)
 			return;
 
@@ -176,7 +185,8 @@ class WADE_IZ_Squad
 	protected void GiveRounds()
 	{
 		array<AIWaypoint> stops = {};
-		for (int i = 0; i < STOPS; i++)
+		int count = Math.RandomIntInclusive(FEWEST_STOPS, MOST_STOPS);
+		for (int i = 0; i < count; i++)
 		{
 			AIWaypoint stop = MakeWaypoint(WADE_IZ_Prefabs.WALK, m_Square.GetRandomPlace());
 			if (stop)

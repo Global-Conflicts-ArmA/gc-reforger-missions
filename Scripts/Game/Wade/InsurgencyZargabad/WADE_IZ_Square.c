@@ -1,4 +1,4 @@
-//! Insurgency on Zargabad: a square of 100 by 100 meters. Its insurgents exist only while players are near.
+//! Insurgency on Zargabad: a square of 100 by 100 meters. Players and insurgents count as inside within 50 meters of the middle. Its insurgents exist only while players are near.
 class WADE_IZ_Square
 {
 	protected static const float HALF = 50;
@@ -23,12 +23,12 @@ class WADE_IZ_Square
 	void WADE_IZ_Square(WADE_IZ_DirectorComponent director, IEntity marker, float wake, bool armor)
 	{
 		m_Director = director;
-		m_vCenter = marker.GetOrigin();
+		m_vCenter = WADE_INS_Tools.Ground(marker.GetOrigin()); // Markers lie at sea level
 		m_fWake = wake;
 		m_Shape = GC_MapShapeComponent.Cast(marker.FindComponent(GC_MapShapeComponent));
 
 		WADE_IZ_Settings settings = director.GetSettings();
-		m_iHouse = Math.RandomIntInclusive(2, 3);
+		m_iHouse = Math.RandomIntInclusive(4, 7);
 		if (WADE_INS_Tools.Chance(settings.m_iPatrol * 0.01))
 			m_iPatrol = Math.RandomIntInclusive(8, 11);
 
@@ -85,9 +85,10 @@ class WADE_IZ_Square
 	}
 
 	//------------------------------------------------------------------------------------------------
+	//! The corners don't count, as in the Arma 3 mission.
 	bool Contains(vector place)
 	{
-		return Math.AbsFloat(place[0] - m_vCenter[0]) < HALF && Math.AbsFloat(place[2] - m_vCenter[2]) < HALF;
+		return vector.DistanceXZ(place, m_vCenter) < HALF;
 	}
 
 	//------------------------------------------------------------------------------------------------

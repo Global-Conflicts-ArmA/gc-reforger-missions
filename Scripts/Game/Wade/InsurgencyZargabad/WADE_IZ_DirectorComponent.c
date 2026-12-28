@@ -10,6 +10,7 @@ class WADE_IZ_DirectorComponent : SCR_BaseGameModeComponent
 	protected static const int KHAKI = 0xFF7D7A4B;
 	protected static const int GREY = 0xFF303030;
 	protected static const string TITLE = "Insurgency";
+	protected static const string CACHES_KEY = "caches"; // Lobby parameter of the squad leader
 
 	protected static const int TICK_MS = 250;
 	protected static const int PER_SECOND = 4;
@@ -147,6 +148,7 @@ class WADE_IZ_DirectorComponent : SCR_BaseGameModeComponent
 
 		m_vBase = base.GetOrigin();
 		Replication.BumpMe();
+		ReadCaches();
 		m_Strikes = new WADE_IZ_Strikes(this);
 		AddSquares(m_aNearSquares, 350);
 		AddSquares(m_aFarSquares, 750);
@@ -156,8 +158,21 @@ class WADE_IZ_DirectorComponent : SCR_BaseGameModeComponent
 			return false;
 
 		m_bRunning = true;
-		PrintFormat("WADE_IZ | Start: %1 squares, %2 vehicles, %3 pads", m_aSquares.Count(), m_aPool.Count(), m_aPads.Count());
+		PrintFormat("WADE_IZ | Start: %1 squares, %2 vehicles, %3 pads, %4 caches", m_aSquares.Count(), m_aPool.Count(), m_aPads.Count(), m_Settings.m_iCaches);
 		return true;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! The number the squad leader picked in the briefing.
+	protected void ReadCaches()
+	{
+		GC_LobbyParameterValue choice = GC_LobbyManager.GetManager().GC_ReadParameter(WADE_INS_Tools.PLAYERS, CACHES_KEY);
+		if (!choice)
+			return;
+
+		int caches = choice.GetSelectionKey().ToInt();
+		if (caches > 0)
+			m_Settings.m_iCaches = caches;
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -215,7 +230,7 @@ class WADE_IZ_DirectorComponent : SCR_BaseGameModeComponent
 		for (int i = 0; i < 30; i++)
 		{
 			WADE_IZ_Town town = m_aTowns.GetRandomElement();
-			if (!m_Houses.FindRoom(town.m_vCenter, town.m_fRadius, spot, heading))
+			if (!m_Houses.FindRoom(WADE_INS_Tools.Ground(town.m_vCenter), town.m_fRadius, spot, heading))
 				continue;
 
 			m_Cache = new WADE_IZ_Cache(m_iDestroyed);
@@ -236,8 +251,17 @@ class WADE_IZ_DirectorComponent : SCR_BaseGameModeComponent
 	protected void Tick()
 	{
 		GC_LobbyManager manager = GC_LobbyManager.GetManager();
-		if (m_bFailed || !manager || manager.GetLobbyPhase() != SCR_EGameModeState.GAME)
+		if (!manager)
 			return;
+
+		if (m_bFailed || manager.GetLobbyPhase() != SCR_EGameModeState.GAME)
+		{
+			// The mission is over, or never got going.
+			if (m_bFailed || m_bRunning)
+				GetGame().GetCallqueue().Remove(Tick);
+
+			return;
+		}
 
 		m_Players.Update(TICK_MS * 0.001);
 		if (!m_bRunning)

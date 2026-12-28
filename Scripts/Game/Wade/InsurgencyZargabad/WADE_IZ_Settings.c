@@ -2,7 +2,7 @@
 [BaseContainerProps()]
 class WADE_IZ_Settings
 {
-	[Attribute("12", UIWidgets.EditBox, "Ammo caches to destroy. There is only one at a time.", params: "1 50")]
+	[Attribute("12", UIWidgets.EditBox, "Ammo caches to destroy, unless the squad leader picks another number in the briefing. There is only one at a time.", params: "1 50")]
 	int m_iCaches;
 
 	[Attribute("15", UIWidgets.Slider, "Chance in percent that a dead insurgent leaves a suitcase with intel.", params: "0 100 1")]

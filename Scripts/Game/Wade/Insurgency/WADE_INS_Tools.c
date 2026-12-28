@@ -205,28 +205,6 @@ class WADE_INS_Tools
 	}
 
 	//------------------------------------------------------------------------------------------------
-	//! Civilians and everybody else leave each other alone. Players can still hurt them.
-	static void MakeCiviliansNeutral()
-	{
-		SCR_FactionManager manager = SCR_FactionManager.Cast(GetGame().GetFactionManager());
-		if (!manager)
-			return;
-
-		SCR_Faction civilians = SCR_Faction.Cast(manager.GetFactionByKey(CIVILIANS));
-		if (!civilians)
-			return;
-
-		array<Faction> factions = {};
-		manager.GetFactionsList(factions);
-		foreach (Faction faction : factions)
-		{
-			SCR_Faction other = SCR_Faction.Cast(faction);
-			if (other && other != civilians && !civilians.IsFactionFriendly(other))
-				manager.SetFactionsFriendly(civilians, other);
-		}
-	}
-
-	//------------------------------------------------------------------------------------------------
 	//! Shows a message to every player of the platoon.
 	static void Tell(string title, string text)
 	{

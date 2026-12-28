@@ -37,24 +37,30 @@ class WADE_IZ_TeleportAction : ScriptedUserAction
 	//------------------------------------------------------------------------------------------------
 	protected bool IsPossible(IEntity user)
 	{
-		ChimeraCharacter character = ChimeraCharacter.Cast(user);
-		WADE_IZ_DirectorComponent director = WADE_IZ_DirectorComponent.GetInstance();
-		if (!character || !director || character.IsInVehicle())
-			return false;
+		return IsOnFoot(user) && (m_bToBase || WADE_IZ_DirectorComponent.GetInstance().IsHeadquartersReady());
+	}
 
-		return m_bToBase || director.IsHeadquartersReady();
+	//------------------------------------------------------------------------------------------------
+	protected bool IsOnFoot(IEntity user)
+	{
+		ChimeraCharacter character = ChimeraCharacter.Cast(user);
+		return character && WADE_IZ_DirectorComponent.GetInstance() && !character.IsInVehicle();
 	}
 
 	//------------------------------------------------------------------------------------------------
 	override bool CanBeShownScript(IEntity user)
 	{
-		return IsPossible(user);
+		return IsOnFoot(user);
 	}
 
 	//------------------------------------------------------------------------------------------------
 	override bool CanBePerformedScript(IEntity user)
 	{
-		return IsPossible(user);
+		if (IsPossible(user))
+			return true;
+
+		SetCannotPerformReason("MHQ must be halted first!");
+		return false;
 	}
 
 	//------------------------------------------------------------------------------------------------
