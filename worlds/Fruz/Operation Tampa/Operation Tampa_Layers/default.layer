@@ -11,25 +11,42 @@ GC_LobbyGameMode GC_MigratedMission : "{8BDF5CCD32D36878}worlds/Fruz/Operation T
 
   GC_LobbyManager "{6A137A39106A4973}" {
    m_aMissionEvents + {
-    GC_Event "{F7A39E615806D26A}" {
-     m_sName "Town 1 Civ Disappearing"
+    GC_Event "{F7A39E615806D26B}" {
+     m_sName "US reached Town 1"
      m_aConditions {
-      GC_AreaCondition "{E8251E62DB50FCC7}" {
+      GC_AreaCondition "{E8251E62DB50FCC8}" {
        m_sArea "GC_MigrationArea_Loiter1Flag"
-       m_Targets GC_CharacterAreaTargets "{624D3BA261970C22}" {
-        m_iWho 2
+       m_Targets GC_CharacterAreaTargets "{624D3BA261970C23}" {
         m_aFactions {
          "US"
         }
        }
-       m_Requirement GC_LocalFactionShare "{D0BEE394580CC343}" {
-        m_fRequiredShare 0
-        m_bAtMost 1
+       m_Requirement GC_AreaCount "{D0BEE394580CC344}" {
        }
-       m_Capture GC_AreaCaptureOptions "{6378FBBA4C2039D4}" {
-        m_fSeconds 0
-        m_bUseElapsedTime 1
-        m_iInterruption 3
+      }
+     }
+     m_aActions {
+      GC_MessageAction "{6C19A8023C8C7D66}" {
+       m_sMessage "US reached Town 1"
+       m_iDelivery 2
+      }
+     }
+    }
+    GC_Event "{F7A39E615806D26A}" {
+     m_sName "Town 1 Civ Disappearing"
+     m_aConditions {
+      GC_MissionEventCondition "{5DBE6191570650DA}" {
+       m_sEventName "US reached Town 1"
+      }
+      GC_AreaCondition "{E8251E62DB50FCC7}" {
+       m_sArea "GC_MigrationArea_Loiter1Flag"
+       m_Targets GC_CharacterAreaTargets "{624D3BA261970C22}" {
+        m_aFactions {
+         "US"
+        }
+       }
+       m_Requirement GC_AreaCount "{D0BEE394580CC343}" {
+        m_iComparison 2
        }
       }
      }
@@ -59,25 +76,42 @@ GC_LobbyGameMode GC_MigratedMission : "{8BDF5CCD32D36878}worlds/Fruz/Operation T
       }
      }
     }
+    GC_Event "{2551C83261F16014}" {
+     m_sName "US reached Town 2"
+     m_aConditions {
+      GC_AreaCondition "{A4C0520D07E1FBE4}" {
+       m_sArea "GC_MigrationArea_Loiter3Flag"
+       m_Targets GC_CharacterAreaTargets "{BA5897952F9D0AF9}" {
+        m_aFactions {
+         "US"
+        }
+       }
+       m_Requirement GC_AreaCount "{CD65DFAC275D6F6F}" {
+       }
+      }
+     }
+     m_aActions {
+      GC_MessageAction "{927AF293599C39B6}" {
+       m_sMessage "US reached Town 2"
+       m_iDelivery 2
+      }
+     }
+    }
     GC_Event "{2551C83261F16013}" {
      m_sName "Town 2 Civ Disappearing"
      m_aConditions {
+      GC_MissionEventCondition "{F8605084658816AE}" {
+       m_sEventName "US reached Town 2"
+      }
       GC_AreaCondition "{A4C0520D07E1FBE3}" {
        m_sArea "GC_MigrationArea_Loiter3Flag"
        m_Targets GC_CharacterAreaTargets "{BA5897952F9D0AF8}" {
-        m_iWho 2
         m_aFactions {
-         "GC_INSURGENT"
+         "US"
         }
        }
-       m_Requirement GC_LocalFactionShare "{CD65DFAC275D6F6E}" {
-        m_fRequiredShare 0
-        m_bAtMost 1
-       }
-       m_Capture GC_AreaCaptureOptions "{7DE19F04029E9B3E}" {
-        m_fSeconds 0
-        m_bUseElapsedTime 1
-        m_iInterruption 3
+       m_Requirement GC_AreaCount "{CD65DFAC275D6F6E}" {
+        m_iComparison 2
        }
       }
      }
@@ -134,8 +168,11 @@ GC_LobbyGameMode GC_MigratedMission : "{8BDF5CCD32D36878}worlds/Fruz/Operation T
       m_fDelay 5
      }
      m_aActions {
-      GC_MessageAction "{0FD0D3062A74431B}" {
-       m_sTitle "OPFOR Victory"
+      GC_EndMissionAction "{0FD0D3062A74431B}" {
+       m_iResult 1
+       m_aWinningFactions {
+        "GC_INSURGENT"
+       }
        m_sMessage "90% of US Forces have been killed in action."
       }
      }
@@ -168,8 +205,11 @@ GC_LobbyGameMode GC_MigratedMission : "{8BDF5CCD32D36878}worlds/Fruz/Operation T
       m_fDelay 5
      }
      m_aActions {
-      GC_MessageAction "{A162B577EC9E9ADF}" {
-       m_sTitle "BLUFOR Victory"
+      GC_EndMissionAction "{A162B577EC9E9ADF}" {
+       m_iResult 1
+       m_aWinningFactions {
+        "US"
+       }
        m_sMessage "90% of Insurgent forces have been killed in action."
       }
      }

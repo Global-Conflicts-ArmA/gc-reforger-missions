@@ -385,6 +385,7 @@ class GC_WookieeSchoolComponent : GC_LobbySetupGateComponent
 			text += string.Format(" Carry it in hand at least %1 m from the transmitter, beyond the amber circle, to win. Recover it from fallen carriers.", GC_WookieeMatch.ExfilMetres(m_Lobby));
 		}
 		text += "\n\nOutnumber both enemy factions combined inside the building to advance. A rival majority erases progress five times as fast. There is no time limit.";
+		text += " If every participant remains dead for 15 seconds, the mission ends in a draw.";
 		m_Lobby.SetBriefing(page.GetOrder(), page.GetTitle(), text, page.GetFactionKeys(), page.GetShowAtGameModeState(),
 			page.IsGameModeStateInverted(), page.IsVisible(), page.GetAudience(), page.GetIcon(), page.GetIconName());
 	}
