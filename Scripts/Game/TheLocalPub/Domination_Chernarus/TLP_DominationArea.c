@@ -1,92 +1,3 @@
-class TLP_DominationWave
-{
-	ref array<IEntity> m_aUnits = {};
-	ref array<IEntity> m_aObjects = {};
-	ref set<int> m_Dead = new set<int>();
-	ref set<int> m_Withdrawn = new set<int>();
-	protected ref map<int, int> m_OutsideSince = new map<int, int>();
-	protected static const int WITHDRAWAL_SECONDS = 300;
-
-	//------------------------------------------------------------------------------------------------
-	//! Indices stay stable after the engine removes a corpse. Leaving the zone is not a kill.
-	void RecordDeath(notnull SCR_InstigatorContextData context)
-	{
-		IEntity victim = context.GetVictimEntity();
-		if (!victim)
-			return;
-		int index = m_aUnits.Find(victim);
-		if (index >= 0 && !m_Withdrawn.Contains(index))
-			m_Dead.Insert(index);
-	}
-
-	//------------------------------------------------------------------------------------------------
-	void SampleDefenders(vector centre, int age)
-	{
-		foreach (int index, IEntity unit : m_aUnits)
-		{
-			if (!unit || m_Dead.Contains(index) || m_Withdrawn.Contains(index))
-				continue;
-			SCR_DamageManagerComponent damage = SCR_DamageManagerComponent.GetDamageManager(unit);
-			if (damage && damage.GetState() == EDamageState.DESTROYED)
-			{
-				m_Dead.Insert(index);
-				continue;
-			}
-
-			if (vector.DistanceXZ(unit.GetOrigin(), centre) <= 800)
-			{
-				m_OutsideSince.Remove(index);
-				continue;
-			}
-
-			int since;
-			if (!m_OutsideSince.Find(index, since))
-				m_OutsideSince.Set(index, age);
-			else if (age - since >= WITHDRAWAL_SECONDS)
-			{
-				m_Withdrawn.Insert(index);
-				if (RemoveDefender(unit))
-					m_OutsideSince.Remove(index);
-				else
-					m_Withdrawn.RemoveItem(index);
-			}
-		}
-	}
-
-	//------------------------------------------------------------------------------------------------
-	static bool RemoveDefender(IEntity unit)
-	{
-		if (!unit || EntityUtils.IsPlayer(unit))
-			return false;
-
-		// Direct deletion bypasses TILW's OnDeath character deregistration.
-		GameSystem system = GameSystem.Cast(GetGame().GetWorld().FindSystem("TILW_TriggerSystem".ToType()));
-		SCR_ChimeraCharacter character = SCR_ChimeraCharacter.Cast(unit);
-		if (system && character)
-		{
-			if (!GetGame().GetScriptModule().Call(system, "RemoveCharacter", false, null, character))
-				return false;
-		}
-		SCR_EntityHelper.DeleteEntityAndChildren(unit);
-		return true;
-	}
-
-	//------------------------------------------------------------------------------------------------
-	void Cleanup()
-	{
-		foreach (IEntity unit : m_aUnits)
-		{
-			RemoveDefender(unit);
-		}
-
-		foreach (IEntity obj : m_aObjects)
-		{
-			if (obj)
-				SCR_EntityHelper.DeleteEntityAndChildren(obj);
-		}
-	}
-}
-
 [BaseContainerProps(), BaseContainerCustomStringTitleField("Domination - Select objective area")]
 class TLP_DominationArea : GC_MissionScript
 {
@@ -95,16 +6,22 @@ class TLP_DominationArea : GC_MissionScript
 	protected IEntity m_Core;
 	protected ref array<IEntity> m_aAreas = {};
 	protected ref array<IEntity> m_aTriggers = {};
-	protected ref array<SCR_AIGroup> m_aGroups = {};
+	protected ref array<IEntity> m_aCandidates = {};
+	protected ref TLP_DominationPlacement m_Placement;
+	protected IEntity m_Area;
+	protected int m_iStarted;
+	protected int m_iAttempts;
+	protected int m_iGarrison;
+	protected int m_iRetries;
+	protected bool m_bRadioOffline;
 	protected ref TLP_DominationWave m_Wave;
 	protected ref TLP_BunkerHud m_BunkerHud;
 	protected vector m_vCentre;
 	protected int m_iSecured;
 	protected int m_iCaptured;
 	protected int m_iAge;
-	protected static const ResourceName NEST = "{19CECA49FB1BA25C}Prefabs/Structures/Bulding/Military/fortified_nest_big_ep1.et";
-	protected static const ResourceName SQUAD = "{35AE837C9A63A3C7}Prefabs/Groups/OPFOR/Russia/2000s/Motor Rifles 2008/Group_AFRF_MSV_2008_RifleSquad.et";
-	protected static const ResourceName DEFEND = "{93291E72AC23930F}Prefabs/AI/Waypoints/AIWaypoint_Defend.et";
+	protected bool m_bWaitingForMatch;
+	protected static const ResourceName NEST = "{6EDAC82F356D1003}worlds/TheLocalPub/Domination_Chernarus/Prefabs/DomBunkerNest.et";
 
 	//------------------------------------------------------------------------------------------------
 	override bool Run(GC_LobbyManager manager)
@@ -113,7 +30,7 @@ class TLP_DominationArea : GC_MissionScript
 			return false;
 
 		m_Framework = GetGame().GetWorld().FindEntityByName("DomFramework");
-		m_Core = GetGame().GetWorld().FindEntityByName("Airfield_core");
+		m_Core = GetGame().GetWorld().FindEntityByName("Blufor_Airfield_core");
 		if (!m_Framework || !m_Core)
 			return false;
 
@@ -148,65 +65,6 @@ class TLP_DominationArea : GC_MissionScript
 	}
 
 	//------------------------------------------------------------------------------------------------
-	protected IEntity Spawn(ResourceName prefab, vector point, float yaw = 0)
-	{
-		Resource resource = Resource.Load(prefab);
-		if (!resource || !resource.IsValid())
-			return null;
-
-		EntitySpawnParams params = new EntitySpawnParams();
-		params.TransformMode = ETransformMode.WORLD;
-		Math3D.AnglesToMatrix(Vector(yaw, 0, 0), params.Transform);
-		params.Transform[3] = point;
-		return GetGame().SpawnEntityPrefab(resource, GetGame().GetWorld(), params);
-	}
-
-	//------------------------------------------------------------------------------------------------
-	protected bool FindSite(float bearing, bool bunker, out vector site)
-	{
-		for (int attempt; attempt < 60; attempt++)
-		{
-			float angle = bearing + Math.RandomFloat(-0.32, 0.32);
-			float radius = Math.RandomFloat(200, 350);
-			float clearance = 7;
-			if (!bunker)
-			{
-				angle = Math.RandomFloat(0, Math.PI2);
-				radius = Math.RandomFloat(90, 680);
-				clearance = 3;
-			}
-
-			vector point = m_vCentre + Vector(Math.Cos(angle), 0, Math.Sin(angle)) * radius;
-			point[1] = GetGame().GetWorld().GetSurfaceY(point[0], point[2]);
-			if (!SCR_WorldTools.FindEmptyTerrainPosition(site, point, 24, clearance, 4))
-				continue;
-
-			if (site[1] <= 0 || vector.DistanceXZ(site, m_vCentre) > 720)
-				continue;
-
-			if (!bunker)
-			{
-				// Keep a formation margin on both sides of the permitted spawn footprint.
-				if (vector.DistanceXZ(site, m_Core.GetOrigin()) > 1230)
-					return true;
-				continue;
-			}
-
-			bool level = true;
-			for (int j; j < 8; j++)
-			{
-				float a = j * Math.PI2 / 8;
-				float y = GetGame().GetWorld().GetSurfaceY(site[0] + Math.Cos(a) * 6, site[2] + Math.Sin(a) * 6);
-				if (Math.AbsFloat(y - site[1]) > 0.85)
-					level = false;
-			}
-			if (level)
-				return true;
-		}
-		return false;
-	}
-
-	//------------------------------------------------------------------------------------------------
 	protected bool Build()
 	{
 		array<ResourceName> triggers = {
@@ -214,66 +72,47 @@ class TLP_DominationArea : GC_MissionScript
 			"{6B372E9FA3905A02}worlds/TheLocalPub/Domination_Chernarus/Prefabs/Bunker2.et",
 			"{6B372E9FA3905A03}worlds/TheLocalPub/Domination_Chernarus/Prefabs/Bunker3.et"
 		};
-		array<vector> sites = {};
-		for (int layout; layout < 5; layout++)
-		{
-			sites.Clear();
-			float bearing = Math.RandomFloat(0, Math.PI2);
-			for (int corner; corner < 3; corner++)
-			{
-				vector site;
-				if (!FindSite(bearing + corner * Math.PI2 / 3, true, site))
-					break;
-				sites.Insert(site);
-			}
-			if (sites.Count() == 3)
-				break;
-		}
-		if (sites.Count() != 3)
+		array<vector> sites = m_Wave.m_aBunkers;
+		if (!m_Wave.BuildTower())
 			return false;
 
 		for (int i; i < 3; i++)
 		{
 			vector direction = sites[i] - m_vCentre;
-			IEntity nest = Spawn(NEST, sites[i], Math.Atan2(direction[0], direction[2]) * Math.RAD2DEG);
+			IEntity nest = m_Wave.Spawn(NEST, sites[i], Math.Atan2(direction[0], direction[2]) * Math.RAD2DEG);
 			if (!nest)
 				return false;
-			m_Wave.m_aObjects.Insert(nest);
+			m_Wave.m_aProps.Insert(nest);
+			m_Wave.m_aNests.Insert(nest);
 			sites[i] = nest.GetOrigin();
+			if (!m_Wave.SetFlag(i, false))
+				return false;
 			Flag("DomBunker" + (i + 1).ToString(), false);
-			IEntity trigger = Spawn(triggers[i], nest.GetOrigin());
+			IEntity trigger = m_Wave.Spawn(triggers[i], nest.GetOrigin());
 			if (!trigger)
 				return false;
-			// Prime activation and the timer with an empty sample. TILW otherwise counts
-			// server uptime as the first delta if a player is already inside.
-			GetGame().GetScriptModule().Call(trigger, "Eval", false, null);
+			// Consume TILW's pending activation before disabling the briefing trigger.
 			GetGame().GetScriptModule().Call(trigger, "Eval", false, null);
 			m_aTriggers.Insert(trigger);
+			if (!GetGame().GetScriptModule().Call(trigger, "SetActive", false, null, false))
+				return false;
 			PrintFormat("Domination | Bunker %1 at %2", i + 1, trigger.GetOrigin());
 		}
 
-		for (int squadIndex; squadIndex < 6; squadIndex++)
-		{
-			vector start;
-			if (!FindSite(0, false, start))
-				continue;
-			SCR_AIGroup group = SCR_AIGroup.Cast(Spawn(SQUAD, start));
-			if (!group)
-				continue;
-			m_aGroups.Insert(group);
-			m_Wave.m_aObjects.Insert(group);
-			AIWaypoint order = AIWaypoint.Cast(Spawn(DEFEND, sites[squadIndex % 3]));
-			if (order)
-			{
-				m_Wave.m_aObjects.Insert(order);
-				group.AddWaypoint(order);
-			}
-		}
-		return !m_aGroups.IsEmpty();
+		return true;
 	}
 
 	//------------------------------------------------------------------------------------------------
-	protected void Draw(bool secured)
+	protected GC_MapShapeComponent CurrentShape()
+	{
+		IEntity owner = GetGame().GetWorld().FindEntityByName("DomZone" + m_iSecured.ToString());
+		if (!owner)
+			return null;
+		return GC_MapShapeComponent.Cast(owner.FindComponent(GC_MapShapeComponent));
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected bool Draw(bool secured)
 	{
 		int fill = 0x66FF0000;
 		int edge = 0xCCFF0000;
@@ -282,18 +121,14 @@ class TLP_DominationArea : GC_MissionScript
 			fill = 0x660060FF;
 			edge = 0xCC0060FF;
 		}
-		IEntity owner = GetGame().GetWorld().FindEntityByName("DomZone" + m_iSecured.ToString());
-		if (!owner)
-			return;
-		GC_MapShapeComponent shape = GC_MapShapeComponent.Cast(owner.FindComponent(GC_MapShapeComponent));
+		GC_MapShapeComponent shape = CurrentShape();
 		array<vector> points = {};
 		for (int i; i < 96; i++)
 		{
 			float angle = Math.PI2 * i / 96;
 			points.Insert(m_vCentre + Vector(Math.Cos(angle), 0, Math.Sin(angle)) * 800);
 		}
-		if (!shape || !shape.SetPolygon(points) || !shape.SetStyle(edge, 1, false, true, fill) || !shape.SetEnabled(true))
-			Print("Domination | Map shape registration failed", LogLevel.ERROR);
+		return shape && shape.SetPolygon(points) && shape.SetStyle(edge, 1, false, true, fill) && shape.SetEnabled(true);
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -302,36 +137,142 @@ class TLP_DominationArea : GC_MissionScript
 		if (!m_Manager || !m_Framework || !m_Core || m_aAreas.IsEmpty())
 			return;
 
-		int pick = Math.RandomInt(0, m_aAreas.Count());
-		IEntity area = m_aAreas[pick];
-		m_vCentre = area.GetOrigin();
-		m_Wave = new TLP_DominationWave();
-		m_iCaptured = 0;
-		m_iAge = 0;
-		m_aGroups.Clear();
-		PrintFormat("Domination | Selected %1 at %2", area.GetName(), m_vCentre);
-		if (!Build())
+		m_iStarted = System.GetTickCount();
+		m_iAttempts = 0;
+		m_aCandidates.Copy(m_aAreas);
+		ChooseCandidate();
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void ChooseCandidate()
+	{
+		if (!m_Manager || !m_Core || m_Manager.GetLobbyPhase() == SCR_EGameModeState.POSTGAME)
+			return;
+
+		if (m_aCandidates.IsEmpty())
 		{
-			Retry();
+			Print("Domination | No deployable settlement this pass. Retrying after cooldown.", LogLevel.WARNING);
+			GetGame().GetCallqueue().CallLater(NextArea, 5000);
 			return;
 		}
 
-		m_aAreas.Remove(pick);
-		Draw(false);
-		for (int i; i < m_aTriggers.Count(); i++)
-			UpdateMarker(i, false);
-		GC_LobbyGameMode.GetGameMode().GetOnControllableDestroyed().Insert(m_Wave.RecordDeath);
+		int pick = Math.RandomInt(0, m_aCandidates.Count());
+		if (m_aCandidates.Count() > 1 && m_aCandidates[pick] == m_Area)
+			pick = (pick + 1) % m_aCandidates.Count();
+		m_Area = m_aCandidates[pick];
+		m_aCandidates.Remove(pick);
+		m_iAttempts++;
+		m_vCentre = m_Area.GetOrigin();
+		m_Wave = new TLP_DominationWave();
+		m_Wave.m_vCore = m_Core.GetOrigin();
+		m_Wave.m_vCentre = m_vCentre;
+		m_Placement = new TLP_DominationPlacement(m_Wave);
+		PrintFormat("Domination | Selected %1 at %2 attempt=%3", m_Area.GetName(), m_vCentre, m_iAttempts);
+		PlanArea();
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void PlanArea()
+	{
+		if (!m_Manager || !m_Placement || m_Manager.GetLobbyPhase() == SCR_EGameModeState.POSTGAME)
+			return;
+		if (!m_Placement.Advance())
+		{
+			GetGame().GetCallqueue().CallLater(PlanArea, 1);
+			return;
+		}
+
+		string failure = m_Placement.m_sFailure;
+		PrintFormat("Domination | %1 placement %2 %3", m_Area.GetName(), failure, m_Placement.Summary());
+		m_Placement = null;
+		if (!failure.IsEmpty())
+		{
+			// No entities exist yet. Try another settlement without a cleanup or a retry timer.
+			GetGame().GetCallqueue().CallLater(ChooseCandidate, 1);
+			return;
+		}
+
+		m_iCaptured = 0;
+		m_iAge = 0;
+		m_iGarrison = 0;
+		m_iRetries = 0;
+		m_bWaitingForMatch = true;
+		m_bRadioOffline = false;
+		if (!Build())
+		{
+			Retry("objective prefab or trigger activation");
+			return;
+		}
+		DeployGarrison();
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void DeployGarrison()
+	{
+		if (!m_Manager || !m_Wave || m_Manager.GetLobbyPhase() == SCR_EGameModeState.POSTGAME)
+			return;
+		if (!m_Wave.PrepareTank(m_iGarrison))
+		{
+			GetGame().GetCallqueue().CallLater(DeployGarrison, 1);
+			return;
+		}
+		if (!m_Wave.Garrison(m_iGarrison))
+		{
+			m_iRetries++;
+			if (m_iRetries < 4)
+			{
+				GetGame().GetCallqueue().CallLater(DeployGarrison, 1);
+				return;
+			}
+			if (m_iGarrison >= 5)
+			{
+				Retry("could not complete garrison stage " + m_iGarrison.ToString());
+				return;
+			}
+			// Retain the existing infantry fallback if a vehicle mod cannot supply a working crew.
+			PrintFormat("Domination | Replacing unavailable vehicle stage %1 with infantry", m_iGarrison, level: LogLevel.WARNING);
+		}
+		m_iRetries = 0;
+		m_iGarrison++;
+		if (m_Wave.m_iSpawned < TLP_DominationWave.DEFENDERS)
+		{
+			GetGame().GetCallqueue().CallLater(DeployGarrison, 1);
+			return;
+		}
+		if (!m_Wave.m_iSquads || m_Wave.m_iSpawned != TLP_DominationWave.DEFENDERS || !m_Wave.Online())
+		{
+			Retry("incomplete garrison or tower");
+			return;
+		}
+
+		// No marker or capture timer is visible while a garrison can still fail placement.
+		for (int i; i < 4; i++)
+		{
+			if (!UpdateMarker(i, false))
+			{
+				Retry("objective icon registration");
+				return;
+			}
+		}
+		if (!Draw(false))
+		{
+			Retry("objective circle registration");
+			return;
+		}
+		PrintFormat("Domination | %1 deployed and marked after %2 ms: %3 squads, %4 vehicles, %5 defenders", m_Area.GetName(), System.GetTickCount() - m_iStarted, m_Wave.m_iSquads, m_Wave.m_iVehicles, m_Wave.m_iSpawned);
 		GetGame().GetCallqueue().CallLater(Tick, 1000, true);
 	}
 
 	//------------------------------------------------------------------------------------------------
 	protected string MarkerName(int index)
 	{
+		if (index == 3)
+			return string.Format("TLP_DomTower_%1", m_iSecured);
 		return string.Format("TLP_DomBunker_%1_%2", m_iSecured, index + 1);
 	}
 
 	//------------------------------------------------------------------------------------------------
-	protected void UpdateMarker(int index, bool held)
+	protected bool UpdateMarker(int index, bool held)
 	{
 		int color = 0xFFFF0000;
 		if (held)
@@ -340,26 +281,31 @@ class TLP_DominationArea : GC_MissionScript
 		string name = MarkerName(index);
 		GC_BriefingMarker current = m_Manager.GetBriefingMarker(name);
 		if (current && current.GetColor() == color)
-			return;
-		if (!m_aTriggers[index])
-			return;
+			return true;
+		vector location = m_Wave.m_vTower;
+		string icon = "objective-marker";
+		if (index < 3)
+		{
+			location = m_Wave.m_aBunkers[index];
+			icon = "objective-marker-2";
+		}
 
 		GC_BriefingMarker marker = new GC_BriefingMarker();
 		marker.Set(name, "{E23427CAC80DA8B7}UI/Textures/Icons/icons_mapMarkersUI.imageset",
-			"{67B3A6DC2D712B52}UI/Textures/Icons/icons_mapMarkersUI-glow.imageset", "objective-marker-2",
-			m_aTriggers[index].GetOrigin(), 0, false, 36, 0, "", null, SCR_EGameModeState.GAME, false, true, color);
+			"{67B3A6DC2D712B52}UI/Textures/Icons/icons_mapMarkersUI-glow.imageset", icon,
+			location, 0, false, 36, 0, "", null, SCR_EGameModeState.BRIEFING, false, true, color);
 		if (!m_Manager.UpsertBriefingMarker(marker))
-			PrintFormat("Domination | Failed to register %1", name, level: LogLevel.ERROR);
+			return false;
+		PrintFormat("Domination | Marker %1 blue=%2 at %3", name, held, location);
+		return true;
 	}
 
 	//------------------------------------------------------------------------------------------------
 	protected void RemoveTriggers()
 	{
-		GC_LobbyGameMode mode = GC_LobbyGameMode.GetGameMode();
-		if (mode)
-			mode.GetOnControllableDestroyed().Remove(m_Wave.RecordDeath);
 		for (int i; i < m_aTriggers.Count(); i++)
 			m_Manager.RemoveBriefingMarker(MarkerName(i));
+		m_Manager.RemoveBriefingMarker(MarkerName(3));
 
 		foreach (IEntity trigger : m_aTriggers)
 		{
@@ -375,12 +321,16 @@ class TLP_DominationArea : GC_MissionScript
 	}
 
 	//------------------------------------------------------------------------------------------------
-	protected void Retry()
+	protected void Retry(string reason)
 	{
-		Print("Domination | Deployment failed, retrying", LogLevel.ERROR);
+		PrintFormat("Domination | %1 failed: %2", m_Area.GetName(), reason, level: LogLevel.ERROR);
+		GC_MapShapeComponent shape = CurrentShape();
+		if (shape)
+			shape.SetEnabled(false);
 		RemoveTriggers();
+		m_Wave.StandDown();
 		m_Wave.Cleanup();
-		GetGame().GetCallqueue().CallLater(NextArea, 3000);
+		GetGame().GetCallqueue().CallLater(ChooseCandidate, 1);
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -398,70 +348,79 @@ class TLP_DominationArea : GC_MissionScript
 			return;
 		}
 
-		m_iAge++;
-		m_BunkerHud.Update(m_aTriggers);
-		if (m_iAge <= 20)
+		if (m_Manager.GetLobbyPhase() != SCR_EGameModeState.GAME)
 		{
-			foreach (SCR_AIGroup group : m_aGroups)
-			{
-				if (!group)
-					continue;
-				array<AIAgent> agents = {};
-				group.GetAgents(agents);
-				foreach (AIAgent agent : agents)
-				{
-					if (!agent)
-						continue;
-					IEntity unit = agent.GetControlledEntity();
-					if (unit && !m_Wave.m_aUnits.Contains(unit))
-						m_Wave.m_aUnits.Insert(unit);
-				}
-			}
-			m_Wave.SampleDefenders(m_vCentre, m_iAge);
-			if (m_iAge == 20)
-			{
-				PrintFormat("Domination | %1 squads, %2 defenders", m_aGroups.Count(), m_Wave.m_aUnits.Count());
-				if (m_Wave.m_aUnits.IsEmpty())
-				{
-					GetGame().GetCallqueue().Remove(Tick);
-					Retry();
-				}
-			}
+			if (m_Manager.GetLobbyPhase() == SCR_EGameModeState.POSTGAME)
+				GetGame().GetCallqueue().Remove(Tick);
 			return;
 		}
+
+		if (m_bWaitingForMatch)
+		{
+			m_bWaitingForMatch = false;
+			foreach (IEntity trigger : m_aTriggers)
+			{
+				// Activate, then sample an empty trigger to start its clock at Match.
+				GetGame().GetScriptModule().Call(trigger, "SetActive", false, null, true);
+				GetGame().GetScriptModule().Call(trigger, "Eval", false, null);
+				GetGame().GetScriptModule().Call(trigger, "Eval", false, null);
+			}
+		}
+
+		m_iAge++;
+		m_BunkerHud.Update(m_aTriggers);
+		int defenders = m_Wave.SampleDefenders(m_iAge);
 
 		int captured;
 		for (int i = 1; i <= 3; i++)
 		{
 			bool held = false;
 			GetGame().GetScriptModule().Call(m_Framework, "IsMissionFlag", false, held, "DomBunker" + i.ToString());
+			m_Wave.SetFlag(i - 1, held);
 			UpdateMarker(i - 1, held);
 			if (held)
 				captured++;
 		}
-		m_Wave.SampleDefenders(m_vCentre, m_iAge);
-		if (captured != m_iCaptured)
+		// Both paths latch before processing any pending dispatch or mortar round.
+		if (!m_bRadioOffline && (!m_Wave.Online() || captured == 3))
 		{
-			m_iCaptured = captured;
+			m_bRadioOffline = true;
+			if (m_Wave.Online())
+				NotifyAll("Tower captured. Enemy support cut off. Reach 80% coalition presence inside the zone.");
+			else
+				NotifyAll("Radio tower destroyed. Enemy reinforcements and mortar support cut off.");
+		}
+		else if (captured != m_iCaptured)
+		{
 			if (captured == 3)
-				NotifyAll("Area occupied. Clear the remaining Russian defenders.");
+				NotifyAll("All bunkers captured. Reach 80% coalition presence inside the zone.");
 			else
 				NotifyAll(string.Format("Bunkers captured: %1 of 3", captured));
-			return;
 		}
+		m_iCaptured = captured;
+		UpdateMarker(3, m_bRadioOffline);
+		if (!m_bRadioOffline)
+			m_Wave.Support(m_iAge);
+
 		if (captured < 3)
 			return;
 
-		int remaining = m_Wave.m_aUnits.Count() - m_Wave.m_Dead.Count() - m_Wave.m_Withdrawn.Count();
-		if (m_Wave.m_aUnits.IsEmpty() || remaining * 5 > m_Wave.m_aUnits.Count())
+		// COAL / (COAL + defenders) >= 80%. An empty zone cannot be captured.
+		int coalition = m_Wave.CountCoalition();
+		if (m_iAge % 15 == 0)
+			PrintFormat("Domination | Zone presence COAL=%1 enemy=%2", coalition, defenders);
+		if (coalition == 0 || coalition < 4 * defenders)
 			return;
 
 		GetGame().GetCallqueue().Remove(Tick);
-		Draw(true);
+		if (!Draw(true))
+			Print("Domination | Could not colour secured area", LogLevel.ERROR);
 		RemoveTriggers();
+		m_Wave.StandDown();
 		GetGame().GetCallqueue().CallLater(CleanupWave, 300000, false, m_Wave);
+		m_aAreas.RemoveItem(m_Area);
 		m_iSecured++;
-		PrintFormat("Domination | Secured %1 of 4 with %2 remaining, %3 killed, %4 withdrawn", m_iSecured, remaining, m_Wave.m_Dead.Count(), m_Wave.m_Withdrawn.Count());
+		PrintFormat("Domination | Secured %1 of 4 with %2 COAL and %3 defenders inside the zone", m_iSecured, coalition, defenders);
 		if (m_iSecured == 4)
 			Flag("DomVictory", true);
 		else
