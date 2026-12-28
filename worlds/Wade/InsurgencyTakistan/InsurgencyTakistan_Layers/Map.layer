@@ -1,0 +1,95 @@
+GenericEntity INS_BaseMarker : "{924D4B5FA0B24B22}Prefabs/Logic/Mission/MapMarker.et" {
+ components {
+  GC_BriefingMarkerComponent "{00C8292F836D4D6F}" {
+   m_sQuadName "flag"
+   m_bWorldScale 1
+   m_fSize 90
+   m_fMinSize 26
+   m_Color 0 0.12 0.75 1
+   m_sDescription "AIRFIELD"
+   m_TextColor 0 0.08 0.5 1
+   m_aFactionKeys {
+    "RHS_USAF"
+   }
+   m_bRestrictToListedFactions 1
+   m_bHideWithoutFaction 1
+  }
+ }
+ coords 8248.170 322.188 2043.170
+}
+GenericEntity INS_HoldingMarker : "{924D4B5FA0B24B22}Prefabs/Logic/Mission/MapMarker.et" {
+ components {
+  GC_BriefingMarkerComponent "{00C8292F836D4D6F}" {
+   m_sQuadName "heal"
+   m_bWorldScale 1
+   m_fSize 90
+   m_fMinSize 26
+   m_Color 0 0.12 0.75 1
+   m_sDescription "Holding point"
+   m_TextColor 0 0.08 0.5 1
+   m_aFactionKeys {
+    "RHS_USAF"
+   }
+   m_bRestrictToListedFactions 1
+   m_bHideWithoutFaction 1
+  }
+ }
+ coords 8263.821 322.188 2066.062
+}
+GC_AOLimitEntity INS_AO : "{8F470B543A20D944}Prefabs/Logic/Mission/AOLimit.et" {
+ components {
+  GC_MapShapeComponent "{8F470B543A20D964}" {
+   m_bEnabled 1
+   m_bAutoFrameMap 1
+   m_bFactionColor 0
+   m_bFillEnabled 1
+   m_bInvertFill 1
+   m_FillColor 0 0 0 0.906
+   m_LineColor 0 0 0 1
+   m_fLineWidth 3
+  }
+ }
+ m_eBehavior SOFT_KILL
+ m_fGraceSeconds 60
+ m_aFactionKeys {
+  "RHS_USAF"
+ }
+ coords 6400.000 322.188 6400.000
+ Points {
+  ShapePoint "{AB81748AA7260507}" {
+   Position -6380.000 0 -6380.000
+  }
+  ShapePoint "{55B90A5EB574876D}" {
+   Position 6380.000 0 -6380.000
+  }
+  ShapePoint "{E7FC09595C432AD8}" {
+   Position 6380.000 0 6380.000
+  }
+  ShapePoint "{10DA340E28E5D45A}" {
+   Position -6380.000 0 6380.000
+  }
+ }
+}
+GC_SetupZoneEntity INS_Setup : "{6A4D831C2E5079B3}Prefabs/Logic/Mission/SetupZone.et" {
+ coords 8272.321 322.188 2051.340
+ Points {
+  ShapePoint "{08567B4F7DE1D5B8}" {
+   Position -130.000 0 -100.000
+  }
+  ShapePoint "{EB357E8036B97B34}" {
+   Position 130.000 0 -100.000
+  }
+  ShapePoint "{3ADCAB47385FFB9A}" {
+   Position 130.000 0 100.000
+  }
+  ShapePoint "{C5BA28D6C55946D7}" {
+   Position -130.000 0 100.000
+  }
+ }
+ m_fDuration 120
+ m_sDisplayText "SETUP"
+ m_eBehavior HARD
+ m_aFactionKeys {
+  "RHS_USAF"
+ }
+}
