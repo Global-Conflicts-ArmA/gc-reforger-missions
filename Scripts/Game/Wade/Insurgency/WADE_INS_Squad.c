@@ -186,6 +186,17 @@ class WADE_INS_Squad
 	}
 
 	//------------------------------------------------------------------------------------------------
+	//! Counts somebody who came some other way and has his own orders.
+	void Track(IEntity man)
+	{
+		if (!man)
+			return;
+
+		m_aMen.Insert(man);
+		m_iStart++;
+	}
+
+	//------------------------------------------------------------------------------------------------
 	protected bool MakeGroup()
 	{
 		m_Group = SpawnGroup();

@@ -49,6 +49,18 @@ class WADE_INS_Cache : WADE_INS_Secret
 	}
 
 	//------------------------------------------------------------------------------------------------
+	protected string GetEndLabel()
+	{
+		return "Cache destroyed";
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void ReportEnd()
+	{
+		m_Director.OnCacheDestroyed(this);
+	}
+
+	//------------------------------------------------------------------------------------------------
 	//! Somebody rigged the crates with the explosives in them.
 	void Light()
 	{
@@ -78,7 +90,7 @@ class WADE_INS_Cache : WADE_INS_Secret
 		WADE_INS_Tools.Remove(m_Crates);
 		m_Crates = null;
 		Forget();
-		m_Director.GetMap().Mark(m_sName + "_Destroyed", "destroy", WADE_INS_Map.CACHE, m_vPlace, "Cache destroyed");
-		m_Director.OnCacheDestroyed(this);
+		m_Director.GetMap().Mark(m_sName + "_Destroyed", "destroy", WADE_INS_Map.CACHE, m_vPlace, GetEndLabel());
+		ReportEnd();
 	}
 }

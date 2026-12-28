@@ -144,7 +144,7 @@ class WADE_INS_RigCacheAction : WADE_INS_Action
 	//------------------------------------------------------------------------------------------------
 	override protected void Do(WADE_INS_DirectorComponent director, IEntity owner, IEntity user)
 	{
-		WADE_INS_Cache cache = director.FindCache(owner);
+		WADE_INS_Cache cache = director.FindRigged(owner);
 		if (!cache)
 			return;
 
@@ -182,8 +182,125 @@ class WADE_INS_PatrolBaseAction : WADE_INS_Action
 	override protected void Do(WADE_INS_DirectorComponent director, IEntity owner, IEntity user)
 	{
 		if (director.GetRespawn().SetPatrolBase(owner))
+		{
+			director.Empty(owner);
 			director.Whisper(user, "The patrol base is ready. Reinforcements will arrive here.");
+		}
 		else
-			director.Whisper(user, "A patrol base needs open ground, at least one kilometer from the airfield.");
+			director.Whisper(user, "A patrol base needs open ground, at least one kilometer from the base.");
+	}
+}
+
+//! Unload building supplies at the patrol base.
+class WADE_INS_UnloadAction : WADE_INS_Action
+{
+	//------------------------------------------------------------------------------------------------
+	override protected bool IsPossible(IEntity user)
+	{
+		ChimeraCharacter character = ChimeraCharacter.Cast(user);
+		WADE_INS_DirectorComponent director = WADE_INS_DirectorComponent.GetInstance();
+		if (!character || character.IsInVehicle() || !director || !director.HasPatrolPost() || director.GetSettings().m_iSandbags <= 0)
+			return false;
+
+		return vector.DistanceXZ(GetOwner().GetOrigin(), director.GetPatrolPost()) < 60;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	override protected void Do(WADE_INS_DirectorComponent director, IEntity owner, IEntity user)
+	{
+		director.Unload(owner, user);
+	}
+}
+
+//! Build the next sandbag wall around the patrol base.
+class WADE_INS_FortifyAction : WADE_INS_Action
+{
+	//------------------------------------------------------------------------------------------------
+	override protected bool IsPossible(IEntity user)
+	{
+		WADE_INS_DirectorComponent director = WADE_INS_DirectorComponent.GetInstance();
+		return director && director.GetSettings().m_iSandbags > 0;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	override protected void Do(WADE_INS_DirectorComponent director, IEntity owner, IEntity user)
+	{
+		director.Fortify(user);
+	}
+}
+
+//! Take the radios and codes of a crashed helicopter.
+class WADE_INS_RadiosAction : WADE_INS_Action
+{
+	//------------------------------------------------------------------------------------------------
+	override protected void Do(WADE_INS_DirectorComponent director, IEntity owner, IEntity user)
+	{
+		WADE_INS_CrashSituation crash = director.FindCrash(owner);
+		if (crash)
+			crash.Take();
+	}
+}
+
+//! Tell somebody to follow, or to wait here.
+class WADE_INS_LeadAction : WADE_INS_Action
+{
+	//------------------------------------------------------------------------------------------------
+	override protected bool IsPossible(IEntity user)
+	{
+		return WADE_INS_Tools.IsFit(GetOwner());
+	}
+
+	//------------------------------------------------------------------------------------------------
+	override protected void Do(WADE_INS_DirectorComponent director, IEntity owner, IEntity user)
+	{
+		if (director.GetEscort().Toggle(owner, user))
+			director.Whisper(user, "The pilot follows you, also into a vehicle.");
+		else
+			director.Whisper(user, "The pilot waits here.");
+	}
+}
+
+//! Travels between the airfield and the patrol base. Only a player's own game can move their character.
+class WADE_INS_TravelAction : WADE_INS_Action
+{
+	[Attribute("0", UIWidgets.CheckBox, "Goes to the airfield instead of the patrol base.")]
+	protected bool m_bHome;
+
+	//------------------------------------------------------------------------------------------------
+	override protected bool IsPossible(IEntity user)
+	{
+		ChimeraCharacter character = ChimeraCharacter.Cast(user);
+		WADE_INS_DirectorComponent director = WADE_INS_DirectorComponent.GetInstance();
+		return character && !character.IsInVehicle() && director && director.GetSettings().m_bTravel && director.HasPatrolPost();
+	}
+
+	//------------------------------------------------------------------------------------------------
+	override void PerformAction(IEntity pOwnerEntity, IEntity pUserEntity)
+	{
+		if (!pUserEntity || pUserEntity != SCR_PlayerController.GetLocalControlledEntity() || !CanBePerformedScript(pUserEntity))
+			return;
+
+		WADE_INS_DirectorComponent director = WADE_INS_DirectorComponent.GetInstance();
+		vector place = director.GetPatrolPost();
+		if (m_bHome)
+			place = director.FindBase();
+
+		vector spot;
+		if (SCR_WorldTools.FindEmptyTerrainPosition(spot, place, 15, 0.7, 2))
+			place = spot;
+
+		SCR_Global.TeleportPlayer(SCR_PlayerController.GetLocalPlayerId(), place);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	override bool HasLocalEffectOnlyScript()
+	{
+		return true;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	override bool CheckOnServerFirstScript()
+	{
+		return false;
 	}
 }

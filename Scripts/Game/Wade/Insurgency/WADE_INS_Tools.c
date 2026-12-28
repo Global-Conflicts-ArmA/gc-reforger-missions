@@ -3,6 +3,7 @@ class WADE_INS_Tools
 {
 	static const FactionKey PLAYERS = "RHS_USAF";
 	static const FactionKey CIVILIANS = "CIV";
+	static const FactionKey INSURGENTS = "GC_INSURGENT";
 
 	//------------------------------------------------------------------------------------------------
 	//! Mission clock in seconds.
@@ -182,7 +183,7 @@ class WADE_INS_Tools
 
 	//------------------------------------------------------------------------------------------------
 	//! Every seat of a vehicle, also in the turrets that sit on it.
-	protected static void CollectSeats(IEntity entity, notnull array<BaseCompartmentSlot> seats)
+	static void CollectSeats(IEntity entity, notnull array<BaseCompartmentSlot> seats)
 	{
 		BaseCompartmentManagerComponent manager = BaseCompartmentManagerComponent.Cast(entity.FindComponent(BaseCompartmentManagerComponent));
 		if (manager)

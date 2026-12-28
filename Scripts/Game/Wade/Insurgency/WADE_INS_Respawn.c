@@ -15,6 +15,8 @@ class WADE_INS_Respawn
 	protected float m_fRaid; // Seconds since the insurgents came for the patrol base
 	protected float m_fOverrun;
 	protected ref WADE_INS_Squad m_Raiders;
+	protected ref array<IEntity> m_aSandbags = {};
+	protected int m_iSupplies; // Sandbag walls the platoon can still build
 
 	//------------------------------------------------------------------------------------------------
 	void WADE_INS_Respawn(WADE_INS_DirectorComponent director)
@@ -80,13 +82,101 @@ class WADE_INS_Respawn
 			return false;
 
 		WADE_INS_Tools.Remove(m_Generator);
+		RemoveSandbags();
+		m_iSupplies = m_Director.GetSettings().m_iSandbags;
 		m_Generator = generator;
+		m_Director.SetPatrolPost(true, spot);
 		m_vPatrolBase = spot;
 		m_fPatrolHeading = heading;
 		PlanRaid();
 		m_Director.GetMap().Mark("INS_PatrolBase", "recon-outpost", WADE_INS_Map.SITUATION, spot, "Patrol base");
 		m_Director.GetIntel().Log("Patrol base set up at grid " + WADE_INS_Tools.Grid(spot) + ".");
 		return true;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	float GetPatrolHeading()
+	{
+		return m_fPatrolHeading;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Puts the patrol base of the last session back.
+	void Restore(vector place, float heading, int sandbags, int supplies)
+	{
+		place = WADE_INS_Tools.Ground(place);
+		m_Generator = WADE_INS_Tools.SpawnOnGround(WADE_INS_Prefabs.GENERATOR, place, heading);
+		if (!m_Generator)
+			return;
+
+		m_vPatrolBase = place;
+		m_fPatrolHeading = heading;
+		m_iSupplies = sandbags;
+		while (m_iSupplies > 0 && BuildSandbags())
+		{
+		}
+
+		m_iSupplies = supplies;
+		m_Director.SetPatrolPost(true, place);
+		PlanRaid();
+		m_Director.GetMap().Mark("INS_PatrolBase", "recon-outpost", WADE_INS_Map.SITUATION, place, "Patrol base");
+	}
+
+	//------------------------------------------------------------------------------------------------
+	int CountSandbags()
+	{
+		return m_aSandbags.Count();
+	}
+
+	//------------------------------------------------------------------------------------------------
+	int GetSupplies()
+	{
+		return m_iSupplies;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! A truck brought more.
+	void AddSupplies(int walls)
+	{
+		m_iSupplies += walls;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Puts the next wall into a ring around the generator, with a gap for every way in.
+	bool BuildSandbags()
+	{
+		if (!m_Generator || m_iSupplies <= 0 || m_aSandbags.Count() >= 24)
+			return false;
+
+		int index = m_aSandbags.Count();
+		float radius = 13;
+		if (index >= 12)
+			radius = 19;
+
+		// Three walls to a side, and an opening between the sides.
+		int side = index % 4;
+		int step = (index / 4) % 3 - 1;
+		float heading = m_fPatrolHeading + side * 90 + 45;
+		vector spot = WADE_INS_Tools.Offset(m_vPatrolBase, heading, radius);
+		spot = WADE_INS_Tools.Offset(spot, heading + 90, step * 3.2);
+		IEntity wall = WADE_INS_Tools.SpawnOnGround(WADE_INS_Prefabs.SANDBAG, spot, heading);
+		if (!wall)
+			return false;
+
+		m_aSandbags.Insert(wall);
+		m_iSupplies--;
+		return true;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void RemoveSandbags()
+	{
+		foreach (IEntity wall : m_aSandbags)
+		{
+			WADE_INS_Tools.Remove(wall);
+		}
+
+		m_aSandbags.Clear();
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -156,6 +246,9 @@ class WADE_INS_Respawn
 	{
 		m_Generator = null;
 		m_Raiders = null;
+		m_iSupplies = 0;
+		m_aSandbags.Clear();
+		m_Director.SetPatrolPost(false, vector.Zero);
 		m_Director.GetMap().Unmark("INS_PatrolBase");
 		m_Director.AddScore(-20);
 		m_Director.GetIntel().Log("The patrol base is lost.");

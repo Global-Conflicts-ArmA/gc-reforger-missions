@@ -5,6 +5,7 @@ class WADE_INS_GunTruck
 	protected IEntity m_Gunner;
 	protected bool m_bManned;
 	protected bool m_bLost;
+	protected ResourceName m_sPrefab;
 
 	//------------------------------------------------------------------------------------------------
 	//! Puts the car near a place, unless the platoon already dealt with it.
@@ -17,7 +18,20 @@ class WADE_INS_GunTruck
 		if (SCR_WorldTools.FindEmptyTerrainPosition(free, place, 20, 3, 3))
 			place = free;
 
-		m_Truck = WADE_INS_Tools.SpawnOnGround(WADE_INS_Prefabs.TECHNICAL, place, heading);
+		if (m_sPrefab.IsEmpty())
+			PickCar();
+
+		m_Truck = WADE_INS_Tools.SpawnOnGround(m_sPrefab, place, heading);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Now and then it is a grenade launcher instead of a machine gun.
+	protected void PickCar()
+	{
+		m_sPrefab = WADE_INS_Prefabs.TECHNICAL;
+		WADE_INS_DirectorComponent director = WADE_INS_DirectorComponent.GetInstance();
+		if (director && WADE_INS_Tools.Chance(director.GetSettings().m_fHeavyGun))
+			m_sPrefab = WADE_INS_Prefabs.TECHNICAL_HEAVY;
 	}
 
 	//------------------------------------------------------------------------------------------------

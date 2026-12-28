@@ -90,6 +90,23 @@ class WADE_INS_Square
 	}
 
 	//------------------------------------------------------------------------------------------------
+	//! The square was already clear when the last session ended.
+	void Restore()
+	{
+		m_bClear = true;
+		Paint(WADE_INS_Map.LIBERATED);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	string GetName()
+	{
+		if (!m_Shape)
+			return "";
+
+		return m_Shape.GetOwner().GetName();
+	}
+
+	//------------------------------------------------------------------------------------------------
 	//! More insurgents where the people support them and when more players are around.
 	protected int DecideMen()
 	{
@@ -242,7 +259,7 @@ class WADE_INS_Town
 
 			vector center = shape.GetOwner().GetOrigin();
 			m_vCenter = m_vCenter + center;
-			m_aSquares.Insert(new WADE_INS_Square(director, this, center, shape));
+			m_aSquares.Insert(MakeSquare(name, center, shape));
 		}
 
 		if (m_aSquares.IsEmpty())
@@ -253,6 +270,12 @@ class WADE_INS_Town
 		{
 			m_fReach = Math.Max(m_fReach, vector.DistanceXZ(square.GetCenter(), m_vCenter));
 		}
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected WADE_INS_Square MakeSquare(string name, vector center, GC_MapShapeComponent shape)
+	{
+		return new WADE_INS_Square(m_Director, this, center, shape);
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -334,6 +357,28 @@ class WADE_INS_Town
 	}
 
 	//------------------------------------------------------------------------------------------------
+	//! What the last session left behind.
+	void Restore(float feeling, int soldiers, bool rewarded)
+	{
+		m_fFeeling = feeling;
+		m_iMilitia = soldiers;
+		m_bRewarded = rewarded;
+		m_bVisited = CountClear() > 0;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	int CountSoldiers()
+	{
+		return m_iMilitia;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	bool IsRewarded()
+	{
+		return m_bRewarded;
+	}
+
+	//------------------------------------------------------------------------------------------------
 	string DescribeFeeling()
 	{
 		if (m_fFeeling >= 70)
@@ -379,8 +424,20 @@ class WADE_INS_Town
 
 		for (int i = m_aPeople.Count() - 1; i >= 0; i--)
 		{
-			if (!WADE_INS_Tools.IsAlive(m_aPeople[i]))
+			IEntity person = m_aPeople[i];
+			if (!WADE_INS_Tools.IsAlive(person))
+			{
 				m_aPeople.Remove(i);
+				continue;
+			}
+
+			if (!WADE_INS_Cuffs.IsTied(person) && !m_Director.TryTurn(this, person))
+				continue;
+
+			// No longer one of the villagers. Somebody in cuffs stays where the platoon takes them.
+			m_aPeople.Remove(i);
+			if (WADE_INS_Cuffs.IsTied(person))
+				m_Director.OnInnocentArrested(this, person);
 		}
 
 		float distance = m_Director.GetPlayers().GetDistance(m_vCenter) - m_fReach;

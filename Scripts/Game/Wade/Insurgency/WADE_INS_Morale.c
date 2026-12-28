@@ -11,6 +11,19 @@ class WADE_INS_Morale
 	}
 
 	//------------------------------------------------------------------------------------------------
+	float GetSpirit()
+	{
+		return m_fSpirit;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	void Restore(float support, float spirit)
+	{
+		m_fSupport = support;
+		m_fSpirit = spirit;
+	}
+
+	//------------------------------------------------------------------------------------------------
 	void ChangeSupport(float change)
 	{
 		m_fSupport = Math.Clamp(m_fSupport + change, 0, 100);

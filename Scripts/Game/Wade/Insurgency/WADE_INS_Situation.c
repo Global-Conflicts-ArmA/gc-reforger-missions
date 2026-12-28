@@ -3,7 +3,12 @@ enum WADE_INS_ESituation
 {
 	HOSTAGE,
 	COMMANDER,
-	TRUCK
+	TRUCK,
+	MORTAR,
+	MINEFIELD,
+	CARBOMB,
+	CRASH,
+	CONVOY
 }
 
 //! Insurgency: a person held or hiding in a house somewhere in a hostile town.
@@ -35,6 +40,14 @@ class WADE_INS_Situation : WADE_INS_Secret
 	WADE_INS_Squad GetSquad()
 	{
 		return null;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Adds all of them.
+	void CollectSquads(notnull array<WADE_INS_Squad> squads)
+	{
+		if (GetSquad())
+			squads.Insert(GetSquad());
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -267,7 +280,7 @@ class WADE_INS_TruckSituation : WADE_INS_Situation
 	//------------------------------------------------------------------------------------------------
 	override string GetReport()
 	{
-		return "The crew of a supply truck had to leave it beside the road. Drive it back to the airfield before the insurgents take it apart.";
+		return "The crew of a supply truck had to leave it beside the road. Drive it back to the base before the insurgents take it apart.";
 	}
 
 	//------------------------------------------------------------------------------------------------

@@ -22,10 +22,25 @@ GC_LobbyGameMode GC_LobbyGameMode : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_Lobby
     m_iStrongholds 4
     m_iGarrisons 2
     m_iCheckpoints 4
-    m_iSituations 3
+    m_iSituations 4
     m_iPointsToWin 400
     m_iMostFighters 80
     m_iMostCivilians 30
+    m_iPointsPerPlayer 20
+    m_fBombReturn 300
+    m_bFactory 1
+    m_bMoreSituations 1
+    m_fMortar 22
+    m_fHeavyGun 0.15
+    m_iTraffic 2
+    m_fBetrayal 0.6
+    m_fTurncoat 0.08
+    m_fQuietZone 200
+    m_fDud 0.03
+    m_bPilotsOnly 1
+    m_bTravel 1
+    m_iSandbags 8
+    m_sSave "WADE_Insurgency_Takistan"
    }
    m_aTowns {
     WADE_INS_Town "{4339C82DC67674D1}" {
@@ -590,7 +605,7 @@ GC_LobbyGameMode GC_LobbyGameMode : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_Lobby
     GC_Briefing "{E8D3FC2F02CA90CC}" {
      m_iOrder 2
      m_sTitle "Enemy Forces"
-     m_sContent "<p>Insurgents in small groups with AKs, machine guns, RPGs and a few marksmen.</p><p>- Every red square on the map is held by insurgents.<br/>- They hold 2 towns in strength. Both are marked on the map.<br/>- They hold some of the camps outside the towns and block roads, with a machine gun vehicle each.<br/>- Roadside bombs lie next to the roads, hidden under trash. Some are wired in pairs, and some have an ambush waiting.<br/>- Insurgents come back to places we leave alone.</p>"
+     m_sContent "<p>Insurgents in small groups with AKs, machine guns, RPGs and a few marksmen.</p><p>- Every red square on the map is held by insurgents.<br/>- They hold 2 towns in strength. Both are marked on the map.<br/>- They hold some of the camps outside the towns and block roads, with a machine gun vehicle each.<br/>- Roadside bombs lie next to the roads, hidden under trash. Some are wired in pairs, and some have an ambush waiting. New ones appear.<br/>- They have mortars and mines, and may use car bombs.<br/>- Insurgents come back to places we leave alone.</p>"
      m_aFactionKeys {
       "RHS_USAF"
      }
@@ -598,7 +613,7 @@ GC_LobbyGameMode GC_LobbyGameMode : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_Lobby
     GC_Briefing "{B05343C997340B0F}" {
      m_iOrder 3
      m_sTitle "Friendly Forces"
-     m_sContent "<p>One Ranger platoon: a headquarters of three, an interpreter, two rifle squads of nine, an anti-tank team of three and two helicopter pilots.</p><h2>Vehicles</h2><p>Humvees, some with a machine gun, and three covered trucks. Each truck can set up a patrol base.</p><p>- Two unarmed Black Hawks. </p><p>Lost vehicles are replaced at the airfield after ten minutes.</p>"
+     m_sContent "<p>One Ranger platoon: a headquarters of three, an interpreter, two rifle squads of nine, an anti-tank team of three and two helicopter pilots. A Marine rifle squad of 13 is attached.</p><h2>Vehicles</h2><p>Humvees, some with a machine gun, and three covered trucks. Each truck can set up a patrol base.</p><p>- Two unarmed Black Hawks. </p><p>Lost vehicles are replaced at the airfield after ten minutes. Stop beside the cones on the airfield to repair, refuel and rearm.</p>"
      m_aFactionKeys {
       "RHS_USAF"
      }
@@ -606,7 +621,7 @@ GC_LobbyGameMode GC_LobbyGameMode : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_Lobby
     GC_Briefing "{988F1F445A9E5A5D}" {
      m_iOrder 4
      m_sTitle "Mission"
-     m_sContent "<p>Earn 400 points before time runs out. The Status and Intel page keeps count.</p><h2>What earns points</h2><p>- Break an insurgent stronghold: 150<br/>- Destroy a weapons cache: 100<br/>- Bring the hostage to the holding point alive: 70<br/>- Clear a camp: 50<br/>- Bring in the insurgent commander: 50, or 30 for his body<br/>- Drive an abandoned supply truck back: 40<br/>- Bring in a prisoner: 30<br/>- Clear a whole town or a roadblock, or beat an attack on the patrol base: 20<br/>- Cut the wires of a roadside bomb: 10</p><p>Hurting civilians, losing the hostage and losing the patrol base cost points.</p><h2>Finding things</h2><p>- Search dead insurgents and ask the people in the towns.<br/>- Every hint draws a circle on the map. More hints make the circle smaller.<br/>- Bring prisoners and bodies to the holding point. Prisoners tell more than the dead.</p><h2>Weapons caches</h2><p>There are 3, well guarded, in houses. Use explosives, or rig the crates with what is in them. The fuse burns for 30 seconds.</p><h2>Also worth your time</h2><p>- Red squares turn green once they are clear. Afghan soldiers may move into a town that is all green and keep it that way.<br/>- New situations come up during the mission. Watch for reports.<br/>- The interpreter sometimes hears insurgents on the radio.</p><p><marker name=\"INS_BaseMarker\">Airfield, grid 082 020</marker> <marker name=\"INS_HoldingMarker\">Holding point, grid 082 020</marker></p>"
+     m_sContent "<p>Earn 400 points before time runs out, and 20 more for every player above eight. The Status and Intel page keeps count.</p><h2>What earns points</h2><p>- Break an insurgent stronghold: 150<br/>- Destroy a weapons cache: 100<br/>- Destroy the bomb factory: 80<br/>- Clear a minefield: 80<br/>- Bring the hostage to the holding point alive: 70<br/>- Bring in a downed pilot: 60<br/>- Stop a convoy: 60<br/>- Take out a mortar: 50<br/>- Recover the radios from a crashed helicopter: 50<br/>- Clear a camp: 50<br/>- Bring in the insurgent commander: 50, or 30 for his body<br/>- Drive an abandoned supply truck back: 40<br/>- Disarm a car bomb: 40<br/>- Bring in a prisoner: 30<br/>- Clear a whole town or a roadblock, or beat an attack on the patrol base: 20<br/>- Cut the wires of a roadside bomb: 10</p><p>Hurting civilians, losing the hostage and losing the patrol base cost points.</p><h2>Finding things</h2><p>- Search dead insurgents and ask the people in the towns.<br/>- Every hint draws a circle on the map. More hints make the circle smaller.<br/>- Bring prisoners and bodies to the holding point. Prisoners tell more than the dead.</p><h2>Weapons caches</h2><p>There are 3, well guarded, in houses. Use explosives, or rig the crates with what is in them. The fuse burns for 30 seconds.</p><h2>Bomb factory</h2><p>Crates in a house, like a cache. While it stands, new roadside bombs come twice as fast.</p><h2>Also worth your time</h2><p>- Red squares turn green once they are clear. Afghan soldiers may move into a town that is all green and keep it that way.<br/>- New situations come up during the mission. Watch for reports.<br/>- The interpreter sometimes hears insurgents on the radio.</p><p><marker name=\"INS_BaseMarker\">Airfield, grid 082 020</marker> <marker name=\"INS_HoldingMarker\">Holding point, grid 082 020</marker></p>"
      m_aFactionKeys {
       "RHS_USAF"
      }
@@ -614,7 +629,7 @@ GC_LobbyGameMode GC_LobbyGameMode : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_Lobby
     GC_Briefing "{E8C9990CDB053616}" {
      m_iOrder 5
      m_sTitle "Comsig"
-     m_sContent "<p><b>48.0 MHz</b> Platoon net: Ranger 1-6, the interpreter and Hawk 1<br/><b>48.1 MHz</b> Ranger 1-1, 1st Squad<br/><b>48.2 MHz</b> Ranger 1-2, 2nd Squad<br/><b>48.3 MHz</b> Ranger 1-4, anti-tank team</p><p>Everybody has the squad net on the PRC-68. Leaders also have the platoon net on the PRC-152, and the pilots have it on the PRC-77.</p>"
+     m_sContent "<p><b>48.0 MHz</b> Platoon net: Ranger 1-6, the interpreter and Hawk 1<br/><b>48.1 MHz</b> Ranger 1-1, 1st Squad<br/><b>48.2 MHz</b> Ranger 1-2, 2nd Squad<br/><b>48.3 MHz</b> Ranger 1-4, anti-tank team<br/><b>48.4 MHz</b> Marine 2-1</p><p>Rangers have the squad net on the PRC-68. Leaders also have the platoon net on the PRC-152, and the pilots have it on the PRC-77. In the Marine squad only the squad leader has a radio, a PRC-152 on the platoon net.</p>"
      m_aFactionKeys {
       "RHS_USAF"
      }
@@ -622,7 +637,43 @@ GC_LobbyGameMode GC_LobbyGameMode : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_Lobby
     GC_Briefing "{5D98631607710979}" {
      m_iOrder 10
      m_sTitle "Mission Notes"
-     m_sContent "<h2>Setup</h2><p>Two minutes. Weapons are locked and you stay on the airfield, but you can mount up. The two hours include setup.</p><h2>AO</h2><p>The whole map. Sixty seconds outside it kills you.</p><h2>Reinforcements</h2><p>The dead come back every three minutes, 60 times in all. They arrive at the airfield, or at the patrol base if there is one.</p><h2>Patrol base</h2><p>Park a covered truck on open ground at least one kilometer from the airfield and use the action at its hood. A new patrol base replaces the old one. Insurgents may come for it and wreck its generator, and then it is lost. Beating the attack earns points, losing the base costs points, and nobody arrives there while insurgents are close.</p><h2>Roadside bombs</h2><p>They go off when you pass faster than a walk. Go slowly, look for trash next to the road and cut the wires.</p><h2>Civilians</h2><p>Every civilian you hurt turns the town against you and gives the insurgents confidence.</p><h2>Support and morale</h2><p>The more people support you, the more they tell you and the sooner Afghan soldiers take over a town. The higher the insurgents' morale, the more of them turn up. Dead insurgents, broken strongholds and money for families help.</p><h2>Prisoners</h2><p>Use zip cuffs on insurgents who give up or lie unconscious, then escort them.</p><h2>Mission complete</h2><p>The platoon has 400 points.</p><h2>Mission failed</h2><p>- Two hours pass.<br/>- Everybody is dead and no reinforcements are left.</p>"
+     m_sContent "<h2>Setup</h2><p>Two minutes. Weapons are locked and you stay on the airfield, but you can mount up. The two hours include setup.</p><h2>AO</h2><p>The whole map. Sixty seconds outside it kills you.</p><h2>Reinforcements</h2><p>The dead come back every three minutes, 60 times in all. They arrive at the airfield, or at the patrol base if there is one.</p><h2>Patrol base</h2><p>Park a covered truck on open ground at least one kilometer from the airfield and use the action at its hood. A new patrol base replaces the old one. Insurgents may come for it and wreck its generator, and then it is lost. Beating the attack earns points, losing the base costs points, and nobody arrives there while insurgents are close.</p><p>You can travel between the base and the airfield at its generator and at the table beside the holding point. Trucks take on building supplies at the airfield. Unload them at the patrol base and build sandbag walls at the generator.</p><h2>Roadside bombs</h2><p>They go off when you pass faster than a walk. Go slowly, look for trash next to the road and cut the wires.</p><h2>Airfield</h2><p>No shooting or grenades within 200 meters of the airfield marker, except at the shooting range. Only pilots fly the helicopters, and only while a squad or team leader is in the field.</p><h2>Captured weapons</h2><p>They are worn out, and now and then a round is a dud.</p><h2>Start options</h2><p>The platoon leader can switch mortars off and go on with the progress of the last session. Progress is saved every minute until the mission is won or lost.</p><h2>Civilians</h2><p>Every civilian you hurt or arrest turns the town against you and gives the insurgents confidence.</p><h2>Support and morale</h2><p>The more people support you, the more they tell you and the sooner Afghan soldiers take over a town. The higher the insurgents' morale, the more of them turn up. Dead insurgents, broken strongholds and money for families help.</p><h2>Prisoners</h2><p>Use zip cuffs on insurgents who give up or lie unconscious, then escort them.</p><h2>Mission complete</h2><p>The platoon has the points it needs.</p><h2>Mission failed</h2><p>- Two hours pass.<br/>- Everybody is dead and no reinforcements are left.</p>"
+    }
+   }
+   m_aParameters {
+    GC_LobbySelectionParameterDefinition "{87CE4C53DE352B65}" {
+     m_sLabel "Progress"
+     m_sDescription "Go on where the last session ended, if it was neither won nor lost."
+     m_sOwnerFactionKey "RHS_USAF"
+     m_sParameterKey "progress"
+     m_sDefaultKey "fresh"
+     m_aOptions {
+      GC_LobbyParameterOption "{A2E8C41AF0471D15}" {
+       m_sLabel "Start fresh"
+       m_sKey "fresh"
+      }
+      GC_LobbyParameterOption "{16C9A9212EDFC4F7}" {
+       m_sLabel "Continue the last session"
+       m_sKey "continue"
+      }
+     }
+    }
+    GC_LobbySelectionParameterDefinition "{7F9407A9D6DFCF2D}" {
+     m_sLabel "Insurgent mortars"
+     m_sDescription "They fire at the airfield now and then."
+     m_sOwnerFactionKey "RHS_USAF"
+     m_sParameterKey "mortars"
+     m_sDefaultKey "on"
+     m_aOptions {
+      GC_LobbyParameterOption "{9ED022BB3450C5C4}" {
+       m_sLabel "On"
+       m_sKey "on"
+      }
+      GC_LobbyParameterOption "{9DB8E047CABC44E7}" {
+       m_sLabel "Off"
+       m_sKey "off"
+      }
+     }
     }
    }
    m_aMissionEvents + {

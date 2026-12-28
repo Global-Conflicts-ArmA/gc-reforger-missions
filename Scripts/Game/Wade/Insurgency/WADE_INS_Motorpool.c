@@ -38,6 +38,17 @@ class WADE_INS_Motorpool
 	}
 
 	//------------------------------------------------------------------------------------------------
+	//! The trucks that can set up a patrol base.
+	void CollectTrucks(notnull array<IEntity> trucks)
+	{
+		foreach (WADE_INS_Parking parking : m_aParking)
+		{
+			if (parking.m_Vehicle && parking.m_sPrefab.Contains("PatrolTruck") && !WADE_INS_Tools.IsWrecked(parking.m_Vehicle))
+				trucks.Insert(parking.m_Vehicle);
+		}
+	}
+
+	//------------------------------------------------------------------------------------------------
 	int Count()
 	{
 		return m_aParking.Count();

@@ -46,7 +46,7 @@ class WADE_INS_Custody
 			WADE_INS_PersonComponent about = WADE_INS_PersonComponent.Find(person);
 			if (!about || !WADE_INS_Tools.IsAlive(person))
 			{
-				if (about && about.GetPerson() == WADE_INS_EPerson.HOSTAGE)
+				if (about && (about.GetPerson() == WADE_INS_EPerson.HOSTAGE || about.GetPerson() == WADE_INS_EPerson.PILOT))
 					m_Director.AddScore(-20);
 
 				m_aPeople.Remove(i);
@@ -87,9 +87,18 @@ class WADE_INS_Custody
 		{
 			m_Director.AddScore(70);
 			m_Director.GetMorale().ChangeSupport(3);
-			m_Director.GetIntel().Log("The hostage is safe at the airfield.");
-			WADE_INS_Tools.Tell("Hostage safe", "The hostage is safe at the airfield. Good work.");
+			m_Director.GetIntel().Log("The hostage is safe at the base.");
+			WADE_INS_Tools.Tell("Hostage safe", "The hostage is safe at the base. Good work.");
 			m_Director.GetIntel().Give("The freed hostage remembers what the guards talked about", 100, 300);
+			return;
+		}
+
+		if (person == WADE_INS_EPerson.PILOT)
+		{
+			m_Director.AddScore(60);
+			m_Director.GetMorale().ChangeSupport(4);
+			m_Director.GetIntel().Log("The pilot is safe at the base.");
+			WADE_INS_Tools.Tell("Pilot safe", "The pilot is safe at the base. Good work.");
 			return;
 		}
 
