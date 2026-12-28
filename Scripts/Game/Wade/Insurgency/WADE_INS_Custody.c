@@ -4,10 +4,12 @@ class WADE_INS_Custody
 	protected static const float REACH = 25;
 	protected static const float FROM_AFAR = 300;
 	protected static const int MOST_DEAD = 60;
+	protected static const int PAID_DEAD = 10; // More bodies than this bring no more points
 
 	protected WADE_INS_DirectorComponent m_Director;
 	protected ref array<IEntity> m_aPeople = {};
 	protected ref array<IEntity> m_aDead = {};
+	protected int m_iBrought;
 
 	//------------------------------------------------------------------------------------------------
 	void WADE_INS_Custody(WADE_INS_DirectorComponent director)
@@ -69,7 +71,10 @@ class WADE_INS_Custody
 			if (!body)
 				continue;
 
-			m_Director.AddScore(5);
+			m_iBrought++;
+			if (m_iBrought <= PAID_DEAD)
+				m_Director.AddScore(5);
+
 			if (WADE_INS_Tools.Chance(0.25))
 				m_Director.GetIntel().Give("Papers sewn into the clothes of a dead insurgent", 250, 750);
 		}
@@ -81,6 +86,7 @@ class WADE_INS_Custody
 		if (person == WADE_INS_EPerson.HOSTAGE)
 		{
 			m_Director.AddScore(70);
+			m_Director.GetMorale().ChangeSupport(3);
 			m_Director.GetIntel().Log("The hostage is safe at the airfield.");
 			WADE_INS_Tools.Tell("Hostage safe", "The hostage is safe at the airfield. Good work.");
 			m_Director.GetIntel().Give("The freed hostage remembers what the guards talked about", 100, 300);
@@ -89,7 +95,7 @@ class WADE_INS_Custody
 
 		if (person == WADE_INS_EPerson.LEADER)
 		{
-			m_Director.AddScore(80);
+			m_Director.AddScore(50);
 			m_Director.GetIntel().Log("The insurgent commander is in custody.");
 			m_Director.GetIntel().Give("The captured commander gives up a location", 40, 120);
 			m_Director.GetIntel().Give("The captured commander gives up another location", 40, 150);

@@ -88,6 +88,31 @@ class WADE_INS_QuestionAction : WADE_INS_Action
 	}
 }
 
+//! Help a family with money before asking them anything.
+class WADE_INS_PayAction : WADE_INS_Action
+{
+	protected WADE_INS_PersonComponent m_Person;
+
+	//------------------------------------------------------------------------------------------------
+	override void Init(IEntity pOwnerEntity, GenericComponent pManagerComponent)
+	{
+		m_Person = WADE_INS_PersonComponent.Find(pOwnerEntity);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	override protected bool IsPossible(IEntity user)
+	{
+		return m_Person && m_Person.CanBePaid();
+	}
+
+	//------------------------------------------------------------------------------------------------
+	override protected void Do(WADE_INS_DirectorComponent director, IEntity owner, IEntity user)
+	{
+		if (director.OnPaid(owner, user))
+			m_Person.SetPaid();
+	}
+}
+
 //! Go through the pockets of a dead insurgent.
 class WADE_INS_SearchAction : WADE_INS_Action
 {
@@ -119,7 +144,7 @@ class WADE_INS_RigCacheAction : WADE_INS_Action
 	//------------------------------------------------------------------------------------------------
 	override protected void Do(WADE_INS_DirectorComponent director, IEntity owner, IEntity user)
 	{
-		WADE_INS_Cache cache = WADE_INS_Cache.Find(owner);
+		WADE_INS_Cache cache = director.FindCache(owner);
 		if (!cache)
 			return;
 
@@ -134,7 +159,7 @@ class WADE_INS_DisarmAction : WADE_INS_Action
 	//------------------------------------------------------------------------------------------------
 	override protected void Do(WADE_INS_DirectorComponent director, IEntity owner, IEntity user)
 	{
-		WADE_INS_Bomb bomb = WADE_INS_Bomb.Find(owner);
+		WADE_INS_Bomb bomb = director.FindBomb(owner);
 		if (!bomb)
 			return;
 

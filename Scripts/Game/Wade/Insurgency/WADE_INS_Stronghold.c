@@ -7,10 +7,8 @@ class WADE_INS_Stronghold : WADE_INS_Secret
 	protected static const float CLEAR_AFTER = 12;
 
 	protected ref WADE_INS_Squad m_Squad;
-	protected IEntity m_Truck;
-	protected IEntity m_Gunner;
+	protected ref WADE_INS_GunTruck m_Truck = new WADE_INS_GunTruck();
 	protected int m_iMen;
-	protected bool m_bTruckLost;
 	protected bool m_bCleared;
 	protected float m_fQuiet;
 	protected float m_fRelief = -1; // Seconds until help arrives
@@ -61,32 +59,7 @@ class WADE_INS_Stronghold : WADE_INS_Secret
 	protected void Wake()
 	{
 		m_Squad = new WADE_INS_Squad(m_Director, m_iMen, m_vPlace, 45, WADE_INS_EOrder.HOLD, m_vPlace);
-		if (m_bTruckLost)
-			return;
-
-		vector spot = WADE_INS_Tools.Offset(m_vPlace, Math.RandomFloat(0, 360), 22);
-		vector free;
-		if (SCR_WorldTools.FindEmptyTerrainPosition(free, spot, 20, 3, 3))
-			spot = free;
-
-		m_Truck = WADE_INS_Tools.SpawnOnGround(WADE_INS_Prefabs.TECHNICAL, spot, Math.RandomFloat(0, 360));
-	}
-
-	//------------------------------------------------------------------------------------------------
-	protected void ManGun()
-	{
-		if (!m_Truck || m_Gunner || m_Squad.CountWaiting() > 0 || m_bTruckLost)
-			return;
-
-		m_bTruckLost = true; // Unless the camp falls asleep with gun and gunner intact
-		m_Gunner = WADE_INS_Tools.SpawnAt(WADE_INS_Squad.GetRifleman(), m_Truck.GetOrigin() + "2 0 2", 0);
-		if (!m_Gunner)
-			return;
-
-		if (WADE_INS_Tools.TakeGun(m_Gunner, m_Truck))
-			m_Squad.Adopt(m_Gunner);
-		else
-			WADE_INS_Tools.Remove(m_Gunner);
+		m_Truck.Park(WADE_INS_Tools.Offset(m_vPlace, Math.RandomFloat(0, 360), 22), Math.RandomFloat(0, 360));
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -105,21 +78,12 @@ class WADE_INS_Stronghold : WADE_INS_Secret
 		}
 
 		m_Squad.Update();
-		ManGun();
+		m_Truck.Man(m_Squad);
 		if (distance > SLEEP)
 		{
-			m_iMen = m_Squad.CountLeft();
-			if (m_Gunner && WADE_INS_Tools.IsFit(m_Gunner) && !WADE_INS_Tools.IsWrecked(m_Truck))
-			{
-				m_iMen--;
-				m_bTruckLost = false;
-			}
-
+			m_iMen = m_Squad.CountLeft() - m_Truck.Leave();
 			m_Squad.Remove();
 			m_Squad = null;
-			WADE_INS_Tools.Remove(m_Truck);
-			m_Truck = null;
-			m_Gunner = null;
 			return;
 		}
 

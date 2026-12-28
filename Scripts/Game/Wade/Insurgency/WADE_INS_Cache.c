@@ -1,4 +1,4 @@
-//! Insurgency: one of the weapons caches hidden in the houses. The platoon wins by destroying all of them.
+//! Insurgency: one of the weapons caches hidden in the houses. They keep the insurgents in the fight.
 class WADE_INS_Cache : WADE_INS_Secret
 {
 	protected static const float FUSE = 30;
@@ -6,8 +6,6 @@ class WADE_INS_Cache : WADE_INS_Secret
 	protected static const ref array<ResourceName> STACKS = {
 		"{863FB4BA8B6E5BDE}worlds/Wade/Insurgency/Prefabs/INS_Cache.et"
 	};
-
-	protected static ref array<WADE_INS_Cache> s_aAll = {};
 
 	protected IEntity m_Crates;
 	protected bool m_bDestroyed;
@@ -17,27 +15,13 @@ class WADE_INS_Cache : WADE_INS_Secret
 	bool Place(float heading)
 	{
 		m_Crates = WADE_INS_Tools.SpawnAt(STACKS[0], m_vPlace, heading);
-		s_aAll.Insert(this);
 		return m_Crates != null;
 	}
 
 	//------------------------------------------------------------------------------------------------
-	void ~WADE_INS_Cache()
+	bool IsAbout(IEntity crates)
 	{
-		if (s_aAll)
-			s_aAll.RemoveItem(this);
-	}
-
-	//------------------------------------------------------------------------------------------------
-	static WADE_INS_Cache Find(IEntity crates)
-	{
-		foreach (WADE_INS_Cache cache : s_aAll)
-		{
-			if (cache && cache.m_Crates == crates)
-				return cache;
-		}
-
-		return null;
+		return crates && crates == m_Crates;
 	}
 
 	//------------------------------------------------------------------------------------------------

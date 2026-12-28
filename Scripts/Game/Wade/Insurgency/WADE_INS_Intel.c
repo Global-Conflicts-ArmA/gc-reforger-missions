@@ -38,6 +38,24 @@ class WADE_INS_Intel
 	}
 
 	//------------------------------------------------------------------------------------------------
+	//! The closest thing still to be found around a place.
+	WADE_INS_Secret FindNear(vector place, float radius)
+	{
+		WADE_INS_Secret found;
+		foreach (WADE_INS_Secret secret : m_aSecrets)
+		{
+			float distance = vector.DistanceXZ(secret.GetPlace(), place);
+			if (!secret.IsOpen() || secret.IsPrecise() || distance >= radius)
+				continue;
+
+			radius = distance;
+			found = secret;
+		}
+
+		return found;
+	}
+
+	//------------------------------------------------------------------------------------------------
 	protected WADE_INS_Secret Pick()
 	{
 		float total;

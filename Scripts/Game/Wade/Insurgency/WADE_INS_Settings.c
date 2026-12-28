@@ -8,7 +8,10 @@ class WADE_INS_Settings
 	[Attribute("7", UIWidgets.EditBox, "About how many minutes pass before insurgents move back into squares the platoon has left. 0 keeps every square clear.", params: "0 120")]
 	float m_fFillAgain;
 
-	[Attribute("5", UIWidgets.EditBox, "Weapons caches to hide.", params: "1 14")]
+	[Attribute("400", UIWidgets.EditBox, "Points the platoon needs to win.", params: "50 5000")]
+	int m_iPointsToWin;
+
+	[Attribute("3", UIWidgets.EditBox, "Weapons caches to hide.", params: "1 14")]
 	int m_iCaches;
 
 	[Attribute("9", UIWidgets.EditBox, "Roadside bombs.", params: "0 40")]
@@ -16,6 +19,21 @@ class WADE_INS_Settings
 
 	[Attribute("2", UIWidgets.EditBox, "Camps the insurgents hold, out of all the camps on the map.", params: "0 12")]
 	int m_iStrongholds;
+
+	[Attribute("2", UIWidgets.EditBox, "Towns the insurgents hold in strength. They are on the map from the start.", params: "0 6")]
+	int m_iGarrisons;
+
+	[Attribute("4", UIWidgets.EditBox, "Roadblocks with a machine gun car at the same time.", params: "0 12")]
+	int m_iCheckpoints;
+
+	[Attribute("3", UIWidgets.EditBox, "Situations at the same time: a hostage, a commander, an abandoned truck. Each is replaced a while after it is over.", params: "0 3")]
+	int m_iSituations;
+
+	[Attribute("20", UIWidgets.EditBox, "How many families the platoon can help with money.", params: "0 200")]
+	int m_iMoney;
+
+	[Attribute("600", UIWidgets.EditBox, "Seconds until a lost vehicle is replaced on the airfield.", params: "30 7200")]
+	float m_fVehicleReturn;
 
 	[Attribute("60", UIWidgets.EditBox, "Most insurgents on their feet at the same time.", params: "10 150")]
 	int m_iMostFighters;

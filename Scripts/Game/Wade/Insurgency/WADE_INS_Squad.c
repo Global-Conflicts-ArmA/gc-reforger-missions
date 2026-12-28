@@ -65,6 +65,25 @@ class WADE_INS_Squad
 	}
 
 	//------------------------------------------------------------------------------------------------
+	protected ResourceName GetMan(int kind)
+	{
+		return MEN[kind];
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected ResourceName GetGroupPrefab()
+	{
+		return WADE_INS_Prefabs.FIGHTER_GROUP;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Taken out of the world because nobody was near, not beaten.
+	bool IsGone()
+	{
+		return m_bGone;
+	}
+
+	//------------------------------------------------------------------------------------------------
 	int CountWaiting()
 	{
 		return m_iWaiting;
@@ -136,7 +155,7 @@ class WADE_INS_Squad
 		if (!m_aMen.IsEmpty())
 			kind = 1 + (m_iKind + m_iWaiting) % (MEN.Count() - 1);
 
-		IEntity man = WADE_INS_Tools.SpawnAt(MEN[kind], spot, Math.RandomFloat(0, 360));
+		IEntity man = WADE_INS_Tools.SpawnAt(GetMan(kind), spot, Math.RandomFloat(0, 360));
 		m_iWaiting--;
 		if (!man)
 			return false;
@@ -181,7 +200,7 @@ class WADE_INS_Squad
 	protected SCR_AIGroup SpawnGroup()
 	{
 		SCR_AIGroup.IgnoreSpawning(true);
-		SCR_AIGroup group = SCR_AIGroup.Cast(WADE_INS_Tools.SpawnAt(WADE_INS_Prefabs.FIGHTER_GROUP, WADE_INS_Tools.Ground(m_vPlace), 0));
+		SCR_AIGroup group = SCR_AIGroup.Cast(WADE_INS_Tools.SpawnAt(GetGroupPrefab(), WADE_INS_Tools.Ground(m_vPlace), 0));
 		SCR_AIGroup.IgnoreSpawning(false);
 		if (group)
 			group.SetDeleteWhenEmpty(false);

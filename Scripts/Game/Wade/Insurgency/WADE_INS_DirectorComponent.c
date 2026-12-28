@@ -8,8 +8,10 @@ class WADE_INS_DirectorComponent : SCR_BaseGameModeComponent
 {
 	protected static const int TICK_MS = 250;
 	protected static const int PER_SECOND = 4;
-	protected static const int STATUS_ORDER = 1;
+	protected static const int STATUS_ORDER = 6;
 	protected static const float STRAY_RANGE = 900;
+	protected static const float SURPRISE = 900; // New situations start at least this far from players
+	protected static const float EARSHOT = 1500; // How far the interpreter hears the insurgents' radios
 
 	[Attribute("", UIWidgets.Object, "Numbers of the mission.")]
 	protected ref WADE_INS_Settings m_Settings;
@@ -39,10 +41,17 @@ class WADE_INS_DirectorComponent : SCR_BaseGameModeComponent
 	protected ref WADE_INS_Intel m_Intel;
 	protected ref WADE_INS_Custody m_Custody;
 	protected ref WADE_INS_Respawn m_Respawn;
+	protected ref WADE_INS_Morale m_Morale = new WADE_INS_Morale();
+	protected ref WADE_INS_Motorpool m_Motorpool;
 	protected ref array<ref WADE_INS_Cache> m_aCaches = {};
 	protected ref array<ref WADE_INS_Bomb> m_aBombs = {};
 	protected ref array<ref WADE_INS_Stronghold> m_aStrongholds = {};
 	protected ref array<ref WADE_INS_Situation> m_aSituations = {};
+	protected ref array<ref WADE_INS_Garrison> m_aGarrisons = {};
+	protected ref array<ref WADE_INS_Checkpoint> m_aCheckpoints = {};
+	//! Spots beside the roads and the direction of the road there.
+	protected ref array<vector> m_aRoadsides = {};
+	protected ref array<float> m_aRoadHeadings = {};
 	//! Attackers, and men left over from places that are done.
 	protected ref array<ref WADE_INS_Squad> m_aStrays = {};
 	protected vector m_vBase;
@@ -55,6 +64,10 @@ class WADE_INS_DirectorComponent : SCR_BaseGameModeComponent
 	protected int m_iScore;
 	protected int m_iTurn;
 	protected float m_fUntilFillAgain;
+	protected float m_fUntilSituation;
+	protected float m_fUntilCheckpoint;
+	protected float m_fUntilChatter;
+	protected int m_iPaid;
 
 	//------------------------------------------------------------------------------------------------
 	static WADE_INS_DirectorComponent GetInstance()
@@ -105,6 +118,36 @@ class WADE_INS_DirectorComponent : SCR_BaseGameModeComponent
 	}
 
 	//------------------------------------------------------------------------------------------------
+	WADE_INS_Morale GetMorale()
+	{
+		return m_Morale;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	WADE_INS_Cache FindCache(IEntity crates)
+	{
+		foreach (WADE_INS_Cache cache : m_aCaches)
+		{
+			if (cache.IsAbout(crates))
+				return cache;
+		}
+
+		return null;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	WADE_INS_Bomb FindBomb(IEntity trash)
+	{
+		foreach (WADE_INS_Bomb bomb : m_aBombs)
+		{
+			if (bomb.IsAbout(trash))
+				return bomb;
+		}
+
+		return null;
+	}
+
+	//------------------------------------------------------------------------------------------------
 	vector GetBase()
 	{
 		return m_vBase;
@@ -137,7 +180,7 @@ class WADE_INS_DirectorComponent : SCR_BaseGameModeComponent
 	//------------------------------------------------------------------------------------------------
 	bool IsWon()
 	{
-		return m_bRunning && CountCachesLeft() == 0;
+		return m_bRunning && m_iScore >= m_Settings.m_iPointsToWin;
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -147,7 +190,7 @@ class WADE_INS_DirectorComponent : SCR_BaseGameModeComponent
 	}
 
 	//------------------------------------------------------------------------------------------------
-	protected int CountCachesLeft()
+	int CountCachesLeft()
 	{
 		int count;
 		foreach (WADE_INS_Cache cache : m_aCaches)
@@ -179,19 +222,33 @@ class WADE_INS_DirectorComponent : SCR_BaseGameModeComponent
 		m_Custody = new WADE_INS_Custody(this);
 		m_Respawn = new WADE_INS_Respawn(this);
 		m_Map.FindShapes();
-		WADE_INS_Tools.MakeCiviliansNeutral();
 		foreach (WADE_INS_Town town : m_aTowns)
 		{
 			town.Begin(this);
 		}
 
+		m_Motorpool = new WADE_INS_Motorpool(this);
 		HidePeopleAndCaches();
 		HoldCamps();
+		HoldTowns();
+		foreach (WADE_INS_Town along : m_aTowns)
+		{
+			CollectRoadsides(along.GetCenter());
+		}
+
 		PlantBombs();
+		for (int i = 0; i < m_Settings.m_iCheckpoints; i++)
+		{
+			BlockRoad();
+		}
+
+		PlanSituation();
+		PlanCheckpoint();
+		PlanChatter();
 		m_Respawn.Begin();
 		m_bRunning = !m_aCaches.IsEmpty();
 		PlanFillAgain();
-		PrintFormat("WADE_INS | Start: %1 towns, %2 caches, %3 bombs, %4 camps, %5 people to find", m_aTowns.Count(), m_aCaches.Count(), m_aBombs.Count(), m_aStrongholds.Count(), m_aSituations.Count());
+		PrintFormat("WADE_INS | Start: %1 towns, %2 caches, %3 bombs, %4 camps, %5 people to find, %6 strongholds, %7 roadblocks, %8 vehicles", m_aTowns.Count(), m_aCaches.Count(), m_aBombs.Count(), m_aStrongholds.Count(), m_aSituations.Count(), m_aGarrisons.Count(), m_aCheckpoints.Count(), m_Motorpool.Count());
 		ShowPage();
 		return m_bRunning;
 	}
@@ -201,40 +258,43 @@ class WADE_INS_DirectorComponent : SCR_BaseGameModeComponent
 	protected void HidePeopleAndCaches()
 	{
 		array<WADE_INS_Square> squares = {};
+		CollectSquares(squares, false);
+		array<vector> used = {};
+		for (int i = 0; i < m_Settings.m_iCaches; i++)
+		{
+			vector spot;
+			float heading;
+			WADE_INS_Square place = FindRoom(squares, used, spot, heading);
+			if (place)
+				HideCache(place, spot, heading);
+		}
+
+		HidePerson(squares, used, WADE_INS_ESituation.HOSTAGE);
+		HidePerson(squares, used, WADE_INS_ESituation.COMMANDER);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! \param[in] later only red squares no player is near to
+	protected void CollectSquares(notnull array<WADE_INS_Square> squares, bool later)
+	{
 		foreach (WADE_INS_Town town : m_aTowns)
 		{
 			foreach (WADE_INS_Square square : town.GetSquares())
 			{
-				if (vector.DistanceXZ(square.GetCenter(), m_vBase) >= m_Settings.m_fSecretDistance)
+				if (vector.DistanceXZ(square.GetCenter(), m_vBase) < m_Settings.m_fSecretDistance)
+					continue;
+
+				if (!later || (!square.IsClear() && !square.GetSquad() && m_Players.GetDistance(square.GetCenter()) > SURPRISE))
 					squares.Insert(square);
 			}
-		}
-
-		WADE_INS_Houses houses = new WADE_INS_Houses();
-		array<vector> used = {};
-		int wanted = m_Settings.m_iCaches + 2;
-		for (int i = 0; i < wanted; i++)
-		{
-			vector spot;
-			float heading;
-			WADE_INS_Square place = FindRoom(houses, squares, used, spot, heading);
-			if (!place)
-			{
-				Print("WADE_INS | Not enough houses with rooms", LogLevel.ERROR);
-				return;
-			}
-
-			if (i < m_Settings.m_iCaches)
-				HideCache(place, spot, heading);
-			else
-				HidePerson(place, spot, heading, i == m_Settings.m_iCaches);
 		}
 	}
 
 	//------------------------------------------------------------------------------------------------
-	protected WADE_INS_Square FindRoom(WADE_INS_Houses houses, notnull array<WADE_INS_Square> squares, notnull array<vector> used, out vector spot, out float heading)
+	protected WADE_INS_Square FindRoom(notnull array<WADE_INS_Square> squares, notnull array<vector> used, out vector spot, out float heading)
 	{
 		// The first half of the tries wants to be away from the others.
+		WADE_INS_Houses houses = new WADE_INS_Houses();
 		for (int i = 0; i < 40 && !squares.IsEmpty(); i++)
 		{
 			int pick = squares.GetRandomIndex();
@@ -250,6 +310,7 @@ class WADE_INS_DirectorComponent : SCR_BaseGameModeComponent
 			return square;
 		}
 
+		Print("WADE_INS | Not enough houses with rooms", LogLevel.WARNING);
 		return null;
 	}
 
@@ -274,24 +335,77 @@ class WADE_INS_DirectorComponent : SCR_BaseGameModeComponent
 
 		m_aCaches.Insert(cache);
 		m_Intel.Add(cache);
-		square.AddGuards(5);
+		square.AddGuards(8);
+		foreach (WADE_INS_Square near : square.GetTown().GetSquares())
+		{
+			float distance = vector.DistanceXZ(near.GetCenter(), square.GetCenter());
+			if (distance > 1 && distance < m_Settings.m_fSquare * 1.6)
+				near.AddGuards(2);
+		}
+
 		PrintFormat("WADE_INS | Cache at %1", spot);
 	}
 
 	//------------------------------------------------------------------------------------------------
-	protected void HidePerson(WADE_INS_Square square, vector spot, float heading, bool hostage)
+	//! A hostage or a commander, in a room of a house.
+	protected WADE_INS_Situation HidePerson(notnull array<WADE_INS_Square> squares, notnull array<vector> used, WADE_INS_ESituation kind)
 	{
+		vector spot;
+		float heading;
+		WADE_INS_Square square = FindRoom(squares, used, spot, heading);
+		if (!square)
+			return null;
+
 		WADE_INS_Situation situation;
-		if (hostage)
-			situation = new WADE_INS_HostageSituation(this, "INS_Hostage", spot);
+		string name = "INS_Situation_" + m_aSituations.Count();
+		if (kind == WADE_INS_ESituation.HOSTAGE)
+			situation = new WADE_INS_HostageSituation(this, name, spot);
 		else
-			situation = new WADE_INS_CommanderSituation(this, "INS_Commander", spot);
+			situation = new WADE_INS_CommanderSituation(this, name, spot);
 
 		situation.SetHeading(heading);
+		square.AddGuards(6);
+		AddSituation(situation);
+		return situation;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void AddSituation(notnull WADE_INS_Situation situation)
+	{
 		m_aSituations.Insert(situation);
 		m_Intel.Add(situation);
-		square.AddGuards(4);
-		PrintFormat("WADE_INS | %1 at %2", situation.GetLabel(), spot);
+		PrintFormat("WADE_INS | %1 at %2", situation.GetLabel(), situation.GetPlace());
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Picks towns far from the airfield and from each other that have a few squares close together.
+	protected void HoldTowns()
+	{
+		array<WADE_INS_Square> squares = {};
+		array<vector> used = {};
+		CollectSquares(squares, false);
+		while (m_aGarrisons.Count() < m_Settings.m_iGarrisons && !squares.IsEmpty())
+		{
+			int pick = squares.GetRandomIndex();
+			WADE_INS_Square square = squares[pick];
+			squares.Remove(pick);
+			if (vector.DistanceXZ(square.GetCenter(), m_vBase) < m_Settings.m_fSecretDistance + 500 || IsNear(square.GetCenter(), used, 3000))
+				continue;
+
+			int close;
+			foreach (WADE_INS_Square near : square.GetTown().GetSquares())
+			{
+				if (vector.DistanceXZ(near.GetCenter(), square.GetCenter()) < WADE_INS_Garrison.REACH)
+					close++;
+			}
+
+			if (close < 4)
+				continue;
+
+			used.Insert(square.GetCenter());
+			m_aGarrisons.Insert(new WADE_INS_Garrison(this, square.GetTown(), square.GetCenter(), "INS_Garrison_" + m_aGarrisons.Count()));
+			PrintFormat("WADE_INS | Stronghold in %1 at %2", square.GetTown().m_sName, square.GetCenter());
+		}
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -319,23 +433,39 @@ class WADE_INS_DirectorComponent : SCR_BaseGameModeComponent
 	}
 
 	//------------------------------------------------------------------------------------------------
+	//! Finds a spot beside a road.
+	//! \param[in] least distance to the place, in meters
+	bool FindRoadside(vector place, float least, float most, out vector spot, out float heading)
+	{
+		if (m_aRoadsides.IsEmpty())
+			return false;
+
+		// From a random one on, so it is a different one every time.
+		int first = m_aRoadsides.GetRandomIndex();
+		for (int i = 0, count = m_aRoadsides.Count(); i < count; i++)
+		{
+			int pick = (first + i) % count;
+			float distance = vector.DistanceXZ(m_aRoadsides[pick], place);
+			if (distance < least || distance > most)
+				continue;
+
+			spot = m_aRoadsides[pick];
+			heading = m_aRoadHeadings[pick];
+			return true;
+		}
+
+		return false;
+	}
+
+	//------------------------------------------------------------------------------------------------
 	//! Beside the roads between the towns, never close to each other or to the airfield.
 	protected void PlantBombs()
 	{
-		array<vector> places = {};
-		array<float> headings = {};
-		foreach (WADE_INS_Town town : m_aTowns)
+		for (int i = 0; i < 400 && m_aBombs.Count() < m_Settings.m_iBombs && !m_aRoadsides.IsEmpty(); i++)
 		{
-			CollectRoadsides(town.GetCenter(), places, headings);
-		}
-
-		for (int i = 0; i < 400 && m_aBombs.Count() < m_Settings.m_iBombs && !places.IsEmpty(); i++)
-		{
-			int pick = places.GetRandomIndex();
-			vector place = places[pick];
-			float heading = headings[pick];
-			places.Remove(pick);
-			headings.Remove(pick);
+			int pick = m_aRoadsides.GetRandomIndex();
+			vector place = m_aRoadsides[pick];
+			float heading = m_aRoadHeadings[pick];
 			if (IsBombNear(place, 450))
 				continue;
 
@@ -361,7 +491,7 @@ class WADE_INS_DirectorComponent : SCR_BaseGameModeComponent
 	}
 
 	//------------------------------------------------------------------------------------------------
-	protected void CollectRoadsides(vector center, notnull array<vector> places, notnull array<float> headings)
+	protected void CollectRoadsides(vector center)
 	{
 		ChimeraAIWorld aiWorld = ChimeraAIWorld.Cast(GetGame().GetAIWorld());
 		if (!aiWorld || !aiWorld.GetRoadNetworkManager())
@@ -385,10 +515,46 @@ class WADE_INS_DirectorComponent : SCR_BaseGameModeComponent
 				if (WADE_INS_Tools.Chance(0.5))
 					side = -90;
 
-				places.Insert(WADE_INS_Tools.Offset(point, heading + side, road.GetWidth() * 0.5 + 0.8));
-				headings.Insert(heading);
+				m_aRoadsides.Insert(WADE_INS_Tools.Offset(point, heading + side, road.GetWidth() * 0.5 + 0.8));
+				m_aRoadHeadings.Insert(heading);
 			}
 		}
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Puts a roadblock somewhere no player is near.
+	protected bool BlockRoad()
+	{
+		for (int i = 0; i < 40; i++)
+		{
+			vector place;
+			float heading;
+			if (!FindRoadside(m_vBase, 2000, 20000, place, heading))
+				return false;
+
+			if (m_Players.GetDistance(place) < 1500 || IsBombNear(place, 150) || IsCheckpointNear(place, 1500))
+				continue;
+
+			WADE_INS_Checkpoint checkpoint = new WADE_INS_Checkpoint(this, "INS_Checkpoint_" + m_aCheckpoints.Count(), place);
+			checkpoint.Set(heading, Math.RandomIntInclusive(3, 5));
+			m_aCheckpoints.Insert(checkpoint);
+			m_Intel.Add(checkpoint);
+			return true;
+		}
+
+		return false;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected bool IsCheckpointNear(vector place, float radius)
+	{
+		foreach (WADE_INS_Checkpoint checkpoint : m_aCheckpoints)
+		{
+			if (checkpoint.IsOpen() && vector.DistanceXZ(checkpoint.GetPlace(), place) < radius)
+				return true;
+		}
+
+		return false;
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -397,8 +563,17 @@ class WADE_INS_DirectorComponent : SCR_BaseGameModeComponent
 	protected void Tick()
 	{
 		GC_LobbyManager manager = GC_LobbyManager.GetManager();
-		if (m_bFailed || !manager || manager.GetLobbyPhase() != SCR_EGameModeState.GAME)
+		if (!manager)
 			return;
+
+		if (m_bFailed || manager.GetLobbyPhase() != SCR_EGameModeState.GAME)
+		{
+			// The mission is over, or never got going.
+			if (m_bFailed || m_bRunning)
+				GetGame().GetCallqueue().Remove(Tick);
+
+			return;
+		}
 
 		float seconds = TICK_MS * 0.001;
 		m_Players.Update(seconds);
@@ -410,7 +585,7 @@ class WADE_INS_DirectorComponent : SCR_BaseGameModeComponent
 
 		foreach (WADE_INS_Bomb bomb : m_aBombs)
 		{
-			bomb.Watch();
+			bomb.Watch(seconds);
 		}
 
 		SpawnOne(seconds);
@@ -444,8 +619,22 @@ class WADE_INS_DirectorComponent : SCR_BaseGameModeComponent
 			situation.Update();
 		}
 
+		foreach (WADE_INS_Garrison garrison : m_aGarrisons)
+		{
+			garrison.Update();
+		}
+
+		foreach (WADE_INS_Checkpoint checkpoint : m_aCheckpoints)
+		{
+			checkpoint.Update();
+		}
+
 		FillAgain();
+		StartSituation();
+		ReplaceCheckpoint();
+		Chatter();
 		UpdateStrays();
+		m_Motorpool.Update();
 		m_Custody.Update();
 		m_Respawn.Update();
 		if (m_bPageChanged)
@@ -455,7 +644,7 @@ class WADE_INS_DirectorComponent : SCR_BaseGameModeComponent
 	//------------------------------------------------------------------------------------------------
 	protected void PlanFillAgain()
 	{
-		m_fUntilFillAgain = m_Settings.m_fFillAgain * 60 * Math.RandomFloat(0.6, 1.4);
+		m_fUntilFillAgain = m_Settings.m_fFillAgain * 60 * Math.RandomFloat(0.6, 1.4) * m_Morale.GetPause();
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -484,7 +673,7 @@ class WADE_INS_DirectorComponent : SCR_BaseGameModeComponent
 			return;
 
 		WADE_INS_Square first = squares.GetRandomElement();
-		if (WADE_INS_Tools.Chance(first.GetTown().m_fFeeling * 0.007))
+		if (WADE_INS_Tools.Chance(first.GetTown().m_fFeeling * 0.004 + m_Morale.GetSupport() * 0.003))
 			return;
 
 		int left = Math.RandomIntInclusive(1, 3);
@@ -500,7 +689,149 @@ class WADE_INS_DirectorComponent : SCR_BaseGameModeComponent
 			left--;
 		}
 
+		m_Morale.ChangeSpirit(1);
 		ShowPage();
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void PlanSituation()
+	{
+		m_fUntilSituation = Math.RandomFloat(300, 600);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Something new comes up a while after a situation is over.
+	protected void StartSituation()
+	{
+		array<WADE_INS_ESituation> kinds = {WADE_INS_ESituation.HOSTAGE, WADE_INS_ESituation.COMMANDER, WADE_INS_ESituation.TRUCK};
+		array<vector> used = {};
+		foreach (WADE_INS_Situation running : m_aSituations)
+		{
+			if (!running.IsOpen())
+				continue;
+
+			kinds.RemoveItem(running.GetKind());
+			used.Insert(running.GetPlace());
+		}
+
+		if (kinds.IsEmpty() || used.Count() >= m_Settings.m_iSituations)
+			return;
+
+		m_fUntilSituation -= 1;
+		if (m_fUntilSituation > 0)
+			return;
+
+		PlanSituation();
+		WADE_INS_ESituation kind = kinds.GetRandomElement();
+		WADE_INS_Situation situation;
+		float radius = 700;
+		if (kind == WADE_INS_ESituation.TRUCK)
+		{
+			situation = LeaveTruck();
+			radius = 60;
+		}
+		else
+		{
+			foreach (WADE_INS_Cache cache : m_aCaches)
+			{
+				used.Insert(cache.GetPlace());
+			}
+
+			array<WADE_INS_Square> squares = {};
+			CollectSquares(squares, true);
+			situation = HidePerson(squares, used, kind);
+		}
+
+		if (!situation)
+			return;
+
+		situation.Reveal(radius, radius * 1.6);
+		m_Intel.Log(situation.GetReport());
+		WADE_INS_Tools.Tell("New report", situation.GetReport() + " Check your map.");
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected WADE_INS_Situation LeaveTruck()
+	{
+		for (int i = 0; i < 30; i++)
+		{
+			vector place;
+			float heading;
+			if (!FindRoadside(m_vBase, 2000, 7000, place, heading))
+				return null;
+
+			vector spot;
+			if (m_Players.GetDistance(place) < SURPRISE || IsBombNear(place, 100) || IsCheckpointNear(place, 300) || !SCR_WorldTools.FindEmptyTerrainPosition(spot, place, 10, 4, 3))
+				continue;
+
+			WADE_INS_TruckSituation situation = new WADE_INS_TruckSituation(this, "INS_Situation_" + m_aSituations.Count(), spot);
+			situation.SetHeading(heading);
+			if (!situation.Place())
+				return null;
+
+			AddSituation(situation);
+			return situation;
+		}
+
+		return null;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void PlanCheckpoint()
+	{
+		m_fUntilCheckpoint = Math.RandomFloat(480, 900) * m_Morale.GetPause();
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void ReplaceCheckpoint()
+	{
+		int open;
+		foreach (WADE_INS_Checkpoint checkpoint : m_aCheckpoints)
+		{
+			if (checkpoint.IsOpen())
+				open++;
+		}
+
+		if (open >= m_Settings.m_iCheckpoints)
+			return;
+
+		m_fUntilCheckpoint -= 1;
+		if (m_fUntilCheckpoint > 0)
+			return;
+
+		PlanCheckpoint();
+		BlockRoad();
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void PlanChatter()
+	{
+		m_fUntilChatter = Math.RandomFloat(240, 420);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Now and then the interpreter picks up what the insurgents say on their radios.
+	protected void Chatter()
+	{
+		m_fUntilChatter -= 1;
+		if (m_fUntilChatter > 0)
+			return;
+
+		PlanChatter();
+		foreach (WADE_INS_Player player : m_Players.GetAll())
+		{
+			if (!IsInterpreter(player.m_Entity))
+				continue;
+
+			WADE_INS_Secret secret = m_Intel.FindNear(player.m_vPosition, EARSHOT);
+			if (!secret)
+				continue;
+
+			int meters = Math.Ceil(vector.DistanceXZ(secret.GetPlace(), player.m_vPosition) / 250) * 250;
+			string subject = secret.GetLabel();
+			subject.ToLower();
+			Whisper(player.m_Entity, string.Format("You hear insurgents on the radio. It sounds like this: %1, less than %2 meters from here.", subject, meters));
+		}
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -537,6 +868,12 @@ class WADE_INS_DirectorComponent : SCR_BaseGameModeComponent
 	{
 		array<WADE_INS_Squad> waiting = {};
 		int fighters = CollectSquads(waiting);
+		foreach (WADE_INS_Town guarded : m_aTowns)
+		{
+			if (guarded.GetMilitia() && guarded.GetMilitia().CountWaiting() > 0)
+				waiting.Insert(guarded.GetMilitia());
+		}
+
 		m_iTurn++;
 		if (m_iTurn % 3 == 0)
 		{
@@ -614,6 +951,23 @@ class WADE_INS_DirectorComponent : SCR_BaseGameModeComponent
 				squads.Insert(stronghold.GetSquad());
 		}
 
+		foreach (WADE_INS_Garrison garrison : m_aGarrisons)
+		{
+			garrison.GetSquads(squads);
+		}
+
+		foreach (WADE_INS_Checkpoint checkpoint : m_aCheckpoints)
+		{
+			if (checkpoint.GetSquad())
+				squads.Insert(checkpoint.GetSquad());
+		}
+
+		foreach (WADE_INS_Situation situation : m_aSituations)
+		{
+			if (situation.GetSquad())
+				squads.Insert(situation.GetSquad());
+		}
+
 		foreach (WADE_INS_Squad stray : m_aStrays)
 		{
 			squads.Insert(stray);
@@ -644,24 +998,32 @@ class WADE_INS_DirectorComponent : SCR_BaseGameModeComponent
 	//------------------------------------------------------------------------------------------------
 	bool IsEnemyNear(vector place, float radius)
 	{
+		return CountEnemiesNear(place, radius) > 0;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	int CountEnemiesNear(vector place, float radius)
+	{
 		array<WADE_INS_Squad> squads = {};
 		GetSquads(squads);
+		int count;
 		foreach (WADE_INS_Squad squad : squads)
 		{
-			if (squad.CountFitNear(place, radius) > 0)
-				return true;
+			count += squad.CountFitNear(place, radius);
 		}
 
-		return false;
+		return count;
 	}
 
 	//------------------------------------------------------------------------------------------------
 	//! What happens to the platoon
 	//------------------------------------------------------------------------------------------------
 	//! Sends men from somewhere out of sight, from the direction of a town that isn't clear if there is one.
-	void Attack(vector target, int men)
+	//! \param[in] reach how far away they start, in meters
+	WADE_INS_Squad Attack(vector target, int men, float reach = 450)
 	{
-		vector from = WADE_INS_Tools.Offset(target, Math.RandomFloat(0, 360), 450);
+		men = Math.Max(Math.Round(men * m_Morale.GetStrength()), 1);
+		vector from = WADE_INS_Tools.Offset(target, Math.RandomFloat(0, 360), reach);
 		float nearest = 3000;
 		foreach (WADE_INS_Town town : m_aTowns)
 		{
@@ -672,11 +1034,13 @@ class WADE_INS_DirectorComponent : SCR_BaseGameModeComponent
 					continue;
 
 				nearest = distance;
-				from = WADE_INS_Tools.Offset(target, WADE_INS_Tools.HeadingTo(target, square.GetCenter()), Math.Min(distance, Math.RandomFloat(350, 550)));
+				from = WADE_INS_Tools.Offset(target, WADE_INS_Tools.HeadingTo(target, square.GetCenter()), Math.Min(distance, reach + Math.RandomFloat(-100, 100)));
 			}
 		}
 
-		m_aStrays.Insert(new WADE_INS_Squad(this, men, from, 110, WADE_INS_EOrder.HUNT, target));
+		WADE_INS_Squad squad = new WADE_INS_Squad(this, men, from, 110, WADE_INS_EOrder.HUNT, target);
+		m_aStrays.Insert(squad);
+		return squad;
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -689,7 +1053,7 @@ class WADE_INS_DirectorComponent : SCR_BaseGameModeComponent
 	//------------------------------------------------------------------------------------------------
 	void AddScore(int points)
 	{
-		m_iScore += points;
+		m_iScore = Math.Max(m_iScore + points, 0);
 		ShowPage();
 	}
 
@@ -716,18 +1080,77 @@ class WADE_INS_DirectorComponent : SCR_BaseGameModeComponent
 	{
 		AddScore(100);
 		FindTown(cache.GetPlace()).ChangeFeeling(20);
+		m_Morale.ChangeSpirit(-5);
 		m_Intel.Log("Weapons cache destroyed at grid " + WADE_INS_Tools.Grid(cache.GetPlace()) + ".");
-		if (CountCachesLeft() > 0)
-			Attack(cache.GetPlace(), Math.RandomIntInclusive(5, 9));
+		Attack(cache.GetPlace(), Math.RandomIntInclusive(5, 10));
+	}
+
+	//------------------------------------------------------------------------------------------------
+	void OnGarrisonBroken(WADE_INS_Garrison garrison)
+	{
+		AddScore(150);
+		garrison.GetTown().ChangeFeeling(15);
+		m_Morale.ChangeSupport(15);
+		m_Morale.ChangeSpirit(-10);
+		m_Intel.Log("The insurgent stronghold in " + garrison.GetTown().m_sName + " is broken.");
+		WADE_INS_Tools.Tell("Stronghold broken", "The insurgent stronghold in " + garrison.GetTown().m_sName + " is broken.");
+		m_Intel.Give("Papers found in the stronghold", 100, 350);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	void OnCheckpointCleared(WADE_INS_Checkpoint checkpoint)
+	{
+		AddScore(20);
+		m_Intel.Log("Insurgent roadblock cleared at grid " + WADE_INS_Tools.Grid(checkpoint.GetPlace()) + ".");
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! His men come looking for him.
+	void OnCommanderDown(vector place)
+	{
+		m_Morale.ChangeSpirit(-3);
+		Attack(place, Math.RandomIntInclusive(5, 8));
+	}
+
+	//------------------------------------------------------------------------------------------------
+	void OnTruckReturned()
+	{
+		AddScore(40);
+		m_Intel.Log("The abandoned supply truck is back at the airfield.");
+	}
+
+	//------------------------------------------------------------------------------------------------
+	void OnTruckLost()
+	{
+		AddScore(-5);
+		m_Intel.Log("The abandoned supply truck is destroyed.");
 	}
 
 	//------------------------------------------------------------------------------------------------
 	void OnStrongholdCleared(WADE_INS_Stronghold stronghold)
 	{
-		AddScore(150);
+		AddScore(50);
 		FindTown(stronghold.GetPlace()).ChangeFeeling(15);
 		m_Intel.Log("Insurgent camp cleared at grid " + WADE_INS_Tools.Grid(stronghold.GetPlace()) + ".");
 		m_Intel.Give("Papers left behind in the camp", 100, 350);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! \return false if the platoon has no money left
+	bool OnPaid(IEntity person, IEntity user)
+	{
+		if (m_iPaid >= m_Settings.m_iMoney)
+		{
+			Whisper(user, "The platoon has no money left to give.");
+			return false;
+		}
+
+		m_iPaid++;
+		FindTown(person.GetOrigin()).ChangeFeeling(3);
+		m_Morale.ChangeSupport(0.5);
+		Whisper(user, string.Format("The family is grateful. There is money left for %1 more.", m_Settings.m_iMoney - m_iPaid));
+		ShowPage();
+		return true;
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -735,7 +1158,11 @@ class WADE_INS_DirectorComponent : SCR_BaseGameModeComponent
 	{
 		WADE_INS_Town town = FindTown(person.GetOrigin());
 		bool interpreter = IsInterpreter(user);
-		float chance = 0.2 + town.m_fFeeling * 0.006;
+		float chance = 0.1 + town.m_fFeeling * 0.005 + m_Morale.GetSupport() * 0.003;
+		WADE_INS_PersonComponent about = WADE_INS_PersonComponent.Find(person);
+		if (about && about.IsPaid())
+			chance += 0.35;
+
 		if (!interpreter && !WADE_INS_Tools.Chance(chance))
 		{
 			// Word gets around faster where nobody likes the platoon.
@@ -796,16 +1223,37 @@ class WADE_INS_DirectorComponent : SCR_BaseGameModeComponent
 		if (!person)
 			return;
 
+		bool byPlayer = instigatorContextData.GetKillerPlayerID() > 0;
 		if (person.GetPerson() == WADE_INS_EPerson.FIGHTER)
 		{
 			m_Custody.AddDead(victim);
+			if (byPlayer)
+			{
+				m_Morale.ChangeSpirit(-0.25);
+				m_Morale.ChangeSupport(0.25);
+			}
+
 			return;
 		}
 
-		if (person.GetPerson() != WADE_INS_EPerson.CIVILIAN || instigatorContextData.GetKillerPlayerID() <= 0)
+		if (!byPlayer)
 			return;
 
 		WADE_INS_Town town = FindTown(victim.GetOrigin());
+		if (person.GetPerson() == WADE_INS_EPerson.MILITIA)
+		{
+			town.ChangeFeeling(-20);
+			m_Morale.ChangeSupport(-5);
+			AddScore(-5);
+			m_Intel.Log("Afghan soldiers were shot in " + town.m_sName + ". The people there trust you less.");
+			return;
+		}
+
+		if (person.GetPerson() != WADE_INS_EPerson.CIVILIAN)
+			return;
+
+		m_Morale.ChangeSupport(-3);
+		m_Morale.ChangeSpirit(1);
 		town.ChangeFeeling(-12);
 		AddScore(-5);
 		m_Intel.Log("Civilians were hurt in " + town.m_sName + ". The people there trust you less.");
@@ -820,12 +1268,23 @@ class WADE_INS_DirectorComponent : SCR_BaseGameModeComponent
 	}
 
 	//------------------------------------------------------------------------------------------------
+	protected string GetGuardText(notnull WADE_INS_Town town)
+	{
+		if (town.IsGuarded())
+			return ", guarded by Afghan soldiers";
+
+		return "";
+	}
+
+	//------------------------------------------------------------------------------------------------
 	protected void WritePage()
 	{
 		m_bPageChanged = false;
 		int total = m_aCaches.Count();
 		int destroyed = total - CountCachesLeft();
-		string page = string.Format("<h1>Status</h1><p>Weapons caches destroyed: %1 of %2</p><p>Score: %3</p>", destroyed, total, m_iScore);
+		string page = string.Format("<p>Points: %1 of %2</p><p>Weapons caches destroyed: %3 of %4</p>", m_iScore, m_Settings.m_iPointsToWin, destroyed, total);
+		page += m_Morale.GetPage();
+		page += string.Format("<p>Money left for families: %1</p>", m_Settings.m_iMoney - m_iPaid);
 		string towns;
 		int squares;
 		int clear;
@@ -836,7 +1295,7 @@ class WADE_INS_DirectorComponent : SCR_BaseGameModeComponent
 			if (!town.IsVisited())
 				continue;
 
-			towns += string.Format("<p>%1: %2 of %3 squares clear, people are %4</p>", town.m_sName, town.CountClear(), town.GetSquares().Count(), town.DescribeFeeling());
+			towns += string.Format("<p>%1: %2 of %3 squares clear, people are %4</p>", town.m_sName, town.CountClear(), town.GetSquares().Count(), town.DescribeFeeling() + GetGuardText(town));
 		}
 
 		page += string.Format("<p>Squares clear: %1 of %2</p>", clear, squares);

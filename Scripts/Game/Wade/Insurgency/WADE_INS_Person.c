@@ -4,7 +4,8 @@ enum WADE_INS_EPerson
 	CIVILIAN,
 	FIGHTER,
 	LEADER,
-	HOSTAGE
+	HOSTAGE,
+	MILITIA
 }
 
 [ComponentEditorProps(category: "GC Missions/Wade", description: "Insurgency: somebody the platoon can question or search.")]
@@ -20,6 +21,9 @@ class WADE_INS_PersonComponent : ScriptComponent
 
 	[RplProp()]
 	protected bool m_bDone;
+
+	[RplProp()]
+	protected bool m_bPaid;
 
 	//------------------------------------------------------------------------------------------------
 	static WADE_INS_PersonComponent Find(IEntity entity)
@@ -42,6 +46,26 @@ class WADE_INS_PersonComponent : ScriptComponent
 	{
 		m_bDone = true;
 		Replication.BumpMe();
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! The platoon helped this family with money.
+	void SetPaid()
+	{
+		m_bPaid = true;
+		Replication.BumpMe();
+	}
+
+	//------------------------------------------------------------------------------------------------
+	bool IsPaid()
+	{
+		return m_bPaid;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	bool CanBePaid()
+	{
+		return !m_bPaid && !m_bDone && m_ePerson == WADE_INS_EPerson.CIVILIAN && WADE_INS_Tools.IsFit(GetOwner());
 	}
 
 	//------------------------------------------------------------------------------------------------

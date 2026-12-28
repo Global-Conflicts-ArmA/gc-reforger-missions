@@ -3,6 +3,7 @@ class WADE_INS_Respawn
 {
 	protected static const float DANGER = 120; // No wave lands this close to insurgents
 	protected static const float RETRY = 30;
+	protected static const float RAID_LASTS = 900;
 
 	protected WADE_INS_DirectorComponent m_Director;
 	protected IEntity m_Generator;
@@ -10,6 +11,10 @@ class WADE_INS_Respawn
 	protected float m_fPatrolHeading;
 	protected float m_fUntilWave;
 	protected float m_fEmpty;
+	protected float m_fUntilRaid;
+	protected float m_fRaid; // Seconds since the insurgents came for the patrol base
+	protected float m_fOverrun;
+	protected ref WADE_INS_Squad m_Raiders;
 
 	//------------------------------------------------------------------------------------------------
 	void WADE_INS_Respawn(WADE_INS_DirectorComponent director)
@@ -78,9 +83,82 @@ class WADE_INS_Respawn
 		m_Generator = generator;
 		m_vPatrolBase = spot;
 		m_fPatrolHeading = heading;
+		PlanRaid();
 		m_Director.GetMap().Mark("INS_PatrolBase", "recon-outpost", WADE_INS_Map.SITUATION, spot, "Patrol base");
 		m_Director.GetIntel().Log("Patrol base set up at grid " + WADE_INS_Tools.Grid(spot) + ".");
 		return true;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void PlanRaid()
+	{
+		m_Raiders = null;
+		m_fRaid = 0;
+		m_fOverrun = 0;
+		m_fUntilRaid = Math.RandomFloat(1200, 2400) * m_Director.GetMorale().GetPause();
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Now and then insurgents come for the patrol base. They wreck the generator if nobody stops them.
+	protected void UpdateRaid()
+	{
+		if (!m_Generator)
+			return;
+
+		if (!m_Raiders)
+		{
+			m_fUntilRaid -= 1;
+			if (m_fUntilRaid > 0)
+				return;
+
+			// Nobody fights over a place without players.
+			if (m_Director.GetPlayers().GetDistance(m_vPatrolBase) > 500)
+			{
+				m_fUntilRaid = 120;
+				return;
+			}
+
+			m_Raiders = m_Director.Attack(m_vPatrolBase, Math.RandomIntInclusive(7, 11));
+			return;
+		}
+
+		m_fRaid += 1;
+		if (m_Raiders.IsGone() || m_fRaid > RAID_LASTS)
+		{
+			PlanRaid();
+			return;
+		}
+
+		if (m_Raiders.CountFit() == 0 && m_Raiders.CountWaiting() == 0)
+		{
+			PlanRaid();
+			m_Director.AddScore(20);
+			m_Director.GetIntel().Log("The attack on the patrol base is beaten.");
+			return;
+		}
+
+		if (m_Raiders.CountFitNear(m_vPatrolBase, 30) == 0 || m_Director.GetPlayers().GetDistance(m_vPatrolBase) < 60)
+		{
+			m_fOverrun = 0;
+			return;
+		}
+
+		m_fOverrun += 1;
+		if (m_fOverrun < 30)
+			return;
+
+		WADE_INS_Tools.Remove(m_Generator);
+		LosePatrolBase();
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void LosePatrolBase()
+	{
+		m_Generator = null;
+		m_Raiders = null;
+		m_Director.GetMap().Unmark("INS_PatrolBase");
+		m_Director.AddScore(-20);
+		m_Director.GetIntel().Log("The patrol base is lost.");
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -88,11 +166,9 @@ class WADE_INS_Respawn
 	void Update()
 	{
 		if (m_Generator && WADE_INS_Tools.IsWrecked(m_Generator))
-		{
-			m_Generator = null;
-			m_Director.GetMap().Unmark("INS_PatrolBase");
-			m_Director.ShowPage();
-		}
+			LosePatrolBase();
+
+		UpdateRaid();
 
 		if (m_Director.GetPlayers().Count() == 0 && CountTickets() == 0 && !GC_LobbyManager.GetManager().GC_IsRespawnWavePending())
 			m_fEmpty += 1;

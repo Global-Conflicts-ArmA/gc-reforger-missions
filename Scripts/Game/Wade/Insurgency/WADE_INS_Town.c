@@ -67,12 +67,14 @@ class WADE_INS_Square
 	void AddGuards(int men)
 	{
 		m_iGuards += men;
+		if (m_iMen >= 0)
+			m_iMen += men;
 	}
 
 	//------------------------------------------------------------------------------------------------
 	bool CanFillAgain()
 	{
-		return m_bClear && m_Director.GetPlayers().GetDistance(m_vCenter) > LEFT_ALONE;
+		return m_bClear && !m_Town.IsGuarded() && m_Director.GetPlayers().GetDistance(m_vCenter) > LEFT_ALONE;
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -97,7 +99,7 @@ class WADE_INS_Square
 
 		float crowd = Math.Clamp(m_Director.GetPlayers().Count() / 18.0, 0.55, 1.25);
 		float men = Math.RandomFloat(1.5, 4) * hostility + m_iGuards;
-		return Math.ClampInt(Math.Round(men * crowd), 1, 12);
+		return Math.ClampInt(Math.Round(men * crowd * m_Director.GetMorale().GetStrength()), 1, 16);
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -211,6 +213,10 @@ class WADE_INS_Town
 	protected ref array<IEntity> m_aPeople = {};
 	protected ref array<SCR_AIGroup> m_aGroups = {};
 	protected ref array<AIWaypoint> m_aWaypoints = {};
+	protected ref array<IEntity> m_aCars = {};
+	protected ref array<vector> m_aCarPlaces = {};
+	protected ref WADE_INS_Militia m_Militia;
+	protected int m_iMilitia; // Afghan soldiers who guard the town
 	protected bool m_bRewarded;
 	protected bool m_bVisited;
 	protected int m_iStreet;
@@ -282,6 +288,45 @@ class WADE_INS_Town
 	}
 
 	//------------------------------------------------------------------------------------------------
+	//! Insurgents don't come back while Afghan soldiers are here.
+	bool IsGuarded()
+	{
+		return m_iMilitia > 0;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	WADE_INS_Squad GetMilitia()
+	{
+		return m_Militia;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void UpdateMilitia()
+	{
+		if (m_iMilitia == 0)
+			return;
+
+		if (!m_Militia)
+		{
+			if (m_bAwake)
+				m_Militia = new WADE_INS_Militia(m_Director, m_iMilitia, m_aSquares[0].GetCenter(), 60, WADE_INS_EOrder.WALK, m_aSquares[0].GetCenter());
+
+			return;
+		}
+
+		m_Militia.Update();
+		m_iMilitia = m_Militia.CountLeft();
+		if (m_bAwake && m_iMilitia > 0)
+			return;
+
+		if (m_iMilitia == 0)
+			m_Director.GetIntel().Log("The Afghan soldiers in " + m_sName + " are dead. The town is open to the insurgents again.");
+
+		m_Militia.Remove();
+		m_Militia = null;
+	}
+
+	//------------------------------------------------------------------------------------------------
 	void ChangeFeeling(float change)
 	{
 		m_bVisited = true;
@@ -309,7 +354,15 @@ class WADE_INS_Town
 			m_bRewarded = true;
 			ChangeFeeling(15);
 			m_Director.AddScore(20);
+			m_Director.GetMorale().ChangeSupport(2);
 			m_Director.GetIntel().Log("All of " + m_sName + " is clear.");
+		}
+
+		// The better the platoon's name in the country, the more likely that others take over from here.
+		if (!IsGuarded() && CountClear() == m_aSquares.Count() && WADE_INS_Tools.Chance(Math.Min(m_Director.GetMorale().GetSupport() * 0.025, 0.8)))
+		{
+			m_iMilitia = Math.RandomIntInclusive(4, 6);
+			m_Director.GetIntel().Log("Afghan soldiers are on their way to guard " + m_sName + ". Hold your fire.");
 		}
 
 		m_Director.ShowPage();
@@ -336,11 +389,14 @@ class WADE_INS_Town
 			m_bAwake = true;
 			m_iWaiting = m_iStreet;
 			MakeStreets();
+			ParkCars();
 		}
 		else if (m_bAwake && distance > SLEEP)
 		{
 			SendHome();
 		}
+
+		UpdateMilitia();
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -370,6 +426,45 @@ class WADE_INS_Town
 			waypoint.SetCompletionRadius(5);
 			m_aWaypoints.Insert(waypoint);
 		}
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! A few cars of the people who live here.
+	protected void ParkCars()
+	{
+		int wanted = Math.RandomIntInclusive(1, 3);
+		for (int i = 0; i < 12 && m_aCars.Count() < wanted; i++)
+		{
+			vector place;
+			float heading;
+			if (!m_Director.FindRoadside(m_aSquares.GetRandomElement().GetCenter(), 0, 90, place, heading))
+				continue;
+
+			vector spot;
+			if (!SCR_WorldTools.FindEmptyTerrainPosition(spot, place, 6, 2.5, 2.5) || !m_Director.GetPlayers().IsHidden(spot))
+				continue;
+
+			IEntity car = WADE_INS_Tools.SpawnOnGround(WADE_INS_Prefabs.CARS.GetRandomElement(), spot, heading);
+			if (!car)
+				continue;
+
+			m_aCars.Insert(car);
+			m_aCarPlaces.Insert(spot);
+		}
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Cars somebody drove away stay where they are.
+	protected void RemoveCars()
+	{
+		foreach (int i, IEntity car : m_aCars)
+		{
+			if (car && vector.DistanceXZ(car.GetOrigin(), m_aCarPlaces[i]) < 10)
+				WADE_INS_Tools.Remove(car);
+		}
+
+		m_aCars.Clear();
+		m_aCarPlaces.Clear();
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -444,6 +539,7 @@ class WADE_INS_Town
 				SCR_EntityHelper.DeleteEntityAndChildren(waypoint);
 		}
 
+		RemoveCars();
 		m_aPeople.Clear();
 		m_aGroups.Clear();
 		m_aWaypoints.Clear();

@@ -1,6 +1,6 @@
-//! Insurgency: true once every weapons cache is destroyed.
-[BaseContainerProps(), BaseContainerCustomStringTitleField("Insurgency caches destroyed")]
-class WADE_INS_CachesDestroyedScript : GC_MissionScript
+//! Insurgency: true once the platoon has enough points.
+[BaseContainerProps(), BaseContainerCustomStringTitleField("Insurgency platoon won")]
+class WADE_INS_PlatoonWonScript : GC_MissionScript
 {
 	//------------------------------------------------------------------------------------------------
 	override bool Run(GC_LobbyManager manager)
