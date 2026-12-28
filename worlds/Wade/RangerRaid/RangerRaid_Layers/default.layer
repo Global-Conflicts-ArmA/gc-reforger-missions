@@ -945,14 +945,14 @@ GC_LobbyGameMode GC_LobbyGameMode : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_Lobby
      m_aActions {
       GC_MessageAction "{CD94185456CBC8CB}" {
        m_sTitle "Exfil complete"
-       m_sMessage "The platoon has extracted west of ASR TAMPA."
+       m_sMessage "The platoon is out, west of ASR TAMPA."
       }
       GC_EndMissionAction "{075485B49DE0B0D0}" {
        m_iResult 1
        m_aWinningFactions {
         "RHS_USAF"
        }
-       m_sMessage "Command node destroyed and the platoon extracted. Raid successful."
+       m_sMessage "Command vehicle destroyed and the platoon is out. Raid successful."
       }
      }
     }
@@ -989,7 +989,7 @@ GC_LobbyGameMode GC_LobbyGameMode : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_Lobby
      m_aActions {
       GC_MessageAction "{D0A8393CB5082B5E}" {
        m_sTitle "Last call"
-       m_sMessage "5 minutes to get west of ASR TAMPA. After that the raid ends and anyone still east is left behind."
+       m_sMessage "You have 5 minutes to get west of ASR TAMPA. Anyone still east after that is left behind."
        m_bWarning 1
       }
      }
@@ -1017,7 +1017,7 @@ GC_LobbyGameMode GC_LobbyGameMode : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_Lobby
        m_aWinningFactions {
         "RHS_USAF"
        }
-       m_sMessage "Last call is over. Command node destroyed and the platoon extracted. Raid successful."
+       m_sMessage "Last call is over. Command vehicle destroyed and the platoon is out. Raid successful."
       }
      }
     }
@@ -1038,7 +1038,7 @@ GC_LobbyGameMode GC_LobbyGameMode : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_Lobby
      m_aActions {
       GC_MessageAction "{97F7E6617333592C}" {
        m_sTitle "Platoon casualties"
-       m_sMessage "Rangers have taken 50% casualties. Consider breaking contact."
+       m_sMessage "Half the platoon has been killed."
        m_aFactions {
         "RHS_USAF"
        }
@@ -1065,7 +1065,7 @@ GC_LobbyGameMode GC_LobbyGameMode : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_Lobby
        m_aWinningFactions {
         "RHS_AFRF"
        }
-       m_sMessage "Ranger platoon combat ineffective. Raid failed."
+       m_sMessage "Too many Rangers were killed. Raid failed."
       }
      }
     }
@@ -1086,7 +1086,7 @@ GC_LobbyGameMode GC_LobbyGameMode : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_Lobby
      m_aActions {
       GC_MessageAction "{B334A31801BD1049}" {
        m_sTitle "Time check"
-       m_sMessage "30 minutes remain to complete the raid and extract."
+       m_sMessage "30 minutes left to finish the raid and get out."
        m_aFactions {
         "RHS_USAF"
        }
@@ -1113,7 +1113,7 @@ GC_LobbyGameMode GC_LobbyGameMode : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_Lobby
        m_aWinningFactions {
         "RHS_AFRF"
        }
-       m_sMessage "Time limit reached before the platoon extracted."
+       m_sMessage "Out of time. The platoon did not get out."
       }
      }
     }
@@ -1121,43 +1121,38 @@ GC_LobbyGameMode GC_LobbyGameMode : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_Lobby
    m_aBriefings {
     GC_Briefing "{7655B8D14135956C}" {
      m_iOrder 0
-     m_sTitle "I. Situation"
-     m_sContent "<h1>Situation</h1><p>A Russian airborne (VDV) company has occupied the Ugoldar military base on the north coast of Cain. A mobile command node, a <b>Ural command vehicle</b>, is coordinating Russian forces across the island. It is parked out of sight somewhere among the base buildings.</p><p>Ugoldar base: <marker name=\"Marker_Objective\"><color rgba=\"235,80,80,255\"><b>OBJ HAMMER, grid 075 049</b></color></marker>. Exfil line: <marker name=\"Marker_Exfil_Line\"><color rgba=\"120,190,255,255\"><b>ASR TAMPA (069 road)</b></color></marker>. Exact node position unknown.</p>"
+     m_sTitle "Summary"
+     m_sContent "<p>Cain, 0200. Russian airborne troops have taken over the Ugoldar military base. A Ranger platoon goes in to destroy their command vehicle and then gets out to the west.</p>"
     }
     GC_Briefing "{ADF4A16A2A0306BD}" {
-     m_iOrder 1
-     m_sTitle "II. Enemy Forces"
-     m_sContent "<h1>Enemy forces</h1><h2>Garrison</h2><p>A reinforced Russian airborne (VDV) company element, roughly platoon strength, holds the base. Expect guards on the compounds, machine guns covering the open approaches, and foot and vehicle patrols in and around the AO. Base traffic comes and goes.</p><h2>Quick reaction force</h2><p>A motorized QRF of about a platoon is on standby off the AO: infantry in <b>Ural trucks</b>, escorted by <b>GAZ Tigr</b> vehicles with mounted machine guns. Once the base is hit, expect it to respond along the MSR, either down the north coast road or up from Ugoldar town. It will dismount and hunt for you, with the Tigrs in support. If it is caught on the road it will fight from where it is.</p><p>Likely avenues: <marker name=\"Marker_QRF_North\"><color rgba=\"235,80,80,255\"><b>north, grid 077 054</b></color></marker> or <marker name=\"Marker_QRF_South\"><color rgba=\"235,80,80,255\"><b>south, grid 069 041</b></color></marker></p><h2>Civilians</h2><p>The area is populated. Expect civilian traffic on the roads and people on foot around the base. Positively identify targets before you engage.</p>"
+     m_iOrder 2
+     m_sTitle "Enemy Forces"
+     m_sContent "<p>About a platoon of Russian airborne troops (VDV) holds the base. They have machine guns and patrol on foot and in vehicles.</p><p>More of them are close by with Ural trucks and GAZ Tigrs. Expect them to come once the shooting starts.</p><p>Civilians live and work around the base. Know what you are shooting at.</p>"
     }
     GC_Briefing "{698BD51754AAC46C}" {
-     m_iOrder 2
-     m_sTitle "III. Friendly Forces"
-     m_sContent "<h1>Friendly forces</h1><p><b>1st Platoon, A Company, 1/75th Ranger Regiment (you):</b> PHQ, three rifle squads and a weapons squad.</p><p>Staging: <marker name=\"Marker_RangerStart\"><color rgba=\"120,190,255,255\"><b>patrol base, grid 057 048</b></color></marker>, on the hilltop 1.8 km west of the OBJ. 1st Squad NE, 2nd Squad SE, 3rd Squad W, Weapons Squad E facing the OBJ, PHQ in the center.</p>"
+     m_iOrder 3
+     m_sTitle "Friendly Forces"
+     m_sContent "<p>1st Platoon, A Company, 1/75 Ranger Regiment: platoon HQ, three rifle squads and a weapons squad. The platoon medic is with HQ. You start at the <marker name=\"Marker_RangerStart\">patrol base</marker>, grid 057 048.</p>"
     }
     GC_Briefing "{6E322E8E1EE37FF0}" {
-     m_iOrder 3
-     m_sTitle "IV. Mission"
-     m_sContent "<h1>Mission</h1><p><b>At 0200, 1st Platoon, A Company, 1/75 Ranger Regiment conducts a raid on OBJ HAMMER (Ugoldar military base, grid 075 049) to destroy the enemy command node in order to disrupt Russian command and control on Cain. On order, the platoon exfils west of ASR TAMPA NLT 0330.</b></p><p>Objective: <marker name=\"Marker_Objective\"><color rgba=\"235,80,80,255\"><b>OBJ HAMMER, grid 075 049</b></color></marker>. Exfil: <marker name=\"Marker_Exfil_Line\"><color rgba=\"120,190,255,255\"><b>west of ASR TAMPA (069 road)</b></color></marker></p>"
+     m_iOrder 4
+     m_sTitle "Mission"
+     m_sContent "<p>Destroy the Russian command vehicle at <marker name=\"Marker_Objective\">Ugoldar base</marker> (OBJ HAMMER, grid 075 049). Then get the platoon out west across <marker name=\"Marker_Exfil_Line\">ASR TAMPA</marker>, the north-south road at grid 069, before 0330.</p><p>The vehicle is parked somewhere among the base buildings. We do not know exactly where.</p>"
     }
     GC_Briefing "{7A1C3E5B9D2F4A61}" {
-     m_iOrder 4
-     m_sTitle "Target"
-     m_sContent "<h1>Target</h1><p><b>Ural-4320 command vehicle.</b> A mobile command node parked out of sight among the base buildings. Destroy it with AT or demo and confirm the kill.</p><img resource=\"{50433C12B67E23CB}UI/Textures/EditorPreviews/Vehicles/Wheeled/Ural4320/Ural4320_command.edds\" width=\"400\"/>"
-    }
-    GC_Briefing "{5389BA6606C311C7}" {
      m_iOrder 5
-     m_sTitle "V. Execution"
-     m_sContent "<h1>Execution</h1><h2>Concept of the operation</h2><p>1. Move from the patrol base and isolate OBJ HAMMER. Weapons Squad sets support by fire.<br/>2. Clear the base and find the command node (Ural command vehicle) inside the red circle. Destroy it with AT or demo and confirm the kill.<br/>3. Break contact and exfil west.</p><h2>Exfil</h2><p>Exfil starts once the command node is destroyed. Cross ASR TAMPA (the north-south road at grid 069) heading west. The raid is complete when 75% of living Rangers are west of the road. Once half the platoon is across, last call starts: the rest have 5 minutes to cross before the raid ends and they are left behind. Crossing before the node is destroyed does not count.</p><h2>Coordinating instructions</h2><p>PHQ follows 2nd squad. JTAC is attached to PHQ.</p><p><b>PID before you shoot.</b> Civilians live and work in and around the base, and some will still be there during the assault.</p><p>Route: <marker name=\"Marker_RangerStart\"><color rgba=\"120,190,255,255\"><b>Patrol base</b></color></marker> to <marker name=\"Marker_Objective\"><color rgba=\"235,80,80,255\"><b>OBJ</b></color></marker> to <marker name=\"Marker_Exfil_Line\"><color rgba=\"120,190,255,255\"><b>ASR TAMPA</b></color></marker></p>"
+     m_sTitle "Target"
+     m_sContent "<p>Ural-4320 command truck. Use anti-tank weapons or explosives.</p><img resource=\"{50433C12B67E23CB}UI/Textures/EditorPreviews/Vehicles/Wheeled/Ural4320/Ural4320_command.edds\" width=\"400\"/>"
     }
     GC_Briefing "{3627FCF72A94A2CF}" {
      m_iOrder 6
-     m_sTitle "VI. Sustainment / Comms"
-     m_sContent "<h1>Sustainment</h1><p>Basic load per Ranger. Platoon medic is with PHQ.</p><h1>Command and signal</h1><p><b>48.0 MHz</b>  Platoon net. PL, PSG, squad leaders and team leaders<br/><b>49.0 MHz</b>  1st Squad<br/><b>50.0 MHz</b>  2nd Squad<br/><b>51.0 MHz</b>  3rd Squad<br/><b>52.0 MHz</b>  Weapons Squad<br/><b>53.0 MHz</b>  PHQ</p><p>Radios are set automatically when the match starts: your short-range radio on your squad or PHQ net, and leaders' long-range radio on the platoon net.</p>"
+     m_sTitle "Comsig"
+     m_sContent "<p><b>48.0 MHz</b>  Platoon net, for leaders<br/><b>49.0 MHz</b>  1st Squad<br/><b>50.0 MHz</b>  2nd Squad<br/><b>51.0 MHz</b>  3rd Squad<br/><b>52.0 MHz</b>  Weapons Squad<br/><b>53.0 MHz</b>  Platoon HQ</p><p>Your radios are already set when you spawn.</p>"
     }
     GC_Briefing "{ECF1FFF724B27AE8}" {
-     m_iOrder 7
+     m_iOrder 10
      m_sTitle "Mission Notes"
-     m_sContent "<h1>Mission notes</h1><h2>Win</h2><p>Command node destroyed, <b>then</b> 75% of living Rangers west of ASR TAMPA (069 road).</p><p>Once half are across, a 5-minute last call starts. When it runs out the raid ends as a win, and anyone still east is left behind.</p><h2>Lose</h2><p>90% Ranger casualties, or 0330 (90 minutes) before last call starts.</p>"
+     m_sContent "<p>Getting across ASR TAMPA only counts after the command vehicle is destroyed. You win when 75% of the Rangers still alive are across.</p><p>Once half are across, everyone else has 5 minutes. After that the raid ends as a win and anyone still east is left behind.</p><p>You lose if 90% of the platoon is killed, or if half are not across by 0330.</p>"
     }
    }
   }
