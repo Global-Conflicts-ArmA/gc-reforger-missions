@@ -113,7 +113,11 @@ class WADE_INS_Rules
 		if (IsForbidden(shooter.GetOrigin()))
 		{
 			GetGame().GetCallqueue().CallLater(Discard, 0, false, entity);
-			Remind(shooter, "No shooting on the airfield. Use the shooting range.");
+			if (m_bRange)
+				Remind(shooter, "No shooting on the base. Use the shooting range.");
+			else
+				Remind(shooter, "No shooting on the base.");
+
 			return;
 		}
 
@@ -135,7 +139,7 @@ class WADE_INS_Rules
 			return;
 
 		GetGame().GetCallqueue().CallLater(Discard, 0, false, entity);
-		Remind(thrower, "No grenades on the airfield.");
+		Remind(thrower, "No grenades on the base.");
 	}
 
 	//------------------------------------------------------------------------------------------------

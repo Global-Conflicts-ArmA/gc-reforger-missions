@@ -1959,6 +1959,10 @@ class WADE_INS_DirectorComponent : SCR_BaseGameModeComponent
 		for (int i = 0; i < 20; i++)
 		{
 			vector place = WADE_INS_Tools.Offset(m_vBase, Math.RandomFloat(0, 360), Math.RandomFloat(1300, 3400));
+			// The base can be close to the edge of the map.
+			if (place[0] < 100 || place[2] < 100)
+				continue;
+
 			vector spot;
 			if (m_Players.GetDistance(place) < SURPRISE || !SCR_WorldTools.FindEmptyTerrainPosition(spot, place, 40, 3, 3) || !m_Players.IsHidden(spot))
 				continue;
@@ -2000,7 +2004,7 @@ class WADE_INS_DirectorComponent : SCR_BaseGameModeComponent
 
 		if (!m_aLoaded.Contains(truck))
 		{
-			Whisper(user, "The truck is empty. It takes on supplies at the airfield.");
+			Whisper(user, "The truck is empty. It takes on supplies at the base.");
 			return;
 		}
 
@@ -2022,7 +2026,7 @@ class WADE_INS_DirectorComponent : SCR_BaseGameModeComponent
 		if (m_Respawn.BuildSandbags())
 			Whisper(user, string.Format("Sandbag wall built. There are supplies for %1 more.", m_Respawn.GetSupplies()));
 		else
-			Whisper(user, "Nothing left to build. Bring a truck with supplies from the airfield.");
+			Whisper(user, "Nothing left to build. Bring a truck with supplies from the base.");
 	}
 
 	//------------------------------------------------------------------------------------------------

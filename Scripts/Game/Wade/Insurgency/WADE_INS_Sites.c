@@ -68,7 +68,7 @@ class WADE_INS_SiteSituation : WADE_INS_Situation
 	}
 
 	//------------------------------------------------------------------------------------------------
-	protected void Sleep()
+	protected void FallAsleep()
 	{
 		m_bAwake = false;
 		foreach (int i, WADE_INS_Squad squad : m_aSquads)
@@ -111,7 +111,7 @@ class WADE_INS_SiteSituation : WADE_INS_Situation
 		if (!m_bAwake && distance < SOON)
 			Wake();
 		else if (m_bAwake && distance > LATE)
-			Sleep();
+			FallAsleep();
 
 		foreach (WADE_INS_Squad squad : m_aSquads)
 		{

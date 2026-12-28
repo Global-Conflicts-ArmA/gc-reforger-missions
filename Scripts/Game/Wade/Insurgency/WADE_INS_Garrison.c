@@ -99,7 +99,7 @@ class WADE_INS_Garrison
 	}
 
 	//------------------------------------------------------------------------------------------------
-	protected void Sleep()
+	protected void FallAsleep()
 	{
 		m_iMen = CountLeft();
 		foreach (WADE_INS_GunTruck truck : m_aTrucks)
@@ -173,7 +173,7 @@ class WADE_INS_Garrison
 
 		if (distance > SLEEP)
 		{
-			Sleep();
+			FallAsleep();
 			return;
 		}
 
