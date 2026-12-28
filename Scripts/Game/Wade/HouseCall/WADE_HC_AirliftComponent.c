@@ -95,6 +95,15 @@ class WADE_HC_AirliftComponent : GC_MissionRadioCallComponent
 	[Attribute("7", UIWidgets.EditBox, "Seconds the attack helicopters lift off ahead of the transports on the way in.", params: "0 60")]
 	protected float m_fHeadStart;
 
+	[Attribute("insertion", UIWidgets.EditBox, "Key of the briefing parameter with the landing zone for the way in.")]
+	protected string m_sInsertionKey;
+
+	[Attribute("", UIWidgets.EditBox, "Landing zones a player can choose from when calling for the pickup.")]
+	protected ref array<string> m_aExtractionZones;
+
+	[Attribute("HC_Extraction_", UIWidgets.EditBox, "Start of the names of the map markers that show the chosen landing zone for the pickup.")]
+	protected string m_sExtractionMarker;
+
 	[RplProp()]
 	protected int m_iState;
 
@@ -115,6 +124,7 @@ class WADE_HC_AirliftComponent : GC_MissionRadioCallComponent
 	protected bool m_bCalled;
 	protected bool m_bWarned;
 	protected bool m_bGuestLost;
+	protected string m_sExtraction;
 	protected Widget m_wHint;
 	protected string m_sHint;
 
@@ -616,7 +626,7 @@ class WADE_HC_AirliftComponent : GC_MissionRadioCallComponent
 
 		if (m_iMissing > NAMES_LIMIT)
 		{
-			Announce(string.Format("Waiting for %1 more.", m_iMissing));
+			Announce(string.Format("Waiting on %1 more.", m_iMissing));
 			return;
 		}
 
@@ -640,9 +650,9 @@ class WADE_HC_AirliftComponent : GC_MissionRadioCallComponent
 		}
 
 		if (names.IsEmpty())
-			Announce(string.Format("Waiting for %1 more.", m_iMissing));
+			Announce(string.Format("Waiting on %1 more.", m_iMissing));
 		else
-			Announce(string.Format("Waiting for %1.", names));
+			Announce(string.Format("Waiting on %1.", names));
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -829,16 +839,9 @@ class WADE_HC_AirliftComponent : GC_MissionRadioCallComponent
 		bool loaded = IsLoaded(atLandingZone);
 		if (m_fCountdown > 0)
 		{
+			// The order holds even if nobody got in.
 			m_fCountdown -= UPDATE_SECONDS;
-			if (m_fCountdown > 0)
-				return false;
-
-			if (m_iAboard > 0)
-				return true;
-
-			m_fCountdown = 0;
-			Announce("Nobody is aboard. Mount up and call again.");
-			return false;
+			return m_fCountdown <= 0;
 		}
 
 		if (loaded)
@@ -1181,7 +1184,7 @@ class WADE_HC_AirliftComponent : GC_MissionRadioCallComponent
 
 				StartEngines();
 				SetState(WADE_HC_EAirliftState.BOARDING);
-				Announce("Engines are starting. Mount up, we lift off when everyone is aboard.");
+				Announce("Starting up. Climb in, we go when everyone's on.");
 				break;
 			}
 
@@ -1235,7 +1238,7 @@ class WADE_HC_AirliftComponent : GC_MissionRadioCallComponent
 			case WADE_HC_EAirliftState.PICKUP:
 			{
 				SendOffAll(false);
-				CallApproach("Thirty seconds out. Keep the landing zone clear.");
+				CallApproach("30 seconds out. Stay clear of the LZ.");
 				if (IsEveryoneDown() && CountStanding(false) == 0)
 					SetState(WADE_HC_EAirliftState.LOADING);
 
@@ -1263,7 +1266,7 @@ class WADE_HC_AirliftComponent : GC_MissionRadioCallComponent
 				}
 
 				SetState(WADE_HC_EAirliftState.ON_CALL);
-				Announce("Some of you are still out there. Call when you want us back.");
+				Announce("We still have people out there. Call when you want us back.");
 				break;
 			}
 
@@ -1276,11 +1279,30 @@ class WADE_HC_AirliftComponent : GC_MissionRadioCallComponent
 	}
 
 	//------------------------------------------------------------------------------------------------
+	//! What the CO chose on the briefing screen.
+	protected string ReadLandingZone(string key)
+	{
+		GC_LobbyManager manager = GC_LobbyManager.GetManager();
+		if (!manager)
+			return "";
+
+		GC_LobbyParameterValue choice = manager.GC_ReadParameter(m_sFaction, key);
+		if (!choice)
+		{
+			PrintFormat("WADE_HC | Briefing parameter %1 not found", key, level: LogLevel.ERROR);
+			return "";
+		}
+
+		return choice.GetNormalizedValue();
+	}
+
+	//------------------------------------------------------------------------------------------------
 	protected bool FindBirds()
 	{
 		if (!m_aBirdNames)
 			return false;
 
+		string insertion = ReadLandingZone(m_sInsertionKey);
 		foreach (int i, string name : m_aBirdNames)
 		{
 			IEntity entity = GetGame().GetWorld().FindEntityByName(name);
@@ -1298,12 +1320,16 @@ class WADE_HC_AirliftComponent : GC_MissionRadioCallComponent
 				return false;
 			}
 
+			if (!flight.SetLandingZone(insertion, 0))
+				continue;
+
 			WADE_HC_AirliftBird bird = new WADE_HC_AirliftBird();
 			bird.m_iNumber = i + 1;
 			bird.m_Flight = flight;
 			m_aBirds.Insert(bird);
 		}
 
+		PrintFormat("WADE_HC | Insertion at LZ %1", insertion);
 		return !m_aBirds.IsEmpty();
 	}
 
@@ -1386,11 +1412,11 @@ class WADE_HC_AirliftComponent : GC_MissionRadioCallComponent
 	//------------------------------------------------------------------------------------------------
 	protected void AnswerCall()
 	{
-		string answer = string.Format("Copy, extraction. ETA %1.", GetPickupTime());
+		string answer = string.Format("Copy, coming to LZ %1. ETA %2.", m_sExtraction, GetPickupTime());
 		foreach (WADE_HC_AirliftBird bird : m_aBirds)
 		{
 			if (!bird.m_bLost && bird.m_eLone > WADE_HC_ELoneFlight.STARTING)
-				answer += string.Format(" %1 %2 follows later.", m_sCallsign, bird.m_iNumber);
+				answer += string.Format(" %1 %2 will be late.", m_sCallsign, bird.m_iNumber);
 		}
 
 		Announce(answer);
@@ -1404,11 +1430,11 @@ class WADE_HC_AirliftComponent : GC_MissionRadioCallComponent
 		{
 			case WADE_HC_EAirliftState.BOARDING:
 			case WADE_HC_EAirliftState.LOADING:
-				return "Lift off without the missing";
+				return "Lift off now";
 
 			case WADE_HC_EAirliftState.RETURNING:
 			case WADE_HC_EAirliftState.ON_CALL:
-				return "Call for extraction";
+				return "Call for pickup";
 		}
 
 		return "";
@@ -1418,20 +1444,13 @@ class WADE_HC_AirliftComponent : GC_MissionRadioCallComponent
 	//! Someone on the air net orders the lift-off. During setup the order waits for the end of setup, aboard or not.
 	protected void OrderLiftOff(IEntity caller)
 	{
-		string answer = "Copy. Lifting off in five seconds.";
+		string answer = "Copy, lifting in five.";
 		if (IsSetup())
-			answer = "Copy. Lifting off without the missing when setup ends.";
+			answer = "Copy, we lift as soon as setup is over.";
 
 		if (m_fCountdown > 0)
 		{
 			Reply(caller, answer);
-			return;
-		}
-
-		IsLoaded(m_iState == WADE_HC_EAirliftState.LOADING);
-		if (m_iAboard == 0 && !IsSetup())
-		{
-			Reply(caller, "Nobody is aboard. Mount up and call again.");
 			return;
 		}
 
@@ -1455,26 +1474,74 @@ class WADE_HC_AirliftComponent : GC_MissionRadioCallComponent
 				return;
 			}
 
-			case WADE_HC_EAirliftState.RETURNING:
-			{
-				if (m_bCalled)
-				{
-					Reply(caller, "We have your call. We turn around at the FOB and come straight back.");
-					return;
-				}
+		}
+	}
 
-				m_bCalled = true;
-				AnswerCall();
-				return;
-			}
+	//------------------------------------------------------------------------------------------------
+	void GetExtractionZones(notnull array<string> names)
+	{
+		if (m_aExtractionZones)
+			names.Copy(m_aExtractionZones);
+	}
 
-			case WADE_HC_EAirliftState.ON_CALL:
-			{
-				AnswerCall();
-				StartEngines();
-				SetState(WADE_HC_EAirliftState.PICKUP);
-				return;
-			}
+	//------------------------------------------------------------------------------------------------
+	bool CanCallPickup(IEntity caller)
+	{
+		return (m_iState == WADE_HC_EAirliftState.RETURNING || m_iState == WADE_HC_EAirliftState.ON_CALL) && IsOnAirNet(caller);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Server side of the landing zone menu. Until the helicopters have turned around, another choice replaces the first.
+	void RequestPickup(IEntity caller, int landingZone)
+	{
+		if (!Replication.IsServer() || !CanCallPickup(caller) || !m_aExtractionZones || !m_aExtractionZones.IsIndexValid(landingZone))
+			return;
+
+		string name = m_aExtractionZones[landingZone];
+		if (m_bCalled && name == m_sExtraction)
+		{
+			Reply(caller, "We got your call. We'll turn around at the FOB.");
+			return;
+		}
+
+		// The first two legs are the way in and back, which late joiners still use.
+		foreach (WADE_HC_AirliftBird bird : m_aBirds)
+		{
+			if (!bird.m_bLost)
+				bird.m_Flight.SetLandingZone(name, LEG_OUT + 1);
+		}
+
+		m_sExtraction = name;
+		ShowExtraction();
+		AnswerCall();
+		if (m_iState == WADE_HC_EAirliftState.RETURNING)
+		{
+			m_bCalled = true;
+			return;
+		}
+
+		StartEngines();
+		SetState(WADE_HC_EAirliftState.PICKUP);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Marks the chosen landing zone on the platoon's map.
+	protected void ShowExtraction()
+	{
+		GC_LobbyManager manager = GC_LobbyManager.GetManager();
+		if (!manager)
+			return;
+
+		foreach (string name : m_aExtractionZones)
+		{
+			GC_BriefingMarker marker = manager.GetBriefingMarker(m_sExtractionMarker + name);
+			if (!marker)
+				continue;
+
+			GC_BriefingMarker update = new GC_BriefingMarker();
+			update.CopyFrom(marker);
+			update.SetFactionVisibility(m_sFaction, name == m_sExtraction);
+			manager.UpsertBriefingMarker(update);
 		}
 	}
 
@@ -1483,7 +1550,12 @@ class WADE_HC_AirliftComponent : GC_MissionRadioCallComponent
 	protected void OnRadioButton()
 	{
 		GC_LobbyPlayerController controller = GC_LobbyPlayerController.Cast(GetGame().GetPlayerController());
-		if (controller && IsRadioMenuOpen(controller) && !GetButtonText().IsEmpty() && IsOnAirNet(controller.GetControlledEntity()))
+		if (!controller || !IsRadioMenuOpen(controller) || GetButtonText().IsEmpty() || !IsOnAirNet(controller.GetControlledEntity()))
+			return;
+
+		if (CanCallPickup(controller.GetControlledEntity()))
+			WADE_HC_LandingZoneDialog.Open();
+		else
 			controller.RequestMissionRadioCall();
 	}
 

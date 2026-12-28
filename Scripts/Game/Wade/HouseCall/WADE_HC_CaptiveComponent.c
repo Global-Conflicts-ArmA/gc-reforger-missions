@@ -16,6 +16,7 @@ class WADE_HC_CaptiveComponent : ScriptComponent
 	protected bool m_bSurrendered;
 	protected bool m_bInCustody;
 	protected int m_iLooseChecks;
+	protected SCR_DamageManagerComponent m_VehicleDamage;
 
 	protected static const int UPDATE_MS = 500;
 	protected static const int LOOSE_CHECKS = 4;
@@ -108,6 +109,37 @@ class WADE_HC_CaptiveComponent : ScriptComponent
 	}
 
 	//------------------------------------------------------------------------------------------------
+	//! A destroyed vehicle turns into a wreck and deletes everyone inside, so he is put out next to it first.
+	protected void WatchVehicle()
+	{
+		SCR_DamageManagerComponent damage;
+		IEntity vehicle = CompartmentAccessComponent.GetVehicleIn(GetOwner());
+		if (vehicle)
+			damage = SCR_DamageManagerComponent.GetDamageManager(vehicle);
+
+		if (damage == m_VehicleDamage)
+			return;
+
+		if (m_VehicleDamage)
+			m_VehicleDamage.GetOnDamageStateChanged().Remove(OnVehicleDamaged);
+
+		m_VehicleDamage = damage;
+		if (m_VehicleDamage)
+			m_VehicleDamage.GetOnDamageStateChanged().Insert(OnVehicleDamaged);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void OnVehicleDamaged(EDamageState state)
+	{
+		if (state != EDamageState.DESTROYED)
+			return;
+
+		CompartmentAccessComponent access = ChimeraCharacter.Cast(GetOwner()).GetCompartmentAccessComponent();
+		if (access && access.GetCompartment())
+			access.GetCompartment().EjectOccupant(true, true);
+	}
+
+	//------------------------------------------------------------------------------------------------
 	protected void Update()
 	{
 		WADE_HC_AirliftComponent airlift = WADE_HC_AirliftComponent.GetInstance();
@@ -125,6 +157,7 @@ class WADE_HC_CaptiveComponent : ScriptComponent
 		}
 
 		airlift.AddBystander(GetOwner());
+		WatchVehicle();
 		if (m_bInCustody)
 		{
 			KeepTied(controller);
@@ -170,6 +203,9 @@ class WADE_HC_CaptiveComponent : ScriptComponent
 			GetGame().GetCallqueue().Remove(HoldStill);
 			GetGame().GetCallqueue().Remove(Update);
 		}
+
+		if (m_VehicleDamage)
+			m_VehicleDamage.GetOnDamageStateChanged().Remove(OnVehicleDamaged);
 
 		super.OnDelete(owner);
 	}
