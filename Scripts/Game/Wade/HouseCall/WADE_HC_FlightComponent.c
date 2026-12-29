@@ -1,3 +1,17 @@
+//! The flights of one helicopter to a landing zone and back to its helipad.
+[BaseContainerProps(), BaseContainerCustomTitleField("m_sLandingZone")]
+class WADE_HC_FlightRoute
+{
+	[Attribute("", UIWidgets.EditBox, "Name of the landing zone, as used by the airlift component.")]
+	string m_sLandingZone;
+
+	[Attribute("", UIWidgets.ResourceNamePicker, "Flight from the helipad to the landing zone.", "conf")]
+	ResourceName m_sIn;
+
+	[Attribute("", UIWidgets.ResourceNamePicker, "Flight from the landing zone back to the helipad.", "conf")]
+	ResourceName m_sOut;
+}
+
 [ComponentEditorProps(category: "GameScripted/Wade", description: "House Call: an AI pilot flies this helicopter along prepared flight tracks.")]
 class WADE_HC_FlightComponentClass : ScriptComponentClass
 {
@@ -17,6 +31,9 @@ class WADE_HC_FlightComponent : ScriptComponent
 
 	[Attribute("0", UIWidgets.EditBox, "After the last flight the helicopter goes on with this one, counted from zero.", params: "0 20")]
 	protected int m_iRepeatFrom;
+
+	[Attribute("", UIWidgets.Object, "Landing zones this helicopter can be sent to instead of the fixed flights above.")]
+	protected ref array<ref WADE_HC_FlightRoute> m_aRoutes;
 
 	protected ref array<ref WADE_HC_FlightTrack> m_aFlights = {};
 	protected int m_iNext;
@@ -493,6 +510,49 @@ class WADE_HC_FlightComponent : ScriptComponent
 
 		CompartmentAccessComponent access = m_Pilot.GetCompartmentAccessComponent();
 		return access && access.GetInVehicle(seat.GetOwner(), seat, true, -1, ECloseDoorAfterActions.INVALID, false);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected WADE_HC_FlightRoute FindRoute(string landingZone)
+	{
+		if (!m_aRoutes)
+			return null;
+
+		foreach (WADE_HC_FlightRoute route : m_aRoutes)
+		{
+			if (route.m_sLandingZone == landingZone)
+				return route;
+		}
+
+		return null;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Prepares the flights to a landing zone and back, starting with this leg. Everything after
+	//! the first two legs repeats.
+	//! False when a flight is missing.
+	bool SetLandingZone(string landingZone, int leg)
+	{
+		WADE_HC_FlightRoute route = FindRoute(landingZone);
+		if (!route || leg > m_aFlights.Count())
+		{
+			PrintFormat("WADE_HC | %1: no route to %2", GetOwner().GetName(), landingZone, level: LogLevel.ERROR);
+			return false;
+		}
+
+		WADE_HC_FlightTrack flightIn = WADE_HC_FlightTrack.Load(route.m_sIn);
+		WADE_HC_FlightTrack flightOut = WADE_HC_FlightTrack.Load(route.m_sOut);
+		if (!flightIn || !flightOut)
+		{
+			PrintFormat("WADE_HC | %1: flights to %2 cannot be used", GetOwner().GetName(), landingZone, level: LogLevel.ERROR);
+			return false;
+		}
+
+		m_aFlights.Resize(leg);
+		m_aFlights.Insert(flightIn);
+		m_aFlights.Insert(flightOut);
+		m_iRepeatFrom = 2;
+		return true;
 	}
 
 	//------------------------------------------------------------------------------------------------
