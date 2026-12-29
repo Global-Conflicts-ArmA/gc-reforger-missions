@@ -64,7 +64,7 @@ class TLP_DominationPlacement
 
 
 	//------------------------------------------------------------------------------------------------
-	protected bool ClearSite(vector site, int radius, float height)
+	bool ClearSite(vector site, int radius, float height)
 	{
 		BaseWorld world = GetGame().GetWorld();
 		if (site[1] <= 0 || ChimeraWorldUtils.TryGetWaterSurfaceSimple(world, site))
@@ -167,6 +167,17 @@ class TLP_DominationPlacement
 		}
 		if (!m_bTowerFound && m_iAttempt >= 225)
 			m_sFailure = "tower";
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Keep a replacement in the original corner, with the same full footprint checks.
+	bool Replacement(int corner, out vector site)
+	{
+		float angle = m_fBearing + corner * Math.PI2 / 3 + Math.RandomFloat(-0.32, 0.32);
+		site = Candidate(angle, Math.RandomFloat(180, 460));
+		if (vector.DistanceXZ(site, m_Wave.m_vTower) < 50 || !m_Wave.ClearOfPlayers(site, 187))
+			return false;
+		return ClearSite(site, 8, 5);
 	}
 
 	//------------------------------------------------------------------------------------------------

@@ -57,6 +57,7 @@ class TLP_DominationMember
 class TLP_DominationGroup
 {
 	AIGroup m_Group;
+	vector m_vPerimeterCentre;
 	ref TLP_DominationCrew m_Crew;
 	ref TLP_DominationRoute m_Route;
 	ref array<ref TLP_DominationMember> m_aMembers = {};

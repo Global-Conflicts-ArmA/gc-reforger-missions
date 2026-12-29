@@ -54,6 +54,48 @@ class TLP_DominationCrew
 	protected ref array<SCR_HitZone> m_aTurrets = {};
 	bool m_bImmobile;
 	protected bool m_bReady;
+	protected CarControllerComponent m_ParkedController;
+	protected vector m_vParkedSite;
+	protected int m_iParkChecks;
+
+	//------------------------------------------------------------------------------------------------
+	void ParkTank(vector site)
+	{
+		m_vParkedSite = site;
+		m_ParkedController = CarControllerComponent.Cast(m_Vehicle.FindComponent(CarControllerComponent));
+		if (m_ParkedController)
+			m_ParkedController.SetPersistentHandBrake(true);
+		else
+			Print("Domination | T-72 parking controller unavailable", LogLevel.WARNING);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void CheckParking()
+	{
+		if (!m_ParkedController)
+			return;
+		IEntity driver;
+		foreach (TLP_DominationSeat seat : m_aSeats)
+		{
+			if (seat.m_Slot && seat.m_Slot.GetType() == ECompartmentType.PILOT)
+			{
+				driver = seat.m_Slot.GetOccupant();
+				break;
+			}
+		}
+		if (m_bImmobile || (driver && EntityUtils.IsPlayer(driver)))
+		{
+			m_ParkedController.SetPersistentHandBrake(false);
+			m_ParkedController = null;
+			return;
+		}
+		bool engaged = m_ParkedController.GetPersistentHandBrake();
+		if (!engaged)
+			m_ParkedController.SetPersistentHandBrake(true);
+		m_iParkChecks++;
+		if (m_iParkChecks == 1 || m_iParkChecks == 10 || m_iParkChecks == 60)
+			PrintFormat("Domination | T-72 parked check=%1 drift=%2 brake=%3 position=%4", m_iParkChecks, vector.DistanceXZ(m_vParkedSite, m_Vehicle.GetOrigin()), engaged, m_Vehicle.GetOrigin());
+	}
 
 	//------------------------------------------------------------------------------------------------
 	void Watch(IEntity unit, BaseCompartmentSlot slot, bool gunner)
@@ -150,6 +192,7 @@ class TLP_DominationCrew
 		if (!m_bReady)
 			Inspect(damage);
 		m_bImmobile = damage.IsDestroyed() || Disabled();
+		CheckParking();
 		foreach (TLP_DominationSeat seat : m_aSeats)
 		{
 			if (seat.m_bGunner)

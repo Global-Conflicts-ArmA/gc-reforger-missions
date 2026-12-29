@@ -69,21 +69,18 @@ class TLP_DominationTank
 	}
 
 	//------------------------------------------------------------------------------------------------
-	//! Alternate tree and house searches with unanchored terrain samples for ridgelines.
+	//! Sample open ground, including clear approaches to settlements.
 	protected bool Candidate(out vector site)
 	{
 		float yaw = m_fBearing + m_iAttempts * 137.508;
 		vector outward = vector.FromYaw(yaw);
 		vector seed = m_Wave.m_vCentre + outward * Math.RandomFloat(120, 645);
 		seed[1] = m_World.GetSurfaceY(seed[0], seed[2]);
-		int mode = m_iAttempts % 3;
-		if (mode != 0)
+		if (m_iAttempts % 3 == 0)
 		{
 			Scan(seed, 85);
-			if (!m_aTrees.IsEmpty() && (mode == 1 || m_aBuildings.IsEmpty()))
-				seed = m_aTrees.GetRandomElement() + vector.FromYaw(yaw + Math.RandomFloat(-70, 70)) * 9;
-			else if (!m_aBuildings.IsEmpty())
-				seed = m_aBuildings.GetRandomElement() + vector.FromYaw(yaw + Math.RandomFloat(-75, 75)) * 12;
+			if (!m_aBuildings.IsEmpty())
+				seed = m_aBuildings.GetRandomElement() + vector.FromYaw(yaw + Math.RandomFloat(-75, 75)) * 18;
 		}
 
 		seed[1] = m_World.GetSurfaceY(seed[0], seed[2]);
@@ -217,7 +214,8 @@ class TLP_DominationTank
 	protected bool TrenchTransform(vector site, float yaw, out vector transform[4])
 	{
 		Math3D.AnglesToMatrix(Vector(yaw, 0, 0), transform);
-		transform[3] = site + transform[2] * 1.85 + transform[0] * 0.2;
+		// Offset the berm in hull-local space, independent of the firing direction.
+		transform[3] = site + transform[2] * 1.05;
 		if (!SCR_TerrainHelper.SnapAndOrientToTerrain(transform, m_World, true))
 			return false;
 
@@ -252,6 +250,57 @@ class TLP_DominationTank
 	}
 
 	//------------------------------------------------------------------------------------------------
+	//! Balance the narrowest track clearance across the actual, terrain-aligned berm.
+	protected bool CentreHull(IEntity trench, vector right, vector forward)
+	{
+		TraceParam ray = new TraceParam();
+		ray.Flags = TraceFlags.ENTS;
+		ray.LayerMask = EPhysicsLayerDefs.Projectile;
+		float leftGap = 7;
+		float rightGap = 7;
+		int pairs;
+		for (float offset = -2.0; offset <= 2.0; offset += 1.0)
+		{
+			ray.Start = m_vSite + forward * offset + vector.Up * 0.95;
+			ray.End = ray.Start - right * 7;
+			float left = m_World.TraceMove(ray, null) * 7;
+			if (ray.TraceEnt != trench || left < 1 || left >= 7)
+				continue;
+			ray.End = ray.Start + right * 7;
+			float other = m_World.TraceMove(ray, null) * 7;
+			if (ray.TraceEnt != trench || other < 1 || other >= 7)
+				continue;
+			leftGap = Math.Min(leftGap, left);
+			rightGap = Math.Min(rightGap, other);
+			pairs++;
+		}
+		if (pairs < 2)
+			return false;
+
+		// The T-72A hull extends 3.03 m forward and 3.77 m behind its pivot.
+		// Probe both front corners against the low inner slope, not just the crest.
+		float shift = Math.Clamp((rightGap - leftGap) * 0.5, -0.85, 0.85);
+		vector adjusted = m_vSite + right * shift;
+		float nose = 8;
+		for (float track = -1.6; track <= 1.61; track += 1.6)
+		{
+			ray.Start = adjusted + right * track + vector.Up * 0.38;
+			ray.End = ray.Start + forward * 8;
+			float gap = m_World.TraceMove(ray, null) * 8;
+			if (ray.TraceEnt == trench)
+				nose = Math.Min(nose, gap);
+		}
+		float retreat = Math.Clamp(3.95 - nose, 0, 1.6);
+		adjusted = adjusted - forward * retreat;
+		adjusted[1] = m_World.GetSurfaceY(adjusted[0], adjusted[2]);
+		if (nose + retreat < 3.4 || !m_Wave.ValidDeployment(adjusted, false, true))
+			return false;
+		m_vSite = adjusted;
+		PrintFormat("Domination | T-72 clearance pairs=%1 left=%2 right=%3 shift=%4 nose=%5 retreat=%6", pairs, leftGap, rightGap, shift, nose, retreat);
+		return true;
+	}
+
+	//------------------------------------------------------------------------------------------------
 	IEntity SpawnTrench()
 	{
 		vector direction = m_vTarget - m_vSite;
@@ -270,7 +319,15 @@ class TLP_DominationTank
 
 		IEntity trench = GetGame().SpawnEntityPrefab(resource, m_World, params);
 		if (trench)
+		{
+			if (!CentreHull(trench, params.Transform[0], params.Transform[2]))
+			{
+				SCR_EntityHelper.DeleteEntityAndChildren(trench);
+				Print("Domination | T-72 rejected trench clearance");
+				return null;
+			}
 			PrintFormat("Domination | T-72 trench at %1 yaw=%2", trench.GetOrigin(), yaw);
+		}
 		return trench;
 	}
 
@@ -293,7 +350,6 @@ class TLP_DominationTank
 			float pitch = Math.Atan2(rise, 6) * Math.RAD2DEG;
 			int trees = Shelter(m_aTrees, site, forward, 18);
 			int buildings = Shelter(m_aBuildings, site, forward, 20);
-			bool woodland = trees >= 5 && Shelter(m_aTrees, site, forward, 11) >= 2;
 			bool settlement = buildings > 0 && walls >= 4;
 
 			foreach (float distance : m_aRanges)
@@ -313,14 +369,12 @@ class TLP_DominationTank
 				float score = distance / 100.0 + flanks * 1.5 + screen * 2 - Math.AbsFloat(offset) * 0.01;
 				if (distance >= 300)
 					score += 4;
-				if (woodland && flanks > 0)
-					score += 6;
-				else if (settlement)
+				if (settlement)
 					score += 5;
 				if (screen == 3)
 					score += 3;
 				// The earthworks provide cover even where natural shelter is scarce.
-				if (woodland || settlement || screen == 3)
+				if (settlement || screen == 3)
 					score += 8;
 				if (score + 2 > m_fScore)
 				{

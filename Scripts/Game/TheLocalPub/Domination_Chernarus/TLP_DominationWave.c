@@ -17,9 +17,7 @@ class TLP_DominationWave
 	vector m_vCentre;
 	vector m_vCore;
 	protected int m_iNextWave = 90;
-	protected int m_iNextFire = 240;
-	protected int m_iRounds;
-	protected vector m_vTarget;
+	protected ref TLP_DominationMortars m_Mortars = new TLP_DominationMortars();
 	protected static const float CAPTURE_RADIUS = 800;
 	protected static const float FOOT_PATROL_RADIUS = 1100;
 	protected static const int WITHDRAWAL_SECONDS = 300;
@@ -27,7 +25,6 @@ class TLP_DominationWave
 	protected static const ResourceName DRIVER = "{B53700BBF8DC1401}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/2008/MSV/Character_AFRF_2008_CrewDriver.et";
 	protected static const ResourceName GUNNER = "{521CA75BD02B1DAC}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/2008/MSV/Character_AFRF_2008_CrewGunner.et";
 	protected static const ResourceName MOVE = "{750A8D1695BD6998}Prefabs/AI/Waypoints/AIWaypoint_Move.et";
-	protected static const ResourceName ROUND = "{98EC9C526AFBA282}Prefabs/Weapons/Ammo/Ammo_Shell_82mm_HE_O832DU.et";
 	protected static const ResourceName SQUAD = "{35AE837C9A63A3C7}Prefabs/Groups/OPFOR/Russia/2000s/Motor Rifles 2008/Group_AFRF_MSV_2008_RifleSquad.et";
 	protected static const ResourceName DEFEND = "{93291E72AC23930F}Prefabs/AI/Waypoints/AIWaypoint_Defend.et";
 
@@ -40,7 +37,9 @@ class TLP_DominationWave
 	protected int m_iPatrolCount;
 	protected ref TLP_DominationTown m_Town;
 	protected static const int MAX_INBOUND = 2;
-	static const int DEFENDERS = 100;
+	protected ref TLP_DominationField m_Field;
+	static const int DEFENDERS = 110;
+	protected static const int PERIMETER_RADIUS = 12;
 	int m_iSpawned;
 	int m_iSquads;
 	int m_iVehicles;
@@ -142,6 +141,8 @@ class TLP_DominationWave
 					member.HoldPost();
 
 				vector position = unit.GetOrigin();
+				if ((age == 1 || age == 15 || age == 60) && team.m_vPerimeterCentre != vector.Zero)
+					PrintFormat("Domination | Sentry age=%1 post=%2 member=%3 position=%4 radius=%5", age, team.m_vPerimeterCentre, j, position, vector.DistanceXZ(position, team.m_vPerimeterCentre));
 				float distance = vector.DistanceXZ(position, m_vCentre);
 				// External patrols remain active without contributing to zone control.
 				if (distance <= CAPTURE_RADIUS)
@@ -200,7 +201,7 @@ class TLP_DominationWave
 	}
 
 	//------------------------------------------------------------------------------------------------
-	IEntity Spawn(ResourceName prefab, vector point, float yaw = 0)
+	IEntity Spawn(ResourceName prefab, vector point, float yaw = 0, IEntity alignment = null)
 	{
 		Resource resource = Resource.Load(prefab);
 		if (!resource || !resource.IsValid())
@@ -208,7 +209,10 @@ class TLP_DominationWave
 
 		EntitySpawnParams params = new EntitySpawnParams();
 		params.TransformMode = ETransformMode.WORLD;
-		Math3D.AnglesToMatrix(Vector(yaw, 0, 0), params.Transform);
+		if (alignment)
+			alignment.GetTransform(params.Transform);
+		else
+			Math3D.AnglesToMatrix(Vector(yaw, 0, 0), params.Transform);
 		params.Transform[3] = point;
 		return GetGame().SpawnEntityPrefab(resource, GetGame().GetWorld(), params);
 	}
@@ -337,6 +341,38 @@ class TLP_DominationWave
 	}
 
 	//------------------------------------------------------------------------------------------------
+	protected vector m_vVehicleProbe;
+	protected int m_iNearbyTrees;
+	protected bool m_bTreeBlocked;
+
+	//------------------------------------------------------------------------------------------------
+	protected bool CheckVehicleTree(IEntity entity)
+	{
+		if (!Tree.Cast(entity))
+			return true;
+		float distance = vector.DistanceXZ(entity.GetOrigin(), m_vVehicleProbe);
+		if (distance > 26)
+			return true;
+		m_iNearbyTrees++;
+		if (distance < 16 || m_iNearbyTrees >= 5)
+		{
+			m_bTreeBlocked = true;
+			return false;
+		}
+		return true;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected bool OpenVehicleSite(vector site)
+	{
+		m_vVehicleProbe = site;
+		m_iNearbyTrees = 0;
+		m_bTreeBlocked = false;
+		GetGame().GetWorld().QueryEntitiesBySphere(site, 27, CheckVehicleTree, null, EQueryEntitiesFlags.STATIC);
+		return !m_bTreeBlocked;
+	}
+
+	//------------------------------------------------------------------------------------------------
 	bool ValidDeployment(vector site, bool inbound, bool mounted)
 	{
 		// Reserve a formation margin outside the 1150 m airfield exclusion.
@@ -350,7 +386,7 @@ class TLP_DominationWave
 		else if (vector.DistanceXZ(site, m_vCentre) > 720 || !ClearOfPlayers(site, 180))
 			return false;
 
-		if (mounted && !Level(site))
+		if (mounted && (!Level(site) || !OpenVehicleSite(site)))
 			return false;
 		if (Math.AbsFloat(site[1] - GetGame().GetWorld().GetSurfaceY(site[0], site[2])) > 0.5)
 			return false;
@@ -408,8 +444,18 @@ class TLP_DominationWave
 	protected ref TLP_DominationTank m_Tank;
 
 	//------------------------------------------------------------------------------------------------
-	bool PrepareTank(int index)
+	protected ref TLP_DominationCheckpoint m_Checkpoint;
+
+	bool PrepareGarrison(int index)
 	{
+		if (index == 13)
+			return m_Field.PreparePosts();
+		if (index == 12)
+		{
+			if (!m_Checkpoint)
+				m_Checkpoint = new TLP_DominationCheckpoint(this);
+			return m_Checkpoint.Advance();
+		}
 		if (index != 4)
 			return true;
 		if (!m_Tank)
@@ -431,9 +477,9 @@ class TLP_DominationWave
 				m_Tank = null;
 				return false;
 			}
-			site = m_Tank.m_vSite;
 			target = m_Tank.m_vTarget;
 			trench = m_Tank.SpawnTrench();
+			site = m_Tank.m_vSite;
 			m_Tank = null;
 			if (!trench)
 				return false;
@@ -449,7 +495,7 @@ class TLP_DominationWave
 		}
 		else
 		{
-			if (!Mount(team, type, site, target))
+			if (!Mount(team, type, site, target, trench))
 			{
 				if (trench)
 					SCR_EntityHelper.DeleteEntityAndChildren(trench);
@@ -483,7 +529,7 @@ class TLP_DominationWave
 	}
 
 	//------------------------------------------------------------------------------------------------
-	protected bool Mount(TLP_DominationGroup team, int type, vector site, vector target)
+	protected bool Mount(TLP_DominationGroup team, int type, vector site, vector target, IEntity trench)
 	{
 		array<ResourceName> fleet = {
 			"{0B4DEA8078B78A9B}Prefabs/Vehicles/Wheeled/UAZ469/UAZ469_PKM.et",
@@ -495,7 +541,7 @@ class TLP_DominationWave
 			"{2BBEDCA4AF118A09}Prefabs/Vehicles/Tracked/T72A/T72A_Green.et"
 		};
 		vector direction = target - site;
-		IEntity vehicle = Spawn(fleet[type], site + vector.Up * 0.3, Math.Atan2(direction[0], direction[2]) * Math.RAD2DEG);
+		IEntity vehicle = Spawn(fleet[type], site + vector.Up * 0.3, Math.Atan2(direction[0], direction[2]) * Math.RAD2DEG, trench);
 		if (!vehicle)
 			return false;
 
@@ -507,6 +553,8 @@ class TLP_DominationWave
 		array<IEntity> crew = {};
 		TLP_DominationCrew watch = new TLP_DominationCrew();
 		watch.m_Vehicle = vehicle;
+		if (trench)
+			watch.ParkTank(site);
 		bool driver;
 		bool gunner;
 		foreach (BaseCompartmentSlot slot : slots)
@@ -589,12 +637,12 @@ class TLP_DominationWave
 		// Probe the actual roof and floor before using posts immediately outside.
 		inside = 0;
 		float bearing = Math.RandomFloat(0, 360);
-		for (int i; i < 128 && positions.Count() < count; i++)
+		// Two interleaved passes keep accepted posts. Never reserve slots for outdoor guards.
+		for (int i; i < 240 && positions.Count() < count; i++)
 		{
-			bool interior = i < 80;
-			if (interior && inside >= 3)
-				continue;
-
+			bool interior = i < 160;
+			if (i == 80 || i == 160)
+				bearing += 23;
 			int ring = i % 5;
 			float radius = 1.1 + ring * 0.55;
 			if (!interior)
@@ -605,7 +653,7 @@ class TLP_DominationWave
 
 			vector point = centre + vector.FromYaw(bearing + i * 137.508) * radius;
 			point[1] = world.GetSurfaceY(point[0], point[2]);
-			if (vector.DistanceXZ(point, m_vCentre) > 800 || !ClearOfPlayers(point, 180) || ChimeraWorldUtils.TryGetWaterSurfaceSimple(world, point))
+			if (vector.DistanceXZ(point, m_vCentre) > 800 || ChimeraWorldUtils.TryGetWaterSurfaceSimple(world, point))
 				continue;
 
 			bool crowded = false;
@@ -640,6 +688,8 @@ class TLP_DominationWave
 			bool sheltered = world.TraceMove(ray, null) < 1 && ray.TraceEnt == nest;
 			if (interior && !sheltered)
 				continue;
+			if (!ClearOfPlayers(floorPoint, 180))
+				continue;
 			if (sheltered)
 				inside++;
 			positions.Insert(floorPoint + vector.Up * 0.03);
@@ -659,16 +709,7 @@ class TLP_DominationWave
 			// Patrols deploy before the defence survey and keep their original placement.
 			if (m_Town && !m_Town.Spaced(site, 150))
 				continue;
-			for (int j; j < count; j++)
-			{
-				float angle = j * Math.PI2 / count;
-				vector point = site + Vector(Math.Cos(angle), 0, Math.Sin(angle)) * 2.5;
-				point[1] = GetGame().GetWorld().GetSurfaceY(point[0], point[2]);
-				if (ChimeraWorldUtils.TryGetWaterSurfaceSimple(GetGame().GetWorld(), point))
-					break;
-				positions.Insert(point);
-			}
-			if (positions.Count() == count)
+			if (m_Field.Spread(count, site, positions, attempt >= 6))
 				return true;
 		}
 		return false;
@@ -702,6 +743,47 @@ class TLP_DominationWave
 		else if (!Formation(count, positions, site))
 			return false;
 
+		return CreateSection(positions, site, bunker, patrol, town, false);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected bool Perimeter(bool checkpoint = false)
+	{
+		vector site;
+		array<vector> positions = {};
+		array<IEntity> props = {};
+		float approach = -999;
+		bool ready;
+		if (checkpoint)
+		{
+			ready = m_Checkpoint.Build(m_Field, props);
+			site = m_Checkpoint.m_vSite;
+			approach = m_Checkpoint.m_fYaw;
+			positions.Copy(m_Checkpoint.m_aGuards);
+			m_Checkpoint = null;
+		}
+		else
+			ready = m_Field.Post(site, positions, props);
+		if (ready && CreateSection(positions, site, -1, false, false, true, approach))
+		{
+			if (!checkpoint)
+				m_Field.Commit();
+			foreach (IEntity prop : props)
+				m_aProps.Insert(prop);
+			return true;
+		}
+		foreach (IEntity failed : props)
+			SCR_EntityHelper.DeleteEntityAndChildren(failed);
+		return false;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected bool CreateSection(array<vector> positions, vector site, int bunker, bool patrol, bool town, bool post, float approach = -999)
+	{
+		// Only roadside posts supply a road heading. Perimeter teams can move and take cover.
+		bool perimeter = post && approach == -999;
+		bool fixedGuard = bunker >= 0 || (post && !perimeter);
+		int count = positions.Count();
 		SCR_AIGroup group = SCR_AIGroup.Cast(Spawn(EMPTY, site));
 		if (!group)
 			return false;
@@ -721,13 +803,22 @@ class TLP_DominationWave
 			if (role >= roles.Count())
 				role = 2;
 			float yaw = Math.RandomFloat(0, 360);
-			if (bunker >= 0)
+			if (post)
+			{
+				vector outward = site - m_vCentre;
+				yaw = Math.Atan2(outward[0], outward[2]) * Math.RAD2DEG;
+				if (approach != -999)
+					yaw = approach + i * 180;
+				if (i == 0)
+					role = 2;
+			}
+			else if (bunker >= 0)
 			{
 				vector direction = positions[i] - site;
 				yaw = Math.Atan2(direction[0], direction[2]) * Math.RAD2DEG;
 			}
 			IEntity soldier = Spawn(roles[role], positions[i], yaw);
-			team.Add(soldier, bunker >= 0);
+			team.Add(soldier, fixedGuard);
 			if (!soldier || !group.AddAIEntityToGroup(soldier))
 			{
 				ReleaseTeam(team, 0, true);
@@ -737,20 +828,30 @@ class TLP_DominationWave
 
 		SCR_AIGroupUtilityComponent utility = group.GetGroupUtilityComponent();
 		if (utility)
-			utility.SetMaxAutonomousDistance(50);
+		{
+			if (perimeter)
+				utility.SetMaxAutonomousDistance(PERIMETER_RADIUS);
+			else
+				utility.SetMaxAutonomousDistance(50);
+		}
 		if (patrol)
 			team.m_Route = new TLP_DominationRoute(group, null, false);
-		else if (bunker < 0)
+		else if (!fixedGuard)
 		{
 			int radius = 80;
-			if (town)
+			if (perimeter)
+				radius = PERIMETER_RADIUS;
+			else if (town)
 				radius = 35;
 			if (!team.Order(this, DEFEND, site, radius))
 			{
 				ReleaseTeam(team, 0, true);
 				return false;
 			}
-			m_Town.Commit(site, positions, town);
+			if (perimeter)
+				team.m_vPerimeterCentre = site;
+			else
+				m_Town.Commit(site, positions, town);
 		}
 		m_aTeams.Insert(team);
 		m_iSpawned += count;
@@ -772,6 +873,8 @@ class TLP_DominationWave
 			return Section(5, index - 5, false);
 
 		int infantry = DEFENDERS - m_iSpawned;
+		if (!m_Field)
+			m_Field = new TLP_DominationField(this);
 		if (index == 8)
 			m_iPatrolCount = Math.Round((infantry + 15) * 0.30);
 		if (index < 12)
@@ -782,10 +885,17 @@ class TLP_DominationWave
 			m_iPatrolCount -= size;
 			return true;
 		}
+		if (index == 12)
+			return Perimeter(true);
+		if (m_Field.NeedsPost())
+			return Perimeter();
 		int groups = Math.Ceil(infantry / 8.0);
 		bool deployed = Section(infantry / groups, -1, false);
 		if (m_iSpawned == DEFENDERS)
+		{
 			m_Town = null;
+			m_Field = null;
+		}
 		return deployed;
 	}
 
@@ -803,75 +913,7 @@ class TLP_DominationWave
 				m_iNextWave = age + 90;
 		}
 
-		if (age < m_iNextFire)
-			return;
-		if (!m_iRounds)
-		{
-			m_iNextFire = age + 15;
-			if (!SelectTarget())
-				return;
-			m_iRounds = 3;
-			PrintFormat("Domination | Mortar request at age %1", age);
-			m_iNextFire = age + 10;
-			return;
-		}
-
-		// One round per tick deadline so shutting down the transmitter cancels pending fire.
-		float angle = Math.RandomFloat(0, Math.PI2);
-		vector impact = m_vTarget + Vector(Math.Cos(angle), 0, Math.Sin(angle)) * Math.RandomFloat(15, 55);
-		if (vector.DistanceXZ(impact, m_vCore) > 1250 && vector.DistanceXZ(impact, m_vCentre) <= 800 && vector.DistanceXZ(impact, m_vTower) > 100)
-			FireRound(impact);
-		m_iRounds--;
-		m_iNextFire = age + 3;
-		if (!m_iRounds)
-			m_iNextFire = age + 240;
-	}
-
-	//------------------------------------------------------------------------------------------------
-	protected bool SelectTarget()
-	{
-		PlayerManager players = GetGame().GetPlayerManager();
-		array<int> ids = {};
-		players.GetPlayers(ids);
-		array<vector> targets = {};
-		foreach (int id : ids)
-		{
-			SCR_ChimeraCharacter body = SCR_ChimeraCharacter.Cast(players.GetPlayerControlledEntity(id));
-			if (!body || body.GetFactionKey() != "COAL")
-				continue;
-			SCR_DamageManagerComponent damage = SCR_DamageManagerComponent.GetDamageManager(body);
-			if (!damage || damage.IsDestroyed())
-				continue;
-			vector point = body.GetOrigin();
-			if (vector.DistanceXZ(point, m_vCentre) < 745 && vector.DistanceXZ(point, m_vCore) > 1305 && vector.DistanceXZ(point, m_vTower) > 155)
-				targets.Insert(point);
-		}
-		if (targets.IsEmpty())
-			return false;
-		m_vTarget = targets.GetRandomElement();
-		return true;
-	}
-
-	//------------------------------------------------------------------------------------------------
-	protected void FireRound(vector impact)
-	{
-		impact[1] = GetGame().GetWorld().GetSurfaceY(impact[0], impact[2]);
-		Resource projectile = Resource.Load(ROUND);
-		if (!projectile || !projectile.IsValid())
-			return;
-
-		EntitySpawnParams params = new EntitySpawnParams();
-		params.TransformMode = ETransformMode.WORLD;
-		params.Transform[3] = impact + vector.Up * 100;
-		SCR_Math3D.LookAt(params.Transform[3], impact, "0 0 1", params.Transform);
-		IEntity shell = GetGame().SpawnEntityPrefab(projectile, GetGame().GetWorld(), params);
-		if (!shell)
-			return;
-		ProjectileMoveComponent movement = ProjectileMoveComponent.Cast(shell.FindComponent(ProjectileMoveComponent));
-		if (movement)
-			movement.Launch(-vector.Up, vector.Zero, 0.25, shell, null, null, null, null);
-		else
-			SCR_EntityHelper.DeleteEntityAndChildren(shell);
+		m_Mortars.Update(this, m_aTeams, age);
 	}
 
 	//------------------------------------------------------------------------------------------------

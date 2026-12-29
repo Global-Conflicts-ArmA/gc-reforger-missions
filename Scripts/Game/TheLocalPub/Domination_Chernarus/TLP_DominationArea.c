@@ -13,6 +13,8 @@ class TLP_DominationArea : GC_MissionScript
 	protected int m_iAttempts;
 	protected int m_iGarrison;
 	protected int m_iRetries;
+	protected int m_iReplacements;
+	protected int m_iSearchAttempts;
 	protected bool m_bRadioOffline;
 	protected ref TLP_DominationWave m_Wave;
 	protected ref TLP_BunkerHud m_BunkerHud;
@@ -65,26 +67,53 @@ class TLP_DominationArea : GC_MissionScript
 	}
 
 	//------------------------------------------------------------------------------------------------
+	protected bool PlaceNest(int index, vector site)
+	{
+		vector direction = site - m_vCentre;
+		IEntity nest = m_Wave.Spawn(NEST, site, Math.Atan2(direction[0], direction[2]) * Math.RAD2DEG);
+		if (!nest)
+			return false;
+		if (index < m_Wave.m_aNests.Count())
+		{
+			IEntity old = m_Wave.m_aNests[index];
+			m_Wave.m_aNests[index] = nest;
+			m_Wave.m_aProps.RemoveItem(old);
+			if (old)
+				SCR_EntityHelper.DeleteEntityAndChildren(old);
+		}
+		else
+			m_Wave.m_aNests.Insert(nest);
+		m_Wave.m_aProps.Insert(nest);
+		m_Wave.m_aBunkers[index] = nest.GetOrigin();
+		return true;
+	}
+
+	//------------------------------------------------------------------------------------------------
 	protected bool Build()
+	{
+		if (!m_Wave.BuildTower())
+			return false;
+		for (int i; i < 3; i++)
+		{
+			if (!PlaceNest(i, m_Wave.m_aBunkers[i]))
+				return false;
+		}
+		return true;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected bool BuildCapturePoints()
 	{
 		array<ResourceName> triggers = {
 			"{6B372E9FA3905A01}worlds/TheLocalPub/Domination_Chernarus/Prefabs/Bunker1.et",
 			"{6B372E9FA3905A02}worlds/TheLocalPub/Domination_Chernarus/Prefabs/Bunker2.et",
 			"{6B372E9FA3905A03}worlds/TheLocalPub/Domination_Chernarus/Prefabs/Bunker3.et"
 		};
-		array<vector> sites = m_Wave.m_aBunkers;
-		if (!m_Wave.BuildTower())
-			return false;
-
 		for (int i; i < 3; i++)
 		{
-			vector direction = sites[i] - m_vCentre;
-			IEntity nest = m_Wave.Spawn(NEST, sites[i], Math.Atan2(direction[0], direction[2]) * Math.RAD2DEG);
+			IEntity nest = m_Wave.m_aNests[i];
 			if (!nest)
 				return false;
-			m_Wave.m_aProps.Insert(nest);
-			m_Wave.m_aNests.Insert(nest);
-			sites[i] = nest.GetOrigin();
 			if (!m_Wave.SetFlag(i, false))
 				return false;
 			Flag("DomBunker" + (i + 1).ToString(), false);
@@ -184,7 +213,6 @@ class TLP_DominationArea : GC_MissionScript
 
 		string failure = m_Placement.m_sFailure;
 		PrintFormat("Domination | %1 placement %2 %3", m_Area.GetName(), failure, m_Placement.Summary());
-		m_Placement = null;
 		if (!failure.IsEmpty())
 		{
 			// No entities exist yet. Try another settlement without a cleanup or a retry timer.
@@ -196,14 +224,43 @@ class TLP_DominationArea : GC_MissionScript
 		m_iAge = 0;
 		m_iGarrison = 0;
 		m_iRetries = 0;
+		m_iReplacements = 0;
 		m_bWaitingForMatch = true;
 		m_bRadioOffline = false;
 		if (!Build())
 		{
-			Retry("objective prefab or trigger activation");
+			Retry("objective prefab");
 			return;
 		}
 		DeployGarrison();
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void ReplaceBunker()
+	{
+		if (!m_Manager || !m_Placement || m_Manager.GetLobbyPhase() == SCR_EGameModeState.POSTGAME)
+			return;
+		int corner = m_iGarrison - 5;
+		int started = System.GetTickCount();
+		while (m_iSearchAttempts < 112)
+		{
+			m_iSearchAttempts++;
+			vector site;
+			if (m_Placement.Replacement(corner, site) && PlaceNest(corner, site))
+			{
+				m_iReplacements++;
+				m_iRetries = 0;
+				PrintFormat("Domination | Bunker %1 replacement %2 at %3", corner + 1, m_iReplacements, site);
+				GetGame().GetCallqueue().CallLater(DeployGarrison, 1);
+				return;
+			}
+			if (System.GetTickCount() - started >= 5)
+			{
+				GetGame().GetCallqueue().CallLater(ReplaceBunker, 1);
+				return;
+			}
+		}
+		Retry("no valid replacement for bunker " + (corner + 1).ToString());
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -211,7 +268,7 @@ class TLP_DominationArea : GC_MissionScript
 	{
 		if (!m_Manager || !m_Wave || m_Manager.GetLobbyPhase() == SCR_EGameModeState.POSTGAME)
 			return;
-		if (!m_Wave.PrepareTank(m_iGarrison))
+		if (!m_Wave.PrepareGarrison(m_iGarrison))
 		{
 			GetGame().GetCallqueue().CallLater(DeployGarrison, 1);
 			return;
@@ -224,6 +281,12 @@ class TLP_DominationArea : GC_MissionScript
 				GetGame().GetCallqueue().CallLater(DeployGarrison, 1);
 				return;
 			}
+			if (m_iGarrison >= 5 && m_iGarrison < 8 && m_iReplacements < 3)
+			{
+				m_iSearchAttempts = 0;
+				GetGame().GetCallqueue().CallLater(ReplaceBunker, 1);
+				return;
+			}
 			if (m_iGarrison >= 5)
 			{
 				Retry("could not complete garrison stage " + m_iGarrison.ToString());
@@ -232,6 +295,16 @@ class TLP_DominationArea : GC_MissionScript
 			// Retain the existing infantry fallback if a vehicle mod cannot supply a working crew.
 			PrintFormat("Domination | Replacing unavailable vehicle stage %1 with infantry", m_iGarrison, level: LogLevel.WARNING);
 		}
+		if (m_iGarrison == 7)
+		{
+			m_Placement = null;
+			if (!BuildCapturePoints())
+			{
+				Retry("flag or capture trigger");
+				return;
+			}
+		}
+		m_iReplacements = 0;
 		m_iRetries = 0;
 		m_iGarrison++;
 		if (m_Wave.m_iSpawned < TLP_DominationWave.DEFENDERS)
