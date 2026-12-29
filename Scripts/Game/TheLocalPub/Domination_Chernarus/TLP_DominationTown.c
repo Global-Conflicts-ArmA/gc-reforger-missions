@@ -139,7 +139,7 @@ class TLP_DominationTown
 	//------------------------------------------------------------------------------------------------
 	bool Plan(int count, array<vector> positions, out vector site)
 	{
-		if (m_aPosts.Count() >= 2)
+		if (m_aPosts.Count() >= m_Wave.m_iTownGroups)
 			return false;
 
 		PlayerManager players = GetGame().GetPlayerManager();

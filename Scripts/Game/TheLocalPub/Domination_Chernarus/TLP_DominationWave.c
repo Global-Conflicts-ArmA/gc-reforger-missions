@@ -5,8 +5,86 @@ class TLP_DominationRemnant
 	bool m_bVehicle;
 }
 
+//! Server-owned across all four areas, including after the victory notification.
+class TLP_DominationCleanup
+{
+	protected ref array<ref TLP_DominationRemnant> m_aPending = {};
+	protected static const int CHECK_SECONDS = 30;
+	protected static const int ABANDON_SECONDS = 1200;
+
+	//------------------------------------------------------------------------------------------------
+	protected void Track(IEntity entity, bool vehicle)
+	{
+		foreach (TLP_DominationRemnant existing : m_aPending)
+		{
+			if (existing.m_Entity == entity)
+				return;
+		}
+		TLP_DominationRemnant item = new TLP_DominationRemnant();
+		item.m_Entity = entity;
+		item.m_bVehicle = vehicle;
+		item.m_iExpiry = -1;
+		m_aPending.Insert(item);
+		if (m_aPending.Count() == 1)
+			GetGame().GetCallqueue().CallLater(CheckPending, CHECK_SECONDS * 1000, true);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	void RetireVehicle(IEntity vehicle)
+	{
+		if (TLP_DominationWave.PlayerAboard(vehicle))
+			Track(vehicle, true);
+		else
+			SCR_EntityHelper.DeleteEntityAndChildren(vehicle);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	void RetireDefender(IEntity unit)
+	{
+		if (!unit || EntityUtils.IsPlayer(unit))
+			return;
+		if (!TLP_DominationWave.RemoveDefender(unit))
+		{
+			Print("Domination | Character deregistration failed, retrying cleanup", LogLevel.WARNING);
+			Track(unit, false);
+		}
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void CheckPending()
+	{
+		for (int i = m_aPending.Count() - 1; i >= 0; i--)
+		{
+			TLP_DominationRemnant item = m_aPending[i];
+			IEntity entity = item.m_Entity;
+			if (entity && item.m_bVehicle)
+			{
+				if (TLP_DominationWave.PlayerAboard(entity))
+				{
+					item.m_iExpiry = -1;
+					continue;
+				}
+				if (item.m_iExpiry < 0)
+					item.m_iExpiry = ABANDON_SECONDS;
+				else
+					item.m_iExpiry -= CHECK_SECONDS;
+				if (item.m_iExpiry > 0)
+					continue;
+				PrintFormat("Domination | Removing abandoned captured vehicle at %1", entity.GetOrigin());
+				SCR_EntityHelper.DeleteEntityAndChildren(entity);
+			}
+			else if (entity && !EntityUtils.IsPlayer(entity) && !TLP_DominationWave.RemoveDefender(entity))
+				continue;
+			m_aPending.Remove(i);
+		}
+		if (m_aPending.IsEmpty())
+			GetGame().GetCallqueue().Remove(CheckPending);
+	}
+}
+
 class TLP_DominationWave
 {
+	TLP_DominationCleanup m_Cleanup;
 	ref array<IEntity> m_aProps = {};
 	ref array<IEntity> m_aNests = {};
 	ref array<vector> m_aBunkers = {};
@@ -36,9 +114,17 @@ class TLP_DominationWave
 	protected int m_iActive;
 	protected int m_iPatrolCount;
 	protected ref TLP_DominationTown m_Town;
-	protected static const int MAX_INBOUND = 2;
+	protected int m_iInboundLimit;
+	protected int m_iCooldown;
+	protected int m_iCircuits;
+	protected int m_iCheckpoints;
+	protected ref array<int> m_aFleet = {};
+	int m_iTownGroups;
+	int m_iPostTarget;
+	vector m_vFirstCheckpoint;
 	protected ref TLP_DominationField m_Field;
-	static const int DEFENDERS = 110;
+	int m_iBudget;
+	protected int m_iCheckpointStage;
 	protected static const int PERIMETER_RADIUS = 12;
 	int m_iSpawned;
 	int m_iSquads;
@@ -66,12 +152,9 @@ class TLP_DominationWave
 			if (entity && !finalPass && age < item.m_iExpiry)
 				continue;
 			if (entity && item.m_bVehicle)
-			{
-				if (!PlayerAboard(entity))
-					SCR_EntityHelper.DeleteEntityAndChildren(entity);
-			}
+				m_Cleanup.RetireVehicle(entity);
 			else if (entity)
-				RemoveDefender(entity);
+				m_Cleanup.RetireDefender(entity);
 			m_aRemnants.Remove(i);
 		}
 	}
@@ -84,15 +167,15 @@ class TLP_DominationWave
 		{
 			if (member.m_bSentry)
 				member.ReleasePost();
-			RemoveDefender(member.m_Unit);
+			m_Cleanup.RetireDefender(member.m_Unit);
 		}
 		if (team.m_Crew && team.m_Crew.m_Vehicle)
 		{
 			IEntity vehicle = team.m_Crew.m_Vehicle;
 			if (!immediate)
 				Retain(vehicle, age, true);
-			else if (!PlayerAboard(vehicle))
-				SCR_EntityHelper.DeleteEntityAndChildren(vehicle);
+			else
+				m_Cleanup.RetireVehicle(vehicle);
 		}
 		team.Release();
 	}
@@ -240,7 +323,10 @@ class TLP_DominationWave
 			return false;
 
 		// Direct deletion bypasses TILW's OnDeath character deregistration.
-		GameSystem system = GameSystem.Cast(GetGame().GetWorld().FindSystem("TILW_TriggerSystem".ToType()));
+		typename triggerType = "TILW_TriggerSystem".ToType();
+		GameSystem system;
+		if (triggerType)
+			system = GameSystem.Cast(GetGame().GetWorld().FindSystem(triggerType));
 		SCR_ChimeraCharacter character = SCR_ChimeraCharacter.Cast(unit);
 		if (system && character)
 		{
@@ -446,17 +532,96 @@ class TLP_DominationWave
 	//------------------------------------------------------------------------------------------------
 	protected ref TLP_DominationCheckpoint m_Checkpoint;
 
+	bool PreparePosts()
+	{
+		if (!m_Field)
+			m_Field = new TLP_DominationField(this);
+		return m_Field.PreparePosts();
+	}
+
+	//------------------------------------------------------------------------------------------------
+	void Configure(int budget)
+	{
+		array<int> levels = {75, 90, 110, 125, 150, 200};
+		int tier = levels.Find(budget);
+		if (tier < 0)
+			tier = 2;
+		array<int> sentries = {2, 3, 3, 4, 4, 6};
+		array<int> circuits = {2, 2, 2, 2, 3, 4};
+		array<int> towns = {1, 2, 2, 3, 3, 4};
+		array<int> patrolGroups = {3, 3, 4, 4, 5, 7};
+		array<int> patrolMen = {16, 20, 25, 29, 34, 45};
+		array<int> cooldowns = {120, 105, 90, 90, 75, 60};
+		array<int> limits = {1, 2, 2, 2, 3, 3};
+		m_iBudget = levels[tier];
+		m_iPostTarget = sentries[tier];
+		m_iCircuits = circuits[tier];
+		m_iTownGroups = towns[tier];
+		m_iPatrolCount = patrolMen[tier];
+		m_iCooldown = cooldowns[tier];
+		m_iNextWave = m_iCooldown;
+		m_iInboundLimit = limits[tier];
+		m_iCheckpoints = 1;
+
+		// Mount indices: UAZ 0, ZU-23 1, BRDM 2, BTR 3, BMP 4/5, T-72 6.
+		int scout = Math.RandomInt(0, 2) * 2;
+		m_aFleet.Insert(scout);
+		if (tier >= 2)
+			m_aFleet.Insert(1);
+		m_aFleet.Insert(3);
+		if (tier >= 1)
+			m_aFleet.Insert(Math.RandomInt(4, 6));
+		m_aFleet.Insert(6);
+		if (tier >= 3)
+			m_aFleet.Insert(2 - scout);
+		if (tier >= 4)
+		{
+			m_iCheckpoints = 2;
+			m_aFleet.Insert(3);
+		}
+		if (tier == 5)
+		{
+			m_aFleet.Insert(Math.RandomInt(4, 6));
+			m_aFleet.Insert(6);
+		}
+		m_iCheckpointStage = FleetSize() + 3 + patrolGroups[tier];
+		PrintFormat("Domination | Tier plan vehicles=%1 posts=%2 checkpoints=%3 circuits=%4 town=%5 patrols=%6 cooldown=%7 inbound=%8", FleetSize(), m_iPostTarget, m_iCheckpoints, m_iCircuits, m_iTownGroups, patrolGroups[tier], m_iCooldown, m_iInboundLimit);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	int FleetSize()
+	{
+		return m_aFleet.Count();
+	}
+
+	//------------------------------------------------------------------------------------------------
+	bool SkipOptional(int index)
+	{
+		if (index < FleetSize())
+			return true;
+		if (index <= m_iCheckpointStage)
+			return false;
+		if (index < m_iCheckpointStage + m_iCheckpoints)
+			return true;
+		int circuit = index - m_iCheckpointStage - m_iCheckpoints;
+		if (circuit < m_iCircuits)
+			return circuit >= 2;
+		if (!m_Field.NeedsPost())
+			return false;
+		m_Field.Commit();
+		return true;
+	}
+
+	//------------------------------------------------------------------------------------------------
 	bool PrepareGarrison(int index)
 	{
-		if (index == 13)
-			return m_Field.PreparePosts();
-		if (index == 12)
+		if (index >= m_iCheckpointStage && index < m_iCheckpointStage + m_iCheckpoints)
 		{
 			if (!m_Checkpoint)
 				m_Checkpoint = new TLP_DominationCheckpoint(this);
 			return m_Checkpoint.Advance();
 		}
-		if (index != 4)
+		if (index >= FleetSize() || m_aFleet[index] != 6)
 			return true;
 		if (!m_Tank)
 			m_Tank = new TLP_DominationTank(this);
@@ -599,7 +764,7 @@ class TLP_DominationWave
 		{
 			PrintFormat("Domination | Cannot crew %1", fleet[type], level: LogLevel.WARNING);
 			foreach (IEntity member : crew)
-				RemoveDefender(member);
+				m_Cleanup.RetireDefender(member);
 			if (group)
 				SCR_EntityHelper.DeleteEntityAndChildren(group);
 			SCR_EntityHelper.DeleteEntityAndChildren(vehicle);
@@ -760,6 +925,12 @@ class TLP_DominationWave
 			site = m_Checkpoint.m_vSite;
 			approach = m_Checkpoint.m_fYaw;
 			positions.Copy(m_Checkpoint.m_aGuards);
+			if (ready)
+			{
+				// The mobile AT man leads. The two anchored guards keep their own arcs.
+				positions.InsertAt(m_Checkpoint.m_vAT, 0);
+				PrintFormat("Domination | Checkpoint AT=%1 guards=%2 and %3", positions[0], positions[1], positions[2]);
+			}
 			m_Checkpoint = null;
 		}
 		else
@@ -768,6 +939,8 @@ class TLP_DominationWave
 		{
 			if (!checkpoint)
 				m_Field.Commit();
+			else if (m_vFirstCheckpoint == vector.Zero)
+				m_vFirstCheckpoint = site;
 			foreach (IEntity prop : props)
 				m_aProps.Insert(prop);
 			return true;
@@ -778,11 +951,12 @@ class TLP_DominationWave
 	}
 
 	//------------------------------------------------------------------------------------------------
-	protected bool CreateSection(array<vector> positions, vector site, int bunker, bool patrol, bool town, bool post, float approach = -999)
+	protected bool CreateSection(array<vector> positions, vector site, int bunker, bool patrol, bool town, bool post, float approach = -999, float circuit = -1)
 	{
 		// Only roadside posts supply a road heading. Perimeter teams can move and take cover.
 		bool perimeter = post && approach == -999;
-		bool fixedGuard = bunker >= 0 || (post && !perimeter);
+		bool checkpoint = post && !perimeter;
+		bool fixedGuard = bunker >= 0;
 		int count = positions.Count();
 		SCR_AIGroup group = SCR_AIGroup.Cast(Spawn(EMPTY, site));
 		if (!group)
@@ -803,13 +977,29 @@ class TLP_DominationWave
 			if (role >= roles.Count())
 				role = 2;
 			float yaw = Math.RandomFloat(0, 360);
-			if (post)
+			if (checkpoint)
+			{
+				if (i == 0)
+					role = 3;
+				else if (i == 1)
+					role = 2;
+				else
+					role = 1;
+				yaw = approach;
+				if (i == 2)
+					yaw += 180;
+			}
+			else if (post)
 			{
 				vector outward = site - m_vCentre;
 				yaw = Math.Atan2(outward[0], outward[2]) * Math.RAD2DEG;
-				if (approach != -999)
-					yaw = approach + i * 180;
 				if (i == 0)
+					role = 2;
+			}
+			else if (circuit >= 0)
+			{
+				yaw = circuit + 90;
+				if (i == 1)
 					role = 2;
 			}
 			else if (bunker >= 0)
@@ -818,7 +1008,7 @@ class TLP_DominationWave
 				yaw = Math.Atan2(direction[0], direction[2]) * Math.RAD2DEG;
 			}
 			IEntity soldier = Spawn(roles[role], positions[i], yaw);
-			team.Add(soldier, fixedGuard);
+			team.Add(soldier, fixedGuard || (checkpoint && i > 0));
 			if (!soldier || !group.AddAIEntityToGroup(soldier))
 			{
 				ReleaseTeam(team, 0, true);
@@ -829,18 +1019,20 @@ class TLP_DominationWave
 		SCR_AIGroupUtilityComponent utility = group.GetGroupUtilityComponent();
 		if (utility)
 		{
-			if (perimeter)
+			if (perimeter || checkpoint)
 				utility.SetMaxAutonomousDistance(PERIMETER_RADIUS);
 			else
 				utility.SetMaxAutonomousDistance(50);
 		}
 		if (patrol)
-			team.m_Route = new TLP_DominationRoute(group, null, false);
+			team.m_Route = new TLP_DominationRoute(group, null, false, circuit);
 		else if (!fixedGuard)
 		{
 			int radius = 80;
-			if (perimeter)
+			if (perimeter || checkpoint)
 				radius = PERIMETER_RADIUS;
+			if (checkpoint)
+				site = positions[0];
 			else if (town)
 				radius = 35;
 			if (!team.Order(this, DEFEND, site, radius))
@@ -850,7 +1042,7 @@ class TLP_DominationWave
 			}
 			if (perimeter)
 				team.m_vPerimeterCentre = site;
-			else
+			else if (!checkpoint)
 				m_Town.Commit(site, positions, town);
 		}
 		m_aTeams.Insert(team);
@@ -861,37 +1053,39 @@ class TLP_DominationWave
 	}
 
 	//------------------------------------------------------------------------------------------------
-	//! Crew sizes vary by vehicle. Fill the remaining places after the five crews have spawned.
+	//! Actual crew and optional post counts determine the remaining infantry budget.
 	bool Garrison(int index)
 	{
-		if (index < 5)
-		{
-			array<int> fleet = {Math.RandomInt(0, 2) * 2, 1, 3, Math.RandomInt(4, 6), 6};
-			return Deploy(fleet[index], index % 3, 0);
-		}
-		if (index < 8)
-			return Section(5, index - 5, false);
+		if (index < FleetSize())
+			return Deploy(m_aFleet[index], index % 3, 0);
+		if (index < FleetSize() + 3)
+			return Section(5, index - FleetSize(), false);
 
-		int infantry = DEFENDERS - m_iSpawned;
-		if (!m_Field)
-			m_Field = new TLP_DominationField(this);
-		if (index == 8)
-			m_iPatrolCount = Math.Round((infantry + 15) * 0.30);
-		if (index < 12)
+		int infantry = m_iBudget - m_iSpawned;
+		if (index < m_iCheckpointStage)
 		{
-			int size = m_iPatrolCount / (12 - index);
+			int size = m_iPatrolCount / (m_iCheckpointStage - index);
 			if (!Section(size, -1, true))
 				return false;
 			m_iPatrolCount -= size;
 			return true;
 		}
-		if (index == 12)
+		if (index < m_iCheckpointStage + m_iCheckpoints)
 			return Perimeter(true);
+		int circuitIndex = index - m_iCheckpointStage - m_iCheckpoints;
+		if (circuitIndex < m_iCircuits)
+		{
+			array<vector> pair = {};
+			float bearing;
+			if (!TLP_DominationRoute.CircuitStart(this, circuitIndex * 360.0 / m_iCircuits, pair, bearing))
+				return false;
+			return CreateSection(pair, pair[0], -1, true, false, false, -999, bearing);
+		}
 		if (m_Field.NeedsPost())
 			return Perimeter();
 		int groups = Math.Ceil(infantry / 8.0);
 		bool deployed = Section(infantry / groups, -1, false);
-		if (m_iSpawned == DEFENDERS)
+		if (m_iSpawned == m_iBudget)
 		{
 			m_Town = null;
 			m_Field = null;
@@ -902,7 +1096,7 @@ class TLP_DominationWave
 	//------------------------------------------------------------------------------------------------
 	void Support(int age)
 	{
-		if (age >= m_iNextWave && m_iInboundGroups < MAX_INBOUND && DEFENDERS - m_iActive - m_iInboundUnits >= 8)
+		if (age >= m_iNextWave && m_iInboundGroups < m_iInboundLimit && m_iBudget - m_iActive - m_iInboundUnits >= 8)
 		{
 			// Retry later if the approaches are occupied. Never relax the exclusion distance.
 			m_iNextWave = age + 15;
@@ -910,14 +1104,14 @@ class TLP_DominationWave
 			if (Math.RandomInt(0, 3) == 0)
 				type = Math.RandomInt(0, 7);
 			if (Deploy(type, Math.RandomInt(0, 3), age))
-				m_iNextWave = age + 90;
+				m_iNextWave = age + m_iCooldown;
 		}
 
 		m_Mortars.Update(this, m_aTeams, age);
 	}
 
 	//------------------------------------------------------------------------------------------------
-	protected bool PlayerAboard(IEntity vehicle)
+	static bool PlayerAboard(IEntity vehicle)
 	{
 		SCR_BaseCompartmentManagerComponent seats = SCR_BaseCompartmentManagerComponent.Cast(vehicle.FindComponent(SCR_BaseCompartmentManagerComponent));
 		if (!seats)

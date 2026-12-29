@@ -16,9 +16,13 @@ class TLP_DominationArea : GC_MissionScript
 	protected int m_iSearchAttempts;
 	protected bool m_bRadioOffline;
 	protected ref TLP_DominationWave m_Wave;
+	protected ref TLP_DominationCleanup m_Cleanup = new TLP_DominationCleanup();
+	protected static const int REQUIRED_PRESENCE = 55;
 	protected ref TLP_BunkerHud m_BunkerHud;
 	protected vector m_vCentre;
 	protected int m_iSecured;
+	protected int m_iObjectiveCount = 3;
+	protected int m_iDefenderCount = 110;
 	protected int m_iCaptured;
 	protected int m_iAge;
 	protected static const ResourceName NEST = "{6EDAC82F356D1003}worlds/TheLocalPub/Domination_Chernarus/Prefabs/DomBunkerNest.et";
@@ -40,15 +44,69 @@ class TLP_DominationArea : GC_MissionScript
 				m_aAreas.Insert(area);
 		}
 
-		if (m_aAreas.Count() < 4)
+		GC_LobbyParameterValue areas = manager.GC_ReadAdminParameter("dom_areas");
+		if (areas)
+			m_iObjectiveCount = Math.Clamp(areas.GetIntValue(), 1, 10);
+		if (m_aAreas.Count() < m_iObjectiveCount)
 			return false;
 
 		m_Manager = manager;
+		LockSettings();
 		m_BunkerHud = new TLP_BunkerHud();
 		NextArea();
 		return true;
 	}
 
+	//------------------------------------------------------------------------------------------------
+	// Run once on the server at Briefing, before any placement attempts.
+	protected void LockSettings()
+	{
+		GC_LobbyParameterValue population = m_Manager.GC_ReadAdminParameter("dom_ai");
+		array<int> budgets = {75, 90, 110, 125, 150, 200};
+		if (population && budgets.Contains(population.GetSelectionKey().ToInt()))
+			m_iDefenderCount = population.GetSelectionKey().ToInt();
+
+		array<int> hours = {4, 7, 12, 16, 20, 0};
+		int hour = 12;
+		GC_LobbyParameterValue timeChoice = m_Manager.GC_ReadAdminParameter("dom_time");
+		if (timeChoice)
+		{
+			string key = timeChoice.GetSelectionKey();
+			if (key == "random")
+				hour = hours[Math.RandomInt(0, hours.Count())];
+			else if (hours.Contains(key.ToInt()))
+				hour = key.ToInt();
+		}
+
+		string preset = "Clear";
+		GC_LobbyParameterValue weatherChoice = m_Manager.GC_ReadAdminParameter("dom_weather");
+		if (weatherChoice)
+			preset = weatherChoice.GetSelectionKey();
+		if (preset == "random")
+		{
+			array<string> choices = {"Clear", "Cloudy", "Overcast", "Rainy"};
+			preset = choices[Math.RandomInt(0, choices.Count())];
+		}
+		if (!population || !timeChoice || !weatherChoice)
+			Print("Domination | Missing lobby parameters. Check the loaded world layer.", LogLevel.WARNING);
+
+		PrintFormat("Domination | Briefing settings locked: objectives=%1 AI=%2 hour=%3 weather=%4", m_iObjectiveCount, m_iDefenderCount, hour, preset);
+		ChimeraWorld world = ChimeraWorld.CastFrom(GetGame().GetWorld());
+		TimeAndWeatherManagerEntity weather = world.GetTimeAndWeatherManager();
+		if (!weather)
+		{
+			Print("Domination | Time and weather manager unavailable", LogLevel.ERROR);
+			return;
+		}
+		if (!weather.SetHoursMinutesSeconds(hour, 0, 0))
+			Print("Domination | Could not set start time", LogLevel.ERROR);
+		if (weather.GetTransitionManager() && GC_WeatherAction.GetPresetNames(world).Contains(preset))
+			weather.ForceWeatherTo(true, preset, 0);
+		else
+			PrintFormat("Domination | Weather preset unavailable: %1", preset, level: LogLevel.ERROR);
+	}
+
+	//------------------------------------------------------------------------------------------------
 	// Use the same GC notification path as the framework's player message action.
 	protected void NotifyAll(string message)
 	{
@@ -197,6 +255,8 @@ class TLP_DominationArea : GC_MissionScript
 		m_iAttempts++;
 		m_vCentre = m_Area.GetOrigin();
 		m_Wave = new TLP_DominationWave();
+		m_Wave.Configure(m_iDefenderCount);
+		m_Wave.m_Cleanup = m_Cleanup;
 		m_Wave.m_vCore = m_Core.GetOrigin();
 		m_Wave.m_vCentre = m_vCentre;
 		m_Placement = new TLP_DominationPlacement(m_Wave);
@@ -224,6 +284,21 @@ class TLP_DominationArea : GC_MissionScript
 			return;
 		}
 
+		m_iRetries = 0;
+		PlanPosts();
+	}
+
+	//------------------------------------------------------------------------------------------------
+	// Reject unsuitable woodland before spawning vehicles, guards or checkpoint props.
+	protected void PlanPosts()
+	{
+		if (!m_Manager || !m_Wave || m_Manager.GetLobbyPhase() == SCR_EGameModeState.POSTGAME)
+			return;
+		if (!m_Wave.PreparePosts())
+		{
+			GetGame().GetCallqueue().CallLater(PlanPosts, 1);
+			return;
+		}
 		m_iCaptured = 0;
 		m_iAge = 0;
 		m_iGarrison = 0;
@@ -243,7 +318,7 @@ class TLP_DominationArea : GC_MissionScript
 	{
 		if (!m_Manager || !m_Placement || m_Manager.GetLobbyPhase() == SCR_EGameModeState.POSTGAME)
 			return;
-		int corner = m_iGarrison - 5;
+		int corner = m_iGarrison - m_Wave.FleetSize();
 		int started = System.GetTickCount();
 		while (m_iSearchAttempts < 112)
 		{
@@ -284,21 +359,22 @@ class TLP_DominationArea : GC_MissionScript
 				GetGame().GetCallqueue().CallLater(DeployGarrison, 1);
 				return;
 			}
-			if (m_iGarrison >= 5 && m_iGarrison < 8 && m_iReplacements < 3)
+			int firstGuard = m_Wave.FleetSize();
+			if (m_iGarrison >= firstGuard && m_iGarrison < firstGuard + 3 && m_iReplacements < 3)
 			{
 				m_iSearchAttempts = 0;
 				GetGame().GetCallqueue().CallLater(ReplaceBunker, 1);
 				return;
 			}
-			if (m_iGarrison >= 5)
+			if (!m_Wave.SkipOptional(m_iGarrison))
 			{
 				Retry("could not complete garrison stage " + m_iGarrison.ToString());
 				return;
 			}
 			// Retain the existing infantry fallback if a vehicle mod cannot supply a working crew.
-			PrintFormat("Domination | Replacing unavailable vehicle stage %1 with infantry", m_iGarrison, level: LogLevel.WARNING);
+			PrintFormat("Domination | Reallocating unavailable stage %1 to infantry", m_iGarrison, level: LogLevel.WARNING);
 		}
-		if (m_iGarrison == 7)
+		if (m_iGarrison == m_Wave.FleetSize() + 2)
 		{
 			m_Placement = null;
 			if (!BuildCapturePoints())
@@ -310,12 +386,12 @@ class TLP_DominationArea : GC_MissionScript
 		m_iReplacements = 0;
 		m_iRetries = 0;
 		m_iGarrison++;
-		if (m_Wave.m_iSpawned < TLP_DominationWave.DEFENDERS)
+		if (m_Wave.m_iSpawned < m_iDefenderCount)
 		{
 			GetGame().GetCallqueue().CallLater(DeployGarrison, 1);
 			return;
 		}
-		if (!m_Wave.m_iSquads || m_Wave.m_iSpawned != TLP_DominationWave.DEFENDERS || !m_Wave.Online())
+		if (!m_Wave.m_iSquads || m_Wave.m_iSpawned != m_iDefenderCount || !m_Wave.Online())
 		{
 			Retry("incomplete garrison or tower");
 			return;
@@ -336,6 +412,8 @@ class TLP_DominationArea : GC_MissionScript
 			return;
 		}
 		PrintFormat("Domination | %1 deployed and marked after %2 ms: %3 squads, %4 vehicles, %5 defenders", m_Area.GetName(), System.GetTickCount() - m_iStarted, m_Wave.m_iSquads, m_Wave.m_iVehicles, m_Wave.m_iSpawned);
+		if (m_iSecured > 0)
+			NotifyAll(string.Format("Objective %1 of %2 is marked on your map. Capture all three bunkers.", m_iSecured + 1, m_iObjectiveCount));
 		GetGame().GetCallqueue().CallLater(Tick, 1000, true);
 	}
 
@@ -446,14 +524,14 @@ class TLP_DominationArea : GC_MissionScript
 		{
 			m_bRadioOffline = true;
 			if (m_Wave.Online())
-				NotifyAll("Tower captured. Enemy support cut off. Reach 80% coalition presence inside the zone.");
+				NotifyAll("Tower captured. Enemy support cut off. Reach " + REQUIRED_PRESENCE.ToString() + "% coalition presence inside the zone.");
 			else
 				NotifyAll("Radio tower destroyed. Enemy reinforcements and mortar support cut off.");
 		}
 		else if (captured != m_iCaptured)
 		{
 			if (captured == 3)
-				NotifyAll("All bunkers captured. Reach 80% coalition presence inside the zone.");
+				NotifyAll("All bunkers captured. Reach " + REQUIRED_PRESENCE.ToString() + "% coalition presence inside the zone.");
 			else
 				NotifyAll(string.Format("Bunkers captured: %1 of 3", captured));
 		}
@@ -465,11 +543,11 @@ class TLP_DominationArea : GC_MissionScript
 		if (captured < 3)
 			return;
 
-		// COAL / (COAL + defenders) >= 80%. An empty zone cannot be captured.
+		// Compare exact headcounts without rounding. An empty zone cannot be captured.
 		int coalition = m_Wave.CountCoalition();
 		if (m_iAge % 15 == 0)
 			PrintFormat("Domination | Zone presence COAL=%1 enemy=%2", coalition, defenders);
-		if (coalition == 0 || coalition < 4 * defenders)
+		if (coalition == 0 || coalition * 100 < REQUIRED_PRESENCE * (coalition + defenders))
 			return;
 
 		GetGame().GetCallqueue().Remove(Tick);
@@ -480,15 +558,15 @@ class TLP_DominationArea : GC_MissionScript
 		GetGame().GetCallqueue().CallLater(CleanupWave, 300000, false, m_Wave);
 		m_aAreas.RemoveItem(m_Area);
 		m_iSecured++;
-		PrintFormat("Domination | Secured %1 of 4 with %2 COAL and %3 defenders inside the zone", m_iSecured, coalition, defenders);
-		if (m_iSecured == 4)
+		PrintFormat("Domination | Secured %1 of %2 with %3 COAL and %4 defenders inside the zone", m_iSecured, m_iObjectiveCount, coalition, defenders);
+		if (m_iSecured == m_iObjectiveCount)
 		{
 			if (!m_Manager.CallFlag("DomVictory"))
 				Print("Domination | GC rejected DomVictory", LogLevel.ERROR);
 		}
 		else
 		{
-			NotifyAll(string.Format("Area secured. %1 of 4 zones captured.", m_iSecured));
+			NotifyAll(string.Format("Area secured. %1 of %2 zones captured. Intelligence is identifying the next Russian stronghold.", m_iSecured, m_iObjectiveCount));
 			GetGame().GetCallqueue().CallLater(NextArea, 1000);
 		}
 	}

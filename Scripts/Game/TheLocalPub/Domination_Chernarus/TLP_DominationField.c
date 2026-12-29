@@ -18,14 +18,14 @@ class TLP_DominationField
 	protected ref array<vector> m_aCover = {};
 	protected ref array<ref TLP_DominationPostPlan> m_aPlans = {};
 	protected int m_iPlaced;
-	protected int m_iRotations;
+	protected ref array<int> m_aTriedSectors = {};
 	protected int m_iSectorPass;
 	protected ref array<vector> m_aPostTrees = {};
 	protected ref TraceBox m_Body = new TraceBox();
 	protected int m_iTrees;
 	protected int m_iNearTrees;
 	protected vector m_vScan;
-	protected static const int POST_COUNT = 3;
+	protected int m_iPostCount;
 	protected float m_fStart;
 	protected static const ResourceName PIT = "{6EDAC82F356D10B0}worlds/TheLocalPub/Domination_Chernarus/Prefabs/DomPersonalTrench.et";
 	protected static const ResourceName BANK = "{6EDAC82F356D10C0}worlds/TheLocalPub/Domination_Chernarus/Prefabs/DomTrenchSegment.et";
@@ -34,6 +34,7 @@ class TLP_DominationField
 	void TLP_DominationField(TLP_DominationWave wave)
 	{
 		m_Wave = wave;
+		m_iPostCount = wave.m_iPostTarget;
 		m_World = GetGame().GetWorld();
 		m_Placement = new TLP_DominationPlacement(wave);
 		m_fStart = Math.RandomFloat(0, 360);
@@ -154,11 +155,11 @@ class TLP_DominationField
 	//------------------------------------------------------------------------------------------------
 	bool NeedsPost()
 	{
-		return m_iPlaced < POST_COUNT;
+		return m_iPlaced < m_iPostCount;
 	}
 
 	//------------------------------------------------------------------------------------------------
-	IEntity Earthwork(ResourceName prefab, vector point, float yaw)
+	IEntity Earthwork(ResourceName prefab, vector point, float yaw, bool tilt = false)
 	{
 		Resource resource = Resource.Load(prefab);
 		if (!resource || !resource.IsValid())
@@ -169,45 +170,92 @@ class TLP_DominationField
 		params.Transform[3] = point;
 		if (!SCR_TerrainHelper.SnapAndOrientToTerrain(params.Transform, m_World, true))
 			return null;
+		if (tilt)
+		{
+			vector angles = Math3D.MatrixToAngles(params.Transform);
+			angles[1] = angles[1] + Math.RandomFloat(-6, 6);
+			angles[2] = angles[2] + Math.RandomFloat(-5, 5);
+			vector snapped = params.Transform[3];
+			Math3D.AnglesToMatrix(angles, params.Transform);
+			params.Transform[3] = snapped;
+		}
 		return GetGame().SpawnEntityPrefab(resource, m_World, params);
 	}
 
 	//------------------------------------------------------------------------------------------------
-	// Check one sector per frame. A blocked sector rotates the whole unbuilt triangle.
+	bool PostsReady()
+	{
+		return m_aPlans.Count() == m_iPostCount;
+	}
+
+	//------------------------------------------------------------------------------------------------
 	bool PreparePosts()
 	{
-		if (m_aPlans.Count() == POST_COUNT)
+		if (PostsReady())
 			return true;
-		TLP_DominationPostPlan plan = new TLP_DominationPostPlan();
-		if (SearchSector(plan))
+		// Start with the tier's regular polygon, then sweep the gaps twice on offset grids.
+		int sectors = m_iPostCount;
+		if (m_iSectorPass > 0)
+			sectors = 12;
+		float bearing;
+		int sector = NextSector(sectors, bearing);
+		if (sector < 0)
 		{
-			m_iSectorPass = 0;
-			m_aPlans.Insert(plan);
-			return m_aPlans.Count() == POST_COUNT;
+			m_aTriedSectors.Clear();
+			m_iSectorPass++;
+			if (m_iSectorPass < 3)
+				return false;
+
+			PrintFormat("Domination | Retaining %1 of %2 concealed posts, remaining personnel assigned to infantry", m_aPlans.Count(), m_iPostCount);
+			m_iPostCount = m_aPlans.Count();
+			return true;
 		}
-		// Try a wider arc and a different trench layout before abandoning the other posts.
-		m_iSectorPass++;
-		if (m_iSectorPass < 3)
-			return false;
-		m_iSectorPass = 0;
-		m_aPlans.Clear();
-		m_fStart += 47;
-		m_iRotations++;
-		if (m_iRotations < 8)
-			return false;
-		m_iRotations = 0;
-		return true;
+		m_aTriedSectors.Insert(sector);
+		TLP_DominationPostPlan plan = new TLP_DominationPostPlan();
+		if (SearchSector(plan, bearing))
+			m_aPlans.Insert(plan);
+		return PostsReady();
+	}
+
+	//------------------------------------------------------------------------------------------------
+	// The smallest maximum dot product gives the greatest separation from the nearest post.
+	protected int NextSector(int sectors, out float bearing)
+	{
+		int pick = -1;
+		float best = 2;
+		float start = m_fStart;
+		if (m_iSectorPass == 2)
+			start += 15;
+		for (int i; i < sectors; i++)
+		{
+			if (m_aTriedSectors.Contains(i))
+				continue;
+			float angle = start + 360.0 * i / sectors;
+			vector direction = vector.FromYaw(angle);
+			float nearest = -1;
+			foreach (TLP_DominationPostPlan other : m_aPlans)
+				nearest = Math.Max(nearest, vector.Dot(direction, vector.FromYaw(other.Yaw)));
+			if (nearest >= best)
+				continue;
+			best = nearest;
+			pick = i;
+			bearing = angle;
+		}
+		return pick;
 	}
 
 	//------------------------------------------------------------------------------------------------
 	// Each pair must stay separated, including the gap across north.
-	protected bool TriangleFits(float angle)
+	protected bool SpacingFits(float angle)
 	{
 		vector direction = vector.FromYaw(angle);
+		float step = 360.0 / m_iPostCount;
+		float minimum = step - Math.Min(35, step * 0.30);
+		float threshold = Math.Cos(minimum * Math.DEG2RAD);
 		foreach (TLP_DominationPostPlan other : m_aPlans)
 		{
 			float dot = vector.Dot(direction, vector.FromYaw(other.Yaw));
-			if (dot > 0.08716 || dot < -0.90631) // 85 to 155 degrees
+			if (dot > threshold || (m_iPostCount == 3 && dot < -0.90631))
 				return false;
 		}
 		return true;
@@ -239,33 +287,32 @@ class TLP_DominationField
 	}
 
 	//------------------------------------------------------------------------------------------------
-	protected bool SearchSector(TLP_DominationPostPlan plan)
+	protected bool SearchSector(TLP_DominationPostPlan plan, float bearing)
 	{
 		int count = Math.RandomInt(3, 6);
 		float rotation = 0;
 		if (count > 3)
 			rotation = Math.RandomFloat(-180.0 / count, 180.0 / count);
-		float bearing = m_fStart + 120.0 * m_aPlans.Count();
 		int best = -1;
 		float arc = 10;
 		float inner = 720;
-		if (m_iSectorPass >= 1 || m_iRotations >= 3)
+		if (m_iSectorPass >= 1)
 		{
 			arc = 22;
 			inner = 660;
 		}
-		if (m_iSectorPass == 2 || m_iRotations >= 5)
+		if (m_iSectorPass == 2)
 		{
 			arc = 30;
 			inner = 620;
 		}
 
 		// Alternate direct samples with sites just inside a stand of trees.
-		// Every adjusted point is checked again against the triangle and exclusion zones.
+		// Recheck spacing after moving a sample towards trees.
 		for (int i; i < 64; i++)
 		{
 			float angle = bearing + Math.RandomFloat(-arc, arc);
-			if (!TriangleFits(angle))
+			if (!SpacingFits(angle))
 				continue;
 			vector point = m_Wave.m_vCentre + vector.FromYaw(angle) * Math.RandomFloat(inner, 780);
 			point[1] = m_World.GetSurfaceY(point[0], point[2]);
@@ -281,7 +328,7 @@ class TLP_DominationField
 				if (radius < inner || radius > 780 || vector.Dot(radial, vector.FromYaw(bearing)) < radius * Math.Cos(arc * Math.DEG2RAD))
 					continue;
 				angle = Math.Atan2(radial[0], radial[2]) * Math.RAD2DEG;
-				if (!TriangleFits(angle))
+				if (!SpacingFits(angle))
 					continue;
 				point[1] = m_World.GetSurfaceY(point[0], point[2]);
 			}
@@ -298,7 +345,7 @@ class TLP_DominationField
 			float turn = rotation;
 			if (!Layout(point, angle + turn, pieces, false, null))
 			{
-				if (count == 3 || (m_iSectorPass == 0 && m_iRotations < 3) || !Layout(point, angle, 3, false, null))
+				if (count == 3 || m_iSectorPass == 0 || !Layout(point, angle, 3, false, null))
 					continue;
 				pieces = 3;
 				turn = 0;
@@ -320,12 +367,14 @@ class TLP_DominationField
 	//------------------------------------------------------------------------------------------------
 	bool Post(out vector site, array<vector> positions, array<IEntity> props)
 	{
-		if (m_aPlans.Count() != POST_COUNT || !NeedsPost())
+		if (!PostsReady() || !NeedsPost())
 			return false;
 		TLP_DominationPostPlan plan = m_aPlans[m_iPlaced];
 		site = plan.Site;
 		float yaw = plan.Yaw;
-		if (!m_Wave.ClearOfPlayers(site, 190) || !Layout(site, yaw + plan.Rotation, plan.Count, true, props))
+		if (!m_Wave.ClearOfPlayers(site, 190) || !m_Placement.ClearSite(site, 3, 3))
+			return false;
+		if (!Layout(site, yaw + plan.Rotation, plan.Count, false, null) || !Layout(site, yaw + plan.Rotation, plan.Count, true, props))
 			return false;
 		vector forward = vector.FromYaw(yaw);
 		vector right = vector.FromYaw(yaw + 90);
@@ -337,7 +386,7 @@ class TLP_DominationField
 			return false;
 		positions.Insert(first + vector.Up * 0.05);
 		positions.Insert(second + vector.Up * 0.05);
-		PrintFormat("Domination | Perimeter post %1/%2 at %3 yaw=%4 trees=%5 within15=%6 trenches=%7 radius=%8 front=%9", m_iPlaced + 1, POST_COUNT, site, yaw, plan.Trees, plan.NearTrees, plan.Count, vector.DistanceXZ(site, m_Wave.m_vCentre), plan.FrontTrees);
+		PrintFormat("Domination | Perimeter post %1/%2 at %3 yaw=%4 trees=%5 within15=%6 trenches=%7 radius=%8 front=%9", m_iPlaced + 1, m_iPostCount, site, yaw, plan.Trees, plan.NearTrees, plan.Count, vector.DistanceXZ(site, m_Wave.m_vCentre), plan.FrontTrees);
 		return true;
 	}
 

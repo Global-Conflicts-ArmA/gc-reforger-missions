@@ -27,6 +27,118 @@ SCR_AIWorld GC_MissionAIWorld : "{01DC74137CFDDB6A}Prefabs/AI/SCR_AIWorld_Arland
 GC_LobbyGameMode GC_LobbyGameMode : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_LobbyGameMode.et" {
  components {
   GC_LobbyManager "{6A137A39106A4973}" {
+   m_aParameters {
+    GC_LobbyIntegerParameterDefinition "{6D03DEAF00100001}" {
+     m_sLabel "Number of AOs"
+     m_sDescription "Capture this many distinct areas to win. Apply before Briefing. Later changes have no effect."
+     m_bAdminOnly 1
+     m_sParameterKey "dom_areas"
+     m_iDefaultValue 3
+     m_iMinimum 1
+     m_iMaximum 10
+     m_iStep 1
+     m_ePresentation SPIN_BOX
+    }
+    GC_LobbySelectionParameterDefinition "{6D03DEAF00100002}" {
+     m_sLabel "Difficulty"
+     m_sDescription "Scales defenders, vehicles, patrols, fortifications and reinforcements. Apply before Briefing."
+     m_bAdminOnly 1
+     m_sParameterKey "dom_ai"
+     m_sDefaultKey "110"
+     m_aOptions {
+      GC_LobbyParameterOption "{6D03DEAF00100003}" {
+       m_sLabel "Very Easy"
+       m_sKey "75"
+      }
+      GC_LobbyParameterOption "{6D03DEAF00100004}" {
+       m_sLabel "Easy"
+       m_sKey "90"
+      }
+      GC_LobbyParameterOption "{6D03DEAF00100005}" {
+       m_sLabel "Normal"
+       m_sKey "110"
+      }
+      GC_LobbyParameterOption "{6D03DEAF00100006}" {
+       m_sLabel "Challenging"
+       m_sKey "125"
+      }
+      GC_LobbyParameterOption "{6D03DEAF00100007}" {
+       m_sLabel "Hard"
+       m_sKey "150"
+      }
+      GC_LobbyParameterOption "{6D03DEAF00100008}" {
+       m_sLabel "Very Hard"
+       m_sKey "200"
+      }
+     }
+    }
+    GC_LobbySelectionParameterDefinition "{6D03DEAF00100009}" {
+     m_sLabel "Starting time"
+     m_sDescription "Random picks one listed preset for the mission. Apply before Briefing. Later changes have no effect."
+     m_bAdminOnly 1
+     m_sParameterKey "dom_time"
+     m_sDefaultKey "12"
+     m_aOptions {
+      GC_LobbyParameterOption "{6D03DEAF0010000A}" {
+       m_sLabel "Early morning (0400)"
+       m_sKey "04"
+      }
+      GC_LobbyParameterOption "{6D03DEAF0010000B}" {
+       m_sLabel "Morning (0700)"
+       m_sKey "07"
+      }
+      GC_LobbyParameterOption "{6D03DEAF0010000C}" {
+       m_sLabel "Midday (1200)"
+       m_sKey "12"
+      }
+      GC_LobbyParameterOption "{6D03DEAF0010000D}" {
+       m_sLabel "Afternoon (1600)"
+       m_sKey "16"
+      }
+      GC_LobbyParameterOption "{6D03DEAF0010000E}" {
+       m_sLabel "Evening (2000)"
+       m_sKey "20"
+      }
+      GC_LobbyParameterOption "{6D03DEAF0010000F}" {
+       m_sLabel "Night (0000)"
+       m_sKey "00"
+      }
+      GC_LobbyParameterOption "{6D03DEAF00100010}" {
+       m_sLabel "Random"
+       m_sKey "random"
+      }
+     }
+    }
+    GC_LobbySelectionParameterDefinition "{6D03DEAF00100011}" {
+     m_sLabel "Weather"
+     m_sDescription "Random picks one listed preset for the mission. Apply before Briefing. Later changes have no effect."
+     m_bAdminOnly 1
+     m_sParameterKey "dom_weather"
+     m_sDefaultKey "Clear"
+     m_aOptions {
+      GC_LobbyParameterOption "{6D03DEAF00100012}" {
+       m_sLabel "Clear"
+       m_sKey "Clear"
+      }
+      GC_LobbyParameterOption "{6D03DEAF00100013}" {
+       m_sLabel "Cloudy"
+       m_sKey "Cloudy"
+      }
+      GC_LobbyParameterOption "{6D03DEAF00100014}" {
+       m_sLabel "Overcast"
+       m_sKey "Overcast"
+      }
+      GC_LobbyParameterOption "{6D03DEAF00100015}" {
+       m_sLabel "Rain"
+       m_sKey "Rainy"
+      }
+      GC_LobbyParameterOption "{6D03DEAF00100016}" {
+       m_sLabel "Random"
+       m_sKey "random"
+      }
+     }
+    }
+   }
    m_aMissionEvents {
     GC_Event "{6B372DE599C3CE7C}" {
      m_sName "Domination_SelectArea"
@@ -52,7 +164,7 @@ GC_LobbyGameMode GC_LobbyGameMode : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_Lobby
      m_aActions {
       GC_MessageAction "{6B372E9FA3905A11}" {
        m_sTitle "Western Task Force Victory"
-       m_sMessage "The Western Task Force has captured all four zones and won the campaign."
+       m_sMessage "The Western Task Force has secured every objective and won the campaign."
       }
      }
     }
@@ -64,6 +176,7 @@ GC_LobbyGameMode GC_LobbyGameMode : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_Lobby
    }
    m_aBriefings {
     GC_Briefing "{6B38D61B7DD46916}" {
+     m_sTitle "Summary"
     }
    }
    m_eBriefingDefaultVoiceChannel FACTION_HQ
@@ -159,6 +272,18 @@ GC_LobbyGameMode GC_LobbyGameMode : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_Lobby
     }
    }
   }
+  SCR_TimeAndWeatherHandlerComponent "{6B71E9A8B1A8C501}" {
+   m_bUsePredefineStartingTimeAndWeather 1
+   m_aStartingWeatherAndTime {
+    SCR_TimeAndWeatherState "{6B3B30491E740001}" {
+     m_sWeatherPresetName "Clear"
+    }
+   }
+   m_bUseSpecifiedDate 1
+   m_iSetDay 15
+   m_iSetMonth 7
+   m_iSetYear 2002
+  }
  }
  coords 0 0 0
  PlayerControllerPrefab "{A39D81F0B6CE529B}worlds/TheLocalPub/Domination_Chernarus/Prefabs/RoleController.et"
@@ -209,6 +334,54 @@ $grp PolylineShapeEntity : "{8F470B543A20D963}Prefabs/Logic/Mission/MapShape.et"
   coords 0 0 0
  }
  DomZone3 {
+  components {
+   GC_MapShapeComponent "{8F470B543A20D962}" {
+    m_bEnabled 0
+   }
+  }
+  coords 0 0 0
+ }
+ DomZone4 {
+  components {
+   GC_MapShapeComponent "{8F470B543A20D962}" {
+    m_bEnabled 0
+   }
+  }
+  coords 0 0 0
+ }
+ DomZone5 {
+  components {
+   GC_MapShapeComponent "{8F470B543A20D962}" {
+    m_bEnabled 0
+   }
+  }
+  coords 0 0 0
+ }
+ DomZone6 {
+  components {
+   GC_MapShapeComponent "{8F470B543A20D962}" {
+    m_bEnabled 0
+   }
+  }
+  coords 0 0 0
+ }
+ DomZone7 {
+  components {
+   GC_MapShapeComponent "{8F470B543A20D962}" {
+    m_bEnabled 0
+   }
+  }
+  coords 0 0 0
+ }
+ DomZone8 {
+  components {
+   GC_MapShapeComponent "{8F470B543A20D962}" {
+    m_bEnabled 0
+   }
+  }
+  coords 0 0 0
+ }
+ DomZone9 {
   components {
    GC_MapShapeComponent "{8F470B543A20D962}" {
     m_bEnabled 0

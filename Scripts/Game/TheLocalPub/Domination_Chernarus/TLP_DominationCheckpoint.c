@@ -22,6 +22,7 @@ class TLP_DominationCheckpoint
 	vector m_vSite;
 	float m_fYaw;
 	ref array<vector> m_aGuards = {};
+	vector m_vAT;
 
 	void TLP_DominationCheckpoint(TLP_DominationWave wave)
 	{
@@ -86,6 +87,15 @@ class TLP_DominationCheckpoint
 			if (vector.DistanceXZ(site, m_Wave.m_vCentre) > 755 || vector.DistanceXZ(site, m_Wave.m_vCore) < 1195)
 				continue;
 			site[1] = GetGame().GetWorld().GetSurfaceY(site[0], site[2]);
+			if (m_Wave.m_vFirstCheckpoint != vector.Zero)
+			{
+				vector first = m_Wave.m_vFirstCheckpoint - m_Wave.m_vCentre;
+				vector candidate = site - m_Wave.m_vCentre;
+				first[1] = 0;
+				candidate[1] = 0;
+				if (vector.DistanceXZ(site, m_Wave.m_vFirstCheckpoint) < 500 || vector.Dot(first, candidate) > 0)
+					continue;
+			}
 			if (!m_Wave.ClearOfPlayers(site, 225))
 				continue;
 			tested++;
@@ -124,7 +134,8 @@ class TLP_DominationCheckpoint
 		vector guard = Ground(window - along * 1.65);
 		if (!m_Placement.ClearSite(guard, 2, 2))
 			return false;
-		m_aGuards.Insert(guard + vector.Up * 0.05);
+		if (m_aTypes.IsEmpty())
+			m_vAT = guard + vector.Up * 0.05;
 
 		// One low firing position, tall front and returns, then a roofed green bunker.
 		if (!Reserve(BAG, window, facing, 2, 2))
@@ -138,15 +149,34 @@ class TLP_DominationCheckpoint
 		if (!Reserve(TALL, verge + across * 15.9 - along * 1.65, facing + 90, 2, 2))
 			return false;
 
+		// Rear U, open at both flanks. Keep a passage to the tent.
+		vector rear = verge + across * 7.2 - along * 8;
+		for (int panel; panel < 3; panel++)
+		{
+			if (!Reserve(TALL, rear + across * (panel * 3.35), facing + 180, 2, 2))
+				return false;
+		}
+		if (!Reserve(TALL, rear - across * 1.45 + along * 1.85, facing + 90, 2, 2))
+			return false;
+		if (!Reserve(TALL, rear + across * 8.15 + along * 1.85, facing + 90, 2, 2))
+			return false;
+
 		// Each long coil spans 3.45 m on local Z. Overlap the ends on sloping ground.
 		vector wire = verge + across * 5.6 + along * 8;
-		for (int i; i < 4; i++)
+		for (int i; i < 6; i++)
 		{
 			if (!Reserve(WIRE, wire, facing + 90, 2, 2))
 				return false;
 			wire += across * 3.12;
 		}
-		return Reserve(TRAP, verge + across * 6 + along * 11.5, facing + 25, 2, 2);
+		for (int trap; trap < 3; trap++)
+		{
+			float offset = 6 + trap * 6 + Math.RandomFloat(-0.9, 0.9);
+			vector obstacle = verge + across * offset + along * Math.RandomFloat(10.7, 13.3);
+			if (!Reserve(TRAP, obstacle, Math.RandomFloat(0, 360), 2, 2))
+				return false;
+		}
+		return true;
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -166,10 +196,40 @@ class TLP_DominationCheckpoint
 		// Include the full camouflaged HQ foundation, with space behind the wire for access.
 		for (float flank = 1.0; flank >= -1.0; flank -= 2.0)
 		{
-			vector tent = m_vSite + across * (flank * (edge + 20)) - along * (flank * 14);
+			vector tent = m_vSite + across * (flank * (edge + 20)) - along * (flank * 19);
 			if (Reserve(TENT, tent, m_fYaw - 90 * flank, 9, 6))
 				return true;
 		}
+		return false;
+	}
+
+	// Probe the actual roof and standing clearance, including terrain tilt.
+	protected bool BunkerGuard(IEntity bunker, float yaw)
+	{
+		BaseWorld world = GetGame().GetWorld();
+		TraceParam roof = new TraceParam();
+		roof.Flags = TraceFlags.ENTS;
+		roof.LayerMask = EPhysicsLayerDefs.Projectile;
+		TraceBox body = new TraceBox();
+		body.Flags = TraceFlags.ENTS;
+		body.LayerMask = roof.LayerMask;
+		body.Mins = "-0.33 0 -0.33";
+		body.Maxs = "0.33 1.72 0.33";
+		for (int i; i < 25; i++)
+		{
+			vector point = Ground(bunker.GetOrigin() + vector.FromYaw(yaw + i * 137.508) * (i * 0.05));
+			roof.Start = point + vector.Up * 1.78;
+			roof.End = point + vector.Up * 4;
+			if (world.TraceMove(roof, null) >= 1 || roof.TraceEnt != bunker)
+				continue;
+			body.Start = point + vector.Up * 0.09;
+			body.End = body.Start + vector.Up * 0.03;
+			if (world.TraceMove(body, null) < 1)
+				continue;
+			m_aGuards.Insert(point + vector.Up * 0.04);
+			return true;
+		}
+		PrintFormat("Domination | Checkpoint bunker has no standing room at %1", bunker.GetOrigin());
 		return false;
 	}
 
@@ -179,11 +239,15 @@ class TLP_DominationCheckpoint
 			return false;
 		foreach (int i, ResourceName prefab : m_aTypes)
 		{
-			IEntity prop = field.Earthwork(prefab, m_aSites[i], m_aAngles[i]);
+			IEntity prop = field.Earthwork(prefab, m_aSites[i], m_aAngles[i], prefab == TRAP);
 			if (!prop)
 				return false;
 			props.Insert(prop);
+			if (prefab == BUNKER && !BunkerGuard(prop, m_aAngles[i]))
+				return false;
 		}
+		if (m_aGuards.Count() != 2)
+			return false;
 		PrintFormat("Domination | Checkpoint at %1 width=%2 yaw=%3 tent=%4 samples=%5 props=%6", m_vSite, m_fWidth, m_fYaw, m_aSites[m_aSites.Count() - 1], m_iTried, m_aTypes.Count());
 		return true;
 	}
