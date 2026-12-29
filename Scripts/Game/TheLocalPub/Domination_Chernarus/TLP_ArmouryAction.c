@@ -428,11 +428,76 @@ typedef SCR_ResourceSystemSubscriptionHandle<TLP_ArmouryRequests> TLP_ArmouryReq
 //! Only the mission controller uses this component. Leave ordinary storage and field pickups alone.
 class TLP_ArmouryRequests : SCR_ResourcePlayerControllerInventoryComponent
 {
+	protected static const ResourceName ARTY_BOX = "{6EDAC82F356D1300}worlds/TheLocalPub/Domination_Chernarus/Prefabs/DomArtyBox.et";
+
+	//------------------------------------------------------------------------------------------------
+	protected bool IsArtillerySource(SCR_ResourceComponent source)
+	{
+		return source && source.GetOwner() && source.GetOwner().GetPrefabData() && source.GetOwner().GetPrefabData().GetPrefabName() == ARTY_BOX;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Use the box's own list and balance even when the faction catalogue also contains this item.
+	protected void IssueArtilleryItem(SCR_ResourceComponent source, RplId storageId, ResourceName requested)
+	{
+		PlayerController player = PlayerController.Cast(GetOwner());
+		if (!player || !storageId.IsValid())
+			return;
+
+		SCR_ChimeraCharacter user = SCR_ChimeraCharacter.Cast(player.GetControlledEntity());
+		IEntity owner = source.GetOwner();
+		if (!user || user.GetCharacterController().GetLifeState() != ECharacterLifeState.ALIVE || vector.Distance(user.GetOrigin(), owner.GetOrigin()) > 3)
+			return;
+
+		SCR_InventoryStorageManagerComponent inventory = SCR_InventoryStorageManagerComponent.Cast(user.GetCharacterController().GetInventoryStorageManager());
+		BaseInventoryStorageComponent destination = BaseInventoryStorageComponent.Cast(Replication.FindItem(storageId));
+		if (!inventory || !destination || !inventory.ValidateItemRequest(owner))
+			return;
+
+		array<BaseInventoryStorageComponent> ownedStorages = {};
+		inventory.GetStorages(ownedStorages);
+		if (!ownedStorages.Contains(destination))
+			return;
+
+		SCR_ArsenalComponent arsenal = SCR_ArsenalComponent.FindArsenalComponent(owner);
+		SCR_ResourceContainer stock = source.GetContainer(EResourceType.SUPPLIES);
+		array<SCR_ArsenalItem> items = {};
+		if (!stock || !arsenal || !arsenal.IsArsenalEnabled() || !arsenal.GetFilteredOverwriteArsenalItems(items))
+			return;
+
+		foreach (SCR_ArsenalItem item : items)
+		{
+			if (!item || item.GetItemResourceName() != requested)
+				continue;
+
+			int cost = item.GetSupplyCost(arsenal.GetSupplyCostType());
+			float balance = stock.GetResourceValue();
+			if (cost <= 0 || balance < cost || !stock.SetResourceValue(balance - cost))
+				return;
+
+			if (!inventory.TrySpawnPrefabToStorage(requested, destination, cb: new SCR_PrefabSpawnCallback(destination)))
+				stock.SetResourceValue(balance);
+			else
+				PrintFormat("Domination | Arty_box %1 cost=%2 remaining=%3", requested, cost, stock.GetResourceValue());
+
+			source.Replicate();
+			return;
+		}
+	}
+
+	//------------------------------------------------------------------------------------------------
 	override protected void RpcAsk_ArsenalRequestItem_(RplId resourceComponentRplId, RplId storageComponentRplId, ResourceName resourceNameItem, EResourceType resourceType)
 	{
 		SCR_ResourceComponent source = SCR_ResourceComponent.Cast(Replication.FindItem(resourceComponentRplId));
 		if (!source)
 			return;
+
+		if (IsArtillerySource(source))
+		{
+			if (resourceType == EResourceType.SUPPLIES)
+				IssueArtilleryItem(source, storageComponentRplId, resourceNameItem);
+			return;
+		}
 
 		TLP_ArmouryComponent box = TLP_ArmouryComponent.Cast(source.GetOwner().FindComponent(TLP_ArmouryComponent));
 		if (!box)
@@ -444,5 +509,24 @@ class TLP_ArmouryRequests : SCR_ResourcePlayerControllerInventoryComponent
 		PlayerController requester = PlayerController.Cast(GetOwner());
 		if (requester && resourceType == EResourceType.SUPPLIES)
 			box.Issue(requester.GetControlledEntity(), resourceNameItem, BaseInventoryStorageComponent.Cast(Replication.FindItem(storageComponentRplId)));
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Artillery points cannot be topped up or withdrawn via inventory transfers.
+	override protected void RpcAsk_MergeContainerWithContainerPartial_(RplId rplIdFrom, RplId rplIdTo, EResourceType resourceType, float requestedResources)
+	{
+		if (IsArtillerySource(SCR_ResourceComponent.Cast(Replication.FindItem(rplIdFrom))) || IsArtillerySource(SCR_ResourceComponent.Cast(Replication.FindItem(rplIdTo))))
+			return;
+
+		super.RpcAsk_MergeContainerWithContainerPartial_(rplIdFrom, rplIdTo, resourceType, requestedResources);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	override protected void RpcAsk_CreatePhysicalContainerWithContainer_(RplId resourceComponentRplId, RplId inventoryManagerRplId, RplId storageComponentRplId, EResourceType resourceType, float requestedResources)
+	{
+		if (IsArtillerySource(SCR_ResourceComponent.Cast(Replication.FindItem(resourceComponentRplId))))
+			return;
+
+		super.RpcAsk_CreatePhysicalContainerWithContainer_(resourceComponentRplId, inventoryManagerRplId, storageComponentRplId, resourceType, requestedResources);
 	}
 }
