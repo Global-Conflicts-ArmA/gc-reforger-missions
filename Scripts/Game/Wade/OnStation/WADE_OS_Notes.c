@@ -68,7 +68,7 @@ class WADE_OS_Notes
 		if (m_aNames.IsEmpty())
 			return "";
 
-		string page = "<h2>Grids</h2>";
+		string page = "<p><b>Grids</b></p>";
 		foreach (string name : m_aNames)
 		{
 			vector place = m_mPlaces.Get(name);

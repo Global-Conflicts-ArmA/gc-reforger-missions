@@ -144,7 +144,7 @@ class WADE_OS_Contacts
 		if (prefab == WADE_OS_Prefabs.RU_BRDM)
 			return "BRDM";
 
-		if (prefab == WADE_OS_Prefabs.RU_BTR70)
+		if (prefab == WADE_OS_Prefabs.RU_BTR70 || prefab == WADE_OS_Prefabs.RU_BTR80)
 			return "BTR";
 
 		if (prefab == WADE_OS_Prefabs.RU_BMP1 || prefab == WADE_OS_Prefabs.RU_BMP1P)
@@ -155,6 +155,30 @@ class WADE_OS_Contacts
 
 		if (prefab == WADE_OS_Prefabs.US_HUMVEE_ARMED)
 			return "stolen Humvee";
+
+		if (prefab == WADE_OS_Prefabs.RU_HOWITZER)
+			return "self-propelled howitzer";
+
+		if (prefab == WADE_OS_Prefabs.RU_MI8)
+			return "helicopter";
+
+		if (prefab == WADE_OS_Prefabs.RU_BOAT)
+			return "boat";
+
+		if (prefab == WADE_OS_Prefabs.RU_GUNBOAT)
+			return "gunboat";
+
+		if (prefab == WADE_OS_Prefabs.RU_TRUCK_COMMAND)
+			return "command truck";
+
+		if (prefab == WADE_OS_Prefabs.RU_TRUCK_ZU23 || prefab == WADE_OS_Prefabs.RU_JEEP_AGS || prefab == WADE_OS_Prefabs.RU_TIGR_KORD)
+			return "gun truck";
+
+		if (prefab == WADE_OS_Prefabs.RU_TRUCK_AMMO || prefab == WADE_OS_Prefabs.RU_TRUCK_FUEL)
+			return "truck";
+
+		if (prefab == WADE_OS_Prefabs.RU_TIGR || prefab == WADE_OS_Prefabs.RU_VAN || prefab == WADE_OS_Prefabs.RU_AMBULANCE)
+			return "light vehicle";
 
 		WADE_OS_Side russians = WADE_OS_Side.Russians();
 		WADE_OS_Side separatists = WADE_OS_Side.Separatists();

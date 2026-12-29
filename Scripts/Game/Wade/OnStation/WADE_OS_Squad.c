@@ -20,6 +20,7 @@ class WADE_OS_Squad
 	protected float m_fHealed;
 	protected bool m_bAwake;
 	protected bool m_bHoldFire;
+	protected bool m_bAsleep;
 
 	//------------------------------------------------------------------------------------------------
 	static WADE_OS_Squad Create(string name, string faction, vector place)
@@ -61,6 +62,20 @@ class WADE_OS_Squad
 			return;
 
 		SetUpSoldier(soldier, seat);
+		if (!m_bAsleep)
+			return;
+
+		m_bAsleep = false;
+		m_Group.ActivateAI();
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! A group with orders but without soldiers makes the game's own group movement fail with an error, so an
+	//! empty one stops thinking until somebody joins it.
+	protected void OnEmpty(AIGroup group)
+	{
+		m_bAsleep = true;
+		group.DeactivateAI();
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -94,6 +109,8 @@ class WADE_OS_Squad
 			return null;
 
 		m_Group.SetDeleteWhenEmpty(false);
+		m_Group.GetOnEmpty().Insert(OnEmpty);
+		OnEmpty(m_Group);
 		FactionManager factions = GetGame().GetFactionManager();
 		if (factions)
 		{

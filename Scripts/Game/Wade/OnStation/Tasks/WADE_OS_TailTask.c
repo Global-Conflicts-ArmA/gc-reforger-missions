@@ -29,8 +29,7 @@ class WADE_OS_TailTask : WADE_OS_Task
 	{
 		float heading;
 		vector place = WADE_OS_Tools.PointAlong(m_Road.m_aPoints, 15, heading);
-		m_Car = AddRide(m_Civilians, "contact", WADE_OS_Prefabs.CIV_TRUCK, place, heading);
-		m_Car.m_bVital = true;
+		AddTruck(place, heading);
 
 		vector end = m_Road.GetEnd();
 		vector meeting = WADE_OS_Tools.FindSpot(WADE_OS_Tools.Offset(end, m_fHeading + 90, 22), 15, 2.5);
@@ -41,6 +40,13 @@ class WADE_OS_TailTask : WADE_OS_Task
 		Brief("A driver sells information to the enemy. He is about to leave " + Link("car", "this place") + " in an orange truck and will drive to a meeting.",
 			"Follow the truck to its destination without being noticed, and get a good look at whoever is waiting there.",
 			"Stay at least 500 meters away and keep the truck in sight. If you get too close, he gets nervous. If nobody sees him for more than a minute, he is gone. No shooting.");
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void AddTruck(vector place, float heading)
+	{
+		m_Car = AddRide(m_Civilians, "contact", WADE_OS_Prefabs.CIV_TRUCK, place, heading);
+		m_Car.m_bVital = true;
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -68,6 +74,18 @@ class WADE_OS_TailTask : WADE_OS_Task
 		m_vFocus = m_Car.Where();
 		if (m_Car.CountCrew() == 0 || m_Car.IsWrecked())
 		{
+			// A truck that is lost before it got anywhere gets one replacement a little farther down the road.
+			if (m_Car.GetWayDone() < 150 && Once("replacement"))
+			{
+				float heading;
+				vector place = WADE_OS_Tools.PointAlong(m_Road.m_aPoints, 90, heading);
+				AddTruck(place, heading);
+				m_vFocus = place;
+				Main("His truck didn't make it out of the yard. He's getting into another one just down the road, same color. Stand by.");
+				Next(APPROACH);
+				return;
+			}
+
 			Lose(WADE_OS_RadioComponent.BASE, "Saber, he was supposed to lead us somewhere, not to stop here for good. We'll never know who he was meeting.");
 			return;
 		}

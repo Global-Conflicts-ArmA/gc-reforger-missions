@@ -19,7 +19,7 @@ class WADE_OS_DirectorComponentClass : SCR_BaseGameModeComponentClass
 class WADE_OS_DirectorComponent : SCR_BaseGameModeComponent
 {
 	static const string FACTION = "RHS_USAF";
-	protected static const int TASKING_ORDER = 1;
+	protected static const int TASKING_ORDER = 6;
 	protected static const int TICK_MS = 1000;
 	protected static const int SPAWN_MS = 200;
 	protected static const float CLEAR_RANGE = 2200; // Meters to the crews before the traces of a task may vanish
@@ -59,6 +59,8 @@ class WADE_OS_DirectorComponent : SCR_BaseGameModeComponent
 	protected int m_iDone;
 	protected int m_iWon;
 	protected int m_iCheckpoints;
+	//! Counts every checkpoint of this patrol. Its random start makes the names differ each time.
+	protected int m_iCheckpointNumber;
 	protected float m_fClock;
 	protected float m_fUntilCall;
 	protected float m_fBreak;
@@ -252,6 +254,7 @@ class WADE_OS_DirectorComponent : SCR_BaseGameModeComponent
 		m_Flight.Find(m_aKiowas, base.GetOrigin());
 		m_Book.Load();
 		m_iCheckpoints = Math.RandomIntInclusive(1, 3);
+		m_iCheckpointNumber = Math.RandomInt(0, 100);
 		m_fUntilCall = Math.RandomFloat(360, 480);
 		m_ePhase = WADE_OS_EPhase.PREFLIGHT;
 		PrintFormat("WADE_OS | Start: %1 sites, %2 roads, %3 tasks, goal %4", m_Sites.CountSites(), m_Sites.CountRoads(), m_Book.CountTasks(), m_iGoal);
@@ -408,7 +411,7 @@ class WADE_OS_DirectorComponent : SCR_BaseGameModeComponent
 	{
 		m_ePhase = WADE_OS_EPhase.RETURN;
 		m_Notes.Set("home", m_Flight.GetBase(), "Airfield");
-		ShowTasking("<h1>Return to base</h1><p>Your relief is on its way out. Fly back to the <b>airfield</b> and land. The patrol ends once every crew is on the ground.</p>");
+		ShowTasking("<p><b>Return to base</b></p><p>Your relief is on its way out. Fly back to the <b>airfield</b> and land. The patrol ends once every crew is on the ground.</p>");
 		GetRadio().Say(WADE_OS_RadioComponent.BASE, WADE_OS_Tools.Any({
 			"Saber flight, Main. Your relief is taking off now. You're done for today. Come on home.",
 			"Saber flight, Saber Main. That was the last one on your shift. Return to base and shut them down.",
@@ -471,6 +474,8 @@ class WADE_OS_DirectorComponent : SCR_BaseGameModeComponent
 		m_Checkpoint = null;
 		WADE_OS_Checkpoint checkpoint = new WADE_OS_Checkpoint();
 		checkpoint.m_vFrom = from;
+		m_iCheckpointNumber++;
+		checkpoint.SetNumber(m_iCheckpointNumber);
 		if (!checkpoint.Plan(this))
 			return;
 
@@ -531,14 +536,27 @@ class WADE_OS_DirectorComponent : SCR_BaseGameModeComponent
 	}
 
 	//------------------------------------------------------------------------------------------------
+	override void OnGameStateChanged(SCR_EGameModeState state)
+	{
+		super.OnGameStateChanged(state);
+		if (state == SCR_EGameModeState.POSTGAME)
+			StopTimers();
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void StopTimers()
+	{
+		if (!GetGame() || !GetGame().GetCallqueue())
+			return;
+
+		GetGame().GetCallqueue().Remove(Tick);
+		GetGame().GetCallqueue().Remove(SpawnTick);
+	}
+
+	//------------------------------------------------------------------------------------------------
 	override void OnDelete(IEntity owner)
 	{
-		if (GetGame() && GetGame().GetCallqueue())
-		{
-			GetGame().GetCallqueue().Remove(Tick);
-			GetGame().GetCallqueue().Remove(SpawnTick);
-		}
-
+		StopTimers();
 		super.OnDelete(owner);
 	}
 }

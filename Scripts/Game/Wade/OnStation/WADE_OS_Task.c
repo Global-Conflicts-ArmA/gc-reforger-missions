@@ -102,6 +102,7 @@ class WADE_OS_Task
 	protected bool m_bOverhead;
 	//! Nobody knows about the enemies yet, so no report gives them away.
 	protected bool m_bSecret;
+	protected WADE_OS_Target m_Demolish; // Friendly property the crews are cleared to destroy
 	//! Meters by which the estimates in a search are off at the moment, and at best. Every report narrows it down.
 	protected float m_fDoubt;
 	protected float m_fLeastDoubt;
@@ -593,11 +594,11 @@ class WADE_OS_Task
 	//! Writes the tasking page. The grids of all noted places follow at its end.
 	protected void Brief(string situation, string mission, string remarks)
 	{
-		string page = "<h1>" + m_sTitle + "</h1>";
-		page = page + "<h2>Situation</h2><p>" + situation + "</p>";
-		page = page + "<h2>Your task</h2><p>" + mission + "</p>";
+		string page = "<p><b>" + m_sTitle + "</b></p>";
+		page = page + "<p>" + situation + "</p>";
+		page = page + "<p><b>Your task:</b> " + mission + "</p>";
 		if (!remarks.IsEmpty())
-			page = page + "<h2>Remarks</h2><p>" + remarks + "</p>";
+			page = page + "<p>" + remarks + "</p>";
 
 		m_Director.ShowTasking(page);
 	}
@@ -650,8 +651,25 @@ class WADE_OS_Task
 		if (speaker != WADE_OS_RadioComponent.BASE)
 			name = speaker;
 
-		text = callsign + ", " + name + ". ";
+		if (m_Demolish && !m_Demolish.m_bDestroyed)
+		{
+			text = callsign + ", " + name + ". The " + m_Demolish.m_sName + " you have to destroy is at " + Describe(m_Demolish.m_vPlace) + ". From you: " + WADE_OS_Tools.Bearing(from, m_Demolish.m_vPlace) + ".";
+			if (found)
+				text = text + " " + contacts;
+
+			return;
+		}
+
 		bool fight = m_eWant == WADE_OS_EWant.KILL || m_eWant == WADE_OS_EWant.STAY;
+		vector friends;
+		if (!found && fight && !m_bSecret && m_sCaller != WADE_OS_RadioComponent.BASE && FindFriends(friends))
+		{
+			speaker = m_sCaller;
+			text = callsign + ", " + speaker + ". No contacts right now, but stay close. We're at " + Describe(friends) + ". From you: " + WADE_OS_Tools.Bearing(from, friends) + ".";
+			return;
+		}
+
+		text = callsign + ", " + name + ". ";
 		if (found && fight)
 		{
 			text = text + contacts + " From you: " + WADE_OS_Tools.Bearing(from, nearest) + ".";
@@ -686,7 +704,7 @@ class WADE_OS_Task
 		if (m_eWant == WADE_OS_EWant.STAY)
 			return "No contacts right now. Stay near";
 
-		return "No contacts in sight right now. Look around";
+		return "No contacts right now. Keep watching";
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -778,6 +796,13 @@ class WADE_OS_Task
 		nearest = first.m_vPlace;
 		if (!seen)
 		{
+			// Something far from where the crews are needed only leads them away.
+			if (m_eWant != WADE_OS_EWant.KILL && vector.DistanceXZ(first.m_vPlace, m_vFocus) > 2500)
+				return false;
+
+			if (second && vector.DistanceXZ(first.m_vPlace, second.m_vPlace) > 2500)
+				second = null;
+
 			text = "Enemy at " + Describe(first.m_vPlace) + ": " + first.Describe() + ".";
 			if (second)
 				text = text + " Another group " + Relate(first.m_vPlace, second) + " of that: " + second.Describe() + ", " + Grid(second.m_vPlace) + ".";
@@ -857,10 +882,9 @@ class WADE_OS_Task
 	}
 
 	//------------------------------------------------------------------------------------------------
-	//! The friendly troops nearest to any enemy, if some are near enough to see one.
-	protected bool FindObserver(notnull WADE_OS_Contacts contacts, out vector observer)
+	//! The friendly troops on foot and in vehicles, dead or alive.
+	protected void CollectFriends(notnull array<WADE_OS_Squad> eyes)
 	{
-		array<WADE_OS_Squad> eyes = {};
 		foreach (WADE_OS_Squad squad : m_aFriends)
 		{
 			if (squad.m_sName != "medics")
@@ -875,7 +899,40 @@ class WADE_OS_Task
 			if (ride.m_Gunner && ride.m_Gunner.m_sFaction == m_US.m_sFaction)
 				eyes.Insert(ride.m_Gunner);
 		}
+	}
 
+	//------------------------------------------------------------------------------------------------
+	//! The friendly troops nearest to where the crews are needed, if any are still up.
+	protected bool FindFriends(out vector place)
+	{
+		array<WADE_OS_Squad> eyes = {};
+		CollectFriends(eyes);
+		float best = 800;
+		bool found;
+		foreach (WADE_OS_Squad squad : eyes)
+		{
+			if (!squad.IsReady() || squad.Alive() == 0)
+				continue;
+
+			vector where = squad.Where();
+			float distance = vector.DistanceXZ(where, m_vFocus);
+			if (distance >= best)
+				continue;
+
+			best = distance;
+			place = where;
+			found = true;
+		}
+
+		return found;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! The friendly troops nearest to any enemy, if some are near enough to see one.
+	protected bool FindObserver(notnull WADE_OS_Contacts contacts, out vector observer)
+	{
+		array<WADE_OS_Squad> eyes = {};
+		CollectFriends(eyes);
 		float best = m_fSpotRange;
 		bool found;
 		foreach (WADE_OS_Squad squad : eyes)
