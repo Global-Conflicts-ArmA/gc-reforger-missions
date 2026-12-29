@@ -5,7 +5,8 @@ enum WADE_INS_EPerson
 	FIGHTER,
 	LEADER,
 	HOSTAGE,
-	MILITIA
+	MILITIA,
+	PILOT
 }
 
 [ComponentEditorProps(category: "GC Missions/Wade", description: "Insurgency: somebody the platoon can question or search.")]
@@ -25,6 +26,9 @@ class WADE_INS_PersonComponent : ScriptComponent
 	[RplProp()]
 	protected bool m_bPaid;
 
+	[RplProp()]
+	protected bool m_bTurned;
+
 	//------------------------------------------------------------------------------------------------
 	static WADE_INS_PersonComponent Find(IEntity entity)
 	{
@@ -37,7 +41,18 @@ class WADE_INS_PersonComponent : ScriptComponent
 	//------------------------------------------------------------------------------------------------
 	WADE_INS_EPerson GetPerson()
 	{
+		if (m_bTurned)
+			return WADE_INS_EPerson.FIGHTER;
+
 		return m_ePerson;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! This villager was an insurgent all along.
+	void Turn()
+	{
+		m_bTurned = true;
+		Replication.BumpMe();
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -65,19 +80,19 @@ class WADE_INS_PersonComponent : ScriptComponent
 	//------------------------------------------------------------------------------------------------
 	bool CanBePaid()
 	{
-		return !m_bPaid && !m_bDone && m_ePerson == WADE_INS_EPerson.CIVILIAN && WADE_INS_Tools.IsFit(GetOwner());
+		return !m_bPaid && !m_bDone && GetPerson() == WADE_INS_EPerson.CIVILIAN && WADE_INS_Tools.IsFit(GetOwner());
 	}
 
 	//------------------------------------------------------------------------------------------------
 	bool CanBeQuestioned()
 	{
-		return !m_bDone && m_ePerson == WADE_INS_EPerson.CIVILIAN && WADE_INS_Tools.IsFit(GetOwner());
+		return !m_bDone && GetPerson() == WADE_INS_EPerson.CIVILIAN && WADE_INS_Tools.IsFit(GetOwner());
 	}
 
 	//------------------------------------------------------------------------------------------------
 	bool CanBeSearched()
 	{
-		if (m_bDone || (m_ePerson != WADE_INS_EPerson.FIGHTER && m_ePerson != WADE_INS_EPerson.LEADER))
+		if (m_bDone || (GetPerson() != WADE_INS_EPerson.FIGHTER && GetPerson() != WADE_INS_EPerson.LEADER))
 			return false;
 
 		return !WADE_INS_Tools.IsAlive(GetOwner());

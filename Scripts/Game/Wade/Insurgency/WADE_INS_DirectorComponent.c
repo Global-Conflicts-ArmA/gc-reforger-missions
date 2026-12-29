@@ -31,6 +31,9 @@ class WADE_INS_DirectorComponent : SCR_BaseGameModeComponent
 	[Attribute("INS_Holding", UIWidgets.EditBox, "Name of an entity where the platoon brings prisoners, hostages and bodies.")]
 	protected string m_sHolding;
 
+	[Attribute("US_Pilot", UIWidgets.EditBox, "Part of the file name of the pilots' character.")]
+	protected string m_sPilot;
+
 	[Attribute("INS_Interpreter", UIWidgets.EditBox, "Part of the file name of the interpreter's character. People tell the interpreter everything.")]
 	protected string m_sInterpreter;
 
@@ -68,6 +71,30 @@ class WADE_INS_DirectorComponent : SCR_BaseGameModeComponent
 	protected float m_fUntilCheckpoint;
 	protected float m_fUntilChatter;
 	protected int m_iPaid;
+
+	//! Only if the settings ask for them.
+	protected ref WADE_INS_Escort m_Escort = new WADE_INS_Escort();
+	protected ref WADE_INS_Rules m_Rules;
+	protected ref WADE_INS_Traffic m_Traffic;
+	protected ref WADE_INS_Factory m_Factory;
+	protected ref WADE_INS_Save m_Save;
+	protected ref array<ref WADE_INS_Pad> m_aPads = {};
+	//! Trucks with building supplies for a patrol base.
+	protected ref array<IEntity> m_aLoaded = {};
+	protected bool m_bResumed;
+	protected bool m_bSaveDeleted;
+	protected int m_iCachesBefore; // Destroyed in earlier sessions
+	protected int m_iMostPlayers;
+	protected float m_fUntilBomb;
+	protected float m_fUntilFactory;
+	protected float m_fUntilMortar;
+
+	//! Where the patrol base is. The players' own games need it to travel there.
+	[RplProp()]
+	protected bool m_bPatrolPost;
+
+	[RplProp()]
+	protected vector m_vPatrolPost;
 
 	//------------------------------------------------------------------------------------------------
 	static WADE_INS_DirectorComponent GetInstance()
@@ -148,6 +175,73 @@ class WADE_INS_DirectorComponent : SCR_BaseGameModeComponent
 	}
 
 	//------------------------------------------------------------------------------------------------
+	WADE_INS_Escort GetEscort()
+	{
+		return m_Escort;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	string GetPilot()
+	{
+		return m_sPilot;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Everything the platoon can rig to blow.
+	WADE_INS_Cache FindRigged(IEntity crates)
+	{
+		if (m_Factory && m_Factory.IsAbout(crates))
+			return m_Factory;
+
+		return FindCache(crates);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	WADE_INS_CrashSituation FindCrash(IEntity radios)
+	{
+		foreach (WADE_INS_Situation situation : m_aSituations)
+		{
+			WADE_INS_CrashSituation crash = WADE_INS_CrashSituation.Cast(situation);
+			if (crash && crash.IsAboutRadios(radios))
+				return crash;
+		}
+
+		return null;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	void SetPatrolPost(bool ready, vector place)
+	{
+		m_bPatrolPost = ready;
+		m_vPatrolPost = place;
+		Replication.BumpMe();
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Also works on the players' own machines.
+	bool HasPatrolPost()
+	{
+		return m_bPatrolPost;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	vector GetPatrolPost()
+	{
+		return m_vPatrolPost;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Also works on the players' own machines.
+	vector FindBase()
+	{
+		IEntity base = GetGame().GetWorld().FindEntityByName(m_sBase);
+		if (!base)
+			return vector.Zero;
+
+		return base.GetOrigin();
+	}
+
+	//------------------------------------------------------------------------------------------------
 	vector GetBase()
 	{
 		return m_vBase;
@@ -178,9 +272,16 @@ class WADE_INS_DirectorComponent : SCR_BaseGameModeComponent
 	}
 
 	//------------------------------------------------------------------------------------------------
+	//! More players have more to do.
+	int GetPointsToWin()
+	{
+		return m_Settings.m_iPointsToWin + Math.Max(m_iMostPlayers - m_Settings.m_iFreePlayers, 0) * m_Settings.m_iPointsPerPlayer;
+	}
+
+	//------------------------------------------------------------------------------------------------
 	bool IsWon()
 	{
-		return m_bRunning && m_iScore >= m_Settings.m_iPointsToWin;
+		return m_bRunning && m_iScore >= GetPointsToWin();
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -206,13 +307,13 @@ class WADE_INS_DirectorComponent : SCR_BaseGameModeComponent
 	//! All the caches of the mission, also the destroyed ones.
 	int CountCaches()
 	{
-		return m_aCaches.Count();
+		return m_aCaches.Count() + m_iCachesBefore;
 	}
 
 	//------------------------------------------------------------------------------------------------
 	int CountCachesDestroyed()
 	{
-		return m_aCaches.Count() - CountCachesLeft();
+		return CountCaches() - CountCachesLeft();
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -234,12 +335,14 @@ class WADE_INS_DirectorComponent : SCR_BaseGameModeComponent
 		m_Intel = new WADE_INS_Intel(this);
 		m_Custody = new WADE_INS_Custody(this);
 		m_Respawn = new WADE_INS_Respawn(this);
+		ReadOptions();
 		m_Map.FindShapes();
 		foreach (WADE_INS_Town town : m_aTowns)
 		{
 			town.Begin(this);
 		}
 
+		LoadProgress();
 		m_Motorpool = new WADE_INS_Motorpool(this);
 		HidePeopleAndCaches();
 		HoldCamps();
@@ -258,8 +361,10 @@ class WADE_INS_DirectorComponent : SCR_BaseGameModeComponent
 		PlanSituation();
 		PlanCheckpoint();
 		PlanChatter();
+		BeginExtras();
 		m_Respawn.Begin();
-		m_bRunning = !m_aCaches.IsEmpty();
+		RestorePatrolBase();
+		m_bRunning = !m_aCaches.IsEmpty() || m_iCachesBefore > 0;
 		PlanFillAgain();
 		PrintFormat("WADE_INS | Start: %1 towns, %2 caches, %3 bombs, %4 camps, %5 people to find, %6 strongholds, %7 roadblocks, %8 vehicles", m_aTowns.Count(), m_aCaches.Count(), m_aBombs.Count(), m_aStrongholds.Count(), m_aSituations.Count(), m_aGarrisons.Count(), m_aCheckpoints.Count(), m_Motorpool.Count());
 		ShowPage();
@@ -273,7 +378,7 @@ class WADE_INS_DirectorComponent : SCR_BaseGameModeComponent
 		array<WADE_INS_Square> squares = {};
 		CollectSquares(squares, false);
 		array<vector> used = {};
-		for (int i = 0; i < m_Settings.m_iCaches; i++)
+		for (int i = m_iCachesBefore; i < m_Settings.m_iCaches; i++)
 		{
 			vector spot;
 			float heading;
@@ -284,6 +389,8 @@ class WADE_INS_DirectorComponent : SCR_BaseGameModeComponent
 
 		HidePerson(squares, used, WADE_INS_ESituation.HOSTAGE);
 		HidePerson(squares, used, WADE_INS_ESituation.COMMANDER);
+		if (m_Settings.m_bFactory)
+			HideFactory(squares, used);
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -400,6 +507,12 @@ class WADE_INS_DirectorComponent : SCR_BaseGameModeComponent
 	//! Picks towns far from the airfield and from each other that have a few squares close together.
 	protected void HoldTowns()
 	{
+		if (m_bResumed)
+		{
+			RestoreGarrisons();
+			return;
+		}
+
 		array<WADE_INS_Square> squares = {};
 		array<vector> used = {};
 		CollectSquares(squares, false);
@@ -411,7 +524,7 @@ class WADE_INS_DirectorComponent : SCR_BaseGameModeComponent
 			if (vector.DistanceXZ(square.GetCenter(), m_vBase) < m_Settings.m_fSecretDistance + 500 || IsNear(square.GetCenter(), used, m_Settings.m_fGarrisonSpacing))
 				continue;
 
-			int close;
+			int close = 0;
 			foreach (WADE_INS_Square near : square.GetTown().GetSquares())
 			{
 				if (vector.DistanceXZ(near.GetCenter(), square.GetCenter()) < WADE_INS_Garrison.REACH)
@@ -432,6 +545,9 @@ class WADE_INS_DirectorComponent : SCR_BaseGameModeComponent
 	{
 		array<string> camps = {};
 		camps.Copy(m_aCamps);
+		if (m_bResumed)
+			camps.Copy(m_Save.m_aCamps);
+
 		while (m_aStrongholds.Count() < m_Settings.m_iStrongholds && !camps.IsEmpty())
 		{
 			int pick = camps.GetRandomIndex();
@@ -587,6 +703,9 @@ class WADE_INS_DirectorComponent : SCR_BaseGameModeComponent
 
 		if (m_bFailed || manager.GetLobbyPhase() != SCR_EGameModeState.GAME)
 		{
+			if (m_bRunning)
+				End();
+
 			// The mission is over, or never got going.
 			if (m_bFailed || m_bRunning)
 				GetGame().GetCallqueue().Remove(Tick);
@@ -656,6 +775,7 @@ class WADE_INS_DirectorComponent : SCR_BaseGameModeComponent
 		m_Motorpool.Update();
 		m_Custody.Update();
 		m_Respawn.Update();
+		UpdateExtras();
 		if (m_bPageChanged)
 			WritePage();
 	}
@@ -719,21 +839,41 @@ class WADE_INS_DirectorComponent : SCR_BaseGameModeComponent
 	}
 
 	//------------------------------------------------------------------------------------------------
+	//! What can come up during the mission.
+	protected void GetSituationKinds(notnull array<WADE_INS_ESituation> kinds)
+	{
+		kinds.Insert(WADE_INS_ESituation.HOSTAGE);
+		kinds.Insert(WADE_INS_ESituation.COMMANDER);
+		kinds.Insert(WADE_INS_ESituation.TRUCK);
+		if (!m_Settings.m_bMoreSituations)
+			return;
+
+		kinds.Insert(WADE_INS_ESituation.MINEFIELD);
+		kinds.Insert(WADE_INS_ESituation.CARBOMB);
+		kinds.Insert(WADE_INS_ESituation.CRASH);
+		kinds.Insert(WADE_INS_ESituation.CONVOY);
+	}
+
+	//------------------------------------------------------------------------------------------------
 	//! Something new comes up a while after a situation is over.
 	protected void StartSituation()
 	{
-		array<WADE_INS_ESituation> kinds = {WADE_INS_ESituation.HOSTAGE, WADE_INS_ESituation.COMMANDER, WADE_INS_ESituation.TRUCK};
+		array<WADE_INS_ESituation> kinds = {};
+		GetSituationKinds(kinds);
 		array<vector> used = {};
+		int open;
 		foreach (WADE_INS_Situation running : m_aSituations)
 		{
-			if (!running.IsOpen())
+			// The mortar comes and goes on its own.
+			if (!running.IsOpen() || running.GetKind() == WADE_INS_ESituation.MORTAR)
 				continue;
 
 			kinds.RemoveItem(running.GetKind());
 			used.Insert(running.GetPlace());
+			open++;
 		}
 
-		if (kinds.IsEmpty() || used.Count() >= m_Settings.m_iSituations)
+		if (kinds.IsEmpty() || open >= m_Settings.m_iSituations)
 			return;
 
 		m_fUntilSituation -= 1;
@@ -748,6 +888,16 @@ class WADE_INS_DirectorComponent : SCR_BaseGameModeComponent
 		{
 			situation = LeaveTruck();
 			radius = 60;
+		}
+		else if (kind == WADE_INS_ESituation.CONVOY)
+		{
+			situation = SendConvoy();
+			radius = 350;
+		}
+		else if (kind != WADE_INS_ESituation.HOSTAGE && kind != WADE_INS_ESituation.COMMANDER)
+		{
+			situation = PlaceSite(kind);
+			radius = 220;
 		}
 		else
 		{
@@ -787,6 +937,89 @@ class WADE_INS_DirectorComponent : SCR_BaseGameModeComponent
 			situation.SetHeading(heading);
 			if (!situation.Place())
 				return null;
+
+			AddSituation(situation);
+			return situation;
+		}
+
+		return null;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected string NameSituation()
+	{
+		return "INS_Situation_" + m_aSituations.Count();
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! A minefield, a car bomb or a crashed helicopter, beside a road or a little away from one.
+	protected WADE_INS_Situation PlaceSite(WADE_INS_ESituation kind)
+	{
+		for (int i = 0; i < 30; i++)
+		{
+			vector place;
+			float heading;
+			if (!FindRoadside(m_vBase, 2000, 9000, place, heading))
+				return null;
+
+			float room = 5;
+			if (kind == WADE_INS_ESituation.MINEFIELD)
+				place = WADE_INS_Tools.Offset(place, heading + 90, 45);
+			else if (kind == WADE_INS_ESituation.CRASH)
+				place = WADE_INS_Tools.Offset(place, heading + 90, Math.RandomFloat(120, 300));
+			else
+				room = 2.5;
+
+			if (kind == WADE_INS_ESituation.CARBOMB && vector.DistanceXZ(place, FindTown(place).GetCenter()) > 350)
+				continue;
+
+			vector spot;
+			if (m_Players.GetDistance(place) < SURPRISE || IsBombNear(place, 100) || IsCheckpointNear(place, 300) || !SCR_WorldTools.FindEmptyTerrainPosition(spot, place, 15, room, 3))
+				continue;
+
+			WADE_INS_SiteSituation situation;
+			if (kind == WADE_INS_ESituation.MINEFIELD)
+				situation = new WADE_INS_MinefieldSituation(this, NameSituation(), spot);
+			else if (kind == WADE_INS_ESituation.CARBOMB)
+				situation = new WADE_INS_CarBombSituation(this, NameSituation(), spot);
+			else
+				situation = new WADE_INS_CrashSituation(this, NameSituation(), spot);
+
+			situation.SetHeading(heading);
+			if (!situation.Place())
+				return null;
+
+			WADE_INS_CarBombSituation car = WADE_INS_CarBombSituation.Cast(situation);
+			if (car)
+				m_aBombs.Insert(car.GetCharge());
+
+			AddSituation(situation);
+			return situation;
+		}
+
+		return null;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! From one road to a town a few kilometers away.
+	protected WADE_INS_Situation SendConvoy()
+	{
+		for (int i = 0; i < 30; i++)
+		{
+			vector place;
+			vector goal;
+			float heading;
+			float ignored;
+			if (!FindRoadside(m_vBase, 2500, 20000, place, heading) || !FindRoadside(place, 3000, 6000, goal, ignored))
+				return null;
+
+			if (m_Players.GetDistance(place) < 1500 || m_Players.GetDistance(goal) < 700 || vector.DistanceXZ(goal, m_vBase) < 2000)
+				continue;
+
+			WADE_INS_ConvoySituation situation = new WADE_INS_ConvoySituation(this, NameSituation(), place);
+			situation.SetHeading(heading);
+			if (!situation.Send(goal, FindTown(goal).m_sName))
+				continue;
 
 			AddSituation(situation);
 			return situation;
@@ -983,8 +1216,7 @@ class WADE_INS_DirectorComponent : SCR_BaseGameModeComponent
 
 		foreach (WADE_INS_Situation situation : m_aSituations)
 		{
-			if (situation.GetSquad())
-				squads.Insert(situation.GetSquad());
+			situation.CollectSquads(squads);
 		}
 
 		foreach (WADE_INS_Squad stray : m_aStrays)
@@ -1117,6 +1349,138 @@ class WADE_INS_DirectorComponent : SCR_BaseGameModeComponent
 	}
 
 	//------------------------------------------------------------------------------------------------
+	void OnMortarFire(WADE_INS_MortarSituation mortar, vector target, bool atBase)
+	{
+		string text = "Incoming mortar fire! Get into cover!";
+		foreach (WADE_INS_Player player : m_Players.GetAll())
+		{
+			if (vector.DistanceXZ(player.m_vPosition, target) < 350)
+				Whisper(player.m_Entity, text);
+		}
+
+		bool known = mortar.IsKnown();
+		mortar.Reveal(450, 700);
+		if (known)
+			return;
+
+		text = "An insurgent mortar has opened fire. The radar has tracked its shells back to an area on your map. Find the mortar and take it out.";
+		m_Intel.Log(text);
+		WADE_INS_Tools.Tell("Mortar", text);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	void OnMortarSilenced(WADE_INS_MortarSituation mortar)
+	{
+		AddScore(50);
+		m_Morale.ChangeSpirit(-3);
+		PlanMortar();
+		string text = "The insurgent mortar at grid " + WADE_INS_Tools.Grid(mortar.GetPlace()) + " is out of action.";
+		m_Intel.Log(text);
+		WADE_INS_Tools.Tell("Mortar", text);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	void OnMinefieldCleared(WADE_INS_MinefieldSituation field)
+	{
+		AddScore(80);
+		m_Morale.ChangeSupport(4);
+		string text = "The minefield at grid " + WADE_INS_Tools.Grid(field.GetPlace()) + " is no longer a danger.";
+		m_Intel.Log(text);
+		WADE_INS_Tools.Tell("Minefield", text);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	void OnCarBombOver(WADE_INS_CarBombSituation car, bool disarmed)
+	{
+		WADE_INS_Town town = FindTown(car.GetPlace());
+		if (disarmed)
+		{
+			AddScore(40);
+			town.ChangeFeeling(8);
+			m_Intel.Log("The car bomb in " + town.m_sName + " is disarmed.");
+			return;
+		}
+
+		AddScore(-10);
+		town.ChangeFeeling(-5);
+		m_Morale.ChangeSpirit(3);
+		m_Intel.Log("The car bomb in " + town.m_sName + " went off.");
+	}
+
+	//------------------------------------------------------------------------------------------------
+	void OnWreckSearched(WADE_INS_CrashSituation crash)
+	{
+		AddScore(50);
+		m_Intel.Log("The radios and codes from the crashed helicopter are safe.");
+	}
+
+	//------------------------------------------------------------------------------------------------
+	void OnConvoyStopped(WADE_INS_ConvoySituation convoy)
+	{
+		AddScore(60);
+		m_Morale.ChangeSpirit(-4);
+		m_Intel.Log("The insurgent convoy is stopped at grid " + WADE_INS_Tools.Grid(convoy.GetPlace()) + ".");
+		WADE_INS_Tools.Tell("Convoy stopped", "The insurgents won't get this ammunition.");
+	}
+
+	//------------------------------------------------------------------------------------------------
+	void OnConvoyArrived(WADE_INS_ConvoySituation convoy)
+	{
+		m_Morale.ChangeSpirit(6);
+		m_Intel.Log("The insurgent convoy has reached " + convoy.GetGoal() + ".");
+	}
+
+	//------------------------------------------------------------------------------------------------
+	void OnFactoryDestroyed(WADE_INS_Factory factory)
+	{
+		AddScore(80);
+		m_Morale.ChangeSpirit(-4);
+		m_fUntilFactory = Math.RandomFloat(1800, 2700);
+		m_Intel.Log("The bomb factory at grid " + WADE_INS_Tools.Grid(factory.GetPlace()) + " is destroyed.");
+		WADE_INS_Tools.Tell("Bomb factory", "The bomb factory is destroyed. The insurgents will need much longer to plant new bombs.");
+		Attack(factory.GetPlace(), Math.RandomIntInclusive(4, 7));
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! The platoon put cuffs on somebody who did nothing.
+	void OnInnocentArrested(WADE_INS_Town town, IEntity person)
+	{
+		town.ChangeFeeling(-10);
+		m_Morale.ChangeSupport(-2);
+		m_Intel.Log("An innocent villager was arrested in " + town.m_sName + ". The people there trust you less.");
+		if (WADE_INS_Tools.Chance(m_Settings.m_fBetrayal))
+			Attack(person.GetOrigin(), Math.RandomIntInclusive(4, 8), 300);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Now and then a villager turns out to be an insurgent and draws a pistol.
+	//! \return true if this one just did
+	bool TryTurn(WADE_INS_Town town, IEntity person)
+	{
+		// Per second within reach of a player, so most people never do.
+		if (m_Settings.m_fTurncoat <= 0 || town.m_fFeeling >= 40 || !WADE_INS_Tools.IsFit(person) || m_Players.GetDistance(person.GetOrigin()) > 14)
+			return false;
+
+		WADE_INS_PersonComponent about = WADE_INS_PersonComponent.Find(person);
+		if (!about || about.IsPaid() || !WADE_INS_Tools.Chance(m_Settings.m_fTurncoat * 0.05))
+			return false;
+
+		SCR_InventoryStorageManagerComponent pockets = SCR_InventoryStorageManagerComponent.Cast(person.FindComponent(SCR_InventoryStorageManagerComponent));
+		FactionAffiliationComponent side = FactionAffiliationComponent.Cast(person.FindComponent(FactionAffiliationComponent));
+		if (!pockets || !side || !pockets.TrySpawnPrefabToStorage(WADE_INS_Prefabs.PISTOL))
+			return false;
+
+		pockets.TrySpawnPrefabToStorage(WADE_INS_Prefabs.PISTOL_ROUNDS);
+		pockets.TrySpawnPrefabToStorage(WADE_INS_Prefabs.PISTOL_ROUNDS);
+		about.Turn();
+		side.SetAffiliatedFactionByKey(WADE_INS_Tools.INSURGENTS);
+		WADE_INS_Squad squad = new WADE_INS_Squad(this, 0, person.GetOrigin(), 20, WADE_INS_EOrder.HOLD, person.GetOrigin());
+		squad.Adopt(person);
+		AddStray(squad);
+		return true;
+	}
+
+	//------------------------------------------------------------------------------------------------
 	void OnCheckpointCleared(WADE_INS_Checkpoint checkpoint)
 	{
 		AddScore(20);
@@ -1181,6 +1545,10 @@ class WADE_INS_DirectorComponent : SCR_BaseGameModeComponent
 		WADE_INS_PersonComponent about = WADE_INS_PersonComponent.Find(person);
 		if (about && about.IsPaid())
 			chance += 0.35;
+
+		// People talk more easily to somebody whose face they can see.
+		if (!WearsHelmet(user))
+			chance += 0.1;
 
 		if (!interpreter && !WADE_INS_Tools.Chance(chance))
 		{
@@ -1279,6 +1647,410 @@ class WADE_INS_DirectorComponent : SCR_BaseGameModeComponent
 	}
 
 	//------------------------------------------------------------------------------------------------
+	protected bool WearsHelmet(IEntity user)
+	{
+		SCR_CharacterInventoryStorageComponent clothes = SCR_CharacterInventoryStorageComponent.Cast(user.FindComponent(SCR_CharacterInventoryStorageComponent));
+		return clothes && clothes.GetClothFromArea(LoadoutHeadCoverArea);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Things a mission can switch on
+	//------------------------------------------------------------------------------------------------
+	//! What was picked in the briefing. For missions that offer options.
+	protected void ReadOptions()
+	{
+		if (!m_Settings.m_sSave.IsEmpty())
+			m_Save = new WADE_INS_Save(this, m_Settings.m_sSave);
+
+		GC_LobbyParameterValue mortars = GC_LobbyManager.GetManager().GC_ReadParameter(WADE_INS_Tools.PLAYERS, "mortars");
+		if (mortars && mortars.GetSelectionKey() == "off")
+			m_Settings.m_fMortar = 0;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected bool WantsProgress()
+	{
+		GC_LobbyParameterValue choice = GC_LobbyManager.GetManager().GC_ReadParameter(WADE_INS_Tools.PLAYERS, "progress");
+		return choice && choice.GetSelectionKey() == "continue";
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Goes on where the last session ended.
+	protected void LoadProgress()
+	{
+		if (!m_Save || !WantsProgress() || !m_Save.Load())
+			return;
+
+		m_bResumed = true;
+		m_iScore = m_Save.m_iScore;
+		m_iPaid = m_Save.m_iPaid;
+		m_iCachesBefore = Math.Min(m_Save.m_iCachesDestroyed, m_Settings.m_iCaches);
+		m_Settings.m_iTickets = Math.Max(m_Save.m_iTickets, m_Settings.m_iTickets / 2);
+		m_Morale.Restore(m_Save.m_fSupport, m_Save.m_fSpirit);
+		foreach (WADE_INS_Town town : m_aTowns)
+		{
+			foreach (WADE_INS_Square square : town.GetSquares())
+			{
+				if (m_Save.m_aClear.Contains(square.GetName()))
+					square.Restore();
+			}
+
+			int index = m_Save.m_aTowns.Find(town.m_sName);
+			if (index >= 0)
+				town.Restore(m_Save.m_aFeelings[index], m_Save.m_aSoldiers[index], m_Save.m_aDone[index] == 1);
+		}
+
+		m_Intel.Log("You go on where the last patrol ended.");
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void RestoreGarrisons()
+	{
+		for (int i = 0, count = m_Save.m_aGarrisons.Count(); i + 1 < count; i += 2)
+		{
+			vector place = WADE_INS_Tools.Ground(Vector(m_Save.m_aGarrisons[i], 0, m_Save.m_aGarrisons[i + 1]));
+			m_aGarrisons.Insert(new WADE_INS_Garrison(this, FindTown(place), place, "INS_Garrison_" + m_aGarrisons.Count()));
+		}
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void RestorePatrolBase()
+	{
+		if (m_bResumed && m_Save.m_bPatrolBase)
+			m_Respawn.Restore(Vector(m_Save.m_fPatrolX, 0, m_Save.m_fPatrolZ), m_Save.m_fPatrolHeading, m_Save.m_iSandbags, m_Save.m_iSupplies);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void SaveProgress()
+	{
+		if (!m_Save || m_bSaveDeleted)
+			return;
+
+		if (IsWon() || IsLost())
+		{
+			m_bSaveDeleted = true;
+			m_Save.Delete();
+			return;
+		}
+
+		m_Save.Clear();
+		m_Save.m_iScore = m_iScore;
+		m_Save.m_iPaid = m_iPaid;
+		m_Save.m_iCachesDestroyed = CountCachesDestroyed();
+		m_Save.m_iTickets = m_Respawn.CountTickets();
+		m_Save.m_fSupport = m_Morale.GetSupport();
+		m_Save.m_fSpirit = m_Morale.GetSpirit();
+		foreach (WADE_INS_Town town : m_aTowns)
+		{
+			int done;
+			if (town.IsRewarded())
+				done = 1;
+			else
+				done = 0;
+
+			m_Save.m_aTowns.Insert(town.m_sName);
+			m_Save.m_aFeelings.Insert(town.m_fFeeling);
+			m_Save.m_aSoldiers.Insert(town.CountSoldiers());
+			m_Save.m_aDone.Insert(done);
+			foreach (WADE_INS_Square square : town.GetSquares())
+			{
+				if (square.IsClear())
+					m_Save.m_aClear.Insert(square.GetName());
+			}
+		}
+
+		foreach (WADE_INS_Stronghold stronghold : m_aStrongholds)
+		{
+			string camp = stronghold.GetName();
+			camp.Replace("_Mark", "");
+			if (stronghold.IsOpen())
+				m_Save.m_aCamps.Insert(camp);
+		}
+
+		foreach (WADE_INS_Garrison garrison : m_aGarrisons)
+		{
+			if (!garrison.IsOpen())
+				continue;
+
+			vector place = garrison.GetPlace();
+			m_Save.m_aGarrisons.Insert(place[0]);
+			m_Save.m_aGarrisons.Insert(place[2]);
+		}
+
+		vector post = m_Respawn.GetPatrolBase();
+		m_Save.m_bPatrolBase = m_Respawn.HasPatrolBase();
+		m_Save.m_fPatrolX = post[0];
+		m_Save.m_fPatrolZ = post[2];
+		m_Save.m_fPatrolHeading = m_Respawn.GetPatrolHeading();
+		m_Save.m_iSandbags = m_Respawn.CountSandbags();
+		m_Save.m_iSupplies = m_Respawn.GetSupplies();
+		m_Save.Write();
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void BeginExtras()
+	{
+		m_fUntilBomb = m_Settings.m_fBombReturn;
+		PlanMortar();
+		if (m_Settings.m_iTraffic > 0)
+			m_Traffic = new WADE_INS_Traffic(this);
+
+		if (m_Settings.m_fQuietZone > 0 || m_Settings.m_fDud > 0 || m_Settings.m_bPilotsOnly)
+			m_Rules = new WADE_INS_Rules(this);
+
+		for (int i = 1; i <= 10; i++)
+		{
+			IEntity spot = GetGame().GetWorld().FindEntityByName("INS_Service_" + i);
+			if (!spot)
+				break;
+
+			m_aPads.Insert(new WADE_INS_Pad(this, spot.GetOrigin()));
+		}
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Call every second.
+	protected void UpdateExtras()
+	{
+		m_iMostPlayers = Math.Max(m_iMostPlayers, m_Players.Count());
+		m_Escort.Update();
+		if (m_Rules)
+			m_Rules.Update();
+
+		if (m_Traffic)
+			m_Traffic.Update();
+
+		foreach (WADE_INS_Pad pad : m_aPads)
+		{
+			pad.Update();
+		}
+
+		if (m_Factory)
+			m_Factory.Update();
+
+		PlantAgain();
+		RebuildFactory();
+		StartMortar();
+		LoadTrucks();
+		if (m_iTick % (PER_SECOND * 60) == 0)
+		{
+			ShowPage();
+			SaveProgress();
+		}
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! The mission is over.
+	protected void End()
+	{
+		SaveProgress();
+		if (m_Rules)
+			m_Rules.Stop();
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void HideFactory(notnull array<WADE_INS_Square> squares, notnull array<vector> used)
+	{
+		vector spot;
+		float heading;
+		WADE_INS_Square square = FindRoom(squares, used, spot, heading);
+		if (!square)
+			return;
+
+		WADE_INS_Factory factory = new WADE_INS_Factory(this, "INS_Factory_" + m_iTick, spot);
+		if (!factory.Place(heading))
+			return;
+
+		m_Factory = factory;
+		m_Intel.Add(factory);
+		square.AddGuards(6);
+		PrintFormat("WADE_INS | Bomb factory at %1", spot);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! A while after the platoon destroyed it, there is another one somewhere else.
+	protected void RebuildFactory()
+	{
+		if (!m_Settings.m_bFactory || (m_Factory && m_Factory.IsOpen()))
+			return;
+
+		m_fUntilFactory -= 1;
+		if (m_fUntilFactory > 0)
+			return;
+
+		m_fUntilFactory = 120;
+		array<WADE_INS_Square> squares = {};
+		array<vector> used = {};
+		CollectSquares(squares, true);
+		if (!squares.IsEmpty())
+			HideFactory(squares, used);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Insurgents put new bombs beside the roads where nobody sees it.
+	protected void PlantAgain()
+	{
+		if (m_Settings.m_fBombReturn <= 0)
+			return;
+
+		m_fUntilBomb -= 1;
+		if (m_fUntilBomb > 0)
+			return;
+
+		bool fast = m_Factory && m_Factory.IsOpen();
+		m_fUntilBomb = m_Settings.m_fBombReturn * Math.RandomFloat(0.7, 1.3) * m_Morale.GetPause();
+		if (fast)
+			m_fUntilBomb = m_fUntilBomb * 0.5;
+
+		int open;
+		foreach (WADE_INS_Bomb bomb : m_aBombs)
+		{
+			if (bomb.IsOpen())
+				open++;
+		}
+
+		if (open >= m_Settings.m_iBombs)
+			return;
+
+		for (int i = 0; i < 20; i++)
+		{
+			vector place;
+			float heading;
+			if (!FindRoadside(m_vBase, 1000, 20000, place, heading))
+				return;
+
+			if (m_Players.GetDistance(place) < 600 || IsBombNear(place, 300) || !m_Players.IsHidden(place))
+				continue;
+
+			WADE_INS_Bomb planted = new WADE_INS_Bomb(this, "INS_Bomb_" + m_aBombs.Count(), place);
+			if (!planted.Place(heading))
+				return;
+
+			m_aBombs.Insert(planted);
+			m_Intel.Add(planted);
+			return;
+		}
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void PlanMortar()
+	{
+		m_fUntilMortar = m_Settings.m_fMortar * 60 * Math.RandomFloat(0.7, 1.3) * m_Morale.GetPause();
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Now and then insurgents bring a mortar into range of the airfield. One at a time.
+	protected void StartMortar()
+	{
+		if (m_Settings.m_fMortar <= 0)
+			return;
+
+		foreach (WADE_INS_Situation running : m_aSituations)
+		{
+			if (running.IsOpen() && running.GetKind() == WADE_INS_ESituation.MORTAR)
+				return;
+		}
+
+		m_fUntilMortar -= 1;
+		if (m_fUntilMortar > 0)
+			return;
+
+		m_fUntilMortar = 60;
+		for (int i = 0; i < 20; i++)
+		{
+			vector place = WADE_INS_Tools.Offset(m_vBase, Math.RandomFloat(0, 360), Math.RandomFloat(1300, 3400));
+			// The base can be close to the edge of the map.
+			if (place[0] < 100 || place[2] < 100)
+				continue;
+
+			vector spot;
+			if (m_Players.GetDistance(place) < SURPRISE || !SCR_WorldTools.FindEmptyTerrainPosition(spot, place, 40, 3, 3) || !m_Players.IsHidden(spot))
+				continue;
+
+			WADE_INS_MortarSituation mortar = new WADE_INS_MortarSituation(this, NameSituation(), spot);
+			if (!mortar.Place())
+				return;
+
+			AddSituation(mortar);
+			return;
+		}
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Trucks take on building supplies while they stand on the airfield.
+	protected void LoadTrucks()
+	{
+		if (m_Settings.m_iSandbags <= 0 || m_iTick % (PER_SECOND * 5) != 0)
+			return;
+
+		array<IEntity> trucks = {};
+		m_Motorpool.CollectTrucks(trucks);
+		foreach (IEntity truck : trucks)
+		{
+			if (!m_aLoaded.Contains(truck) && vector.DistanceXZ(truck.GetOrigin(), m_vBase) < 200)
+				m_aLoaded.Insert(truck);
+		}
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Somebody wants to unload a truck at the patrol base.
+	void Unload(IEntity truck, IEntity user)
+	{
+		if (!m_Respawn.HasPatrolBase() || vector.DistanceXZ(truck.GetOrigin(), m_Respawn.GetPatrolBase()) > 60)
+		{
+			Whisper(user, "Park the truck at the patrol base first.");
+			return;
+		}
+
+		if (!m_aLoaded.Contains(truck))
+		{
+			Whisper(user, "The truck is empty. It takes on supplies at the base.");
+			return;
+		}
+
+		m_aLoaded.RemoveItem(truck);
+		m_Respawn.AddSupplies(m_Settings.m_iSandbags);
+		Whisper(user, string.Format("There are supplies for %1 sandbag walls now.", m_Respawn.GetSupplies()));
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! The truck that made a patrol base has given everything it had.
+	void Empty(IEntity truck)
+	{
+		m_aLoaded.RemoveItem(truck);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	void Fortify(IEntity user)
+	{
+		if (m_Respawn.BuildSandbags())
+			Whisper(user, string.Format("Sandbag wall built. There are supplies for %1 more.", m_Respawn.GetSupplies()));
+		else
+			Whisper(user, "Nothing left to build. Bring a truck with supplies from the base.");
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Who is where, for the status page.
+	protected string GetPlayersText()
+	{
+		int home;
+		int away;
+		int pilots;
+		foreach (WADE_INS_Player player : m_Players.GetAll())
+		{
+			if (vector.DistanceXZ(player.m_vPosition, m_vBase) < 400)
+				home++;
+			else
+				away++;
+
+			if (WADE_INS_Rules.IsRole(player.m_Entity, m_sPilot))
+				pilots++;
+		}
+
+		return string.Format("<p>Soldiers at the base: %1, in the field: %2, pilots: %3</p>", home, away, pilots);
+	}
+
+	//------------------------------------------------------------------------------------------------
 	//! Status page
 	//------------------------------------------------------------------------------------------------
 	void ShowPage()
@@ -1301,8 +2073,9 @@ class WADE_INS_DirectorComponent : SCR_BaseGameModeComponent
 		m_bPageChanged = false;
 		int total = CountCaches();
 		int destroyed = CountCachesDestroyed();
-		string page = string.Format("<p>Points: %1 of %2</p><p>Weapons caches destroyed: %3 of %4</p>", m_iScore, m_Settings.m_iPointsToWin, destroyed, total);
+		string page = string.Format("<p>Points: %1 of %2</p><p>Weapons caches destroyed: %3 of %4</p>", m_iScore, GetPointsToWin(), destroyed, total);
 		page += m_Morale.GetPage();
+		page += GetPlayersText();
 		page += string.Format("<p>Money left for families: %1</p>", m_Settings.m_iMoney - m_iPaid);
 		string towns;
 		int squares;

@@ -49,6 +49,18 @@ GC_LobbyGameMode GC_LobbyGameMode : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_Lobby
     m_iMostCivilians 22
     m_iTickets 9999
     m_fWave 60
+    m_iPointsPerPlayer 20
+    m_fBombReturn 300
+    m_bFactory 1
+    m_bMoreSituations 1
+    m_fMortar 22
+    m_fHeavyGun 0.15
+    m_iTraffic 2
+    m_fBetrayal 0.6
+    m_fTurncoat 0.08
+    m_fQuietZone 100
+    m_fDud 0.03
+    m_iSandbags 8
    }
    m_aTowns {
     WADE_IZ_Town "{BB2CF78D81E1672F}" {
@@ -261,7 +273,7 @@ GC_LobbyGameMode GC_LobbyGameMode : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_Lobby
     GC_Briefing "{28955281897399CA}" {
      m_iOrder 4
      m_sTitle "Mission"
-     m_sContent "<p>Earn 400 points, or destroy every ammo cache. The Status and Intel page keeps count.</p><h2>What earns points</h2><p>- Break an insurgent stronghold: 150<br/>- Destroy an ammo cache: 100<br/>- Bring the hostage to the holding point alive: 70<br/>- Bring in the insurgent commander: 50, or 30 for his body<br/>- Drive an abandoned supply truck back: 40<br/>- Bring in a prisoner: 30<br/>- Clear a whole town or a roadblock, or beat an attack on the patrol base: 20<br/>- Cut the wires of a roadside bomb: 10</p><p>Hurting civilians, losing the hostage and losing the patrol base cost points.</p><h2>Ammo caches</h2><p>There are 12, unless the squad leader picks another number before the start. Only one is in place at a time, well guarded, in a house. Only demolition charges destroy it. The engineer in Alpha 1 carries four.</p><h2>Intel</h2><p>- Some dead insurgents leave a black suitcase. Each one puts a red ? on the map, somewhere around the ammo cache. The more you find, the closer the ? gets.<br/>- Search the dead and ask the people in the towns. The interpreter gets more out of them.<br/>- Bring prisoners and bodies to the holding point. Prisoners tell more than the dead.</p><h2>Also worth your time</h2><p>- Red squares turn green once they are clear. Afghan soldiers may move into a town that is all green and keep it that way.<br/>- New situations come up during the mission. Watch for reports.</p><p><marker name=\"IZ_Mark_Base\">Desert base</marker> <marker name=\"IZ_Mark_Holding\">Holding point</marker></p>"
+     m_sContent "<p>Earn 400 points, or destroy every ammo cache. Every player above eight adds 20 points to the goal. The Status and Intel page keeps count.</p><h2>What earns points</h2><p>- Break an insurgent stronghold: 150<br/>- Destroy an ammo cache: 100<br/>- Destroy the bomb factory: 80<br/>- Clear a minefield: 80<br/>- Bring the hostage to the holding point alive: 70<br/>- Bring in a downed pilot: 60<br/>- Stop a convoy: 60<br/>- Take out a mortar: 50<br/>- Recover the radios from a crashed helicopter: 50<br/>- Bring in the insurgent commander: 50, or 30 for his body<br/>- Drive an abandoned supply truck back: 40<br/>- Disarm a car bomb: 40<br/>- Bring in a prisoner: 30<br/>- Clear a whole town or a roadblock, or beat an attack on the patrol base: 20<br/>- Cut the wires of a roadside bomb: 10</p><p>Hurting civilians, losing the hostage and losing the patrol base cost points.</p><h2>Ammo caches</h2><p>There are 12, unless the squad leader picks another number before the start. Only one is in place at a time, well guarded, in a house. Only demolition charges destroy it. The engineer in Alpha 1 carries four.</p><h2>Bomb factory</h2><p>Crates in a house, like a cache. While it stands, new roadside bombs come twice as fast.</p><h2>Intel</h2><p>- Some dead insurgents leave a black suitcase. Each one puts a red ? on the map, somewhere around the ammo cache. The more you find, the closer the ? gets.<br/>- Search the dead and ask the people in the towns. The interpreter gets more out of them.<br/>- Bring prisoners and bodies to the holding point. Prisoners tell more than the dead.</p><h2>Also worth your time</h2><p>- Red squares turn green once they are clear. Afghan soldiers may move into a town that is all green and keep it that way.<br/>- New situations come up during the mission. Watch for reports.</p><p><marker name=\"IZ_Mark_Base\">Desert base</marker> <marker name=\"IZ_Mark_Holding\">Holding point</marker></p>"
      m_aFactionKeys {
       "RHS_USAF"
      }
@@ -277,13 +289,29 @@ GC_LobbyGameMode GC_LobbyGameMode : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_Lobby
     GC_Briefing "{A544C47A7B7F38DE}" {
      m_iOrder 10
      m_sTitle "Mission Notes"
-     m_sContent "<h2>MHQ</h2><p>The covered truck marked MHQ. While it stands still, you can teleport to it from the board in the base, and back to the base from its hood.</p><h2>Patrol base</h2><p>Park the other covered truck on open ground at least one kilometer from the base and use the action at its hood. The dead then come back there. Insurgents may come for it and wreck its generator, and then it is lost.</p><h2>Respawn</h2><p>The dead come back once a minute, at the patrol base if there is one and at the desert base otherwise.</p><h2>Vehicles</h2><p>Lost vehicles and helicopters come back after 5 minutes, motorbikes after 2. Stop on a service pad to repair, refuel and rearm. You may use enemy vehicles.</p><h2>Roadside bombs</h2><p>They go off when you pass faster than a walk. Go slowly, look for trash next to the road and cut the wires.</p><h2>Civilians</h2><p>Every civilian you hurt turns the town against you and gives the insurgents confidence. You can help 20 families with money.</p><h2>Prisoners</h2><p>Use zip cuffs on insurgents who give up or lie unconscious, then escort them.</p><h2>Time</h2><p>There is no time limit. The mission fails if everybody is dead and no respawns are left.</p>"
+     m_sContent "<h2>MHQ</h2><p>The covered truck marked MHQ. While it stands still, you can teleport to it from the board in the base, and back to the base from its hood.</p><h2>Patrol base</h2><p>Park the other covered truck on open ground at least one kilometer from the base and use the action at its hood. The dead then come back there. Insurgents may come for it and wreck its generator, and then it is lost. The truck takes on building supplies at the base. Unload them at the patrol base and build sandbag walls at the generator.</p><h2>Desert base</h2><p>No shooting or grenades within 100 meters of the base marker, unless insurgents are close. The insurgents may bring a mortar into range of the base. The squad leader can switch mortars off before the start.</p><h2>Captured weapons</h2><p>They are worn out, and now and then a round is a dud.</p><h2>Respawn</h2><p>The dead come back once a minute, at the patrol base if there is one and at the desert base otherwise.</p><h2>Vehicles</h2><p>Lost vehicles and helicopters come back after 5 minutes, motorbikes after 2. Stop on a service pad to repair, refuel and rearm. You may use enemy vehicles.</p><h2>Roadside bombs</h2><p>They go off when you pass faster than a walk. Go slowly, look for trash next to the road and cut the wires.</p><h2>Civilians</h2><p>Every civilian you hurt or arrest turns the town against you and gives the insurgents confidence. You can help 20 families with money.</p><h2>Prisoners</h2><p>Use zip cuffs on insurgents who give up or lie unconscious, then escort them.</p><h2>Time</h2><p>There is no time limit. The mission fails if everybody is dead and no respawns are left.</p>"
      m_aFactionKeys {
       "RHS_USAF"
      }
     }
    }
    m_aParameters {
+    GC_LobbySelectionParameterDefinition "{FCA65030DB79DA9C}" {
+     m_sLabel "Insurgent mortars"
+     m_sOwnerFactionKey "RHS_USAF"
+     m_sParameterKey "mortars"
+     m_sDefaultKey "on"
+     m_aOptions {
+      GC_LobbyParameterOption "{FD6F22BF5E5A5326}" {
+       m_sLabel "On"
+       m_sKey "on"
+      }
+      GC_LobbyParameterOption "{C12425A60B399D87}" {
+       m_sLabel "Off"
+       m_sKey "off"
+      }
+     }
+    }
     GC_LobbySelectionParameterDefinition "{1B0A2FB91EB159C2}" {
      m_sLabel "Ammo caches to destroy"
      m_sOwnerFactionKey "RHS_USAF"
@@ -588,7 +616,7 @@ GC_LobbyGameMode GC_LobbyGameMode : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_Lobby
    Factions + {
     SCR_Faction "{607AA5C7A94496DA}" {
      m_aFriendlyFactionsIds + {
-      "RHS_USAF"
+      "RHS_USAF" "GC_INSURGENT"
      }
     }
     SCR_Faction "{56DEAC40D2DBC8B1}" {

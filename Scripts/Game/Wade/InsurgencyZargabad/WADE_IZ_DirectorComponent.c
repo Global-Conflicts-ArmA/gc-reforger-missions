@@ -56,7 +56,7 @@ class WADE_IZ_DirectorComponent : WADE_INS_DirectorComponent
 	protected ref WADE_IZ_Strikes m_Strikes;
 	protected ref array<WADE_IZ_Square> m_aGrid = {};
 	protected ref array<ref WADE_IZ_PoolVehicle> m_aPool = {};
-	protected ref array<ref WADE_IZ_Pad> m_aPads = {};
+	protected ref array<ref WADE_IZ_Pad> m_aServicePads = {};
 	protected ref array<IEntity> m_aRemains = {}; // Bodies and wrecks
 	protected ref array<vector> m_aBlasts = {};
 	protected WADE_IZ_PoolVehicle m_Headquarters;
@@ -149,7 +149,7 @@ class WADE_IZ_DirectorComponent : WADE_INS_DirectorComponent
 		m_Strikes = new WADE_IZ_Strikes(this);
 		CollectVehicles();
 		CollectPads();
-		PrintFormat("WADE_IZ | Start: %1 squares, %2 vehicles, %3 pads, %4 caches, %5 respawns", m_aGrid.Count(), m_aPool.Count(), m_aPads.Count(), m_Extra.m_iCaches, m_Settings.m_iTickets);
+		PrintFormat("WADE_IZ | Start: %1 squares, %2 vehicles, %3 pads, %4 caches, %5 respawns", m_aGrid.Count(), m_aPool.Count(), m_aServicePads.Count(), m_Extra.m_iCaches, m_Settings.m_iTickets);
 		return true;
 	}
 
@@ -207,7 +207,7 @@ class WADE_IZ_DirectorComponent : WADE_INS_DirectorComponent
 		{
 			IEntity center = GetGame().GetWorld().FindEntityByName(config.m_sName);
 			if (center)
-				m_aPads.Insert(new WADE_IZ_Pad(center.GetOrigin(), config.m_vHalf));
+				m_aServicePads.Insert(new WADE_IZ_Pad(center.GetOrigin(), config.m_vHalf));
 		}
 	}
 
@@ -227,7 +227,7 @@ class WADE_IZ_DirectorComponent : WADE_INS_DirectorComponent
 			vehicle.Update(1);
 		}
 
-		foreach (WADE_IZ_Pad pad : m_aPads)
+		foreach (WADE_IZ_Pad pad : m_aServicePads)
 		{
 			pad.Update(1);
 		}
@@ -237,6 +237,24 @@ class WADE_IZ_DirectorComponent : WADE_INS_DirectorComponent
 		Explode();
 		if (m_iSecond % m_Extra.m_iCleanup == 0)
 			CleanUp();
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! The truck for the patrol base is one of the vehicles that are replaced here, so the shared motorpool doesn't know it.
+	override protected void LoadTrucks()
+	{
+		if (m_Settings.m_iSandbags <= 0)
+			return;
+
+		foreach (WADE_IZ_PoolVehicle entry : m_aPool)
+		{
+			IEntity vehicle = entry.GetVehicle();
+			if (!vehicle || entry.IsLost() || !WADE_INS_Rules.IsRole(vehicle, "PatrolTruck"))
+				continue;
+
+			if (!m_aLoaded.Contains(vehicle) && vector.DistanceXZ(vehicle.GetOrigin(), m_vBase) < 150)
+				m_aLoaded.Insert(vehicle);
+		}
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -254,7 +272,7 @@ class WADE_IZ_DirectorComponent : WADE_INS_DirectorComponent
 			if (!square.IsNear())
 			{
 				if (square.IsAwake())
-					square.Sleep();
+					square.FallAsleep();
 
 				continue;
 			}
@@ -281,7 +299,7 @@ class WADE_IZ_DirectorComponent : WADE_INS_DirectorComponent
 			if (more > 0 && fighters > m_Extra.m_iMostFighters)
 			{
 				if (candidate.IsAwake())
-					candidate.Sleep();
+					candidate.FallAsleep();
 			}
 			else if (!candidate.IsAwake())
 			{

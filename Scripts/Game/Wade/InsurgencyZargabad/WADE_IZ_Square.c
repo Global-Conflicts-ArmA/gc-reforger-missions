@@ -159,7 +159,7 @@ class WADE_IZ_Square : WADE_INS_Square
 
 	//------------------------------------------------------------------------------------------------
 	//! The survivors are back when players are.
-	void Sleep()
+	void FallAsleep()
 	{
 		m_bAwake = false;
 		if (m_Squad)
