@@ -86,6 +86,9 @@ class WADE_CL_EnemySet
 	[Attribute("", UIWidgets.EditBox, "Name for the log.")]
 	string m_sName;
 
+	[Attribute("", UIWidgets.EditBox, "Key of the landing zone this set is made for. Empty fits any.")]
+	string m_sLandingZone;
+
 	[Attribute("", UIWidgets.Object, "Positions that are manned.")]
 	ref array<ref WADE_CL_Garrison> m_aGarrison;
 

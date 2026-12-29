@@ -3,6 +3,20 @@ class WADE_CL_FlightComponentClass : ScriptComponentClass
 {
 }
 
+//! The flights to one landing zone and back.
+[BaseContainerProps(), BaseContainerCustomTitleField("m_sKey")]
+class WADE_CL_FlightZone
+{
+	[Attribute("", UIWidgets.EditBox, "Key of the landing zone, the same as its option in the mission parameter.")]
+	string m_sKey;
+
+	[Attribute("", UIWidgets.ResourceNamePicker, "Flights from the airfield to the landing zone. The same place in the list on both helicopters is one formation flight.", "conf")]
+	ref array<ResourceName> m_aInboundTracks;
+
+	[Attribute("", UIWidgets.ResourceNamePicker, "Flights from the landing zone back to the airfield.", "conf")]
+	ref array<ResourceName> m_aOutboundTracks;
+}
+
 //! Seats an AI crew and flies the helicopter along a flight track, on the server only.
 //! The aircraft stays a normal physics object with its engine and rotor running, so passengers, sound and
 //! network movement work as in any other helicopter. If the crew is lost, the track lets go and the
@@ -18,22 +32,21 @@ class WADE_CL_FlightComponent : ScriptComponent
 	[Attribute("{000CD338713F2B5A}Prefabs/AI/Groups/Group_Base.et", UIWidgets.ResourceNamePicker, "Empty AI group for the door gunners.", "et")]
 	protected ResourceName m_sGunnerGroup;
 
-	[Attribute("", UIWidgets.ResourceNamePicker, "Flights from the airfield to the landing zone. The same place in the list on both helicopters is one formation flight.", "conf")]
-	protected ref array<ResourceName> m_aInboundTracks;
-
-	[Attribute("", UIWidgets.ResourceNamePicker, "Flights from the landing zone back to the airfield.", "conf")]
-	protected ref array<ResourceName> m_aOutboundTracks;
+	[Attribute("", UIWidgets.Object, "Landing zones this helicopter can fly to.")]
+	protected ref array<ref WADE_CL_FlightZone> m_aZones;
 
 	[Attribute("2 3", UIWidgets.EditBox, "Numbers of the cargo doors, which stay open.")]
 	protected string m_sCargoDoors;
 
+	//! The landing zone whose flights are loaded.
+	protected WADE_CL_FlightZone m_Zone;
 	protected ref array<ref WADE_CL_FlightTrack> m_aInbound = {};
 	protected ref array<ref WADE_CL_FlightTrack> m_aOutbound = {};
 	protected ref WADE_CL_FlightTrack m_Track;
 	protected ref array<IEntity> m_aCrew = {};
 	protected ChimeraCharacter m_Pilot;
 	protected HelicopterControllerComponent m_Controller;
-	protected bool m_bReady;
+	protected bool m_bCrewed;
 	protected bool m_bDisguised;
 	protected float m_fClock;
 	protected float m_fDeviation;
@@ -61,10 +74,36 @@ class WADE_CL_FlightComponent : ScriptComponent
 	protected static const ref array<string> ROTOR_SLOTS = {"RotorMain", "RotorTail"};
 
 	//------------------------------------------------------------------------------------------------
-	//! True once the crew is aboard and the flights are loaded.
+	//! True once the crew is aboard and the landing zone is known.
 	bool IsReady()
 	{
-		return m_bReady;
+		return m_bCrewed && !m_aInbound.IsEmpty() && !m_aOutbound.IsEmpty();
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Loads the flights to a landing zone. An unknown key takes the first one. False when there are no flights.
+	bool SelectZone(string key)
+	{
+		if (m_Track || !m_aZones || m_aZones.IsEmpty())
+			return false;
+
+		WADE_CL_FlightZone chosen = m_aZones[0];
+		foreach (WADE_CL_FlightZone zone : m_aZones)
+		{
+			if (zone.m_sKey == key)
+				chosen = zone;
+		}
+
+		if (chosen != m_Zone)
+		{
+			m_Zone = chosen;
+			m_aInbound.Clear();
+			m_aOutbound.Clear();
+			LoadFlights(chosen.m_aInboundTracks, m_aInbound);
+			LoadFlights(chosen.m_aOutboundTracks, m_aOutbound);
+		}
+
+		return !m_aInbound.IsEmpty() && !m_aOutbound.IsEmpty();
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -529,18 +568,8 @@ class WADE_CL_FlightComponent : ScriptComponent
 			if (seat == controls)
 				m_Pilot = ChimeraCharacter.Cast(member);
 
-			Protect(member);
 			m_aCrew.Insert(member);
 		}
-	}
-
-	//------------------------------------------------------------------------------------------------
-	//! The shuttle is the platoon's only way to the fight, so its crew and airframe do not take damage.
-	protected void Protect(IEntity entity)
-	{
-		SCR_DamageManagerComponent damage = SCR_DamageManagerComponent.GetDamageManager(entity);
-		if (damage)
-			damage.EnableDamageHandling(false);
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -592,12 +621,9 @@ class WADE_CL_FlightComponent : ScriptComponent
 			return;
 		}
 
-		LoadFlights(m_aInboundTracks, m_aInbound);
-		LoadFlights(m_aOutboundTracks, m_aOutbound);
 		m_Controller.SetEngineStartupChance(100);
 		m_Controller.SetPersistentWheelBrake(true);
 		MakeRotorsHarmless();
-		Protect(owner);
 		SeatCrew();
 		if (!m_Pilot)
 		{
@@ -605,7 +631,7 @@ class WADE_CL_FlightComponent : ScriptComponent
 			return;
 		}
 
-		m_bReady = !m_aInbound.IsEmpty() && !m_aOutbound.IsEmpty();
+		m_bCrewed = true;
 		GetGame().GetCallqueue().CallLater(OpenCargoDoors, 2000);
 	}
 
