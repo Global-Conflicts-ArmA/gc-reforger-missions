@@ -33,6 +33,8 @@ class WADE_OS_LostPalletTask : WADE_OS_Task
 	{
 		vector place = WADE_OS_Tools.FindSpot(WADE_OS_Tools.Scatter(m_vFocus, 40), 15, 2);
 		m_Pallet = AddTarget("pallet", WADE_OS_Prefabs.US_HUMVEE_CARGO, place, Math.RandomFloat(0, 360), WADE_OS_Prefabs.BLAST_AMMO);
+		m_Pallet.m_bOurs = true;
+		m_Demolish = m_Pallet;
 		AddProp(WADE_OS_Prefabs.CRATES_US, WADE_OS_Tools.Offset(place, 40, 4), 20);
 		AddProp(WADE_OS_Prefabs.CRATES_US, WADE_OS_Tools.Offset(place, 220, 5), 70);
 		Smoke(WADE_OS_Prefabs.SMOKE_GREEN, WADE_OS_Tools.Offset(place, 90, 8), 1200);

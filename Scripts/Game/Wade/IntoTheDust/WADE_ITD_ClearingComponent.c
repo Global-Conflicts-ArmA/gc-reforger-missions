@@ -17,13 +17,25 @@ class WADE_ITD_ClearingComponent : ScriptComponent
 	[Attribute("ITD_", UIWidgets.EditBox, "Names of the mission's own objects start with this.")]
 	protected string m_sKeep;
 
+	[Attribute("Prefabs/Props/", UIWidgets.EditBox, "Folder of small things that stand in the map's buildings. They go too, unless they are in one of the mission's own.")]
+	protected string m_sLooseFolder;
+
 	protected ref array<IEntity> m_aFound = {};
+	protected ref array<IEntity> m_aLoose = {};
+	protected ref array<IEntity> m_aOwn = {};
+	protected static const int SECOND_LOOK = 5000;
 
 	//------------------------------------------------------------------------------------------------
 	protected bool Collect(IEntity entity)
 	{
-		if (!entity || !entity.GetPrefabData() || entity.GetName().StartsWith(m_sKeep))
+		if (!entity || !entity.GetPrefabData())
 			return true;
+
+		if (entity.GetName().StartsWith(m_sKeep))
+		{
+			m_aOwn.Insert(entity);
+			return true;
+		}
 
 		IEntity root = entity.GetRootParent();
 		if (root != entity)
@@ -39,11 +51,36 @@ class WADE_ITD_ClearingComponent : ScriptComponent
 			if (prefab.Contains(folder))
 			{
 				m_aFound.Insert(entity);
-				break;
+				return true;
 			}
 		}
 
+		// Things that were written straight into a building's prefab have no prefab name of their own.
+		if (prefab.IsEmpty())
+		{
+			if (entity.Type() == GenericEntity && entity.GetVObject())
+				m_aLoose.Insert(entity);
+		}
+		else if (!m_sLooseFolder.IsEmpty() && prefab.Contains(m_sLooseFolder))
+			m_aLoose.Insert(entity);
+
 		return true;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Furniture and flower boxes of a building can be separate objects, which stay in the air without it.
+	protected bool IsInOwnBuilding(IEntity thing)
+	{
+		vector place = thing.GetOrigin();
+		foreach (IEntity own : m_aOwn)
+		{
+			vector low, high;
+			own.GetWorldBounds(low, high);
+			if (place[0] > low[0] - 0.5 && place[0] < high[0] + 0.5 && place[2] > low[2] - 0.5 && place[2] < high[2] + 0.5)
+				return true;
+		}
+
+		return false;
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -52,9 +89,23 @@ class WADE_ITD_ClearingComponent : ScriptComponent
 		if (SCR_Global.IsEditMode())
 			return;
 
+		Clear(owner);
+		// Some things in a building only become objects of their own once it is gone.
+		GetGame().GetCallqueue().CallLater(Clear, SECOND_LOOK, false, owner);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void Clear(IEntity owner)
+	{
 		vector place = owner.GetOrigin();
 		vector reach = m_vSize + "0 1000 0";
 		owner.GetWorld().QueryEntitiesByAABB(place - reach, place + reach, Collect);
+		foreach (IEntity thing : m_aLoose)
+		{
+			if (!IsInOwnBuilding(thing))
+				m_aFound.Insert(thing);
+		}
+
 		foreach (IEntity entity : m_aFound)
 		{
 			if (!entity)
@@ -67,8 +118,10 @@ class WADE_ITD_ClearingComponent : ScriptComponent
 				RplComponent.DeleteRplEntity(entity, false);
 		}
 
-		PrintFormat("WADE_ITD | %1 map objects removed around %2", m_aFound.Count(), place);
+		PrintFormat("WADE_ITD | %1 map objects removed around %2, %3 small things looked at", m_aFound.Count(), place, m_aLoose.Count());
 		m_aFound.Clear();
+		m_aLoose.Clear();
+		m_aOwn.Clear();
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -76,5 +129,14 @@ class WADE_ITD_ClearingComponent : ScriptComponent
 	{
 		super.OnPostInit(owner);
 		SetEventMask(owner, EntityEvent.INIT);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	override protected void OnDelete(IEntity owner)
+	{
+		if (GetGame() && GetGame().GetCallqueue())
+			GetGame().GetCallqueue().Remove(Clear);
+
+		super.OnDelete(owner);
 	}
 }

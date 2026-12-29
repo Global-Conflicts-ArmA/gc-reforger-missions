@@ -25,7 +25,7 @@ class WADE_OS_RadioComponent : SCR_BaseGameModeComponent
 	protected static const ResourceName LAYOUT = "{5C1E7A40D2B9630F}UI/layouts/Wade/WADE_OS_Radio.layout";
 	protected static const int ROWS = 3;
 	protected static const int UPDATE_MS = 250;
-	protected static const int LOG_ORDER = 2;
+	protected static const int LOG_ORDER = 7;
 	protected static const int LOG_LINES = 30;
 	protected static const float LOG_EVERY = 8; // Seconds between two updates of the log page
 
@@ -34,6 +34,7 @@ class WADE_OS_RadioComponent : SCR_BaseGameModeComponent
 	protected float m_fBusyUntil;
 	protected float m_fLogSent;
 	protected bool m_bLogChanged;
+	protected bool m_bEnded;
 	protected ref array<ref WADE_OS_RadioLine> m_aShown = {};
 	protected Widget m_wRoot;
 
@@ -155,7 +156,7 @@ class WADE_OS_RadioComponent : SCR_BaseGameModeComponent
 		if (!manager)
 			return;
 
-		string page = "<h1>Radio log</h1>";
+		string page;
 		for (int i = m_aLog.Count() - 1; i >= 0; i--)
 		{
 			page = page + m_aLog[i];
@@ -177,7 +178,7 @@ class WADE_OS_RadioComponent : SCR_BaseGameModeComponent
 	[RplRpc(RplChannel.Reliable, RplRcver.Broadcast)]
 	protected void RpcDo_Line(string speaker, string text, bool alert)
 	{
-		if (RplSession.Mode() == RplMode.Dedicated)
+		if (m_bEnded || RplSession.Mode() == RplMode.Dedicated)
 			return;
 
 		WADE_OS_RadioLine line = new WADE_OS_RadioLine();
@@ -270,14 +271,32 @@ class WADE_OS_RadioComponent : SCR_BaseGameModeComponent
 	}
 
 	//------------------------------------------------------------------------------------------------
+	override void OnGameStateChanged(SCR_EGameModeState state)
+	{
+		super.OnGameStateChanged(state);
+		if (state == SCR_EGameModeState.POSTGAME)
+		{
+			StopTimers();
+			m_bEnded = true;
+			m_aShown.Clear();
+			ShowRows();
+		}
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void StopTimers()
+	{
+		if (!GetGame() || !GetGame().GetCallqueue())
+			return;
+
+		GetGame().GetCallqueue().Remove(UpdateQueue);
+		GetGame().GetCallqueue().Remove(UpdateRows);
+	}
+
+	//------------------------------------------------------------------------------------------------
 	override void OnDelete(IEntity owner)
 	{
-		if (GetGame() && GetGame().GetCallqueue())
-		{
-			GetGame().GetCallqueue().Remove(UpdateQueue);
-			GetGame().GetCallqueue().Remove(UpdateRows);
-		}
-
+		StopTimers();
 		if (m_wRoot)
 			m_wRoot.RemoveFromHierarchy();
 

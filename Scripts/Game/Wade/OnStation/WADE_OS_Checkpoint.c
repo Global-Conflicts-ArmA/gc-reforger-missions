@@ -14,23 +14,28 @@ enum WADE_OS_EScene
 class WADE_OS_Checkpoint : WADE_OS_Task
 {
 	protected static const float PASS_RANGE = 450;
-	protected static int s_iCount;
-	protected static int s_iShown;
 
 	//! Where the crews come from.
 	vector m_vFrom;
 	protected WADE_OS_EScene m_eScene;
+	protected int m_iNumber;
 	protected string m_sLetter;
 	protected ref WADE_OS_Column m_Trucks;
 
 	//------------------------------------------------------------------------------------------------
 	void WADE_OS_Checkpoint()
 	{
-		m_sKey = "patrol" + s_iCount;
-		s_iCount++;
 		m_sTitle = "Routine patrol";
 		m_fLimit = 36000;
 		m_eWant = WADE_OS_EWant.PASS;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Which checkpoint of the patrol this is. It decides the name.
+	void SetNumber(int number)
+	{
+		m_iNumber = number;
+		m_sKey = "patrol" + number;
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -65,12 +70,8 @@ class WADE_OS_Checkpoint : WADE_OS_Task
 	override protected void OnStart()
 	{
 		array<string> names = {"Anvil", "Badger", "Cobalt", "Dagger", "Ember", "Falcon", "Granite", "Hammer", "Iron", "Jackal", "Kodiak", "Lancer", "Mustang", "Nickel", "Onyx", "Puma"};
-		if (s_iShown == 0)
-			s_iShown = Math.RandomInt(0, names.Count());
-
-		m_sLetter = names[s_iShown % names.Count()];
+		m_sLetter = names[m_iNumber % names.Count()];
 		m_sTitle = "Patrol: checkpoint " + m_sLetter;
-		s_iShown++;
 		Note("point", m_vFocus, "Checkpoint " + m_sLetter);
 		Brief("No requests at the moment. The patrol keeps an eye on the roads and villages around the airfield.",
 			"Fly past " + Link("point", "Checkpoint " + m_sLetter) + ". The next one comes up once you have been there. A call for help always goes first.",

@@ -633,7 +633,6 @@ class WADE_ITD_DirectorComponent : SCR_BaseGameModeComponent
 		if (!m_Screen || !m_Crasher || !m_RangerFlight || !m_GunshipFlight)
 			return;
 
-		WADE_ITD_Tools.MakeCiviliansNeutral();
 		GetGame().GetCallqueue().CallLater(Update, UPDATE_MS, true);
 	}
 

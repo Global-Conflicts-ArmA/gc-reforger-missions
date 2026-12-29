@@ -30,7 +30,8 @@ class WADE_OS_DenyVehicleTask : WADE_OS_Task
 	override protected void OnStart()
 	{
 		m_vFriends = m_vFocus;
-		AddTarget("Stryker", WADE_OS_Prefabs.US_STRYKER, WADE_OS_Tools.Offset(m_vFocus, m_fHeading + 90, 5), m_fHeading + 20, WADE_OS_Prefabs.BLAST_AMMO);
+		WADE_OS_Target stryker = AddTarget("Stryker", WADE_OS_Prefabs.US_STRYKER, WADE_OS_Tools.Offset(m_vFocus, m_fHeading + 90, 5), m_fHeading + 20, WADE_OS_Prefabs.BLAST_AMMO);
+		stryker.m_bOurs = true;
 		WADE_OS_Squad crew = AddFriends(m_sCaller, {m_US.m_sLeader, m_US.m_sDriver, m_US.m_sGunner, m_US.m_sRifleman}, WADE_OS_Tools.Offset(m_vFocus, m_fHeading - 90, 4), m_fHeading, WADE_OS_ELayout.RING, 4);
 		crew.m_fProtected = 420;
 		float outward = WADE_OS_Tools.HeadingTo(m_vSafe, m_vFocus);
@@ -88,6 +89,7 @@ class WADE_OS_DenyVehicleTask : WADE_OS_Task
 		if (vector.DistanceXZ(crew, m_vFocus) < SAFE && StageTime() < 260)
 			return;
 
+		m_Demolish = m_aTargets[0];
 		Say("That's far enough. Everybody is behind a rock. Saber, you are cleared hot on the Stryker. Make it hurt.");
 		Next(HOLD);
 	}
