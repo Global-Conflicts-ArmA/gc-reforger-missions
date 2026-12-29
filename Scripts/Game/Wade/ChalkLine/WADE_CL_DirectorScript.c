@@ -24,13 +24,14 @@ class WADE_CL_Arrival
 	bool m_bMortar;
 }
 
-//! Chalk Line: the Russian defense of Orlovets. Picks one of several enemy sets when the match starts and mans
-//! its positions, patrols, mortar and vehicles. When the town falls, the patrols come back to retake it and the
-//! reserve in Berezino counterattacks. How the battle stands is kept in flags of the mission, which its events read.
+//! Chalk Line: the Russian defense of Orlovets. When the match starts it picks one of the enemy sets made for the
+//! platoon's landing zone and mans its positions, patrols, mortar and vehicles. When the town falls, the patrols
+//! come back to retake it and the reserve in Berezino counterattacks. How the battle stands is kept in flags of the
+//! mission, which its events read.
 [BaseContainerProps(), BaseContainerCustomStringTitleField("Chalk Line enemy director")]
 class WADE_CL_DirectorScript : GC_MissionScript
 {
-	[Attribute("0", UIWidgets.EditBox, "Enemy set to use, counted from 1. Zero picks one at random for each match.", params: "0 20")]
+	[Attribute("0", UIWidgets.EditBox, "Enemy set to use, counted from 1. Zero picks a random one that fits the landing zone.", params: "0 40")]
 	protected int m_iSet;
 
 	[Attribute("20", UIWidgets.EditBox, "Players from which the whole set turns up. Against fewer, some positions stay empty and fewer patrols go out.", params: "1 128")]
@@ -74,6 +75,9 @@ class WADE_CL_DirectorScript : GC_MissionScript
 
 	[Attribute("UK", UIWidgets.EditBox, "Faction of the players.")]
 	protected FactionKey m_sEnemyFaction;
+
+	[Attribute("lz", UIWidgets.EditBox, "Key of the mission parameter in which the players choose their landing zone.")]
+	protected string m_sZoneParameter;
 
 	protected GC_LobbyManager m_Manager;
 	protected WADE_CL_EnemySet m_Set;
@@ -129,10 +133,7 @@ class WADE_CL_DirectorScript : GC_MissionScript
 
 		s_Running = this;
 		m_Manager = manager;
-		int index = m_iSet - 1;
-		if (index < 0 || index >= m_aSets.Count())
-			index = Math.RandomInt(0, m_aSets.Count());
-
+		int index = PickSet(WADE_CL_Tools.ReadChoice(manager, m_sEnemyFaction, m_sZoneParameter));
 		m_Set = m_aSets[index];
 		int players = GetGame().GetPlayerManager().GetPlayerCount();
 		m_fShare = Math.Clamp(players / m_fFullStrengthPlayers, SMALLEST_SHARE, 1);
@@ -140,6 +141,26 @@ class WADE_CL_DirectorScript : GC_MissionScript
 		PlanArrivals();
 		GetGame().GetCallqueue().CallLater(Tick, TICK_MS, true);
 		return true;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! A random set among those made for a landing zone.
+	protected int PickSet(string zone)
+	{
+		if (m_iSet > 0 && m_iSet <= m_aSets.Count())
+			return m_iSet - 1;
+
+		array<int> fitting = {};
+		foreach (int i, WADE_CL_EnemySet candidate : m_aSets)
+		{
+			if (candidate.m_sLandingZone.IsEmpty() || candidate.m_sLandingZone == zone)
+				fitting.Insert(i);
+		}
+
+		if (fitting.IsEmpty())
+			return Math.RandomInt(0, m_aSets.Count());
+
+		return fitting.GetRandomElement();
 	}
 
 	//------------------------------------------------------------------------------------------------

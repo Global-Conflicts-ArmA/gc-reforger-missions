@@ -35,6 +35,8 @@ class WADE_CL_CrewedVehicle
 class WADE_CL_Tools
 {
 	static const ResourceName MOVE = "{750A8D1695BD6998}Prefabs/AI/Waypoints/AIWaypoint_Move.et";
+	//! The same, but nothing that happens on the way makes them stop.
+	static const ResourceName MOVE_ANYWAY = "{06E1B6EBD480C6E0}Prefabs/AI/Waypoints/AIWaypoint_ForcedMove.et";
 	static const ResourceName PATROL = "{22A875E30470BD4F}Prefabs/AI/Waypoints/AIWaypoint_Patrol.et";
 	static const ResourceName SEARCH = "{B3E7B8DC2BAB8ACC}Prefabs/AI/Waypoints/AIWaypoint_SearchAndDestroy.et";
 	static const ResourceName DEFEND = "{93291E72AC23930F}Prefabs/AI/Waypoints/AIWaypoint_Defend.et";
@@ -49,6 +51,20 @@ class WADE_CL_Tools
 	static float Now()
 	{
 		return GetGame().GetWorld().GetWorldTime() / 1000;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! What a faction chose in a mission parameter, as the key of the option. Empty when there is no such parameter.
+	static string ReadChoice(GC_LobbyManager manager, FactionKey faction, string parameter)
+	{
+		if (!manager)
+			return string.Empty;
+
+		GC_LobbyParameterValue choice = manager.GC_ReadParameter(faction, parameter);
+		if (!choice || choice.GetType() != GC_ELobbyParameterType.SELECTION)
+			return string.Empty;
+
+		return choice.GetSelectionKey();
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -252,6 +268,25 @@ class WADE_CL_Tools
 
 		SCR_EntityHelper.DeleteEntityAndChildren(soldier);
 		return null;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Takes a group out of the world with everybody in it.
+	static void DeleteGroup(AIGroup group)
+	{
+		if (!group)
+			return;
+
+		array<AIAgent> agents = {};
+		group.GetAgents(agents);
+		foreach (AIAgent agent : agents)
+		{
+			if (agent && agent.GetControlledEntity())
+				SCR_EntityHelper.DeleteEntityAndChildren(agent.GetControlledEntity());
+		}
+
+		if (group)
+			SCR_EntityHelper.DeleteEntityAndChildren(group);
 	}
 
 	//------------------------------------------------------------------------------------------------

@@ -9,10 +9,12 @@ GC_LobbyGameMode : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_LobbyGameMode.et" {
       m_fDelay 3600
      }
      m_aActions {
-      GC_MessageAction "{366808658CD621D0}" {
-       m_sTitle "Time Limit Reached"
-       m_sMessage "Opfor failed to eliminate Blufor in time limit"
-       m_iDelivery 1
+      GC_EndMissionAction "{366808658CD621D0}" {
+       m_iResult 1
+       m_aWinningFactions {
+        "RHS_USAF"
+       }
+       m_sMessage "Time limit reached. Blufor held COP Korengal."
       }
      }
     }
@@ -99,6 +101,8 @@ GC_LobbyGameMode : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_LobbyGameMode.et" {
      "Another crate contains a NSV, NSV tripod, and boxes of ammo for the NSV."\
      ""\
      "The mortar section has enough rounds to last them the full operation. DO NOT START MORTARING UNTIL FREEZE TIME IS OVER."\
+     ""\
+     "Reinforcements: 25 minutes into the match, up to 20 dead fighters return at the starting area. This happens once, and those who died first go first. Use the teleports to rejoin the attack."\
      ""\
      "Teleports to various locations in the AO to simulate the fighters familiarity and conditioning to the terrain."\
      ""\
@@ -187,7 +191,11 @@ GC_LobbyGameMode : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_LobbyGameMode.et" {
      ""\
      "2) OPFOR Victory"\
      "   A) Took COP Korengal within the 60 minute time limit."\
-     "   B) Eliminated 90 percent of the BLUFOR forces"
+     "   B) Eliminated 90 percent of the BLUFOR forces"\
+     ""\
+     "Reinforcements:"\
+     ""\
+     "Insurgents receive one wave of up to 20 players, 25 minutes into the match. Blufor has no reinforcements."
     }
    }
   }

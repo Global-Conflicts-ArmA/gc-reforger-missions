@@ -68,15 +68,154 @@ GC_LobbyGameMode GC_LobbyGameMode : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_Lobby
     }
    }
    m_aMissionEvents + {
+    GC_Event "{32C89222F5113714}" {
+     m_sName "cl_lz"
+     m_aActions {
+      GC_MapMarkerVisibilityAction "{58054B3A8A8CDBE5}" {
+       m_aMarkers {
+        "CL_LZ_Robin_Chosen"
+        "CL_LZ_Wren_Chosen"
+        "CL_LZ_Heron_Chosen"
+        "CL_LZ_Finch_Chosen"
+       }
+       m_aFactions {
+        GC_MarkerFactionVisibility "{8416EDEE85C12611}" {
+         m_sFaction "UK"
+         m_bVisible 0
+        }
+       }
+      }
+      GC_EventControlAction "{019AF9BCA11AAE7F}" {
+       m_sEventName "cl_lz_robin"
+       m_iOperation 3
+      }
+      GC_EventControlAction "{1AE34A3952AB36EE}" {
+       m_sEventName "cl_lz_wren"
+       m_iOperation 3
+      }
+      GC_EventControlAction "{934180793FE4A3A7}" {
+       m_sEventName "cl_lz_heron"
+       m_iOperation 3
+      }
+      GC_EventControlAction "{F58A26E6FEA7F127}" {
+       m_sEventName "cl_lz_finch"
+       m_iOperation 3
+      }
+     }
+     m_Advanced GC_EventOptions "{443D4ADB04EB05D9}" {
+      m_bRepeatable 1
+     }
+    }
+    GC_Event "{FC0105629B6C7E0A}" {
+     m_sName "cl_lz_robin"
+     m_aConditions {
+      GC_ParameterCondition "{DAA274F6C2768B1F}" {
+       m_sFaction "UK"
+       m_sKey "lz"
+       m_sValue "robin"
+      }
+     }
+     m_aActions {
+      GC_MapMarkerVisibilityAction "{498B92F92281E3D0}" {
+       m_aMarkers {
+        "CL_LZ_Robin_Chosen"
+       }
+       m_aFactions {
+        GC_MarkerFactionVisibility "{F7A60E7E15FE9C50}" {
+         m_sFaction "UK"
+         m_bVisible 1
+        }
+       }
+      }
+     }
+     m_Advanced GC_EventOptions "{2D06A2FDFA9A88D5}" {
+      m_bRepeatable 1
+     }
+    }
+    GC_Event "{0F7DA7BDC4BE19D3}" {
+     m_sName "cl_lz_wren"
+     m_aConditions {
+      GC_ParameterCondition "{22D0BB03AC05D605}" {
+       m_sFaction "UK"
+       m_sKey "lz"
+       m_sValue "wren"
+      }
+     }
+     m_aActions {
+      GC_MapMarkerVisibilityAction "{0E8CB33762356F0B}" {
+       m_aMarkers {
+        "CL_LZ_Wren_Chosen"
+       }
+       m_aFactions {
+        GC_MarkerFactionVisibility "{9E60A38C676EEF3A}" {
+         m_sFaction "UK"
+         m_bVisible 1
+        }
+       }
+      }
+     }
+     m_Advanced GC_EventOptions "{ADC1B76B1A2CB527}" {
+      m_bRepeatable 1
+     }
+    }
+    GC_Event "{CB416E6850DAA240}" {
+     m_sName "cl_lz_heron"
+     m_aConditions {
+      GC_ParameterCondition "{F04DFBA2955F4893}" {
+       m_sFaction "UK"
+       m_sKey "lz"
+       m_sValue "heron"
+      }
+     }
+     m_aActions {
+      GC_MapMarkerVisibilityAction "{0CB384AA24ACC204}" {
+       m_aMarkers {
+        "CL_LZ_Heron_Chosen"
+       }
+       m_aFactions {
+        GC_MarkerFactionVisibility "{66DF62720028CCE5}" {
+         m_sFaction "UK"
+         m_bVisible 1
+        }
+       }
+      }
+     }
+     m_Advanced GC_EventOptions "{CA7F11FC5DD1E8E5}" {
+      m_bRepeatable 1
+     }
+    }
+    GC_Event "{55686EED991C8928}" {
+     m_sName "cl_lz_finch"
+     m_aConditions {
+      GC_ParameterCondition "{F6729B8F056F9007}" {
+       m_sFaction "UK"
+       m_sKey "lz"
+       m_sValue "finch"
+      }
+     }
+     m_aActions {
+      GC_MapMarkerVisibilityAction "{F7FADF7FA3A5D352}" {
+       m_aMarkers {
+        "CL_LZ_Finch_Chosen"
+       }
+       m_aFactions {
+        GC_MarkerFactionVisibility "{406E9CC0CCE4F19A}" {
+         m_sFaction "UK"
+         m_bVisible 1
+        }
+       }
+      }
+     }
+     m_Advanced GC_EventOptions "{F10558DBBA23EDAE}" {
+      m_bRepeatable 1
+     }
+    }
     GC_Event "{468CF82AB4F92E5F}" {
      m_sName "cl_parked"
      m_aConditions {
       GC_GameModeStateCondition "{03390CFCD88EAEA4}" {
        m_eGameModeState 0
       }
-     }
-     m_Advanced GC_EventOptions "{D8DAC05F39F38216}" {
-      m_fDelay 5
      }
      m_aActions {
       GC_CustomScriptAction "{AA6A8CAC7CD5D159}" {
@@ -103,6 +242,9 @@ GC_LobbyGameMode GC_LobbyGameMode : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_Lobby
         }
        }
       }
+     }
+     m_Advanced GC_EventOptions "{D8DAC05F39F38216}" {
+      m_fDelay 5
      }
     }
     GC_Event "{48AD7B90B4BCBD89}" {
@@ -345,9 +487,17 @@ GC_LobbyGameMode GC_LobbyGameMode : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_Lobby
           m_sName "knoll"
           m_sPlaces "11800 7640; 11700 7680; 11590 7740; 11520 7850; 11640 7930; 11760 7830; 11850 7720"
          }
+         WADE_CL_PatrolRoute "{5C6A637B2E6CCC38}" {
+          m_sName "saddle"
+          m_sPlaces "11800 7640; 11730 7690; 11770 7820; 11860 7890; 11950 7800; 11870 7700"
+         }
          WADE_CL_PatrolRoute "{3A454833552FF711}" {
           m_sName "north"
           m_sPlaces "12080 7480; 12060 7620; 12000 7780; 12060 7920; 12180 7880; 12230 7700; 12200 7520"
+         }
+         WADE_CL_PatrolRoute "{255E86C75813E609}" {
+          m_sName "nfar"
+          m_sPlaces "12060 7920; 11970 8000; 11890 8070; 11800 8000; 11850 7890; 11980 7830"
          }
          WADE_CL_PatrolRoute "{0C9C5EA54E32E37A}" {
           m_sName "draw"
@@ -356,6 +506,10 @@ GC_LobbyGameMode GC_LobbyGameMode : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_Lobby
          WADE_CL_PatrolRoute "{BBBA7B703C17075E}" {
           m_sName "south"
           m_sPlaces "12000 7010; 11900 6900; 11840 6760; 11960 6650; 12100 6720; 12130 6880; 12090 7030"
+         }
+         WADE_CL_PatrolRoute "{563822900C499A24}" {
+          m_sName "swest"
+          m_sPlaces "12000 7010; 11900 6900; 11840 6770; 11740 6840; 11770 6960; 11890 7030"
          }
          WADE_CL_PatrolRoute "{35C3224924FDF9BF}" {
           m_sName "east"
@@ -386,62 +540,61 @@ GC_LobbyGameMode GC_LobbyGameMode : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_Lobby
          "sergeant rifleman ar gl lat rifleman medic"
         }
         m_aSets {
-         WADE_CL_EnemySet "{0F96A7E09BAA38BD}" {
-          m_sName "Two hills"
+         WADE_CL_EnemySet "{D09577976FB34BBB}" {
+          m_sName "ROBIN, two hills"
+          m_sLandingZone "robin"
           m_aGarrison {
-           WADE_CL_Garrison "{AA8BE7D33CD01B73}" {
+           WADE_CL_Garrison "{414F98907CA21E19}" {
             m_sType "nest_pkm"
             m_aPlaces {
-             "CL_N2"
+             "CL_N1"
              "CL_N3"
-             "CL_N4"
-             "CL_N5"
-            }
-           }
-           WADE_CL_Garrison "{0335D3B4A3561953}" {
-            m_sType "nest_nsv"
-            m_aPlaces {
+             "CL_N6"
              "CL_N7"
             }
            }
-           WADE_CL_Garrison "{572C7C708A239FFB}" {
+           WADE_CL_Garrison "{BB045E5128E60099}" {
+            m_sType "nest_nsv"
+            m_aPlaces {
+             "CL_N16"
+            }
+           }
+           WADE_CL_Garrison "{F8EF7D65EC0EC214}" {
             m_sType "bunker"
             m_aPlaces {
              "CL_B1"
              "CL_B2"
             }
            }
-           WADE_CL_Garrison "{E919F85DA689246B}" {
+           WADE_CL_Garrison "{8BA44B6350C74596}" {
             m_sType "trench"
             m_aPlaces {
              "CL_T1_2"
              "CL_T2_2"
-             "CL_T2_3"
-             "CL_T2_4"
             }
            }
-           WADE_CL_Garrison "{88AD0F3F41081B10}" {
+           WADE_CL_Garrison "{03192ADF916E734A}" {
             m_sType "trench_left"
             m_aPlaces {
              "CL_T1_1"
              "CL_T2_1"
             }
            }
-           WADE_CL_Garrison "{3BE6A2F08DF4C84E}" {
+           WADE_CL_Garrison "{6697132D5A5F4CCA}" {
             m_sType "trench_right"
             m_aPlaces {
              "CL_T1_3"
-             "CL_T2_5"
+             "CL_T2_3"
             }
            }
-           WADE_CL_Garrison "{EB5475E9C0D7F27F}" {
+           WADE_CL_Garrison "{EB4DA77D90B4E9AD}" {
             m_sType "sandbags"
             m_aPlaces {
              "CL_S1"
              "CL_S4"
             }
            }
-           WADE_CL_Garrison "{CF96AC8E5CA79A31}" {
+           WADE_CL_Garrison "{9C3E91A0D8B3AB01}" {
             m_sType "squad"
             m_aPlaces {
              "CL_RU_Fire_N"
@@ -449,7 +602,7 @@ GC_LobbyGameMode GC_LobbyGameMode : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_Lobby
              "CL_RU_Farm"
             }
            }
-           WADE_CL_Garrison "{0C61DAB479B14646}" {
+           WADE_CL_Garrison "{54655687BE11FA94}" {
             m_sType "headquarters"
             m_aPlaces {
              "CL_RU_HQ"
@@ -467,7 +620,7 @@ GC_LobbyGameMode GC_LobbyGameMode : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_Lobby
           m_iPatrols 4
           m_sMortarPit "CL_P1"
           m_aVehicles {
-           WADE_CL_SetVehicle "{918B3AD6414C6BA2}" {
+           WADE_CL_SetVehicle "{4E299763816E33D8}" {
             m_sName "Road patrol"
             m_sVehicle "{0B4DEA8078B78A9B}Prefabs/Vehicles/Wheeled/UAZ469/UAZ469_PKM.et"
             m_sDriver "rifleman"
@@ -477,45 +630,46 @@ GC_LobbyGameMode GC_LobbyGameMode : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_Lobby
            }
           }
          }
-         WADE_CL_EnemySet "{464F9AF1859648B9}" {
-          m_sName "North hill"
+         WADE_CL_EnemySet "{816201EACA81702B}" {
+          m_sName "ROBIN, north hill"
+          m_sLandingZone "robin"
           m_aGarrison {
-           WADE_CL_Garrison "{EBD8C2E2E72BD06B}" {
+           WADE_CL_Garrison "{7A49C61A899B74A5}" {
             m_sType "nest_pkm"
             m_aPlaces {
              "CL_N1"
              "CL_N2"
              "CL_N3"
-             "CL_N5"
-             "CL_N8"
+             "CL_N6"
+             "CL_N14"
             }
            }
-           WADE_CL_Garrison "{C27679AEA94056F0}" {
+           WADE_CL_Garrison "{27EC5379D35F9188}" {
             m_sType "bunker"
             m_aPlaces {
              "CL_B1"
              "CL_B3"
             }
            }
-           WADE_CL_Garrison "{FA21ADB6B5CE7E48}" {
+           WADE_CL_Garrison "{71B43B7CB9D08A2E}" {
             m_sType "trench"
             m_aPlaces {
              "CL_T1_2"
             }
            }
-           WADE_CL_Garrison "{2509CA3DB471FC86}" {
+           WADE_CL_Garrison "{B18B52DB832AAE9C}" {
             m_sType "trench_left"
             m_aPlaces {
              "CL_T1_1"
             }
            }
-           WADE_CL_Garrison "{D30187461B8FEAF5}" {
+           WADE_CL_Garrison "{5507BEECA2B2EE43}" {
             m_sType "trench_right"
             m_aPlaces {
              "CL_T1_3"
             }
            }
-           WADE_CL_Garrison "{7575D617A270074F}" {
+           WADE_CL_Garrison "{A89358643BEF76CB}" {
             m_sType "sandbags"
             m_aPlaces {
              "CL_S1"
@@ -523,7 +677,7 @@ GC_LobbyGameMode GC_LobbyGameMode : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_Lobby
              "CL_S4"
             }
            }
-           WADE_CL_Garrison "{6114EE7B79CB91E4}" {
+           WADE_CL_Garrison "{177E0BCA56E7B656}" {
             m_sType "squad"
             m_aPlaces {
              "CL_RU_Fire_N"
@@ -531,7 +685,7 @@ GC_LobbyGameMode GC_LobbyGameMode : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_Lobby
              "CL_RU_Farm"
             }
            }
-           WADE_CL_Garrison "{757E94AA6E210F20}" {
+           WADE_CL_Garrison "{4DAFB03C301FAE0D}" {
             m_sType "headquarters"
             m_aPlaces {
              "CL_RU_HQ"
@@ -549,7 +703,7 @@ GC_LobbyGameMode GC_LobbyGameMode : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_Lobby
           m_iPatrols 4
           m_sMortarPit "CL_P2"
           m_aVehicles {
-           WADE_CL_SetVehicle "{FAD5A7DA1CC7A259}" {
+           WADE_CL_SetVehicle "{81C08088A3385140}" {
             m_sName "BTR in the north field"
             m_sVehicle "{447CFE8D73F95C3E}Prefabs/Vehicles/Wheeled/BTR70/BTR70_AFRF.et"
             m_sDriver "crew"
@@ -558,46 +712,51 @@ GC_LobbyGameMode GC_LobbyGameMode : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_Lobby
            }
           }
          }
-         WADE_CL_EnemySet "{3C33A8A86183581B}" {
-          m_sName "South hill"
+         WADE_CL_EnemySet "{22B3205BA3AF4F26}" {
+          m_sName "ROBIN, south hill"
+          m_sLandingZone "robin"
           m_aGarrison {
-           WADE_CL_Garrison "{816CA8A841EFD265}" {
+           WADE_CL_Garrison "{E6BB6BFBDD87B256}" {
             m_sType "nest_pkm"
             m_aPlaces {
              "CL_N3"
-             "CL_N4"
-             "CL_N5"
              "CL_N6"
-             "CL_N9"
+             "CL_N7"
+             "CL_N15"
             }
            }
-           WADE_CL_Garrison "{01844E930EB926EA}" {
+           WADE_CL_Garrison "{682A4B86A3830BBD}" {
+            m_sType "nest_nsv"
+            m_aPlaces {
+             "CL_N16"
+            }
+           }
+           WADE_CL_Garrison "{25698921F0A9B9CE}" {
             m_sType "bunker"
             m_aPlaces {
              "CL_B2"
+             "CL_B3"
             }
            }
-           WADE_CL_Garrison "{E43BD6E14CA8093D}" {
+           WADE_CL_Garrison "{55C17EA086E41F0F}" {
             m_sType "trench"
             m_aPlaces {
              "CL_T2_2"
-             "CL_T2_3"
-             "CL_T2_4"
             }
            }
-           WADE_CL_Garrison "{DDC00C95ABB0817C}" {
+           WADE_CL_Garrison "{A3AB9F2F049D63C1}" {
             m_sType "trench_left"
             m_aPlaces {
              "CL_T2_1"
             }
            }
-           WADE_CL_Garrison "{869CC573E6D7DE22}" {
+           WADE_CL_Garrison "{D9FB0902AA5D9F56}" {
             m_sType "trench_right"
             m_aPlaces {
-             "CL_T2_5"
+             "CL_T2_3"
             }
            }
-           WADE_CL_Garrison "{018EC9CD3940FD38}" {
+           WADE_CL_Garrison "{AF68E17C1139E15C}" {
             m_sType "sandbags"
             m_aPlaces {
              "CL_S2"
@@ -605,7 +764,7 @@ GC_LobbyGameMode GC_LobbyGameMode : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_Lobby
              "CL_S4"
             }
            }
-           WADE_CL_Garrison "{D37E06F3C2F75BE0}" {
+           WADE_CL_Garrison "{63377956D55C1A42}" {
             m_sType "squad"
             m_aPlaces {
              "CL_RU_Fire_N"
@@ -613,7 +772,7 @@ GC_LobbyGameMode GC_LobbyGameMode : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_Lobby
              "CL_RU_Farm"
             }
            }
-           WADE_CL_Garrison "{3906C496CBA681FE}" {
+           WADE_CL_Garrison "{E914F97C1F2A05E4}" {
             m_sType "headquarters"
             m_aPlaces {
              "CL_RU_HQ"
@@ -631,7 +790,7 @@ GC_LobbyGameMode GC_LobbyGameMode : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_Lobby
           m_iPatrols 4
           m_sMortarPit "CL_P3"
           m_aVehicles {
-           WADE_CL_SetVehicle "{08296376F0FBD0CC}" {
+           WADE_CL_SetVehicle "{AFCE5E1D5AD1296A}" {
             m_sName "Road patrol"
             m_sVehicle "{0B4DEA8078B78A9B}Prefabs/Vehicles/Wheeled/UAZ469/UAZ469_PKM.et"
             m_sDriver "rifleman"
@@ -641,32 +800,33 @@ GC_LobbyGameMode GC_LobbyGameMode : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_Lobby
            }
           }
          }
-         WADE_CL_EnemySet "{13A02BC4EB4E4B92}" {
-          m_sName "Gate and town"
+         WADE_CL_EnemySet "{FDC1634AE5E33630}" {
+          m_sName "ROBIN, gate and town"
+          m_sLandingZone "robin"
           m_aGarrison {
-           WADE_CL_Garrison "{8FA26730BEB1A394}" {
+           WADE_CL_Garrison "{945B7FFBB9AD3F0A}" {
             m_sType "nest_pkm"
             m_aPlaces {
-             "CL_N2"
-             "CL_N4"
-             "CL_N8"
-             "CL_N9"
+             "CL_N1"
+             "CL_N6"
+             "CL_N14"
+             "CL_N15"
             }
            }
-           WADE_CL_Garrison "{A5CCCE4C61A8A54B}" {
+           WADE_CL_Garrison "{5EB4A0CA3391BCE8}" {
             m_sType "nest_nsv"
             m_aPlaces {
-             "CL_N7"
+             "CL_N16"
             }
            }
-           WADE_CL_Garrison "{627634198C6F4C3A}" {
+           WADE_CL_Garrison "{48A560CA3AF05084}" {
             m_sType "bunker"
             m_aPlaces {
-             "CL_B2"
              "CL_B3"
+             "CL_B4"
             }
            }
-           WADE_CL_Garrison "{F15FF9AE6BBDDB6B}" {
+           WADE_CL_Garrison "{B58ABED9CC52C886}" {
             m_sType "sandbags"
             m_aPlaces {
              "CL_S1"
@@ -675,7 +835,7 @@ GC_LobbyGameMode GC_LobbyGameMode : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_Lobby
              "CL_S4"
             }
            }
-           WADE_CL_Garrison "{0E0ABC697ABE0465}" {
+           WADE_CL_Garrison "{3241B61EC8D61B18}" {
             m_sType "squad"
             m_aPlaces {
              "CL_RU_Fire_N"
@@ -683,7 +843,7 @@ GC_LobbyGameMode GC_LobbyGameMode : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_Lobby
              "CL_RU_Farm"
             }
            }
-           WADE_CL_Garrison "{85C8981A5D04EF75}" {
+           WADE_CL_Garrison "{A65C15B3AE5CC68E}" {
             m_sType "headquarters"
             m_aPlaces {
              "CL_RU_HQ"
@@ -701,7 +861,987 @@ GC_LobbyGameMode GC_LobbyGameMode : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_Lobby
           m_iPatrols 4
           m_sMortarPit "CL_P4"
           m_aVehicles {
-           WADE_CL_SetVehicle "{D3FB95993A3E2F84}" {
+           WADE_CL_SetVehicle "{A46C60B1A0363947}" {
+            m_sName "BTR at the west gate"
+            m_sVehicle "{447CFE8D73F95C3E}Prefabs/Vehicles/Wheeled/BTR70/BTR70_AFRF.et"
+            m_sDriver "crew"
+            m_sGunner "crew"
+            m_sPlaces "11962 7278.5; 11942.7 7283.7"
+           }
+          }
+         }
+         WADE_CL_EnemySet "{2129F6A75D71A335}" {
+          m_sName "WREN, two hills"
+          m_sLandingZone "wren"
+          m_aGarrison {
+           WADE_CL_Garrison "{FF6AFF27156A3BCB}" {
+            m_sType "nest_pkm"
+            m_aPlaces {
+             "CL_N1"
+             "CL_N2"
+             "CL_N6"
+             "CL_N7"
+            }
+           }
+           WADE_CL_Garrison "{F472BE0E59910FCE}" {
+            m_sType "nest_nsv"
+            m_aPlaces {
+             "CL_N16"
+            }
+           }
+           WADE_CL_Garrison "{D3EBC1519455B6FA}" {
+            m_sType "bunker"
+            m_aPlaces {
+             "CL_B1"
+             "CL_B2"
+            }
+           }
+           WADE_CL_Garrison "{FEA380D67D26AB56}" {
+            m_sType "trench"
+            m_aPlaces {
+             "CL_T1_2"
+             "CL_T2_2"
+            }
+           }
+           WADE_CL_Garrison "{BAFE94E2F85BC8A9}" {
+            m_sType "trench_left"
+            m_aPlaces {
+             "CL_T1_1"
+             "CL_T2_1"
+            }
+           }
+           WADE_CL_Garrison "{856D2FDAAC5B3268}" {
+            m_sType "trench_right"
+            m_aPlaces {
+             "CL_T1_3"
+             "CL_T2_3"
+            }
+           }
+           WADE_CL_Garrison "{5AE6001F61C5A43B}" {
+            m_sType "sandbags"
+            m_aPlaces {
+             "CL_S1"
+             "CL_S4"
+            }
+           }
+           WADE_CL_Garrison "{D5789264722449E8}" {
+            m_sType "squad"
+            m_aPlaces {
+             "CL_RU_Fire_N"
+             "CL_RU_Fire_S"
+             "CL_RU_Farm"
+            }
+           }
+           WADE_CL_Garrison "{9EE554D33034B151}" {
+            m_sType "headquarters"
+            m_aPlaces {
+             "CL_RU_HQ"
+            }
+           }
+          }
+          m_aPatrols {
+           "west"
+           "north"
+           "draw"
+           "south"
+           "nroad"
+           "saddle"
+          }
+          m_iPatrols 4
+          m_sMortarPit "CL_P1"
+          m_aVehicles {
+           WADE_CL_SetVehicle "{74759BC4C5DFE28B}" {
+            m_sName "Road patrol"
+            m_sVehicle "{0B4DEA8078B78A9B}Prefabs/Vehicles/Wheeled/UAZ469/UAZ469_PKM.et"
+            m_sDriver "rifleman"
+            m_sGunner "ar"
+            m_sPlaces "12384 7526; 12394 7484; 12388 7450; 12372 7405; 12327 7340; 12307 7310; 12270 7297; 12215 7283; 12171 7267; 12084 7273; 11998 7259; 11959 7267; 11883 7311; 11809 7359; 11735 7406; 11662 7455"
+            m_bDrives 1
+           }
+          }
+         }
+         WADE_CL_EnemySet "{04CBE2E107F500A4}" {
+          m_sName "WREN, north hill"
+          m_sLandingZone "wren"
+          m_aGarrison {
+           WADE_CL_Garrison "{5FDBE54EEEBD3E39}" {
+            m_sType "nest_pkm"
+            m_aPlaces {
+             "CL_N1"
+             "CL_N2"
+             "CL_N3"
+             "CL_N6"
+             "CL_N14"
+            }
+           }
+           WADE_CL_Garrison "{FE2EABB0C1919FDE}" {
+            m_sType "bunker"
+            m_aPlaces {
+             "CL_B1"
+             "CL_B2"
+            }
+           }
+           WADE_CL_Garrison "{CE4F41150C0E8F11}" {
+            m_sType "trench"
+            m_aPlaces {
+             "CL_T1_2"
+            }
+           }
+           WADE_CL_Garrison "{D873B4B5FA975E52}" {
+            m_sType "trench_left"
+            m_aPlaces {
+             "CL_T1_1"
+            }
+           }
+           WADE_CL_Garrison "{8F066E91E6AF017F}" {
+            m_sType "trench_right"
+            m_aPlaces {
+             "CL_T1_3"
+            }
+           }
+           WADE_CL_Garrison "{66E8995F9BA95142}" {
+            m_sType "sandbags"
+            m_aPlaces {
+             "CL_S1"
+             "CL_S2"
+             "CL_S4"
+            }
+           }
+           WADE_CL_Garrison "{2FB94D405788882C}" {
+            m_sType "squad"
+            m_aPlaces {
+             "CL_RU_Fire_N"
+             "CL_RU_Fire_S"
+             "CL_RU_Farm"
+            }
+           }
+           WADE_CL_Garrison "{8081B1FC2782312B}" {
+            m_sType "headquarters"
+            m_aPlaces {
+             "CL_RU_HQ"
+            }
+           }
+          }
+          m_aPatrols {
+           "saddle"
+           "nfar"
+           "north"
+           "west"
+           "south"
+           "east"
+          }
+          m_iPatrols 4
+          m_sMortarPit "CL_P2"
+          m_aVehicles {
+           WADE_CL_SetVehicle "{566DBE9E3DBE9DB7}" {
+            m_sName "BTR in the north field"
+            m_sVehicle "{447CFE8D73F95C3E}Prefabs/Vehicles/Wheeled/BTR70/BTR70_AFRF.et"
+            m_sDriver "crew"
+            m_sGunner "crew"
+            m_sPlaces "12160 7366; 12150 7383.3"
+           }
+          }
+         }
+         WADE_CL_EnemySet "{E025AF2F168D5BC3}" {
+          m_sName "WREN, hill and wood"
+          m_sLandingZone "wren"
+          m_aGarrison {
+           WADE_CL_Garrison "{91E458D2EDFB9224}" {
+            m_sType "nest_pkm"
+            m_aPlaces {
+             "CL_N1"
+             "CL_N2"
+             "CL_N11"
+             "CL_N14"
+            }
+           }
+           WADE_CL_Garrison "{C72AAC74A1A2D8B9}" {
+            m_sType "nest_nsv"
+            m_aPlaces {
+             "CL_N16"
+            }
+           }
+           WADE_CL_Garrison "{B7288E63D69820E5}" {
+            m_sType "bunker"
+            m_aPlaces {
+             "CL_B1"
+             "CL_B4"
+            }
+           }
+           WADE_CL_Garrison "{5D64695E64691C30}" {
+            m_sType "trench"
+            m_aPlaces {
+             "CL_T1_2"
+            }
+           }
+           WADE_CL_Garrison "{E3D23679A9CC6D69}" {
+            m_sType "trench_left"
+            m_aPlaces {
+             "CL_T1_1"
+            }
+           }
+           WADE_CL_Garrison "{E329E72CF7D14437}" {
+            m_sType "trench_right"
+            m_aPlaces {
+             "CL_T1_3"
+            }
+           }
+           WADE_CL_Garrison "{945002AD21ADB23B}" {
+            m_sType "sandbags"
+            m_aPlaces {
+             "CL_S2"
+             "CL_S3"
+             "CL_S4"
+            }
+           }
+           WADE_CL_Garrison "{BF259901CD36C13E}" {
+            m_sType "squad"
+            m_aPlaces {
+             "CL_RU_Fire_N"
+             "CL_RU_Fire_S"
+             "CL_RU_Farm"
+            }
+           }
+           WADE_CL_Garrison "{5BD96CA8D6AB134C}" {
+            m_sType "headquarters"
+            m_aPlaces {
+             "CL_RU_HQ"
+            }
+           }
+          }
+          m_aPatrols {
+           "draw"
+           "north"
+           "nfar"
+           "seast"
+           "west"
+           "nroad"
+          }
+          m_iPatrols 4
+          m_sMortarPit "CL_P3"
+          m_aVehicles {
+           WADE_CL_SetVehicle "{C58F8850EE21F300}" {
+            m_sName "Road patrol"
+            m_sVehicle "{0B4DEA8078B78A9B}Prefabs/Vehicles/Wheeled/UAZ469/UAZ469_PKM.et"
+            m_sDriver "rifleman"
+            m_sGunner "ar"
+            m_sPlaces "12384 7526; 12394 7484; 12388 7450; 12372 7405; 12327 7340; 12307 7310; 12270 7297; 12215 7283; 12171 7267; 12084 7273; 11998 7259; 11959 7267; 11883 7311; 11809 7359; 11735 7406; 11662 7455"
+            m_bDrives 1
+           }
+          }
+         }
+         WADE_CL_EnemySet "{7D225448E65D0FF1}" {
+          m_sName "WREN, gate and town"
+          m_sLandingZone "wren"
+          m_aGarrison {
+           WADE_CL_Garrison "{BC13F5BBAF0A32F1}" {
+            m_sType "nest_pkm"
+            m_aPlaces {
+             "CL_N2"
+             "CL_N6"
+             "CL_N14"
+             "CL_N15"
+            }
+           }
+           WADE_CL_Garrison "{12262812095E4067}" {
+            m_sType "nest_nsv"
+            m_aPlaces {
+             "CL_N16"
+            }
+           }
+           WADE_CL_Garrison "{251280BC8B44E70B}" {
+            m_sType "bunker"
+            m_aPlaces {
+             "CL_B2"
+             "CL_B4"
+            }
+           }
+           WADE_CL_Garrison "{A61DC8D5BDDE7246}" {
+            m_sType "sandbags"
+            m_aPlaces {
+             "CL_S1"
+             "CL_S2"
+             "CL_S3"
+             "CL_S4"
+            }
+           }
+           WADE_CL_Garrison "{7ADAB11DE0093DEC}" {
+            m_sType "squad"
+            m_aPlaces {
+             "CL_RU_Fire_N"
+             "CL_RU_Fire_S"
+             "CL_RU_Farm"
+            }
+           }
+           WADE_CL_Garrison "{EBB0EA9CBCD636DC}" {
+            m_sType "headquarters"
+            m_aPlaces {
+             "CL_RU_HQ"
+            }
+           }
+          }
+          m_aPatrols {
+           "west"
+           "saddle"
+           "ridge"
+           "east"
+           "nroad"
+           "swest"
+          }
+          m_iPatrols 4
+          m_sMortarPit "CL_P4"
+          m_aVehicles {
+           WADE_CL_SetVehicle "{46F9C16637CB120C}" {
+            m_sName "BTR at the west gate"
+            m_sVehicle "{447CFE8D73F95C3E}Prefabs/Vehicles/Wheeled/BTR70/BTR70_AFRF.et"
+            m_sDriver "crew"
+            m_sGunner "crew"
+            m_sPlaces "11962 7278.5; 11942.7 7283.7"
+           }
+          }
+         }
+         WADE_CL_EnemySet "{EB326E152DBF845A}" {
+          m_sName "HERON, both sides"
+          m_sLandingZone "heron"
+          m_aGarrison {
+           WADE_CL_Garrison "{5ABED7A69A6FABF7}" {
+            m_sType "nest_pkm"
+            m_aPlaces {
+             "CL_N5"
+             "CL_N10"
+             "CL_N11"
+             "CL_N14"
+            }
+           }
+           WADE_CL_Garrison "{BFFE669B2E257104}" {
+            m_sType "nest_nsv"
+            m_aPlaces {
+             "CL_N16"
+            }
+           }
+           WADE_CL_Garrison "{48B049C369046D03}" {
+            m_sType "bunker"
+            m_aPlaces {
+             "CL_B6"
+             "CL_B7"
+            }
+           }
+           WADE_CL_Garrison "{775D812754E86801}" {
+            m_sType "trench"
+            m_aPlaces {
+             "CL_T4_2"
+             "CL_T1_2"
+            }
+           }
+           WADE_CL_Garrison "{09B481A520302987}" {
+            m_sType "trench_left"
+            m_aPlaces {
+             "CL_T4_1"
+             "CL_T1_1"
+            }
+           }
+           WADE_CL_Garrison "{50206AC558CE6096}" {
+            m_sType "trench_right"
+            m_aPlaces {
+             "CL_T4_3"
+             "CL_T1_3"
+            }
+           }
+           WADE_CL_Garrison "{60709126D739E759}" {
+            m_sType "sandbags"
+            m_aPlaces {
+             "CL_S2"
+             "CL_S4"
+            }
+           }
+           WADE_CL_Garrison "{71165436D4B390B2}" {
+            m_sType "squad"
+            m_aPlaces {
+             "CL_RU_Fire_N"
+             "CL_RU_Fire_S"
+             "CL_RU_Farm"
+            }
+           }
+           WADE_CL_Garrison "{C3AF7B613D2B1A4D}" {
+            m_sType "headquarters"
+            m_aPlaces {
+             "CL_RU_HQ"
+            }
+           }
+          }
+          m_aPatrols {
+           "north"
+           "nroad"
+           "nfar"
+           "west"
+           "knoll"
+           "east"
+          }
+          m_iPatrols 4
+          m_sMortarPit "CL_P2"
+          m_aVehicles {
+           WADE_CL_SetVehicle "{1DE39EA78A79355C}" {
+            m_sName "Road patrol"
+            m_sVehicle "{0B4DEA8078B78A9B}Prefabs/Vehicles/Wheeled/UAZ469/UAZ469_PKM.et"
+            m_sDriver "rifleman"
+            m_sGunner "ar"
+            m_sPlaces "12384 7526; 12394 7484; 12388 7450; 12372 7405; 12327 7340; 12307 7310; 12270 7297; 12215 7283; 12171 7267; 12084 7273; 11998 7259; 11959 7267; 11883 7311; 11809 7359; 11735 7406; 11662 7455"
+            m_bDrives 1
+           }
+          }
+         }
+         WADE_CL_EnemySet "{34A9EC872EE487FF}" {
+          m_sName "HERON, wood"
+          m_sLandingZone "heron"
+          m_aGarrison {
+           WADE_CL_Garrison "{B4845E0B87FA3EDB}" {
+            m_sType "nest_pkm"
+            m_aPlaces {
+             "CL_N5"
+             "CL_N10"
+             "CL_N11"
+             "CL_N13"
+             "CL_N14"
+            }
+           }
+           WADE_CL_Garrison "{588B6A69B1FCE199}" {
+            m_sType "bunker"
+            m_aPlaces {
+             "CL_B6"
+             "CL_B7"
+            }
+           }
+           WADE_CL_Garrison "{70C2E25CFF3E93A0}" {
+            m_sType "trench"
+            m_aPlaces {
+             "CL_T4_2"
+            }
+           }
+           WADE_CL_Garrison "{EBA33611BDC7143A}" {
+            m_sType "trench_left"
+            m_aPlaces {
+             "CL_T4_1"
+            }
+           }
+           WADE_CL_Garrison "{0C0523C1B60CA3CB}" {
+            m_sType "trench_right"
+            m_aPlaces {
+             "CL_T4_3"
+            }
+           }
+           WADE_CL_Garrison "{06F8E8958B5D1836}" {
+            m_sType "sandbags"
+            m_aPlaces {
+             "CL_S2"
+             "CL_S3"
+             "CL_S4"
+            }
+           }
+           WADE_CL_Garrison "{1C457DCECDE0D057}" {
+            m_sType "squad"
+            m_aPlaces {
+             "CL_RU_Fire_N"
+             "CL_RU_Fire_S"
+             "CL_RU_Farm"
+            }
+           }
+           WADE_CL_Garrison "{6D76D597B4E01961}" {
+            m_sType "headquarters"
+            m_aPlaces {
+             "CL_RU_HQ"
+            }
+           }
+          }
+          m_aPatrols {
+           "nroad"
+           "north"
+           "nfar"
+           "east"
+           "draw"
+           "south"
+          }
+          m_iPatrols 4
+          m_sMortarPit "CL_P3"
+          m_aVehicles {
+           WADE_CL_SetVehicle "{89D5499423C848A6}" {
+            m_sName "BTR in the north field"
+            m_sVehicle "{447CFE8D73F95C3E}Prefabs/Vehicles/Wheeled/BTR70/BTR70_AFRF.et"
+            m_sDriver "crew"
+            m_sGunner "crew"
+            m_sPlaces "12160 7366; 12150 7383.3"
+           }
+          }
+         }
+         WADE_CL_EnemySet "{4111243BA7745340}" {
+          m_sName "HERON, north hill"
+          m_sLandingZone "heron"
+          m_aGarrison {
+           WADE_CL_Garrison "{AECCFBDBE6E7DE88}" {
+            m_sType "nest_pkm"
+            m_aPlaces {
+             "CL_N2"
+             "CL_N4"
+             "CL_N5"
+             "CL_N10"
+             "CL_N14"
+            }
+           }
+           WADE_CL_Garrison "{B5627044ACB7D52B}" {
+            m_sType "bunker"
+            m_aPlaces {
+             "CL_B1"
+             "CL_B7"
+            }
+           }
+           WADE_CL_Garrison "{B90359EE25403909}" {
+            m_sType "trench"
+            m_aPlaces {
+             "CL_T1_2"
+            }
+           }
+           WADE_CL_Garrison "{5EF1A266853FACA8}" {
+            m_sType "trench_left"
+            m_aPlaces {
+             "CL_T1_1"
+            }
+           }
+           WADE_CL_Garrison "{976CF5657B5377D7}" {
+            m_sType "trench_right"
+            m_aPlaces {
+             "CL_T1_3"
+            }
+           }
+           WADE_CL_Garrison "{5116C8CCF55E0138}" {
+            m_sType "sandbags"
+            m_aPlaces {
+             "CL_S1"
+             "CL_S2"
+             "CL_S4"
+            }
+           }
+           WADE_CL_Garrison "{33F5DE4F59DFC557}" {
+            m_sType "squad"
+            m_aPlaces {
+             "CL_RU_Fire_N"
+             "CL_RU_Fire_S"
+             "CL_RU_Farm"
+            }
+           }
+           WADE_CL_Garrison "{34A7980866294CA3}" {
+            m_sType "headquarters"
+            m_aPlaces {
+             "CL_RU_HQ"
+            }
+           }
+          }
+          m_aPatrols {
+           "knoll"
+           "saddle"
+           "north"
+           "nroad"
+           "west"
+           "seast"
+          }
+          m_iPatrols 4
+          m_sMortarPit "CL_P4"
+          m_aVehicles {
+           WADE_CL_SetVehicle "{8C30B0579E3FE833}" {
+            m_sName "Road patrol"
+            m_sVehicle "{0B4DEA8078B78A9B}Prefabs/Vehicles/Wheeled/UAZ469/UAZ469_PKM.et"
+            m_sDriver "rifleman"
+            m_sGunner "ar"
+            m_sPlaces "12384 7526; 12394 7484; 12388 7450; 12372 7405; 12327 7340; 12307 7310; 12270 7297; 12215 7283; 12171 7267; 12084 7273; 11998 7259; 11959 7267; 11883 7311; 11809 7359; 11735 7406; 11662 7455"
+            m_bDrives 1
+           }
+          }
+         }
+         WADE_CL_EnemySet "{DB94AAF717036801}" {
+          m_sName "HERON, town"
+          m_sLandingZone "heron"
+          m_aGarrison {
+           WADE_CL_Garrison "{60294E7A5D5509D4}" {
+            m_sType "nest_pkm"
+            m_aPlaces {
+             "CL_N5"
+             "CL_N11"
+             "CL_N14"
+             "CL_N15"
+            }
+           }
+           WADE_CL_Garrison "{ADCC99B937BE1E7B}" {
+            m_sType "nest_nsv"
+            m_aPlaces {
+             "CL_N16"
+            }
+           }
+           WADE_CL_Garrison "{56097AA5F0E29D91}" {
+            m_sType "bunker"
+            m_aPlaces {
+             "CL_B6"
+             "CL_B7"
+            }
+           }
+           WADE_CL_Garrison "{DED170FD9A10340A}" {
+            m_sType "sandbags"
+            m_aPlaces {
+             "CL_S1"
+             "CL_S2"
+             "CL_S3"
+             "CL_S4"
+            }
+           }
+           WADE_CL_Garrison "{4DD093F7EBFF7FEE}" {
+            m_sType "squad"
+            m_aPlaces {
+             "CL_RU_Fire_N"
+             "CL_RU_Fire_S"
+             "CL_RU_Farm"
+            }
+           }
+           WADE_CL_Garrison "{023B4E694FB8CEF1}" {
+            m_sType "headquarters"
+            m_aPlaces {
+             "CL_RU_HQ"
+            }
+           }
+          }
+          m_aPatrols {
+           "north"
+           "nfar"
+           "nroad"
+           "east"
+           "west"
+           "ridge"
+          }
+          m_iPatrols 4
+          m_sMortarPit "CL_P1"
+          m_aVehicles {
+           WADE_CL_SetVehicle "{E4954C45D5C906A6}" {
+            m_sName "BTR in the north field"
+            m_sVehicle "{447CFE8D73F95C3E}Prefabs/Vehicles/Wheeled/BTR70/BTR70_AFRF.et"
+            m_sDriver "crew"
+            m_sGunner "crew"
+            m_sPlaces "12160 7366; 12150 7383.3"
+           }
+          }
+         }
+         WADE_CL_EnemySet "{134949107B8047B6}" {
+          m_sName "FINCH, both sides"
+          m_sLandingZone "finch"
+          m_aGarrison {
+           WADE_CL_Garrison "{DF702E28C231981E}" {
+            m_sType "nest_pkm"
+            m_aPlaces {
+             "CL_N4"
+             "CL_N8"
+             "CL_N12"
+             "CL_N15"
+            }
+           }
+           WADE_CL_Garrison "{53782719768FCA81}" {
+            m_sType "nest_nsv"
+            m_aPlaces {
+             "CL_N16"
+            }
+           }
+           WADE_CL_Garrison "{AA7DC7AEDA4FC3F3}" {
+            m_sType "bunker"
+            m_aPlaces {
+             "CL_B3"
+             "CL_B5"
+            }
+           }
+           WADE_CL_Garrison "{CECDC0AFCCED0BDB}" {
+            m_sType "trench"
+            m_aPlaces {
+             "CL_T3_2"
+             "CL_T2_2"
+            }
+           }
+           WADE_CL_Garrison "{149830C518574DD7}" {
+            m_sType "trench_left"
+            m_aPlaces {
+             "CL_T3_1"
+             "CL_T2_1"
+            }
+           }
+           WADE_CL_Garrison "{4A1C71BFB9D0BF31}" {
+            m_sType "trench_right"
+            m_aPlaces {
+             "CL_T3_3"
+             "CL_T2_3"
+            }
+           }
+           WADE_CL_Garrison "{360EA7005E8D9D14}" {
+            m_sType "sandbags"
+            m_aPlaces {
+             "CL_S2"
+             "CL_S4"
+            }
+           }
+           WADE_CL_Garrison "{964F1081B1C944BD}" {
+            m_sType "squad"
+            m_aPlaces {
+             "CL_RU_Fire_N"
+             "CL_RU_Fire_S"
+             "CL_RU_Farm"
+            }
+           }
+           WADE_CL_Garrison "{7CCE815EDBA17BA3}" {
+            m_sType "headquarters"
+            m_aPlaces {
+             "CL_RU_HQ"
+            }
+           }
+          }
+          m_aPatrols {
+           "swest"
+           "east"
+           "draw"
+           "west"
+           "north"
+           "nroad"
+          }
+          m_iPatrols 4
+          m_sMortarPit "CL_P1"
+          m_aVehicles {
+           WADE_CL_SetVehicle "{9FFC5E58697B3193}" {
+            m_sName "Road patrol"
+            m_sVehicle "{0B4DEA8078B78A9B}Prefabs/Vehicles/Wheeled/UAZ469/UAZ469_PKM.et"
+            m_sDriver "rifleman"
+            m_sGunner "ar"
+            m_sPlaces "12384 7526; 12394 7484; 12388 7450; 12372 7405; 12327 7340; 12307 7310; 12270 7297; 12215 7283; 12171 7267; 12084 7273; 11998 7259; 11959 7267; 11883 7311; 11809 7359; 11735 7406; 11662 7455"
+            m_bDrives 1
+           }
+          }
+         }
+         WADE_CL_EnemySet "{244C127D709C841C}" {
+          m_sName "FINCH, south hill"
+          m_sLandingZone "finch"
+          m_aGarrison {
+           WADE_CL_Garrison "{C014EB3CAABF9478}" {
+            m_sType "nest_pkm"
+            m_aPlaces {
+             "CL_N4"
+             "CL_N8"
+             "CL_N9"
+             "CL_N14"
+             "CL_N15"
+            }
+           }
+           WADE_CL_Garrison "{91F2342D400EBEF2}" {
+            m_sType "bunker"
+            m_aPlaces {
+             "CL_B5"
+             "CL_B8"
+            }
+           }
+           WADE_CL_Garrison "{E6F796C87C118B0D}" {
+            m_sType "trench"
+            m_aPlaces {
+             "CL_T3_2"
+            }
+           }
+           WADE_CL_Garrison "{C35453E9E92C5142}" {
+            m_sType "trench_left"
+            m_aPlaces {
+             "CL_T3_1"
+            }
+           }
+           WADE_CL_Garrison "{66242A72CE3EFD35}" {
+            m_sType "trench_right"
+            m_aPlaces {
+             "CL_T3_3"
+            }
+           }
+           WADE_CL_Garrison "{4DECDA50CE99CEA9}" {
+            m_sType "sandbags"
+            m_aPlaces {
+             "CL_S1"
+             "CL_S2"
+             "CL_S3"
+            }
+           }
+           WADE_CL_Garrison "{520D2BB060D3A269}" {
+            m_sType "squad"
+            m_aPlaces {
+             "CL_RU_Fire_N"
+             "CL_RU_Fire_S"
+             "CL_RU_Farm"
+            }
+           }
+           WADE_CL_Garrison "{A4670730C5DF517D}" {
+            m_sType "headquarters"
+            m_aPlaces {
+             "CL_RU_HQ"
+            }
+           }
+          }
+          m_aPatrols {
+           "swest"
+           "ridge"
+           "east"
+           "draw"
+           "nroad"
+           "west"
+          }
+          m_iPatrols 4
+          m_sMortarPit "CL_P3"
+          m_aVehicles {
+           WADE_CL_SetVehicle "{84A8342A32BD0BC2}" {
+            m_sName "BTR in the north field"
+            m_sVehicle "{447CFE8D73F95C3E}Prefabs/Vehicles/Wheeled/BTR70/BTR70_AFRF.et"
+            m_sDriver "crew"
+            m_sGunner "crew"
+            m_sPlaces "12160 7366; 12150 7383.3"
+           }
+          }
+         }
+         WADE_CL_EnemySet "{68D5957A8E8C58EF}" {
+          m_sName "FINCH, tree rows"
+          m_sLandingZone "finch"
+          m_aGarrison {
+           WADE_CL_Garrison "{63CA4032CA8C9C34}" {
+            m_sType "nest_pkm"
+            m_aPlaces {
+             "CL_N4"
+             "CL_N8"
+             "CL_N12"
+             "CL_N13"
+             "CL_N15"
+            }
+           }
+           WADE_CL_Garrison "{FA592125786B79A5}" {
+            m_sType "bunker"
+            m_aPlaces {
+             "CL_B3"
+             "CL_B8"
+            }
+           }
+           WADE_CL_Garrison "{03ADD78ABFE78678}" {
+            m_sType "trench"
+            m_aPlaces {
+             "CL_T3_2"
+            }
+           }
+           WADE_CL_Garrison "{56A343DD1D983829}" {
+            m_sType "trench_left"
+            m_aPlaces {
+             "CL_T3_1"
+            }
+           }
+           WADE_CL_Garrison "{ED0BEF7C807E9DC8}" {
+            m_sType "trench_right"
+            m_aPlaces {
+             "CL_T3_3"
+            }
+           }
+           WADE_CL_Garrison "{FDECF95AF442C691}" {
+            m_sType "sandbags"
+            m_aPlaces {
+             "CL_S2"
+             "CL_S3"
+             "CL_S4"
+            }
+           }
+           WADE_CL_Garrison "{19D9348768D25334}" {
+            m_sType "squad"
+            m_aPlaces {
+             "CL_RU_Fire_N"
+             "CL_RU_Fire_S"
+             "CL_RU_Farm"
+            }
+           }
+           WADE_CL_Garrison "{8E4333AECE1E017E}" {
+            m_sType "headquarters"
+            m_aPlaces {
+             "CL_RU_HQ"
+            }
+           }
+          }
+          m_aPatrols {
+           "east"
+           "swest"
+           "nroad"
+           "draw"
+           "north"
+           "ridge"
+          }
+          m_iPatrols 4
+          m_sMortarPit "CL_P4"
+          m_aVehicles {
+           WADE_CL_SetVehicle "{EA57131EA00987AB}" {
+            m_sName "Road patrol"
+            m_sVehicle "{0B4DEA8078B78A9B}Prefabs/Vehicles/Wheeled/UAZ469/UAZ469_PKM.et"
+            m_sDriver "rifleman"
+            m_sGunner "ar"
+            m_sPlaces "12384 7526; 12394 7484; 12388 7450; 12372 7405; 12327 7340; 12307 7310; 12270 7297; 12215 7283; 12171 7267; 12084 7273; 11998 7259; 11959 7267; 11883 7311; 11809 7359; 11735 7406; 11662 7455"
+            m_bDrives 1
+           }
+          }
+         }
+         WADE_CL_EnemySet "{EDE24192EC33B858}" {
+          m_sName "FINCH, town"
+          m_sLandingZone "finch"
+          m_aGarrison {
+           WADE_CL_Garrison "{C245DAD07C8A8651}" {
+            m_sType "nest_pkm"
+            m_aPlaces {
+             "CL_N8"
+             "CL_N12"
+             "CL_N14"
+             "CL_N15"
+            }
+           }
+           WADE_CL_Garrison "{9E94DBC2AD8C77F0}" {
+            m_sType "nest_nsv"
+            m_aPlaces {
+             "CL_N16"
+            }
+           }
+           WADE_CL_Garrison "{319EF61099604FCF}" {
+            m_sType "bunker"
+            m_aPlaces {
+             "CL_B5"
+             "CL_B8"
+            }
+           }
+           WADE_CL_Garrison "{5E5D9CBA2D866047}" {
+            m_sType "sandbags"
+            m_aPlaces {
+             "CL_S1"
+             "CL_S2"
+             "CL_S3"
+             "CL_S4"
+            }
+           }
+           WADE_CL_Garrison "{7E3468C3A7205CEA}" {
+            m_sType "squad"
+            m_aPlaces {
+             "CL_RU_Fire_N"
+             "CL_RU_Fire_S"
+             "CL_RU_Farm"
+            }
+           }
+           WADE_CL_Garrison "{F057C294527DBA9E}" {
+            m_sType "headquarters"
+            m_aPlaces {
+             "CL_RU_HQ"
+            }
+           }
+          }
+          m_aPatrols {
+           "east"
+           "swest"
+           "west"
+           "nroad"
+           "ridge"
+           "nfar"
+          }
+          m_iPatrols 4
+          m_sMortarPit "CL_P2"
+          m_aVehicles {
+           WADE_CL_SetVehicle "{53D3DBB9DB230F51}" {
             m_sName "BTR at the west gate"
             m_sVehicle "{447CFE8D73F95C3E}Prefabs/Vehicles/Wheeled/BTR70/BTR70_AFRF.et"
             m_sDriver "crew"
@@ -732,7 +1872,7 @@ GC_LobbyGameMode GC_LobbyGameMode : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_Lobby
           "gl"
           "rifleman"
          }
-         m_sStart "11962.3 8914.9; 11960 8939.8; 11957.8 8964.7; 11954.4 8989.5"
+         m_sStart "11955.2 8984.5; 11967.5 9019.6; 11989.8 9030.8; 12008.1 9047.8"
          m_sRoad "11973 8759; 12072 8501; 12156 8192; 12243 8026; 12192 7886; 12293 7741; 12384 7526; 12394 7484"
          m_aApproaches {
           "12385 7430; 12340 7350; 12290 7305"
@@ -768,35 +1908,6 @@ GC_LobbyGameMode GC_LobbyGameMode : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_Lobby
       }
      }
     }
-    GC_Event "{F2291161C6B8C380}" {
-     m_sName "cl_kit"
-     m_aConditions {
-      GC_GameModeStateCondition "{B8A67FCE507AD9E7}" {
-       m_eGameModeState 1
-      }
-     }
-     m_aActions {
-      GC_CustomScriptAction "{1595D6A1733149D7}" {
-       m_Script WADE_CL_KitScript "{41F70FB225EA22AF}" {
-        m_aHeavyRoles {
-         "_MG_"
-         "_AT_"
-         "_AAT_"
-         "_RTO_"
-         "_CLS_"
-         "Medic"
-         "CL_Mortar_"
-        }
-        m_aCommandRoles {
-         "Section1IC"
-         "Section2IC"
-         "CL_Mortar_Commander"
-        }
-        m_sBackpack "{091FD27A4C4A6177}Prefabs/Characters/Backpacks/Daysacks/Defcon_Ares/Defcon_Ares.et"
-       }
-      }
-     }
-    }
     GC_Event "{B1B197D36629CABF}" {
      m_sName "cl_civilians"
      m_aConditions {
@@ -804,75 +1915,68 @@ GC_LobbyGameMode GC_LobbyGameMode : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_Lobby
        m_eGameModeState 1
       }
      }
-     m_Advanced GC_EventOptions "{F5AFCD1588D666A5}" {
-      m_fDelay 2
-     }
      m_aActions {
-      GC_CustomScriptAction "{E97977A78B223FF6}" {
-       m_Script WADE_RR_CivilianTrafficScript "{96DEBCBCCE964006}" {
-        m_aRoutes {
-         WADE_RR_TrafficRoute "{15DE1C9FF12B1993}" {
-          m_sPoints "11950 9009; 11962 8922; 11973 8759; 12072 8501; 12156 8192; 12243 8026; 12192 7886; 12293 7741; 12384 7526; 12388 7450; 12327 7340; 12270 7297; 12171 7267; 12084 7273; 11998 7259; 11883 7311; 11809 7359; 11735 7406; 11662 7455; 11584 7497; 11511 7545; 11449 7608; 11394 7676; 11338 7721; 11258 7757; 11177 7791; 11070 7890; 10974 7959; 10911 8055; 10826 8120; 10745 8142; 10731 8175"
-         }
-         WADE_RR_TrafficRoute "{4EF1DDFE5482522C}" {
-          m_sPoints "10731 8175; 10826 8120; 10911 8055; 10974 7959; 11070 7890; 11126 7822; 11258 7757; 11338 7721; 11394 7676; 11449 7608; 11511 7545; 11584 7497; 11662 7455; 11735 7406; 11809 7359; 11883 7311; 11959 7267; 12084 7273; 12171 7267; 12270 7297; 12327 7340; 12372 7405; 12394 7484; 12293 7741; 12192 7886; 12243 8026; 12156 8192; 12072 8501; 11973 8759; 11962 8922; 11950 9009"
-         }
+      GC_CustomScriptAction "{E80FAC3FDFFBBE91}" {
+       m_Script WADE_CL_CivilianScript "{11AF0910B1B56FB1}" {
+        m_Town WADE_CL_CivilianPlace "{99DC14EADAA66247}" {
+         m_sName "Orlovets"
+         m_vCenter 12150 0 7285
+         m_fRadius 150
+         m_iPairs 7
+         m_iGroups 6
         }
-        m_aVehicles {
-         "{54C3CC22DEBD57BE}Prefabs/Vehicles/Wheeled/S105/S105_beige.et"
-         "{A1CD41DFE0C93CAD}Prefabs/Vehicles/Wheeled/S105/S105_darkbrown.et"
-         "{8000A0F649FB4B0D}Prefabs/Vehicles/Wheeled/S105/S105_darkred.et"
-         "{AD80FB47D868C775}Prefabs/Vehicles/Wheeled/S105/S105_green.et"
-         "{321016E0F9361A22}Prefabs/Vehicles/Wheeled/S105/S105_lightgreen.et"
-         "{63880E311299A016}Prefabs/Vehicles/Wheeled/S105/S105_white.et"
-         "{A6B0D2923262E755}Prefabs/Vehicles/Wheeled/S105/S105_yellow.et"
-         "{8EB38BBD860DA06E}Prefabs/Vehicles/Wheeled/S105/S105_lightblue.et"
-         "{543799AC5C52989C}Prefabs/Vehicles/Wheeled/S1203/S1203_transport_beige.et"
-         "{ACED839A6C5BE657}Prefabs/Vehicles/Wheeled/S1203/S1203_transport_brown.et"
-         "{11A28C90DB40318D}Prefabs/Vehicles/Wheeled/S1203/S1203_transport_red.et"
-         "{23B8C20ACAEC164B}Prefabs/Vehicles/Wheeled/S1203/S1203_transport_white.et"
-         "{270F23D61238ABC7}Prefabs/Vehicles/Wheeled/UAZ469/UAZ469_uncovered_CIV_brown.et"
-         "{D4855501D5B12AF2}Prefabs/Vehicles/Wheeled/UAZ469/UAZ469_uncovered_CIV_teal.et"
-         "{780FA841BFE4077F}Prefabs/Vehicles/Wheeled/UAZ452/UAZ452_transport_CIV_grey.et"
-         "{BB84BDE1707A38EB}Prefabs/Vehicles/Wheeled/UAZ452/UAZ452_transport_CIV_orange.et"
-         "{1449105FD658EDFB}Prefabs/Vehicles/Wheeled/Ural4320/Ural4320_transport_CIV_forest.et"
-         "{66241E0CEDFCEDFF}Prefabs/Vehicles/Wheeled/Ural4320/Ural4320_transport_covered_CIV_orange.et"
-        }
-        m_aCharacters {
-         "{11EB9A0D2A5899EA}Prefabs/Characters/Factions/CIV/GenericCivilians/Character_CIV_DenimJacket_1.et"
-         "{3AE3C1A509298D9D}Prefabs/Characters/Factions/CIV/GenericCivilians/Character_CIV_DenimJacket_2.et"
-         "{C943F3CC53D187B6}Prefabs/Characters/Factions/CIV/GenericCivilians/Character_CIV_Turtleneck_1.et"
-         "{1FFE2B88BEF51840}Prefabs/Characters/Factions/CIV/GenericCivilians/Character_CIV_Turtleneck_2.et"
-         "{3A2FBAD5B929AC4B}Prefabs/Characters/Factions/CIV/GenericCivilians/Character_CIV_Turtleneck_3.et"
-         "{8C7093AF368F496A}Prefabs/Characters/Factions/CIV/GenericCivilians/Character_CIV_CottonShirt_1.et"
-         "{DF7F8D5C05CC1AF6}Prefabs/Characters/Factions/CIV/GenericCivilians/Character_CIV_CottonShirt_2.et"
-         "{408B8BD5E3F09FF3}Prefabs/Characters/Factions/CIV/GenericCivilians/Character_CIV_CottonShirt_3.et"
-         "{035F8F1CEF3B187F}Prefabs/Characters/Factions/CIV/GenericCivilians/Character_CIV_CottonShirt_4.et"
-         "{E6C3C3E5E3DE8F14}Prefabs/Characters/Factions/CIV/GenericCivilians/Character_CIV_CottonShirt_5.et"
-         "{8A97F7055F1A003A}Prefabs/Characters/Factions/CIV/GenericCivilians/Character_CIV_CottonShirt_6.et"
-        }
-        m_iMaxActive 6
-        m_fMinInterval 35
-        m_fMaxInterval 95
-       }
-      }
-      GC_CustomScriptAction "{E90326D95CBB8BA6}" {
-       m_Script WADE_RR_CivilianPopulationScript "{F3C4BB62080692DD}" {
-        m_aAreas {
-         WADE_RR_CivilianArea "{C1D7063F577D36B7}" {
-          m_vCenter 12150 0 7285
-          m_fRadius 150
-          m_iWalkers 7
-          m_iLoiterers 6
-         }
-         WADE_RR_CivilianArea "{2FF31132166DD774}" {
+        m_aOtherPlaces {
+         WADE_CL_CivilianPlace "{8C400064AC955520}" {
+          m_sName "Polana"
           m_vCenter 10740 0 8110
           m_fRadius 150
-          m_iWalkers 3
-          m_iLoiterers 2
+          m_iPairs 3
+          m_iGroups 2
          }
         }
-        m_aCharacters {
+        m_aWaysOut {
+         WADE_CL_CivilianRoad "{318317E23A8DDD36}" {
+          m_sName "to Berezino"
+          m_sPlaces "12215 7283; 12307 7310; 12372 7405; 12394 7484; 12293 7741; 12192 7886; 12243 8026; 12156 8192; 12072 8501; 11973 8759; 11962 8922; 11950 9009"
+         }
+         WADE_CL_CivilianRoad "{F0B0DA2103D19BD6}" {
+          m_sName "to Polana"
+          m_sPlaces "12171 7267; 12084 7273; 11998 7259; 11883 7311; 11809 7359; 11735 7406; 11662 7455; 11584 7497; 11511 7545; 11449 7608; 11394 7676; 11338 7721; 11258 7757; 11177 7791; 11070 7890; 10974 7959; 10911 8055; 10826 8120; 10745 8142; 10731 8175"
+         }
+        }
+        m_Traffic WADE_CL_CivilianTraffic "{51BB1E0224BF15A5}" {
+         m_aRoads {
+          WADE_CL_CivilianRoad "{1201E8A26E9FB5B6}" {
+           m_sName "Berezino to Polana"
+           m_sPlaces "11950 9009; 11962 8922; 11973 8759; 12072 8501; 12156 8192; 12243 8026; 12192 7886; 12293 7741; 12384 7526; 12388 7450; 12327 7340; 12270 7297; 12171 7267; 12084 7273; 11998 7259; 11883 7311; 11809 7359; 11735 7406; 11662 7455; 11584 7497; 11511 7545; 11449 7608; 11394 7676; 11338 7721; 11258 7757; 11177 7791; 11070 7890; 10974 7959; 10911 8055; 10826 8120; 10745 8142; 10731 8175"
+          }
+          WADE_CL_CivilianRoad "{2729081D8A2A40A6}" {
+           m_sName "Polana to Berezino"
+           m_sPlaces "10731 8175; 10826 8120; 10911 8055; 10974 7959; 11070 7890; 11126 7822; 11258 7757; 11338 7721; 11394 7676; 11449 7608; 11511 7545; 11584 7497; 11662 7455; 11735 7406; 11809 7359; 11883 7311; 11959 7267; 12084 7273; 12171 7267; 12270 7297; 12327 7340; 12372 7405; 12394 7484; 12293 7741; 12192 7886; 12243 8026; 12156 8192; 12072 8501; 11973 8759; 11962 8922; 11950 9009"
+          }
+         }
+         m_aCars {
+          "{54C3CC22DEBD57BE}Prefabs/Vehicles/Wheeled/S105/S105_beige.et"
+          "{A1CD41DFE0C93CAD}Prefabs/Vehicles/Wheeled/S105/S105_darkbrown.et"
+          "{8000A0F649FB4B0D}Prefabs/Vehicles/Wheeled/S105/S105_darkred.et"
+          "{AD80FB47D868C775}Prefabs/Vehicles/Wheeled/S105/S105_green.et"
+          "{321016E0F9361A22}Prefabs/Vehicles/Wheeled/S105/S105_lightgreen.et"
+          "{63880E311299A016}Prefabs/Vehicles/Wheeled/S105/S105_white.et"
+          "{A6B0D2923262E755}Prefabs/Vehicles/Wheeled/S105/S105_yellow.et"
+          "{8EB38BBD860DA06E}Prefabs/Vehicles/Wheeled/S105/S105_lightblue.et"
+          "{543799AC5C52989C}Prefabs/Vehicles/Wheeled/S1203/S1203_transport_beige.et"
+          "{ACED839A6C5BE657}Prefabs/Vehicles/Wheeled/S1203/S1203_transport_brown.et"
+          "{11A28C90DB40318D}Prefabs/Vehicles/Wheeled/S1203/S1203_transport_red.et"
+          "{23B8C20ACAEC164B}Prefabs/Vehicles/Wheeled/S1203/S1203_transport_white.et"
+          "{270F23D61238ABC7}Prefabs/Vehicles/Wheeled/UAZ469/UAZ469_uncovered_CIV_brown.et"
+          "{D4855501D5B12AF2}Prefabs/Vehicles/Wheeled/UAZ469/UAZ469_uncovered_CIV_teal.et"
+          "{780FA841BFE4077F}Prefabs/Vehicles/Wheeled/UAZ452/UAZ452_transport_CIV_grey.et"
+          "{BB84BDE1707A38EB}Prefabs/Vehicles/Wheeled/UAZ452/UAZ452_transport_CIV_orange.et"
+          "{1449105FD658EDFB}Prefabs/Vehicles/Wheeled/Ural4320/Ural4320_transport_CIV_forest.et"
+          "{66241E0CEDFCEDFF}Prefabs/Vehicles/Wheeled/Ural4320/Ural4320_transport_covered_CIV_orange.et"
+         }
+        }
+        m_aPeople {
          "{11EB9A0D2A5899EA}Prefabs/Characters/Factions/CIV/GenericCivilians/Character_CIV_DenimJacket_1.et"
          "{3AE3C1A509298D9D}Prefabs/Characters/Factions/CIV/GenericCivilians/Character_CIV_DenimJacket_2.et"
          "{C943F3CC53D187B6}Prefabs/Characters/Factions/CIV/GenericCivilians/Character_CIV_Turtleneck_1.et"
@@ -887,6 +1991,9 @@ GC_LobbyGameMode GC_LobbyGameMode : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_Lobby
         }
        }
       }
+     }
+     m_Advanced GC_EventOptions "{F5AFCD1588D666A5}" {
+      m_fDelay 2
      }
     }
     GC_Event "{9E9944F30EDA12C7}" {
@@ -925,13 +2032,9 @@ GC_LobbyGameMode GC_LobbyGameMode : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_Lobby
       GC_FlagAction "{C192242E636D8766}" {
        m_sFlagName "town_seized"
       }
-      GC_CustomScriptAction "{8DD6AD5C960B11D0}" {
-       m_Script WADE_CL_TrafficStopScript "{0E595DF94042CDB1}" {
-       }
-      }
       GC_MessageAction "{7355338A2358D3D8}" {
-       m_sTitle "Orlovets seized"
-       m_sMessage "OBJ BULLDOG is ours. Dig in and hold it."
+       m_sTitle "Orlovets is ours"
+       m_sMessage "Now hold it."
        m_aFactions {
         "UK"
        }
@@ -956,7 +2059,7 @@ GC_LobbyGameMode GC_LobbyGameMode : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_Lobby
       GC_EndMissionAction "{1F9FDBC47018DA48}" {
        m_iResult 0
        m_sCountdownTitle "MISSION COMPLETE"
-       m_sMessage "Orlovets is taken and the counterattack is broken."
+       m_sMessage "We took Orlovets and held it."
       }
      }
     }
@@ -978,7 +2081,7 @@ GC_LobbyGameMode GC_LobbyGameMode : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_Lobby
       GC_EndMissionAction "{B5A81D2BE84C68F2}" {
        m_iResult 4
        m_sCountdownTitle "MISSION FAILED"
-       m_sMessage "The Russian counterattack took Orlovets back."
+       m_sMessage "The Russians took Orlovets back."
       }
      }
     }
@@ -996,8 +2099,8 @@ GC_LobbyGameMode GC_LobbyGameMode : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_Lobby
      }
      m_aActions {
       GC_MessageAction "{257E07BF5E9F492A}" {
-       m_sTitle "Heavy losses"
-       m_sMessage "Half of our respawns are used up. 5 are left."
+       m_sTitle "Respawns"
+       m_sMessage "We have 5 left."
        m_aFactions {
         "UK"
        }
@@ -1017,8 +2120,8 @@ GC_LobbyGameMode GC_LobbyGameMode : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_Lobby
      }
      m_aActions {
       GC_MessageAction "{96F8A0FBA5741907}" {
-       m_sTitle "No respawns left"
-       m_sMessage "Nobody else comes back. At 80 percent casualties the attack is over."
+       m_sTitle "Respawns"
+       m_sMessage "That was the last one."
        m_aFactions {
         "UK"
        }
@@ -1046,7 +2149,7 @@ GC_LobbyGameMode GC_LobbyGameMode : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_Lobby
       GC_EndMissionAction "{9AA229E73FC73EF7}" {
        m_iResult 4
        m_sCountdownTitle "MISSION FAILED"
-       m_sMessage "The platoon has taken too many casualties to go on."
+       m_sMessage "We lost too many people."
       }
      }
     }
@@ -1061,17 +2164,17 @@ GC_LobbyGameMode GC_LobbyGameMode : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_Lobby
        m_bRequireFalse 1
       }
      }
-     m_Advanced GC_EventOptions "{29E8112F9D07C77D}" {
-      m_fDelay 4500
-     }
      m_aActions {
       GC_MessageAction "{50538907533319D2}" {
-       m_sTitle "Time check"
-       m_sMessage "15 minutes left to seize Orlovets."
+       m_sTitle "15 minutes left"
+       m_sMessage "Take Orlovets before the time is up."
        m_aFactions {
         "UK"
        }
       }
+     }
+     m_Advanced GC_EventOptions "{29E8112F9D07C77D}" {
+      m_fDelay 4500
      }
     }
     GC_Event "{9BCF45EDA98020AF}" {
@@ -1085,15 +2188,15 @@ GC_LobbyGameMode GC_LobbyGameMode : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_Lobby
        m_bRequireFalse 1
       }
      }
-     m_Advanced GC_EventOptions "{073E51B85EDEA7B0}" {
-      m_fDelay 5400
-     }
      m_aActions {
       GC_EndMissionAction "{E4D054800695FB87}" {
        m_iResult 4
        m_sCountdownTitle "MISSION FAILED"
-       m_sMessage "Out of time. Orlovets is still in Russian hands."
+       m_sMessage "We ran out of time. The Russians still have Orlovets."
       }
+     }
+     m_Advanced GC_EventOptions "{073E51B85EDEA7B0}" {
+      m_fDelay 5400
      }
     }
    }
@@ -1108,41 +2211,111 @@ GC_LobbyGameMode GC_LobbyGameMode : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_Lobby
     GC_Briefing "{03FDB9C347BF1614}" {
      m_iOrder 0
      m_sTitle "Summary"
-     m_sContent "<h1>Chalk Line</h1><p>Afternoon over Chernarus. A British rifle platoon with a mortar team flies from Northwest Airfield in two Lynx helicopters, lands behind a construction site on the main road and takes the village of Orlovets from a dug-in Russian company. Then it has to hold the village against a counterattack.</p><p>Co-op for 10 to 26 players against Russian AI. The helicopters are flown by AI and keep running, so late joiners fly in too. Civilians live in the area. The platoon shares 10 respawns.</p>"
+     m_sContent "<p>The Russians hold Orlovets, a village on the road to Berezino. A British platoon flies in by Lynx to take it.</p>"
+     m_eAudience 1
     }
     GC_Briefing "{D54651D759C3B603}" {
      m_iOrder 1
      m_sTitle "Situation"
-     m_sContent "<h1>Situation</h1><p>Russian troops hold Orlovets, a village on the main supply route between Polana and Berezino. Whoever has the village and the two hills west of it controls the road. The battlegroup wants the road open today.</p><p>People still live in Orlovets and Polana, and cars use the road in both directions. Check your targets.</p>"
+     m_sContent "<p>People still live in Orlovets and drive through it. Check your targets.</p>"
+     m_aFactionKeys {
+      "UK"
+     }
     }
     GC_Briefing "{8F5963BC5CF77428}" {
      m_iOrder 2
      m_sTitle "Enemy Forces"
-     m_sContent "<h1>Enemy forces</h1><p><b>Garrison.</b> Up to three platoons of motor rifle infantry in and around Orlovets. They have dug in on both hills west of the village with bunkers, machine gun nests and trenches. Drones saw more positions than there are crews, and the crews move at night, so expect to find some of them empty and others manned.</p><p><b>Patrols.</b> Squads on foot, up to a kilometer from the village. They will come back if the village is in danger.</p><p><b>Mortar.</b> One 82 mm mortar in the village. It fires high explosive at anyone who has been reported to it. Keep moving, and find it early.</p><p><b>Vehicles.</b> A gun jeep or a BTR in or near the village.</p><p><b>Reserve.</b> Motor rifle infantry in BTR-70s at Berezino, two kilometers north. If Orlovets falls, expect it to come down the main road.</p>"
+     m_sContent "<p>About three platoons of infantry in the village, on the two hills west of it and in the woods around it. They have bunkers, trenches, machine guns and a BTR or a gun jeep. Expect mortar fire.</p><p>More infantry with BTRs is waiting in Berezino, two kilometers north.</p>"
+     m_aFactionKeys {
+      "UK"
+     }
     }
     GC_Briefing "{8A9F947772291BF4}" {
      m_iOrder 3
      m_sTitle "Friendly Forces"
-     m_sContent "<h1>Friendly forces</h1><p><b>1 Platoon, A Company, 1 RIFLES:</b> platoon headquarters with a Carl Gustaf pair, and two rifle sections of eight. 3 Section guards the airfield and stays behind.</p><p><b>Attached mortar team:</b> four soldiers with an L16 81 mm mortar in three parts. Every soldier in the platoon carries one or two high explosive rounds for it. Drop them at the mortar after landing. More rounds are in the two crates at the edge of the ramp.</p><p><b>LYNX 1 and LYNX 2:</b> two Lynx helicopters with AI crews and nine seats each.</p>"
+     m_sContent "<p>Platoon HQ, two sections of eight and a mortar team with an L16.</p><p>Two Lynx fly back and forth between the airfield and the LZ the whole time.</p>"
+     m_aFactionKeys {
+      "UK"
+     }
     }
     GC_Briefing "{C38B4AE52E627B28}" {
      m_iOrder 4
      m_sTitle "Mission"
-     m_sContent "<h1>Mission</h1><p><b>1 Platoon seizes Orlovets and holds it against the counterattack to open the main road.</b></p><p><marker name=\"CL_Marker_PZ\"><color rgba=\"120,190,255,255\"><b>PZ SWIFT</b></color></marker>: board the helicopters. <marker name=\"CL_Marker_LZ\"><color rgba=\"120,190,255,255\"><b>LZ ROBIN</b></color></marker>: landing zone west of the construction site, about 700 meters from the village. Both hills are out of sight from there. <marker name=\"CL_Marker_North\"><color rgba=\"235,80,80,255\"><b>OBJ TERRIER</b></color></marker>: hill northwest of the village. <marker name=\"CL_Marker_South\"><color rgba=\"235,80,80,255\"><b>OBJ BEAGLE</b></color></marker>: hill southwest of the village. <marker name=\"CL_Marker_Town\"><color rgba=\"235,80,80,255\"><b>OBJ BULLDOG</b></color></marker>: Orlovets. <marker name=\"CL_Marker_Reserve\"><color rgba=\"235,80,80,255\"><b>Berezino</b></color></marker>: where the BTR reserve waits.</p><p>The hills look down on the road into the village. Clear or suppress them before you cross the open ground. They do not have to be taken to win.</p><p>Orlovets is seized when the platoon outnumbers the Russians in the village for one minute. Then dig in and expect the reserve on the main road from the north.</p>"
+     m_sContent "<p>Take <marker name=\"CL_Marker_Town\"><color rgba=\"235,80,80,255\"><b>Orlovets</b></color></marker> within 90 minutes, then hold it when the BTRs come down from Berezino.</p><p>The CO picks the LZ in the parameters. It locks when the match starts, or two minutes into the briefing. The circle on the map shows which one it is.</p><p><marker name=\"CL_LZ_Robin\"><color rgba=\"120,190,255,255\"><b>LZ ROBIN</b></color></marker> (west), <marker name=\"CL_LZ_Wren\"><color rgba=\"120,190,255,255\"><b>LZ WREN</b></color></marker> (northwest), <marker name=\"CL_LZ_Heron\"><color rgba=\"120,190,255,255\"><b>LZ HERON</b></color></marker> (north), <marker name=\"CL_LZ_Finch\"><color rgba=\"120,190,255,255\"><b>LZ FINCH</b></color></marker> (south).</p><p>The Russians can't see any of them from where they are dug in.</p>"
+     m_aFactionKeys {
+      "UK"
+     }
     }
     GC_Briefing "{A4A2F02B2849C8B7}" {
      m_iOrder 5
      m_sTitle "Comsig"
-     m_sContent "<h1>Command and signal</h1><p><b>48.0 MHz</b> Platoon net, platoon headquarters is 11<br/><b>49.0 MHz</b> 1 Section, 11A<br/><b>50.0 MHz</b> 2 Section, 11B<br/><b>51.0 MHz</b> Mortar team, 11C</p><p>Everyone has a small radio on the net of their own section. Section commanders, their seconds in command and the mortar detachment commander have a second one on the platoon net. The signaller and the mortar fire controller carry a large one on the platoon net. All radios are already tuned.</p><p>Succession of command: platoon commander, platoon sergeant, 1 Section commander, 2 Section commander.</p>"
+     m_sContent "<p><b>48.0</b> Platoon<br/><b>47.0</b> Platoon HQ<br/><b>49.0</b> 1 Section<br/><b>50.0</b> 2 Section<br/><b>51.0</b> Mortar team</p><p>Radios are already set. HQ starts on the platoon net. Section commanders, their 2ICs and the mortar commander have a second radio on it.</p><p><b>11A</b> Platoon commander<br/><b>11B</b> Platoon sergeant<br/><b>11C</b> 1 Section commander<br/><b>11D</b> 1 Section 2IC<br/><b>11E</b> 2 Section commander<br/><b>11F</b> 2 Section 2IC<br/><b>11G</b> Mortar team</p>"
+     m_aFactionKeys {
+      "UK"
+     }
     }
     GC_Briefing "{7EEFC85DB797DC9F}" {
-     m_iOrder 6
+     m_iOrder 10
      m_sTitle "Mission Notes"
-     m_sContent "<h1>Mission notes</h1><h2>Setup</h2><p>Two minutes on the ramp, then the helicopters may leave. You can board during setup.</p><h2>Helicopters</h2><p>A Lynx lifts off one minute after the first passenger sits down. It lands, waits until everyone is out, flies back and loads again, for the whole mission. The flight takes about two and a half minutes each way. The vehicles on the ramp are out of fuel.</p><h2>Suggested chalks</h2><p>First lift: 1 Section and the platoon commander in LYNX 1. The mortar team, the platoon sergeant, the signaller, the medic and the Carl Gustaf pair in LYNX 2.<br/>Second lift: 2 Section in the first Lynx that comes back. The other one takes late joiners.</p><h2>Mortar</h2><p>Put the three L16 parts on the ground next to each other, take your entrenching tool in your hand and assemble them at the base plate. To aim, step up close behind the mortar. Range tables are with the team.</p><h2>AO</h2><p>Stay inside the unshaded area. Twenty seconds outside it kills you.</p><h2>Win</h2><p>Seize Orlovets and break the counterattack.</p><h2>Lose</h2><p>Orlovets not seized 90 minutes after the match starts, nobody left in the village for four minutes during the counterattack, or 80 percent of the platoon down with no respawns left.</p><h2>Enemy positions</h2><p>They change every time the mission is played.</p><h2>Late joiners</h2><p>No teleport. Board the next Lynx at the airfield.</p><h2>Respawn</h2><p>The platoon shares 10 respawns. Thirty seconds after you die you are back at the airfield with a new kit. Take the next Lynx to Orlovets.</p>"
+     m_sContent "<p><b>Lynx:</b> it leaves a minute after the first person sits down and comes back for the next load. Nobody gets hurt on board, or for 10 seconds after getting out.</p><p><b>Mortar:</b> put the three parts down next to each other, take out an entrenching tool and build it at the base plate. Everybody carries a round or two for it, so drop them there.</p><p><b>You lose</b> if the time runs out, if the Russians get the village back, or if the respawns are gone and most of the platoon is down.</p>"
+     m_aFactionKeys {
+      "UK"
+     }
+    }
+   }
+   m_aParameters {
+    GC_LobbySelectionParameterDefinition "{E07668B39C264F3A}" {
+     m_sLabel "Landing zone"
+     m_sDescription "Where the Lynx drop you off."
+     m_sOwnerFactionKey "UK"
+     m_sParameterKey "lz"
+     m_sOnChangeEvent "cl_lz"
+     m_sDefaultKey "robin"
+     m_aOptions {
+      GC_LobbyParameterOption "{B9649746296DEA66}" {
+       m_sLabel "LZ ROBIN (west)"
+       m_sKey "robin"
+      }
+      GC_LobbyParameterOption "{C280D18EACE09E4E}" {
+       m_sLabel "LZ WREN (northwest)"
+       m_sKey "wren"
+      }
+      GC_LobbyParameterOption "{4953DB38B40E96EC}" {
+       m_sLabel "LZ HERON (north)"
+       m_sKey "heron"
+      }
+      GC_LobbyParameterOption "{EB03E32CFFC2D4E4}" {
+       m_sLabel "LZ FINCH (south)"
+       m_sKey "finch"
+      }
+     }
     }
    }
   }
  }
  coords 0 0 0
  m_eJipMode DISABLED
+ {
+  SCR_FactionManager {
+   ID "6ADC9BB66394BE46"
+   Factions + {
+    SCR_Faction "{61500924662B6062}" {
+     m_iFactionRadioFrequency 48000
+     m_aFriendlyFactionsIds +{
+      "CIV"
+     }
+    }
+    SCR_Faction "{5978B9CE6585BBE8}" {
+     m_aFriendlyFactionsIds +{
+      "CIV"
+     }
+    }
+    SCR_Faction "{607AA5C7A94496DA}" {
+     m_aFriendlyFactionsIds +{
+      "UK" "RHS_AFRF"
+     }
+    }
+   }
+  }
+ }
 }
