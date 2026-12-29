@@ -1,6 +1,5 @@
-//! Chalk Line: what every soldier of the platoon gets on top of his own loadout. He carries mortar shells for the
-//! mortar team, to be dropped off at the mortar, and his radios are put on their nets. Late joiners get the same.
-[BaseContainerProps(), BaseContainerCustomStringTitleField("Chalk Line mortar shells and radio nets")]
+//! Extra mortar ammunition for the platoon, including late joiners.
+[BaseContainerProps(), BaseContainerCustomStringTitleField("Chalk Line mortar shells")]
 class WADE_CL_KitScript : GC_MissionScript
 {
 	[Attribute("{14260CFC175F3490}Prefabs/Weapons/Ammo/Ammo_Shell_81mm_HE_L41A3.et", UIWidgets.ResourceNamePicker, "Shell.", "et")]
@@ -18,23 +17,11 @@ class WADE_CL_KitScript : GC_MissionScript
 	[Attribute("", UIWidgets.ResourceNamePicker, "Backpack for soldiers whose pockets are too small for a shell.", "et")]
 	protected ResourceName m_sBackpack;
 
-	[Attribute("ANPRC77", UIWidgets.EditBox, "Part of the prefab name of the radios that are always on the platoon net. Otherwise a soldier's first radio is on the net of his own section and a second one on the platoon net.")]
-	protected string m_sPlatoonRadio;
-
-	[Attribute("{73950FBA2D7DB5C5}Prefabs/Items/Equipment/Radios/US/Radio_ANPRC68.et", UIWidgets.ResourceNamePicker, "Second radio for commanders.", "et")]
-	protected ResourceName m_sCommandRadio;
-
-	[Attribute("", UIWidgets.EditBox, "Parts of the prefab names of soldiers who get the second radio.")]
-	protected ref array<string> m_aCommandRoles;
-
-	[Attribute("48000", UIWidgets.EditBox, "Platoon net in kHz.")]
-	protected int m_iPlatoonNet;
-
 	[Attribute("UK", UIWidgets.EditBox, "Faction of the platoon.")]
 	protected FactionKey m_sFaction;
 
 	protected GC_LobbyManager m_Manager;
-	//! When each soldier was first seen. Zero once he has his kit.
+	//! First sighting time, zero once equipped.
 	protected ref map<IEntity, float> m_mSoldiers = new map<IEntity, float>();
 
 	protected static ref array<ref WADE_CL_KitScript> s_aRunning;
@@ -84,17 +71,15 @@ class WADE_CL_KitScript : GC_MissionScript
 				continue;
 			}
 
-			if (seen <= 0 || now - seen < SETTLE_SECONDS)
+			if (seen == 0 || (seen > 0 && now - seen < SETTLE_SECONDS))
 				continue;
 
-			m_mSoldiers.Set(soldier, 0);
 			InventoryStorageManagerComponent inventory = InventoryStorageManagerComponent.Cast(soldier.FindComponent(InventoryStorageManagerComponent));
 			if (!inventory)
 				continue;
 
-			IssueRadio(soldier, inventory);
+			m_mSoldiers.Set(soldier, 0);
 			IssueShells(soldier, inventory);
-			TuneRadios(inventory, FindSectionNet(GetGame().GetPlayerManager().GetPlayerIdFromControlledEntity(soldier)));
 		}
 	}
 
@@ -109,17 +94,6 @@ class WADE_CL_KitScript : GC_MissionScript
 		}
 
 		return false;
-	}
-
-	//------------------------------------------------------------------------------------------------
-	//! Section commanders listen to their own section and to the platoon.
-	protected void IssueRadio(IEntity soldier, InventoryStorageManagerComponent inventory)
-	{
-		if (!HasRole(soldier, m_aCommandRoles))
-			return;
-
-		if (!inventory.TrySpawnPrefabToStorage(m_sCommandRadio))
-			PrintFormat("WADE_CL | No room for a second radio on %1", FilePath.StripPath(soldier.GetPrefabData().GetPrefabName()), level: LogLevel.WARNING);
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -148,40 +122,5 @@ class WADE_CL_KitScript : GC_MissionScript
 		}
 
 		return given;
-	}
-
-	//------------------------------------------------------------------------------------------------
-	protected void TuneRadios(InventoryStorageManagerComponent inventory, int sectionNet)
-	{
-		bool sectionTuned;
-		array<IEntity> items = {};
-		inventory.GetItems(items);
-		foreach (IEntity item : items)
-		{
-			BaseRadioComponent radio = BaseRadioComponent.Cast(item.FindComponent(BaseRadioComponent));
-			if (!radio || radio.TransceiversCount() == 0 || !item.GetPrefabData())
-				continue;
-
-			int net = sectionNet;
-			if (sectionTuned || item.GetPrefabData().GetPrefabName().Contains(m_sPlatoonRadio))
-				net = m_iPlatoonNet;
-			else
-				sectionTuned = true;
-
-			if (net > 0)
-				radio.GetTransceiver(0).SetFrequency(net);
-		}
-	}
-
-	//------------------------------------------------------------------------------------------------
-	protected int FindSectionNet(int playerId)
-	{
-		foreach (SCR_AIGroup group : m_Manager.GetRegisteredGroups())
-		{
-			if (group && group.GetPlayerIDs().Contains(playerId))
-				return group.GetRadioFrequency();
-		}
-
-		return 0;
 	}
 }

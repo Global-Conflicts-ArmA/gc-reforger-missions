@@ -89,7 +89,7 @@ class WADE_CL_BaseLifeScript : GC_MissionScript
 //! Chalk Line: keeps civilian cars away once the town has been taken. Cars that nobody is close to disappear, the
 //! others drive on.
 [BaseContainerProps(), BaseContainerCustomStringTitleField("Chalk Line traffic stop")]
-class WADE_CL_TrafficStopScript : WADE_RR_CivilianTrafficScript
+class WADE_CL_TrafficStopScript : GC_MissionScript
 {
 	//------------------------------------------------------------------------------------------------
 	override bool IsValid()
@@ -100,20 +100,6 @@ class WADE_CL_TrafficStopScript : WADE_RR_CivilianTrafficScript
 	//------------------------------------------------------------------------------------------------
 	override bool Run(GC_LobbyManager manager)
 	{
-		if (!s_Config || !s_aActive)
-			return true;
-
-		s_Config.m_iMaxActive = 0;
-		for (int i = s_aActive.Count() - 1; i >= 0; i--)
-		{
-			WADE_RR_TrafficEntry entry = s_aActive[i];
-			if (!entry.m_Vehicle || PlayerWithin(entry.m_Vehicle.GetOrigin(), s_Config.m_fPlayerClearance))
-				continue;
-
-			Despawn(entry);
-			s_aActive.Remove(i);
-		}
-
-		return true;
+		return WADE_RR_CivilianTrafficScript.StopTraffic(manager);
 	}
 }
