@@ -1,0 +1,252 @@
+SCR_AIWorld GC_MissionAIWorld : "{672531FAC0834C06}Prefabs/AI/SCR_AIWorld_Cain.et" {
+ coords 0 0 0
+}
+GC_LobbyGameMode GC_LobbyGameMode : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_LobbyGameMode.et" {
+ components {
+  SCR_TimeAndWeatherHandlerComponent "{6B71E9A8B1A8C501}" {
+   m_iStartingHours 9
+   m_iStartingMinutes 0
+   m_bUsePredefineStartingTimeAndWeather 1
+   m_aStartingWeatherAndTime {
+    SCR_TimeAndWeatherState "{44CBBD2D0C15DDB4}" {
+     m_sWeatherPresetName "Clear"
+     m_iStartingHour 9
+     m_iStartingMinutes 0
+    }
+   }
+   m_bRandomWeatherChanges 0
+   m_bDateOverride 1
+   m_iDay 14
+   m_iMonth 6
+   m_iYear 2014
+  }
+  WADE_OS_RadioComponent "{1C11855FEA312A2F}" {
+  }
+  WADE_OS_CallsPageComponent "{AC0CDD978BE31560}" {
+  }
+  WADE_OS_DirectorComponent "{813D1D8B8C1FE871}" {
+   m_sSiteBook "{68A86530FDE10FC8}worlds/Wade/OnStation/Configs/OS_SiteBook.conf"
+   m_sBase "OS_Base"
+   m_aKiowas {
+    "OS_Saber_1" "OS_Saber_2" "OS_Spare_1" "OS_Spare_2"
+   }
+  }
+  GC_LobbyManager "{6A137A39106A4973}" {
+   m_aBriefings {
+    GC_Briefing "{FC388A6F8FD11020}" {
+     m_iOrder 0
+     m_sTitle "Summary"
+     m_sContent "<p>Two Kiowa crews patrol Kolguyev and help the troops on the ground when they call. Every patrol brings different calls.</p><p>For 1 to 5 players against AI: two crews of pilot and co-pilot, and an optional JTAC. A patrol takes about 60 to 90 minutes.</p>"
+    }
+    GC_Briefing "{E3AB88CD24CD8F76}" {
+     m_iOrder 2
+     m_sTitle "Enemy Forces"
+     m_sContent "<p>Russian infantry and separatists hold parts of the island. They have trucks, gun trucks and some armor.</p><p>Heavy machine guns are common. Some sites have anti-aircraft guns.</p><p>Civilians live here and drive on the roads. Check before you shoot.</p>"
+    }
+    GC_Briefing "{86BC1457BAF1949E}" {
+     m_iOrder 3
+     m_sTitle "Friendly Forces"
+     m_sContent "<p><b>Saber 1 and Saber 2:</b> one OH-58D Kiowa each, with a pilot and a co-pilot. Saber 1 leads.</p><p><b>Saber 3 (optional):</b> a JTAC with a laser designator.</p><p><b>Saber Main:</b> your operations tent at the airfield, grid 026 054. All calls come through them.</p><p>A U.S. platoon guards the airfield. Infantry, engineers and medics hold outposts around the island.</p>"
+    }
+    GC_Briefing "{5D649DBA2870D1FB}" {
+     m_iOrder 4
+     m_sTitle "Mission"
+     m_sContent "<p>Fly the checkpoints Saber Main gives you and answer the calls that come in. After the last call, fly home and land.</p><p>You succeed if at least half of the calls are accomplished. You fail if no helicopter can fly anymore or nobody is left to fly one.</p>"
+    }
+    GC_Briefing "{704A2F81B274B33B}" {
+     m_iOrder 5
+     m_sTitle "Comsig"
+     m_sContent "<p><b>48.0 MHz:</b> everyone.</p><p>Nothing is marked on your map. Work with the grids and directions you get over the radio.</p><p>Radio calls appear at the top of your screen. The <b>Radio Log</b> page keeps the last ones, and <b>Current Tasking</b> shows your job and its grids.</p><p>Need a new report? In the cockpit, look at the center console and choose <b>Radio: request a report</b>.</p>"
+    }
+    GC_Briefing "{8EFD4DCB461EA148}" {
+     m_iOrder 6
+     m_sTitle "Current Tasking"
+     m_sContent "<p>No tasking yet. Saber Main calls once you are in the field.</p>"
+    }
+    GC_Briefing "{F77EE791D339317C}" {
+     m_iOrder 7
+     m_sTitle "Radio Log"
+     m_sContent "<p>Nothing on the net yet.</p>"
+    }
+    GC_Briefing "{718D3DA12AEA1267}" {
+     m_iOrder 8
+     m_sTitle "Rearm and Refuel"
+     m_sContent "<p>Land on a lit pad at the airfield.</p><p><b>Rearm:</b> use the aircraft manager on the center console, or get out and use the action on a weapon pod. The aircraft manager can also change the weapons.</p><p><b>Refuel and repair:</b> get out and use the action on the helicopter.</p><p>Two spare Kiowas are parked west of the flight line.</p>"
+    }
+    GC_Briefing "{BE2F4C8DA1A9762B}" {
+     m_iOrder 10
+     m_sTitle "Mission Notes"
+     m_sContent "<p>There is no setup timer. The first call comes a few minutes after you take off. No new calls come after two hours.</p><p>The flight has twelve respawns, 30 seconds after death, at the airfield. There are four helicopters, and lost ones are not replaced.</p><p>The area is the whole island. Leave it and you have 45 seconds to turn around.</p><p>You can join late and take a free seat. You start at the airfield.</p>"
+    }
+   }
+   m_aParameters {
+    GC_LobbyIntegerParameterDefinition "{F3B5AC2D1DB66123}" {
+     m_sLabel "Calls per patrol"
+     m_sDescription "How many calls the crews answer before they fly home."
+     m_bAdminOnly 1
+     m_sParameterKey "os_tasks"
+     m_iDefaultValue 5
+     m_iMinimum 1
+     m_iMaximum 12
+     m_iStep 1
+     m_ePresentation SPIN_BOX
+    }
+    GC_LobbyIntegerParameterDefinition "{33FA59D8D2DBDFC1}" {
+     m_sLabel "First call"
+     m_sDescription "0 picks at random. Any other number starts the patrol with that call, for testing."
+     m_bAdminOnly 1
+     m_sParameterKey "os_first_task"
+     m_iDefaultValue 0
+     m_iMinimum 0
+     m_iMaximum 74
+     m_iStep 1
+     m_ePresentation SPIN_BOX
+    }
+    GC_LobbySelectionParameterDefinition "{B978BA5FA15E7195}" {
+     m_sLabel "Enemy skill"
+     m_sDescription "How well the enemy shoots."
+     m_bAdminOnly 1
+     m_sParameterKey "os_skill"
+     m_sDefaultKey "regular"
+     m_aOptions {
+      GC_LobbyParameterOption "{D7916A4335C34B2D}" {
+       m_sLabel "Low"
+       m_sKey "low"
+      }
+      GC_LobbyParameterOption "{648D6187A68823E1}" {
+       m_sLabel "Regular"
+       m_sKey "regular"
+      }
+      GC_LobbyParameterOption "{E5AAE801BF33EDD7}" {
+       m_sLabel "High"
+       m_sKey "high"
+      }
+     }
+    }
+    GC_LobbySelectionParameterDefinition "{5F5401832745CDD4}" {
+     m_sLabel "Enemy air defense"
+     m_sDescription "What the enemy may bring against helicopters."
+     m_bAdminOnly 1
+     m_sParameterKey "os_air_defense"
+     m_sDefaultKey "medium"
+     m_aOptions {
+      GC_LobbyParameterOption "{6023EE23F4DF81A0}" {
+       m_sLabel "Rifles and machine guns"
+       m_sKey "light"
+      }
+      GC_LobbyParameterOption "{94DCA62D57BEB475}" {
+       m_sLabel "Heavy machine guns too"
+       m_sKey "medium"
+      }
+      GC_LobbyParameterOption "{1BB96473E3EA4F28}" {
+       m_sLabel "Anti-aircraft guns too"
+       m_sKey "heavy"
+      }
+     }
+    }
+    GC_LobbySelectionParameterDefinition "{708C42CC845D7B61}" {
+     m_sLabel "Time of day"
+     m_sDescription ""
+     m_bAdminOnly 1
+     m_sParameterKey "os_time"
+     m_sDefaultKey "random"
+     m_aOptions {
+      GC_LobbyParameterOption "{4F91626BF4328D32}" {
+       m_sLabel "Random daylight"
+       m_sKey "random"
+      }
+      GC_LobbyParameterOption "{D4DCDB451D302A8E}" {
+       m_sLabel "Morning"
+       m_sKey "morning"
+      }
+      GC_LobbyParameterOption "{459E8C164CE66359}" {
+       m_sLabel "Noon"
+       m_sKey "noon"
+      }
+      GC_LobbyParameterOption "{FDF230B0684AAB9B}" {
+       m_sLabel "Afternoon"
+       m_sKey "afternoon"
+      }
+      GC_LobbyParameterOption "{EF06739E6F7FE3F1}" {
+       m_sLabel "Evening"
+       m_sKey "evening"
+      }
+      GC_LobbyParameterOption "{9ABBF35FBC618682}" {
+       m_sLabel "Night"
+       m_sKey "night"
+      }
+     }
+    }
+    GC_LobbySelectionParameterDefinition "{12CA47064F4B26EA}" {
+     m_sLabel "Weather"
+     m_sDescription ""
+     m_bAdminOnly 1
+     m_sParameterKey "os_weather"
+     m_sDefaultKey "random"
+     m_aOptions {
+      GC_LobbyParameterOption "{53087BA48AD85E1E}" {
+       m_sLabel "Random"
+       m_sKey "random"
+      }
+      GC_LobbyParameterOption "{52BDFB8F7AB52F74}" {
+       m_sLabel "Clear"
+       m_sKey "Clear"
+      }
+      GC_LobbyParameterOption "{0113416070E78D35}" {
+       m_sLabel "Cloudy"
+       m_sKey "Cloudy"
+      }
+      GC_LobbyParameterOption "{611D3942D55C5D24}" {
+       m_sLabel "Overcast"
+       m_sKey "Overcast"
+      }
+      GC_LobbyParameterOption "{0F909B9778D02F00}" {
+       m_sLabel "Rainy"
+       m_sKey "Rainy"
+      }
+     }
+    }
+   }
+   m_aAuthoredRespawns {
+    GC_AuthoredFactionRespawn "{C54C5047D4E9A7A4}" {
+     m_sFaction "RHS_USAF"
+     m_iTickets 12
+     m_iIntervalMs 30000
+    }
+   }
+  }
+ }
+ coords 2657 24.200 5490
+ m_eJipMode DISABLED
+ {
+  SCR_FactionManager {
+   ID "6ADC9BB66394BE46"
+   Factions + {
+    SCR_Faction "{5CC8DE37E1FF0F7A}" {
+     m_bCanAIMarkTargets 0
+     m_iFactionRadioFrequency 48000
+     m_aFriendlyFactionsIds +{
+      "CIV"
+     }
+    }
+    SCR_Faction "{5978B9CE6585BBE8}" {
+     m_bCanAIMarkTargets 0
+     m_aFriendlyFactionsIds +{
+      "CIV" "GC_SEPARATIST"
+     }
+    }
+    SCR_Faction "{62EB308733CA83DD}" {
+     m_bCanAIMarkTargets 0
+     m_aFriendlyFactionsIds +{
+      "CIV" "RHS_AFRF"
+     }
+    }
+    SCR_Faction "{607AA5C7A94496DA}" {
+     m_aFriendlyFactionsIds +{
+      "RHS_USAF" "RHS_AFRF"
+     }
+    }
+   }
+  }
+ }
+}

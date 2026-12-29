@@ -1,0 +1,81 @@
+Vehicle : "{649D8FA8C2886E28}Prefabs/Vehicles/Helicopters/OH58D/58D_Kiowa.et" {
+ ID "57DA6675519A417B"
+ components {
+  SCR_BaseCompartmentManagerComponent "{20FB66C5DCB8DF72}" {
+   CompartmentSlots {
+    CargoCompartmentSlot Skid_l : "{F4501C2F39495E52}Prefabs/Vehicles/Helicopters/UH1H/CargoCompartment_UH1H_Gunner.conf" {
+     CompartmentUniqueName "skid_l"
+     PassengerPositionInfo EntitySlotInfo "{CD82DF1A4E48A400}" {
+      PivotID ""
+      Offset -0.95 0.62 0.25
+      Angles 0 -90 0
+     }
+     CompartmentAction SCR_GetInUserAction "{5086CC2FCCAA457D}" {
+      ParentContextList {
+       "door_l01"
+      }
+      UIInfo UIInfo "{C307C6596132C4D1}" {
+       Name "Sit on the skid"
+      }
+     }
+     GetOutAction SCR_GetOutAction "{509D56665A8C6923}" {
+      ParentContextList {
+       "door_l01"
+      }
+     }
+     SwitchSeatAction SCR_SwitchSeatAction "{509D56665850650D}" {
+      ParentContextList {
+       "door_l01"
+      }
+     }
+     SeatType 3
+     DoorInfoList {
+      1
+     }
+    }
+    CargoCompartmentSlot Skid_r : "{F4501C2F39495E52}Prefabs/Vehicles/Helicopters/UH1H/CargoCompartment_UH1H_Gunner.conf" {
+     CompartmentUniqueName "skid_r"
+     PassengerPositionInfo EntitySlotInfo "{788BFA9821200AFD}" {
+      PivotID ""
+      Offset 0.95 0.62 0.25
+      Angles 0 90 0
+     }
+     CompartmentAction SCR_GetInUserAction "{5086CC2FCCAA457D}" {
+      ParentContextList {
+       "door_r01"
+      }
+      UIInfo UIInfo "{5C489AADED0A5975}" {
+       Name "Sit on the skid"
+      }
+     }
+     GetOutAction SCR_GetOutAction "{509D56665A8C6923}" {
+      ParentContextList {
+       "door_r01"
+      }
+     }
+     SwitchSeatAction SCR_SwitchSeatAction "{509D56665850650D}" {
+      ParentContextList {
+       "door_r01"
+      }
+     }
+     SeatType 3
+     DoorInfoList {
+      0
+     }
+    }
+   }
+  }
+  ActionsManagerComponent "{C97BE5489221AE18}" {
+   additionalActions {
+    WADE_OS_ReportAction "{616BA789AA4D56C1}" {
+     ParentContextList {
+      "aircraft_manager"
+     }
+     UIInfo UIInfo "{9FA640A598EB890D}" {
+      Name "Radio: request a report"
+     }
+    }
+   }
+  }
+ }
+}
