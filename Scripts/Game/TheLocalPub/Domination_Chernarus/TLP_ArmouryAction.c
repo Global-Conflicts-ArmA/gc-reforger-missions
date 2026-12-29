@@ -445,6 +445,9 @@ class TLP_ArmouryRequests : SCR_ResourcePlayerControllerInventoryComponent
 			return;
 
 		SCR_ChimeraCharacter user = SCR_ChimeraCharacter.Cast(player.GetControlledEntity());
+		if (!TLP_CrewAccess.Qualified(user, TLP_CrewAccess.ARTY))
+			return;
+
 		IEntity owner = source.GetOwner();
 		if (!user || user.GetCharacterController().GetLifeState() != ECharacterLifeState.ALIVE || vector.Distance(user.GetOrigin(), owner.GetOrigin()) > 3)
 			return;

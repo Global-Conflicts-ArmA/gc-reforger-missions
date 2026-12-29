@@ -2,10 +2,9 @@
 class TLP_DominationArea : GC_MissionScript
 {
 	protected GC_LobbyManager m_Manager;
-	protected IEntity m_Framework;
 	protected IEntity m_Core;
 	protected ref array<IEntity> m_aAreas = {};
-	protected ref array<IEntity> m_aTriggers = {};
+	protected ref array<GC_RadiusAreaEntity> m_aTriggers = {};
 	protected ref array<IEntity> m_aCandidates = {};
 	protected ref TLP_DominationPlacement m_Placement;
 	protected IEntity m_Area;
@@ -22,7 +21,6 @@ class TLP_DominationArea : GC_MissionScript
 	protected int m_iSecured;
 	protected int m_iCaptured;
 	protected int m_iAge;
-	protected bool m_bWaitingForMatch;
 	protected static const ResourceName NEST = "{6EDAC82F356D1003}worlds/TheLocalPub/Domination_Chernarus/Prefabs/DomBunkerNest.et";
 
 	//------------------------------------------------------------------------------------------------
@@ -31,9 +29,8 @@ class TLP_DominationArea : GC_MissionScript
 		if (!Replication.IsServer() || !manager || m_Manager)
 			return false;
 
-		m_Framework = GetGame().GetWorld().FindEntityByName("DomFramework");
 		m_Core = GetGame().GetWorld().FindEntityByName("Blufor_Airfield_core");
-		if (!m_Framework || !m_Core)
+		if (!m_Core)
 			return false;
 
 		for (int i = 1; i <= 58; i++)
@@ -52,18 +49,25 @@ class TLP_DominationArea : GC_MissionScript
 		return true;
 	}
 
-	// Call the optional framework only in this mission, without linking other GC worlds to TILW.
-	//------------------------------------------------------------------------------------------------
-	protected void Flag(string key, bool value)
-	{
-		GetGame().GetScriptModule().Call(m_Framework, "AdjustMissionFlag", false, null, key, value, true, false);
-	}
-
-	//------------------------------------------------------------------------------------------------
+	// Use the same GC notification path as the framework's player message action.
 	protected void NotifyAll(string message)
 	{
-		array<string> recipients = {};
-		GetGame().GetScriptModule().Call(m_Framework, "ShowGlobalHint", false, null, "Domination", message, 8, recipients, false);
+		GC_AdminSession admin = GC_AdminSession.GetManager();
+		if (!admin)
+		{
+			Print("Domination | GC notification service unavailable", LogLevel.ERROR);
+			return;
+		}
+		PlayerManager players = GetGame().GetPlayerManager();
+		array<int> ids = {};
+		players.GetPlayers(ids);
+		int messageId = admin.NextMessageId();
+		foreach (int id : ids)
+		{
+			GC_LobbyPlayerController owner = GC_LobbyPlayerController.Cast(players.GetPlayerController(id));
+			if (owner)
+				owner.DeliverAdminMessage(messageId, 0, "Mission", GC_EAdminMessageAudience.ALL_PLAYERS, message, true, false, true, "Domination");
+		}
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -116,15 +120,15 @@ class TLP_DominationArea : GC_MissionScript
 				return false;
 			if (!m_Wave.SetFlag(i, false))
 				return false;
-			Flag("DomBunker" + (i + 1).ToString(), false);
-			IEntity trigger = m_Wave.Spawn(triggers[i], nest.GetOrigin());
-			if (!trigger)
+			IEntity spawned = m_Wave.Spawn(triggers[i], nest.GetOrigin());
+			GC_RadiusAreaEntity trigger = GC_RadiusAreaEntity.Cast(spawned);
+			if (!trigger || trigger.GetRadius() != 15)
+			{
+				if (spawned)
+					SCR_EntityHelper.DeleteEntityAndChildren(spawned);
 				return false;
-			// Consume TILW's pending activation before disabling the briefing trigger.
-			GetGame().GetScriptModule().Call(trigger, "Eval", false, null);
+			}
 			m_aTriggers.Insert(trigger);
-			if (!GetGame().GetScriptModule().Call(trigger, "SetActive", false, null, false))
-				return false;
 			PrintFormat("Domination | Bunker %1 at %2", i + 1, trigger.GetOrigin());
 		}
 
@@ -163,7 +167,7 @@ class TLP_DominationArea : GC_MissionScript
 	//------------------------------------------------------------------------------------------------
 	protected void NextArea()
 	{
-		if (!m_Manager || !m_Framework || !m_Core || m_aAreas.IsEmpty())
+		if (!m_Manager || !m_Core || m_aAreas.IsEmpty())
 			return;
 
 		m_iStarted = System.GetTickCount();
@@ -225,7 +229,6 @@ class TLP_DominationArea : GC_MissionScript
 		m_iGarrison = 0;
 		m_iRetries = 0;
 		m_iReplacements = 0;
-		m_bWaitingForMatch = true;
 		m_bRadioOffline = false;
 		if (!Build())
 		{
@@ -384,13 +387,10 @@ class TLP_DominationArea : GC_MissionScript
 		{
 			if (!trigger)
 				continue;
-			GameSystem registry = GameSystem.Cast(GetGame().GetWorld().FindSystem("TILW_TriggerSystem".ToType()));
-			if (registry)
-				GetGame().GetScriptModule().Call(registry, "RemoveTrigger", false, null, trigger);
 			SCR_EntityHelper.DeleteEntityAndChildren(trigger);
 		}
 		m_aTriggers.Clear();
-		m_BunkerHud.Update(m_aTriggers);
+		m_BunkerHud.Reset();
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -415,7 +415,7 @@ class TLP_DominationArea : GC_MissionScript
 	//------------------------------------------------------------------------------------------------
 	protected void Tick()
 	{
-		if (!m_Manager || !m_Framework || !Replication.IsServer())
+		if (!m_Manager || !Replication.IsServer())
 		{
 			GetGame().GetCallqueue().Remove(Tick);
 			return;
@@ -428,27 +428,14 @@ class TLP_DominationArea : GC_MissionScript
 			return;
 		}
 
-		if (m_bWaitingForMatch)
-		{
-			m_bWaitingForMatch = false;
-			foreach (IEntity trigger : m_aTriggers)
-			{
-				// Activate, then sample an empty trigger to start its clock at Match.
-				GetGame().GetScriptModule().Call(trigger, "SetActive", false, null, true);
-				GetGame().GetScriptModule().Call(trigger, "Eval", false, null);
-				GetGame().GetScriptModule().Call(trigger, "Eval", false, null);
-			}
-		}
-
 		m_iAge++;
-		m_BunkerHud.Update(m_aTriggers);
+		m_BunkerHud.Update(m_aTriggers, m_iAge);
 		int defenders = m_Wave.SampleDefenders(m_iAge);
 
 		int captured;
 		for (int i = 1; i <= 3; i++)
 		{
-			bool held = false;
-			GetGame().GetScriptModule().Call(m_Framework, "IsMissionFlag", false, held, "DomBunker" + i.ToString());
+			bool held = m_BunkerHud.IsCaptured(i - 1);
 			m_Wave.SetFlag(i - 1, held);
 			UpdateMarker(i - 1, held);
 			if (held)
@@ -495,7 +482,10 @@ class TLP_DominationArea : GC_MissionScript
 		m_iSecured++;
 		PrintFormat("Domination | Secured %1 of 4 with %2 COAL and %3 defenders inside the zone", m_iSecured, coalition, defenders);
 		if (m_iSecured == 4)
-			Flag("DomVictory", true);
+		{
+			if (!m_Manager.CallFlag("DomVictory"))
+				Print("Domination | GC rejected DomVictory", LogLevel.ERROR);
+		}
 		else
 		{
 			NotifyAll(string.Format("Area secured. %1 of 4 zones captured.", m_iSecured));

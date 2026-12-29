@@ -1,56 +1,28 @@
-//! Read the optional TILW trigger on the server without a hard addon dependency.
+//! One GC capture state per dynamically positioned bunker. The AO ticks only in Game.
 class TLP_BunkerHud
 {
-	protected typename m_Type;
-	protected int m_iElapsed = -1;
-	protected int m_iDuration = -1;
-	protected int m_iRadius = -1;
-	protected int m_iHeld = -1;
+	protected ref GC_AreaCaptureOptions m_Options = new GC_AreaCaptureOptions();
+	protected ref array<ref GC_AreaCaptureState> m_States = {};
 
-	//------------------------------------------------------------------------------------------------
 	void TLP_BunkerHud()
 	{
-		m_Type = "TILW_BaseTriggerEntity".ToType();
-		if (!m_Type)
-			return;
-		for (int i; i < m_Type.GetVariableCount(); i++)
-		{
-			switch (m_Type.GetVariableName(i))
-			{
-				case "m_changeProgress": m_iElapsed = i; break;
-				case "m_captureTime": m_iDuration = i; break;
-				case "m_queryRadius": m_iRadius = i; break;
-				case "m_lastResult": m_iHeld = i; break;
-			}
-		}
-		if (m_iElapsed < 0 || m_iDuration < 0 || m_iRadius < 0 || m_iHeld < 0)
-			Print("Domination | TILW capture fields unavailable", LogLevel.ERROR);
+		m_Options.m_fSeconds = 180;
+		m_Options.m_iCheckInterval = 1;
+		m_Options.m_iInterruption = 0;
+		m_Options.m_bSkipDiscovery = true;
+		m_Options.m_bStopAfterFirstChange = true;
 	}
 
-	//------------------------------------------------------------------------------------------------
-	protected bool Show(GC_LobbyPlayerController owner, vector position, IEntity trigger, int number)
+	bool IsCaptured(int index)
 	{
-		if (!trigger)
-			return false;
+		return m_States.IsIndexValid(index) && m_States[index].IsCaptured();
+	}
 
-		float radius;
-		m_Type.GetVariableValue(trigger, m_iRadius, radius);
-		if (vector.Distance(position, trigger.GetOrigin()) > radius)
-			return false;
-
-		bool held;
-		m_Type.GetVariableValue(trigger, m_iHeld, held);
-		if (held)
-			return false;
-
-		int elapsed;
-		float duration;
-		m_Type.GetVariableValue(trigger, m_iDuration, duration);
-		m_Type.GetVariableValue(trigger, m_iElapsed, elapsed);
-		if (duration <= 0)
-			return false;
-
-		float seconds = elapsed * 0.001;
+	protected void Show(GC_LobbyPlayerController owner, int index)
+	{
+		float seconds = m_States[index].GetProgress();
+		float duration = m_Options.m_fSeconds;
+		int number = index + 1;
 		int remaining = Math.Max(1, Math.Ceil(duration - seconds));
 		string time = string.Format("%1:%2", remaining / 60, (remaining % 60).ToString(2));
 		array<string> titles = {string.Format("CAPTURING BUNKER %1", number)};
@@ -60,43 +32,83 @@ class TLP_BunkerHud
 		array<vector> bars = {Vector(0, Math.Clamp(seconds / duration, 0, 1), 1)};
 		array<bool> dual = {false};
 		owner.GC_SendCaptureHud(titles, left, right, states, bars, dual);
-		return true;
 	}
 
-	//------------------------------------------------------------------------------------------------
-	void Update(array<IEntity> triggers)
+	void Reset()
 	{
-		if (!Replication.IsServer() || m_iElapsed < 0 || m_iDuration < 0 || m_iRadius < 0 || m_iHeld < 0)
+		m_States.Clear();
+		array<GC_RadiusAreaEntity> empty = {};
+		Update(empty, 0);
+	}
+
+	void Update(array<GC_RadiusAreaEntity> areas, int age)
+	{
+		if (!Replication.IsServer())
 			return;
+
+		while (m_States.Count() < areas.Count())
+			m_States.Insert(new GC_AreaCaptureState());
 
 		PlayerManager players = GetGame().GetPlayerManager();
 		array<int> ids = {};
 		players.GetPlayers(ids);
-		array<string> empty = {};
-		array<vector> bars = {};
-		array<bool> dual = {};
+		array<int> inside = {};
+		array<bool> coalition = {};
+		array<bool> other = {};
+		coalition.Resize(areas.Count());
+		other.Resize(areas.Count());
+
+		// Only connected GC players with a living body participate. AI and
+		// spectators neither advance nor contest the original player-only rule.
 		foreach (int id : ids)
 		{
+			int index = -1;
 			GC_LobbyPlayerController owner = GC_LobbyPlayerController.Cast(players.GetPlayerController(id));
-			if (!owner)
-				continue;
-
-			SCR_ChimeraCharacter body = owner.GetPlayingCharacter();
-			bool visible = false;
-			if (body && body.GetFactionKey() == "COAL")
+			if (owner)
 			{
-				foreach (int i, IEntity trigger : triggers)
+				SCR_ChimeraCharacter body = owner.GetPlayingCharacter();
+				if (body)
 				{
-					if (Show(owner, body.GetOrigin(), trigger, i + 1))
+					foreach (int i, GC_RadiusAreaEntity area : areas)
 					{
-						visible = true;
+						if (!area || IsCaptured(i) || vector.Distance(body.GetOrigin(), area.GetOrigin()) > area.GetRadius())
+							continue;
+						if (body.GetFactionKey() == "COAL")
+						{
+							coalition[i] = true;
+							index = i;
+						}
+						else
+							other[i] = true;
 						break;
 					}
 				}
 			}
-			// GC suppresses empty updates once the previous card has been cleared.
-			if (!visible)
-				owner.GC_SendCaptureHud(empty, empty, empty, empty, bars, dual);
+			inside.Insert(index);
+		}
+
+		foreach (int i, GC_AreaCaptureState state : m_States)
+		{
+			if (state.IsCaptured())
+				continue;
+			state.Sample(m_Options, coalition[i] && !other[i], age);
+			if (state.IsCaptured())
+				PrintFormat("Domination | GC bunker %1 captured at AO second %2", i + 1, age);
+		}
+
+		array<string> empty = {};
+		array<vector> bars = {};
+		array<bool> dual = {};
+		foreach (int playerIndex, int playerId : ids)
+		{
+			GC_LobbyPlayerController controller = GC_LobbyPlayerController.Cast(players.GetPlayerController(playerId));
+			if (!controller)
+				continue;
+			int bunker = inside[playerIndex];
+			if (bunker >= 0 && !IsCaptured(bunker))
+				Show(controller, bunker);
+			else
+				controller.GC_SendCaptureHud(empty, empty, empty, empty, bars, dual);
 		}
 	}
 }

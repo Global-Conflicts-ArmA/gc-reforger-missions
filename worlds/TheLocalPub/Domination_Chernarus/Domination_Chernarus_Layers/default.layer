@@ -42,6 +42,25 @@ GC_LobbyGameMode GC_LobbyGameMode : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_Lobby
       }
      }
     }
+    GC_Event "{6B372E9FA3905A10}" {
+     m_sName "Domination Victory"
+     m_aConditions {
+      GC_MissionFlagCondition "{6B372E9FA3905A12}" {
+       m_sFlagName "DomVictory"
+      }
+     }
+     m_aActions {
+      GC_MessageAction "{6B372E9FA3905A11}" {
+       m_sTitle "Western Task Force Victory"
+       m_sMessage "The Western Task Force has captured all four zones and won the campaign."
+      }
+     }
+    }
+   }
+   m_aMissionFlags {
+    GC_MissionFlag "{6B372E9FA3905A13}" {
+     m_sName "DomVictory"
+    }
    }
    m_aBriefings {
     GC_Briefing "{6B38D61B7DD46916}" {
@@ -51,7 +70,7 @@ GC_LobbyGameMode GC_LobbyGameMode : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_Lobby
    m_aAuthoredRespawns {
     GC_AuthoredFactionRespawn "{6B38D61B9A7579A3}" {
      m_sFaction "COAL"
-     m_iTickets 99999
+     m_iTickets 999999
      m_iIntervalMs 5000
     }
    }
@@ -159,11 +178,10 @@ GC_LobbyGameMode GC_LobbyGameMode : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_Lobby
   }
  }
 }
-TILW_PresenceTriggerEntity Area_1150m : "{826E6F2246328952}Prefabs/Logic/Triggers/TILW_PresenceTrigger.et" {
+GC_RadiusAreaEntity Area_1150m : "{2C4447C53A1E450B}Prefabs/Logic/Mission/RadiusArea.et" {
  coords 4537.394 339 10277.562
  angles 0 -30.063 0
- m_queryRadius 1150
- m_setShapeColor 0.102 0.445 1 1
+ m_fRadius 1150
 }
 $grp PolylineShapeEntity : "{8F470B543A20D963}Prefabs/Logic/Mission/MapShape.et" {
  DomZone0 {
@@ -197,24 +215,6 @@ $grp PolylineShapeEntity : "{8F470B543A20D963}Prefabs/Logic/Mission/MapShape.et"
    }
   }
   coords 0 0 0
- }
-}
-TILW_MissionFrameworkEntity DomFramework : "{8F846D0FD5D6EA51}Prefabs/MP/TILW_MissionFramework.et" {
- coords -1.791 -2.413 -2.353
- m_missionEvents {
-  TILW_MissionEvent "{6B372E9FA3905A10}" {
-   m_name "Domination Victory"
-   m_instructions {
-    TILW_SendMessageInstruction "{6B372E9FA3905A11}" {
-     m_executionDelay 0
-     m_messageTitle "Western Task Force Victory"
-     m_messageBody "The Western Task Force has captured all four zones and won the campaign."
-    }
-   }
-   m_condition TILW_LiteralTerm "{6B372E9FA3905A12}" {
-    m_flagName "DomVictory"
-   }
-  }
  }
 }
 SCR_LoadoutManager : "{AA4E7419A1FF65B0}Prefabs/MP/Managers/Loadouts/LoadoutManager_Base.et" {

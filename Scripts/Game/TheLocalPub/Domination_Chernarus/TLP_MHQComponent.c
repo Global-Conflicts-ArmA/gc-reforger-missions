@@ -73,7 +73,7 @@ class TLP_MHQComponent : ScriptComponent
 
 		array<string> factions = {"COAL"};
 		manager.SetBriefingMarker(MarkerName(), "{3262679C50EF4F01}UI/Textures/Icons/icons_wrapperUI.imageset",
-			"{00FE3DBDFD15227B}UI/Textures/Icons/icons_wrapperUI-glow.imageset", "vehicles",
+			"{00FE3DBDFD15227B}UI/Textures/Icons/icons_wrapperUI-glow.imageset", "report",
 			position, 0, false, 36, 0, label, factions, SCR_EGameModeState.BRIEFING, false, true, color);
 	}
 
