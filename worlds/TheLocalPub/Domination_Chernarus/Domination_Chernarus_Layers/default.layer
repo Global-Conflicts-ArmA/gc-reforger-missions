@@ -27,6 +27,101 @@ SCR_AIWorld GC_MissionAIWorld : "{01DC74137CFDDB6A}Prefabs/AI/SCR_AIWorld_Arland
 GC_LobbyGameMode GC_LobbyGameMode : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_LobbyGameMode.et" {
  components {
   GC_LobbyManager "{6A137A39106A4973}" {
+   m_aMissionEvents {
+    GC_Event "{6B372DE599C3CE7C}" {
+     m_sName "Domination_SelectArea"
+     m_aConditions {
+      GC_GameModeStateCondition "{6B38F7265C901A12}" {
+       m_eGameModeState Briefing
+      }
+     }
+     m_aActions {
+      GC_CustomScriptAction "{6B372DE597195ECA}" {
+       m_Script TLP_DominationArea "{6B372DE597195ECB}" {
+       }
+      }
+     }
+    }
+    GC_Event "{6B372E9FA3905A10}" {
+     m_sName "Domination Victory"
+     m_aConditions {
+      GC_MissionFlagCondition "{6B372E9FA3905A12}" {
+       m_sFlagName "DomVictory"
+      }
+     }
+     m_aActions {
+      GC_MessageAction "{6B372E9FA3905A11}" {
+       m_sTitle "Western Task Force Victory"
+       m_sMessage "The Western Task Force has secured every objective and won the campaign."
+      }
+     }
+    }
+   }
+   m_aMissionFlags {
+    GC_MissionFlag "{6B372E9FA3905A13}" {
+     m_sName "DomVictory"
+    }
+   }
+   m_aBriefings {
+    GC_Briefing "{6B38D61B7DD46916}" {
+     m_sTitle "Summary"
+     m_sIcon "{3262679C50EF4F01}UI/Textures/Icons/icons_wrapperUI.imageset"
+     m_sIconName "detailsCircle"
+     m_sContent "<h1><color rgba=\"255,255,0,255\"><b>Set Mission Parameters Before Advancing to Briefing!</b></color></h1>"\
+     ""\
+     "A Coaltion force has deploy to Chernarus to help stop a Russian invasion. Deploy from the north west airfield into the world in an an attempt to secure enough areas to win the campaign."\
+     ""\
+     "• Decentralised command - Each squad needs to work togeather to win the overall campaign whether they interact or not. The senior figures are the squad/section leaders."
+     m_eShowAtGameModeState SLOTTING
+     m_bInvertGameModeState 1
+    }
+    GC_Briefing "{6B3B610F379CE21A}" {
+     m_iOrder 1
+     m_sTitle "How to domination"
+     m_sContent "<h2>Gameplay Flow</h2>"\
+     "<p>Deploy from the secured airfield in north-western Chernarus and advance across the region to secure Russian strongholds, which will appear one at a time at randomly selected, predetermined locations.</p>"\
+     ""\
+     "<p>To secure a stronghold, capture all three bunkers marked with <img resource=\"{E23427CAC80DA8B7}UI/Textures/Icons/icons_mapMarkersUI.imageset\" name=\"objective-marker-2\" inline=\"true\" width=\"32\" height=\"32\"/> and establish a Coalition majority of at least 55% within the red circle.</p>"\
+     ""\
+     "<p>Once both conditions are met, the area will be secured, remaining Russian forces will withdraw, and the next objective will appear within approximately 30 seconds.</p>"\
+     ""\
+     "<p>Continue this process until you have secured the number of objectives specified in the mission parameters and achieved victory in the campaign.</p>"
+     m_eShowAtGameModeState BRIEFING
+    }
+    GC_Briefing "{6B3B61045F233A8F}" {
+     m_sTitle "Mission mechanics"
+     m_sContent "<h1>Strongholds</h1>"\
+     ""\
+     "<h2>Bunkers</h2>"\
+     "Each objective contains three bunkers, each requiring three minutes to capture. Leaving the capture radius before securing a bunker will cause capture progress to gradually regress to zero."\
+     ""\
+     "Capture all three bunkers and establish a BLUFOR majority of at least 55% within the red circle to secure the objective."\
+     ""\
+     "<h2>Radio Towers</h2>"\
+     "While the radio tower remains operational, OPFOR can call in reinforcements to replace sustained losses and request off-map mortar support against BLUFOR positions."\
+     ""\
+     "<p>Locate the radio tower marked by <img resource=\"{E23427CAC80DA8B7}UI/Textures/Icons/icons_mapMarkersUI.imageset\" name=\"objective-marker\" inline=\"true\" width=\"32\" height=\"32\"/> and destroy it using explosives.</p>"\
+     ""\
+     "Destroying the radio tower is optional. Capturing all three bunkers will also prevent OPFOR from requesting further reinforcements and mortar support."\
+     ""\
+     "<h1>Role and Nation Restrictions</h1>"\
+     ""\
+     "<h2>Loadouts and Arsenal</h2>"\
+     "To encourage realism and prevent excessive Barbie dress-up sessions, the equipment available to each player through the arsenal is determined by their nation (US, UK or CAN) and individual role."\
+     ""\
+     "For example, riflemen from each nation will have access to different equipment but will also be able to acquire additional ammunition for their nation's machine guns, automatic rifles and anti-tank weapon systems, allowing squads to cross-load ammunition effectively."\
+     ""\
+     "Universally approved equipment, including parachutes, ladders, zip ties and repair tools, is available to all roles, regardless of nation. Each role has access to its standard equipment, alongside additional items required to operate effectively within its nation's fighting force."\
+     ""\
+     "<b>These restrictions apply exclusively to the arsenal.</b> Players are free to recover and use equipment found in the field."\
+     ""\
+     "<h2>Asset Role Restrictions</h2>"\
+     "Assets such as helicopters, IFVs, tanks and artillery are subject to role restrictions. Only players assigned to the appropriate squads and roles may operate these assets."\
+     ""\
+     "Infantry and other personnel may still occupy passenger seats where available. This prevents the unauthorised use of specialist assets and ensures they remain available to their designated crews."
+     m_eShowAtGameModeState BRIEFING
+    }
+   }
    m_aParameters {
     GC_LobbyIntegerParameterDefinition "{6D03DEAF00100001}" {
      m_sLabel "Number of AOs"
@@ -137,46 +232,6 @@ GC_LobbyGameMode GC_LobbyGameMode : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_Lobby
        m_sKey "random"
       }
      }
-    }
-   }
-   m_aMissionEvents {
-    GC_Event "{6B372DE599C3CE7C}" {
-     m_sName "Domination_SelectArea"
-     m_aConditions {
-      GC_GameModeStateCondition "{6B38F7265C901A12}" {
-       m_eGameModeState Briefing
-      }
-     }
-     m_aActions {
-      GC_CustomScriptAction "{6B372DE597195ECA}" {
-       m_Script TLP_DominationArea "{6B372DE597195ECB}" {
-       }
-      }
-     }
-    }
-    GC_Event "{6B372E9FA3905A10}" {
-     m_sName "Domination Victory"
-     m_aConditions {
-      GC_MissionFlagCondition "{6B372E9FA3905A12}" {
-       m_sFlagName "DomVictory"
-      }
-     }
-     m_aActions {
-      GC_MessageAction "{6B372E9FA3905A11}" {
-       m_sTitle "Western Task Force Victory"
-       m_sMessage "The Western Task Force has secured every objective and won the campaign."
-      }
-     }
-    }
-   }
-   m_aMissionFlags {
-    GC_MissionFlag "{6B372E9FA3905A13}" {
-     m_sName "DomVictory"
-    }
-   }
-   m_aBriefings {
-    GC_Briefing "{6B38D61B7DD46916}" {
-     m_sTitle "Summary"
     }
    }
    m_eBriefingDefaultVoiceChannel FACTION_HQ

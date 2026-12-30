@@ -117,6 +117,7 @@ class TLP_DominationWave
 	protected int m_iInboundLimit;
 	protected int m_iCooldown;
 	protected int m_iCircuits;
+	ref TLP_DominationPerimeter m_Perimeter = new TLP_DominationPerimeter();
 	protected int m_iCheckpoints;
 	protected ref array<int> m_aFleet = {};
 	int m_iTownGroups;
@@ -605,7 +606,7 @@ class TLP_DominationWave
 			return true;
 		int circuit = index - m_iCheckpointStage - m_iCheckpoints;
 		if (circuit < m_iCircuits)
-			return circuit >= 2;
+			return true; // An unusable coastline must not invalidate an otherwise complete AO.
 		if (!m_Field.NeedsPost())
 			return false;
 		m_Field.Commit();
@@ -615,6 +616,8 @@ class TLP_DominationWave
 	//------------------------------------------------------------------------------------------------
 	bool PrepareGarrison(int index)
 	{
+		if (index == m_iCheckpointStage + m_iCheckpoints)
+			return m_Perimeter.Advance(this, m_aTeams);
 		if (index >= m_iCheckpointStage && index < m_iCheckpointStage + m_iCheckpoints)
 		{
 			if (!m_Checkpoint)
@@ -951,9 +954,9 @@ class TLP_DominationWave
 	}
 
 	//------------------------------------------------------------------------------------------------
-	protected bool CreateSection(array<vector> positions, vector site, int bunker, bool patrol, bool town, bool post, float approach = -999, float circuit = -1)
+	protected bool CreateSection(array<vector> positions, vector site, int bunker, bool patrol, bool town, bool post, float approach = -999, int circuit = -1)
 	{
-		// Only roadside posts supply a road heading. Perimeter teams can move and take cover.
+		// Roadside posts and moving circuit pairs supply their own starting heading.
 		bool perimeter = post && approach == -999;
 		bool checkpoint = post && !perimeter;
 		bool fixedGuard = bunker >= 0;
@@ -998,7 +1001,7 @@ class TLP_DominationWave
 			}
 			else if (circuit >= 0)
 			{
-				yaw = circuit + 90;
+				yaw = approach;
 				if (i == 1)
 					role = 2;
 			}
@@ -1076,10 +1079,12 @@ class TLP_DominationWave
 		if (circuitIndex < m_iCircuits)
 		{
 			array<vector> pair = {};
-			float bearing;
-			if (!TLP_DominationRoute.CircuitStart(this, circuitIndex * 360.0 / m_iCircuits, pair, bearing))
+			float yaw;
+			int start = m_Perimeter.Start(this, circuitIndex, m_iCircuits, pair, yaw);
+			if (start < 0 || !CreateSection(pair, pair[0], -1, true, false, false, yaw, start))
 				return false;
-			return CreateSection(pair, pair[0], -1, true, false, false, -999, bearing);
+			m_Perimeter.Commit(start);
+			return true;
 		}
 		if (m_Field.NeedsPost())
 			return Perimeter();
@@ -1134,6 +1139,7 @@ class TLP_DominationWave
 		foreach (TLP_DominationGroup team : m_aTeams)
 			ReleaseTeam(team, 0, true);
 		m_aTeams.Clear();
+		m_Perimeter = null;
 		Sweep(0, true);
 	}
 
