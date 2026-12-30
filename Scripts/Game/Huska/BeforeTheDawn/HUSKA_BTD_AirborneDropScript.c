@@ -2,7 +2,7 @@
 //! - Suppresses Squad Leader BFT map markers via custom SCR_MapMarkerEntrySquadLeader subclass
 //! - Live random 4-sided high-altitude static-line parachute drop surrounding Fort Douay & Buire Village
 //! - Full parachute landing damage immunity + auto-removal of chute pack + full heal (incl. ACE Medical) on touchdown
-//! - Strict radio enforcement (only the 5 RTOs carry radios; RTOs unpack AN/PRC-77 manpack on landing)
+//! - Strict radio enforcement (only the 5 RTOs carry radios; RTOs unpack SCR-300 manpack on landing)
 //! - 5 soft conical volumetric-particle sweeping AA sky searchlights + dynamic spotlight & lens flare
 //! - Close-in Douglas C-47 Skytrain armada directly over all 4 drop zones + player drops, with up to 5 C-47s
 //!   struck by AA flak mid-air and spiraling down in flames to fiery ground crashes!
@@ -1952,7 +1952,7 @@ class HUSKA_BTD_MissionController
 	protected static const float MIN_JUMPER_SEPARATION = 95.0;
 
 	protected static const ResourceName PREFAB_CHUTE = "{F0A675A839C1ACAD}Prefabs/Items/Equipment/Backpacks/GMS_StaticLine_Parachute.et";
-	protected static const ResourceName PREFAB_PRC77 = "{9B6B61BB3FE3DFB0}Prefabs/Items/Equipment/Radios/Radio_ANPRC77.et";
+	protected static const ResourceName PREFAB_RTO_RADIO = "{D4FB527D24801975}Prefabs/Items/Equipment/Radios/Radio_SCR300/Radio_SCR300.et";
 	protected static const ResourceName PREFAB_FLAK_SMALL = "{6E824B7D1944300A}worlds/Huska/BeforeTheDawn/Prefabs/BTD_FlakBurst_Small.et";
 	protected static const ResourceName PREFAB_FLAK_LARGE = "{6E824B7D19443009}worlds/Huska/BeforeTheDawn/Prefabs/BTD_FlakBurst_Large.et";
 	protected static const ResourceName PREFAB_ILLUM_WHITE = "{47665331979536BC}Prefabs/Weapons/Ammo/Ammo_Flare_40mm_StarParachute_White.et";
@@ -3098,7 +3098,7 @@ class HUSKA_BTD_MissionController
 		// 3. Heal the player completely (health, hitzones, bleeding, unconsciousness, ACE Medical vitals).
 		HealParatrooperFully(trooper);
 
-		// 4. RTOs automatically unpack their long-range AN/PRC-77 manpack radio (deferred 100ms with retry after chute slot frees).
+		// 4. RTOs automatically unpack their long-range SCR-300 manpack radio (deferred 100ms with retry after chute slot frees).
 		if (inv && IsRTOCharacter(trooper))
 		{
 			GetGame().GetCallqueue().CallLater(EquipRTORadioWithRetry, 100, false, trooper, 3);
@@ -3122,16 +3122,16 @@ class HUSKA_BTD_MissionController
 		if (!inv)
 			return;
 
-		if (inv.TrySpawnPrefabToStorage(PREFAB_PRC77, null, -1, EStoragePurpose.PURPOSE_LOADOUT_PROXY))
+		if (inv.TrySpawnPrefabToStorage(PREFAB_RTO_RADIO, null, -1, EStoragePurpose.PURPOSE_LOADOUT_PROXY))
 		{
-			Print("HUSKA_BTD | 101st RTO landed — parachute removed, healed, and AN/PRC-77 radio equipped");
+			Print("HUSKA_BTD | 101st RTO landed — parachute removed, healed, and SCR-300 radio equipped");
 			return;
 		}
 
 		if (retriesLeft > 0)
 			GetGame().GetCallqueue().CallLater(EquipRTORadioWithRetry, 150, false, trooper, retriesLeft - 1);
 		else
-			Print("HUSKA_BTD | WARNING: Failed to equip AN/PRC-77 manpack on landed RTO after retries");
+			Print("HUSKA_BTD | WARNING: Failed to equip SCR-300 manpack on landed RTO after retries");
 	}
 
 	//------------------------------------------------------------------------------------------------
