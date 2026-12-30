@@ -1,0 +1,92 @@
+class TLP_GunGameControls
+{
+	protected CharacterStaminaComponent m_Stamina;
+	protected IEntity m_Controlled;
+	protected int m_iAppliedPhase = -1;
+
+	//------------------------------------------------------------------------------------------------
+	bool Apply(PlayerController controller, int phase)
+	{
+		// Cache the controls actually applied. The guide can stay open across round start.
+		bool enteredLive;
+		int controlPhase = phase;
+		if (GetGame().GetMenuManager().FindMenuByPreset(ChimeraMenuPreset.TLP_GunGameWelcome))
+			controlPhase = TLP_GunGamePhase.WAITING;
+
+		bool locked = controlPhase == TLP_GunGamePhase.WAITING || controlPhase == TLP_GunGamePhase.COUNTDOWN;
+		IEntity actor = controller.GetControlledEntity();
+		// Only the owning client can refund other costs such as jumping or vaulting.
+		if (actor && actor != m_Controlled)
+			m_Stamina = CharacterStaminaComponent.Cast(actor.FindComponent(CharacterStaminaComponent));
+		if (actor && m_Stamina && m_Stamina.GetStamina() < 1)
+			m_Stamina.AddStamina(1 - m_Stamina.GetStamina());
+
+		if (actor && (locked || actor != m_Controlled || m_iAppliedPhase != controlPhase))
+		{
+			CharacterControllerComponent ctrl = CharacterControllerComponent.Cast(actor.FindComponent(CharacterControllerComponent));
+			if (ctrl)
+			{
+				ctrl.SetDisableMovementControls(locked);
+				ctrl.SetDisableWeaponControls(locked);
+				ctrl.SetDisableViewControls(locked);
+				m_Controlled = actor;
+				enteredLive = controlPhase == TLP_GunGamePhase.LIVE && m_iAppliedPhase != controlPhase;
+				m_iAppliedPhase = controlPhase;
+			}
+		}
+
+		if (locked && !GetGame().GetMenuManager().IsAnyMenuOpen() && !SCR_EditorManagerEntity.IsOpenedInstance(false))
+		{
+			InputManager input = GetGame().GetInputManager();
+			input.ActivateContext("GC_Lobby_Slotting");
+			input.ResetAction("GC_AdminVON");
+			input.ResetAction("VONDirect");
+			input.ResetAction("VONChannel");
+
+			if (input.GetActionTriggered("MenuBack") && !GetGame().GetMenuManager().IsAnyDialogOpen())
+				ArmaReforgerScripted.OpenPauseMenu();
+		}
+
+		return enteredLive;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	bool BlockInventory(InputManager input)
+	{
+		if (GetGame().GetMenuManager().FindMenuByPreset(ChimeraMenuPreset.Inventory20Menu))
+			GetGame().GetMenuManager().CloseMenuByPreset(ChimeraMenuPreset.Inventory20Menu);
+
+		bool menu = GetGame().GetMenuManager().IsAnyMenuOpen();
+		if (!menu)
+		{
+			input.ResetAction("Inventory");
+			input.ResetAction("CharacterDropItem");
+			input.ResetAction("CharacterAction");
+		}
+		return menu;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	void HideStockHUD()
+	{
+		#ifdef CSI_CoalitionSquadInterface
+		SCR_HUDManagerComponent hud = SCR_HUDManagerComponent.GetHUDManager();
+		if (hud)
+			HideDisplay(hud.FindInfoDisplay(CSI_HUD));
+		#endif
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void HideDisplay(SCR_InfoDisplay display)
+	{
+		if (!display)
+			return;
+
+		Widget root = display.GetRootWidget();
+		if (root)
+		{
+			root.SetOpacity(0);
+			root.SetVisible(false);
+		}
+	}
+}
