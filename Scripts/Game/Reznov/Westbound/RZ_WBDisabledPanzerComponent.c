@@ -10,8 +10,8 @@ class RZ_WBDisabledPanzerComponent : ScriptComponent
   if (Replication.IsServer())
   {
    DrainFuel(owner);
-   GetGame().GetCallqueue().CallLater(Unload,1200,false);
-   GetGame().GetCallqueue().CallLater(Unload,4200,false);
+   GetGame().GetCallqueue().CallLater(VerifyLoad,4500,false);
+   GetGame().GetCallqueue().CallLater(InitializeGuns,500,false);
   }
  }
 
@@ -36,54 +36,76 @@ class RZ_WBDisabledPanzerComponent : ScriptComponent
   if (engine.IsEngineOn()) engine.ForceStopEngine();
  }
 
- protected void Unload()
+ // Only adjust the two factory magazines once. Never cap player reloads.
+ protected bool m_FrontSet;
+ protected bool m_RearSet;
+ protected int m_Attempts;
+
+ protected void VerifyLoad()
  {
-  IEntity tank = GetOwner();
-  if (!tank) return;
-  BaseVehicleControllerComponent engine = BaseVehicleControllerComponent.Cast(tank.FindComponent(BaseVehicleControllerComponent));
-  FuelManagerComponent fuel = FuelManagerComponent.Cast(tank.FindComponent(FuelManagerComponent));
-  if (fuel) PrintFormat("WBDisabled fuel %1",fuel.GetTotalFuel());
-  if (engine) PrintFormat("WBDisabled startup %1 running %2 position %3",engine.GetEngineStartupChance(),engine.IsEngineOn(),tank.GetOrigin());
-  InventoryStorageManagerComponent inv = InventoryStorageManagerComponent.Cast(tank.FindComponent(InventoryStorageManagerComponent));
+  IEntity vehicle = GetOwner();
+  if (!vehicle) return;
+  InventoryStorageManagerComponent inv = InventoryStorageManagerComponent.Cast(vehicle.FindComponent(InventoryStorageManagerComponent));
+  BaseVehicleControllerComponent engine = BaseVehicleControllerComponent.Cast(vehicle.FindComponent(BaseVehicleControllerComponent));
+  FuelManagerComponent fuel = FuelManagerComponent.Cast(vehicle.FindComponent(FuelManagerComponent));
+  if (engine && fuel) PrintFormat("WB251 startup %1 running %2 fuel %3",engine.GetEngineStartupChance(),engine.IsEngineOn(),fuel.GetTotalFuel());
   if (!inv) return;
   array<IEntity> items = {};
   inv.GetItems(items);
-  int drums, belts, shells, removed;
+  int boxes, drums, rounds;
   foreach (IEntity item : items)
   {
    if (!item || !item.GetPrefabData()) continue;
-   string path = item.GetPrefabData().GetPrefabName();
-   if (path.Contains("Drum_792x57_MG34")) drums++;
-   if (path.Contains("Belt_792x57_MG34")) belts++;
-   if (!path.Contains("Ammo_75x243/")) continue;
-   shells++;
-   if (inv.TryDeleteItem(item)) removed++;
+   string name = item.GetPrefabData().GetPrefabName();
+   if (name.Contains("Box_792x57_MG34")) boxes++;
+   else if (name.Contains("Drum_792x57_MG34")) drums++;
+   else continue;
+   BaseMagazineComponent ammo = BaseMagazineComponent.Cast(item.FindComponent(BaseMagazineComponent));
+   if (ammo) rounds += ammo.GetAmmoCount();
   }
-  PrintFormat("WBDisabled shells %1 removed %2 drums %3 belts %4",shells,removed,drums,belts);
-  CheckWeapon(tank);
+  PrintFormat("WB251 inventory boxes %1 drums %2 rounds %3",boxes,drums,rounds);
  }
 
- protected void CheckWeapon(IEntity part)
+ protected void InitializeGuns()
+ {
+  IEntity vehicle = GetOwner();
+  if (!vehicle) return;
+  SetInitialLoad(vehicle);
+  if (m_FrontSet && m_RearSet) return;
+  m_Attempts++;
+  if (m_Attempts < 8)
+   GetGame().GetCallqueue().CallLater(InitializeGuns,500,false);
+  else
+   PrintFormat("WB251 magazine initialization incomplete: front %1 rear %2",m_FrontSet,m_RearSet);
+ }
+
+ protected void SetInitialLoad(IEntity part)
  {
   BaseWeaponComponent weapon = BaseWeaponComponent.Cast(part.FindComponent(BaseWeaponComponent));
   if (weapon && part.GetPrefabData())
   {
    string path = part.GetPrefabData().GetPrefabName();
-   array<BaseMuzzleComponent> muzzles = {};
-   weapon.GetMuzzlesList(muzzles);
-   foreach (BaseMuzzleComponent muzzle : muzzles)
+   bool front = path.Contains("MG_MG34_pintle_BigMag.et");
+   bool rear = path.Contains("MG_MG34_pintle_SDKFZ_251_rear.et");
+   if ((front && !m_FrontSet) || (rear && !m_RearSet))
    {
-    if (!muzzle) continue;
-    if (path.Contains("WBKwK37_L24.et"))
+    array<BaseMuzzleComponent> muzzles = {};
+    weapon.GetMuzzlesList(muzzles);
+    foreach (BaseMuzzleComponent muzzle : muzzles)
     {
+     if (!muzzle) continue;
      BaseMagazineComponent mag = muzzle.GetMagazine();
-     if (mag) mag.SetAmmoCount(0);
-     for (int i = 0; i < muzzle.GetBarrelsCount(); i++)
-      if (muzzle.IsBarrelChambered(i)) muzzle.ClearChamber(i);
+     if (!mag) continue;
+     int limit = 25;
+     if (front) limit = 150;
+     if (mag.GetAmmoCount() > limit) mag.SetAmmoCount(limit);
+     if (front) m_FrontSet = true;
+     else m_RearSet = true;
+     PrintFormat("WB251 %1 loaded %2",path,mag.GetAmmoCount());
+     break;
     }
-    PrintFormat("WBDisabled weapon %1 ammo %2 chamber %3",path,muzzle.GetAmmoCount(),muzzle.IsCurrentBarrelChambered());
    }
   }
-  for (IEntity child = part.GetChildren(); child; child = child.GetSibling()) CheckWeapon(child);
+  for (IEntity child = part.GetChildren(); child; child = child.GetSibling()) SetInitialLoad(child);
  }
 }

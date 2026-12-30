@@ -386,10 +386,56 @@ class RZ_WestboundEffects : ScriptComponent
   PrintFormat("WBLoss impact %1",blast);
  }
 
+
+ protected Widget m_WBCard;
+ protected float m_WBCardStart;
+ protected void WatchOpening()
+ {
+  GC_LobbyManager lobby = GC_LobbyManager.GetManager();
+  if (!lobby || lobby.GetLobbyPhase() != SCR_EGameModeState.GAME) return;
+  // Wait for GC's replicated game clock before deciding whether this is a late join.
+  int phaseSeconds = lobby.GetPhaseElapsedSeconds();
+  if (phaseSeconds < 0 || !GetGame().GetWorkspace()) return;
+  GetGame().GetCallqueue().Remove(WatchOpening);
+  if (phaseSeconds > 12) return;
+  m_WBCard = GetGame().GetWorkspace().CreateWidgets("{A74B9F3DE36F9071}UI/layouts/Reznov/Westbound1944.layout");
+  if (!m_WBCard) return;
+  m_WBCardStart = GetGame().GetWorld().GetWorldTime();
+  Print("WB opening title started");
+  GetGame().GetCallqueue().CallLater(AnimateOpening,25,true);
+ }
+
+ protected void AnimateOpening()
+ {
+  float elapsed = (GetGame().GetWorld().GetWorldTime()-m_WBCardStart)*0.001;
+  if (!m_WBCard || elapsed>=10)
+  {
+   GetGame().GetCallqueue().Remove(AnimateOpening);
+   if (m_WBCard) m_WBCard.RemoveFromHierarchy();
+   m_WBCard = null;
+   return;
+  }
+  for (int i=0;i<5;i++)
+  {
+   Widget line = m_WBCard.FindAnyWidget("Line"+i.ToString());
+   float delay = 0.35+i*0.82;
+   if (i==4) delay=4.6;
+   float fraction = Math.Clamp((elapsed-delay)/1.05,0,1);
+   if (line) line.SetOpacity(fraction*fraction*(3-2*fraction));
+  }
+  m_WBCard.SetOpacity(Math.Clamp((10-elapsed)/1.7,0,1));
+ }
+
+ void ~RZ_WestboundEffects()
+ {
+  if (m_WBCard) m_WBCard.RemoveFromHierarchy();
+ }
+
  // Local scenery only. Replicated mode creation also covers late joiners.
  override void OnPostInit(IEntity owner)
  {
   super.OnPostInit(owner);
+  if (GetGame().InPlayMode() && !System.IsConsoleApp()) GetGame().GetCallqueue().CallLater(WatchOpening,100,true);
   if (GetGame().InPlayMode()) GetGame().GetCallqueue().CallLater(StageLodgeTargets,1000,false);
   if (GetGame().InPlayMode() && Replication.IsServer())
    GetGame().GetCallqueue().CallLater(ApplyMorning,1500,false);
@@ -420,7 +466,7 @@ class RZ_WestboundEffects : ScriptComponent
   if (!sky) return;
   int year,month,day;
   sky.GetDate(year,month,day);
-  if (year != 1941) sky.SetDate(1941,month,day);
+  if (year != 1944 || month != 6 || day != 24) sky.SetDate(1944,6,24);
   sky.GetDate(year,month,day);
   PrintFormat("WBDate scenario %1/%2/%3",year,month,day);
   sky.SetHoursMinutesSeconds(5,15,0);
@@ -511,7 +557,7 @@ class RZ_WestboundEffects : ScriptComponent
   AudioSystem.PlayEvent(sound,"SOUND_SHOT",transform,signals,values);
  }
 
- // Expand a burst only as it starts. No reports beyond the 45-second cutoff.
+ // Expand a burst only as it starts. No reports beyond the 52-second cutoff.
  protected void FireBurst(vector origin, ResourceName sound, int shots, int interval, int remaining, int tracerSeed = 0)
  {
   RandomGenerator pattern;
@@ -609,36 +655,37 @@ class RZ_WestboundEffects : ScriptComponent
   ResourceName stg = "{7DC7974260BA815F}Sounds/Weapons/Machineguns/STG44/Weapons_Rifles_STG44_Shot.acp";
   int at = 1;
   int groupIndex = 0;
-  while (at < 42000)
+  int durationMs = 52000;
+  while (at < durationMs - 3000)
   {
    int red = at;
    int blue = at;
    if (rng.RandInt(0,2) == 0) blue += rng.RandInt(250,1550);
    else red += rng.RandInt(250,1550);
-   GetGame().GetCallqueue().CallLater(FireBurst,red,false,soviet,ppsh,rng.RandInt(6,20),67,45000-red,0);
+   GetGame().GetCallqueue().CallLater(FireBurst,red,false,soviet,ppsh,rng.RandInt(6,20),67,durationMs - red,0);
    if (rng.RandInt(0,3) != 0)
    {
     int reply = red + rng.RandInt(1450,2600);
-    if (reply < 44000)
-     GetGame().GetCallqueue().CallLater(FireBurst,reply,false,soviet,ppsh,rng.RandInt(4,12),67,45000-reply,0);
+    if (reply < durationMs - 1000)
+     GetGame().GetCallqueue().CallLater(FireBurst,reply,false,soviet,ppsh,rng.RandInt(4,12),67,durationMs - reply,0);
    }
    if (groupIndex % 3 == 0)
-    GetGame().GetCallqueue().CallLater(FireBurst,blue,false,german,mg,rng.RandInt(19,61),50,45000-blue,seed+groupIndex*31+1);
+    GetGame().GetCallqueue().CallLater(FireBurst,blue,false,german,mg,rng.RandInt(19,61),50,durationMs - blue,seed+groupIndex*31+1);
    else
-    GetGame().GetCallqueue().CallLater(FireBurst,blue,false,german,stg,rng.RandInt(3,10),105,45000-blue,0);
+    GetGame().GetCallqueue().CallLater(FireBurst,blue,false,german,stg,rng.RandInt(3,10),105,durationMs - blue,0);
    int rifle = at + rng.RandInt(350,2300);
    if (groupIndex % 2 == 0)
-    GetGame().GetCallqueue().CallLater(FireBurst,rifle,false,german,kar,rng.RandInt(1,3),1750,45000-rifle,seed+groupIndex*31+2);
+    GetGame().GetCallqueue().CallLater(FireBurst,rifle,false,german,kar,rng.RandInt(1,3),1750,durationMs - rifle,seed+groupIndex*31+2);
    else
-    GetGame().GetCallqueue().CallLater(FireBurst,rifle,false,german,gewehr,rng.RandInt(2,5),rng.RandInt(210,430),45000-rifle,seed+groupIndex*31+3);
+    GetGame().GetCallqueue().CallLater(FireBurst,rifle,false,german,gewehr,rng.RandInt(2,5),rng.RandInt(210,430),durationMs - rifle,seed+groupIndex*31+3);
    groupIndex++;
    at += rng.RandInt(2750,5800);
   }
   // A short final volley gives the quiet interval a distinct start.
   if (rng.RandInt(0,2) == 0)
-   GetGame().GetCallqueue().CallLater(FireBurst,44200,false,soviet,ppsh,12,67,800,0);
+   GetGame().GetCallqueue().CallLater(FireBurst,durationMs - 800,false,soviet,ppsh,12,67,800,0);
   else
-   GetGame().GetCallqueue().CallLater(FireBurst,44200,false,german,stg,8,105,800,0);
+   GetGame().GetCallqueue().CallLater(FireBurst,durationMs - 800,false,german,stg,8,105,800,0);
  }
 
  protected void OpeningBarrage()
@@ -853,7 +900,7 @@ class RZ_WestboundEffects : ScriptComponent
   ReceiveForestCrash(site+vector.Up*1.6,false);
   Impact(site+vector.Up*0.5,false,false,0);
   GetGame().GetCallqueue().CallLater(Impact,145,false,site+Vector(0.7,2.6,-0.5),false,false,0);
-  Resource model = Resource.Load("{80E87D23A3D289B9}Assets/Vehicles/Tracked/PzKpfw_IV/PzKpfw_IV_F/VehParts/Turret/Turret_wreck/PzKpfw_IV_F_Turret_wreck.xob");
+  Resource model = Resource.Load("{379639313427A64B}t34turretnew.xob");
   if (!model || !model.IsValid()) return;
   VObject mesh = model.GetResource().ToVObject();
   if (!mesh) return;
@@ -915,9 +962,9 @@ class RZ_WestboundEffects : ScriptComponent
   fx.TransformMode = ETransformMode.WORLD;
   Math3D.AnglesToMatrix(direction.VectorToAngles(),fx.Transform);
   fx.Transform[3] = origin;
-  ParticleEffectEntity flash = ParticleEffectEntity.SpawnParticleEffect("{7FF03E344559C477}Particles/Weapon/Muzzle_M242.ptc",fx);
+  ParticleEffectEntity flash = ParticleEffectEntity.SpawnParticleEffect("{39EA657B13F1E3D6}Particles/Weapons/Muzzle_120mm_Cannon.ptc",fx);
   if (flash) flash.SetDeleteWhenStopped(true);
-  FireReport(origin,"{201235C87439E41B}Sounds/Weapons/Cannons/AT75/FH_Cannon_AT75_Shot.acp");
+  FireReport(origin,"{218D4E6555DD7ECA}Sounds/Weapons/HeavyWeapons/2A46/Weapons_HeavyWeapons_2A46_Shot.acp");
  }
 
  void SkyFire()
@@ -961,7 +1008,7 @@ class RZ_WestboundEffects : ScriptComponent
   float arrival = Math.Max(now+1000*AudioSystem.GetDistance(site)/343,m_NextFlakReport);
   m_NextFlakReport = arrival+460;
   int delay = Math.Round(arrival-now);
-  GetGame().GetCallqueue().CallLater(FireReport,delay,false,site,"{0A079841524D4292}Sounds/Weapons/Cannons/88mm_Flak36/FH_Cannon_88mm_Flak36_Shot.acp");
+  GetGame().GetCallqueue().CallLater(FireReport,delay,false,site,"{C747266E223891C1}Sounds/Weapons/Cannons/HeavyAA/FH_Cannon_HeavyAA_Shot.acp");
  }
 
  protected void SkyShot(vector site,vector target)
@@ -1224,7 +1271,8 @@ class RZ_WestboundEffects : ScriptComponent
  void Salvo(int type, int pass)
  {
   // One server seed keeps the ripple identical on every client.
-  if (type >= 1 && type <= 3)
+  if (type == 3) return; // Retired southern extension.
+  if (type == 1 || type == 2)
   {
    // Encode the fourth salvo in the server seed so late joiners use the same count.
    m_SmokeCounts[type] = m_SmokeCounts[type] + 1;
@@ -1266,7 +1314,6 @@ class RZ_WestboundEffects : ScriptComponent
   if ((pass % 10000) >= 5000) count = 12;
   array<vector> bank = {};
   vector bend = "5900 0 6528";
-  vector southeast = "6081 0 6106";
   for (int n = 0; n < count; n++)
   {
    float fraction = n * 1.0 / (count-1);
@@ -1286,12 +1333,6 @@ class RZ_WestboundEffects : ScriptComponent
    {
     vector northAxis = "322 0 -10";
     pos = Vector(5861,0,6800) + northAxis * ((fraction-0.5)*(1.0 + 70.0/vector.Distance(vector.Zero,northAxis)));
-   }
-   if (type == 3)
-   {
-    // A single straight extension from the east screen to the southern MSR.
-    vector tip = "5950 0 6276";
-    pos = tip + (southeast-tip)*fraction;
    }
    bank.Insert(pos);
    int j = n;

@@ -157,6 +157,24 @@ class RZ_WestboundTowerMask : GenericEntity
    if (!(obj.GetFlags() & EntityFlags.VISIBLE)) m_Masked++;
  }
  // Keep the woods beyond the field, the T-34 cover and the northern approach.
+ // Belleau survey: 15 additional trunks plus 3 in existing clearances (18 of 33).
+ protected ref array<vector> m_BelleauTrees = {
+  "5535.53 0 6493.38",
+  "5543.32 0 6298.44",
+  "5544.18 0 6450.79",
+  "5556.09 0 6449.04",
+  "5561.17 0 6446.71",
+  "5567.54 0 6291.71",
+  "5571.06 0 6329.87",
+  "5581.42 0 6376.27",
+  "5583.58 0 6286.49",
+  "5589.31 0 6400.04",
+  "5591.84 0 6504.16",
+  "5600.87 0 6606.96",
+  "5603.47 0 6495.73",
+  "5638.95 0 6270.6",
+  "5648.31 0 6271.15"
+ };
  protected bool HideRoadTree(IEntity obj)
  {
   vector pos = obj.GetOrigin();
@@ -172,6 +190,17 @@ class RZ_WestboundTowerMask : GenericEntity
   bool ring = vector.DistanceXZ(pos,"6005 0 6028") <= 16;
   bool dirt = z >= 5775 && z <= 6050 && Math.AbsFloat(x - (5900 + (6000-z)*0.61)) <= 23;
   bool msr = x >= 6150 && x <= 6360 && Math.AbsFloat(z - (6265 - (x-5706)*0.413)) <= 28;
+  if (town && !(field || eastRoad || south))
+  {
+   bool selected = false;
+   foreach (vector trunk : m_BelleauTrees)
+   {
+    if (vector.DistanceXZ(pos,trunk)>0.12) continue;
+    selected = true;
+    break;
+   }
+   if (!selected) return true;
+  }
   if (!(town || field || eastRoad || fork || south || lodge || ring || dirt || msr)) return true;
   if (!obj.GetPrefabData() || !(obj.GetFlags() & EntityFlags.VISIBLE)) return true;
   string path = obj.GetPrefabData().GetPrefabName();
