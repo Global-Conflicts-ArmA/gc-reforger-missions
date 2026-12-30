@@ -1,0 +1,1445 @@
+SCR_AIWorld GC_MissionAIWorld : "{E0A05C76552E7F58}Prefabs/AI/SCR_AIWorld.et" {
+ components {
+  NavmeshWorldComponent "{5584F30E67F617AD}" {
+   NavmeshSettings NavmeshWorld "{50FC63BEBE3973C5}" {
+    NavmeshFilesConfig BaseNavmeshFilesConfig "{6A61288DDF2B2D47}" {
+     NavmeshFile "{A73C56FB3B82C174}Worlds/Navmesh/soliders.nmn"
+    }
+   }
+  }
+  NavmeshWorldComponent "{5584F30EEFEE1223}" {
+   NavmeshSettings ChimeraNavmeshWorld "{50FC63BEBE3973C5}" {
+    NavmeshFilesConfig BaseNavmeshFilesConfig "{60CA9BE5536BF701}" {
+     NavmeshFile "{496DB79F7F4F33BE}Worlds/Navmesh/BTRlike.nmn"
+    }
+   }
+  }
+  NavmeshWorldComponent "{5C8C9B750D124A63}" {
+   NavmeshSettings NavmeshWorld "{5C8C9B750B60C6E2}" {
+    NavmeshFilesConfig BaseNavmeshFilesConfig "{5C90BD0EC793647D}" {
+     NavmeshFile "{7C34271D8EC6FA18}Worlds/Navmesh/LowRes.nmn"
+    }
+   }
+  }
+ }
+ coords 4550 330 8250
+}
+SCR_DestructionManager : "{E5B570B5F32A7BAE}Prefabs/Systems/Destruction/DestructionManager.et" {
+ coords 4550 330 8254
+}
+GC_LobbyGameMode VH_GameMode : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_LobbyGameMode.et" {
+ components {
+  GC_LobbyManager "{6A137A39106A4973}" {
+   m_aMissionFlags {
+    GC_MissionFlag "{56B04E17DE43D164}" {
+     m_sName "vh_done"
+    }
+    GC_MissionFlag "{56B04E17474A80DE}" {
+     m_sName "vh_sent_vybor"
+    }
+    GC_MissionFlag "{56B04E17704DB048}" {
+     m_sName "vh_sent_kabanino"
+    }
+   }
+   m_aMissionEvents {
+    GC_Event "{56B04E17E8393E9B}" {
+     m_sName "Guard Pustoshka_road"
+     m_aActions {
+      GC_SpawnAction "{56B04E1748ECD785}" {
+       m_Spawn GC_PrefabSpawn "{56B04E17D1E5863F}" {
+        m_sPrefab "{9483333BFD9E2D0F}Prefabs/Compositions/Slotted/SlotRoadSmall/Checkpoint_S_USSR_01.et"
+        m_sLocation "VH_CHECK_PUSTOSHKA_ROAD_AT"
+       }
+      }
+      GC_SpawnAction "{56B04E17E18F72B0}" {
+       m_Spawn GC_PrefabSpawn "{56B04E177FEBE713}" {
+        m_sPrefab "{8E1DF47DD56E69E6}Prefabs/Compositions/Slotted/SlotFlatSmall/SandbagPosition_S_USSR_01.et"
+        m_sLocation "VH_CHECK_PUSTOSHKA_ROAD_BAGS"
+       }
+      }
+      GC_SpawnAction "{56B04E174F81139C}" {
+       m_Spawn GC_AIGroupSpawn "{56B04E17D6884226}" {
+        m_sPrefab "{56B04E17D86A9831}worlds/Burn0ut7/VyborHeights/Prefabs/Groups/VH_CDF_Checkpoint.et"
+        m_sLocation "VH_CHECK_PUSTOSHKA_ROAD_MEN"
+        m_sEntityName "VH_CHECK_PUSTOSHKA_ROAD"
+        m_aWaypoints {
+         "VH_WP_CHECK_PUSTOSHKA_ROAD"
+        }
+       }
+      }
+      GC_MessageAction "{56B04E177886230A}" {
+       m_iDelivery 2
+       m_sMessage "Vybor Heights: road guard Pustoshka_road"
+      }
+     }
+    }
+    GC_RandomEventGroup "{56B04E17E95324A2}" {
+     m_sName "Road guards"
+     m_iPickCount 2
+     m_aEvents {
+      GC_Event "{56B04E17EB0FB2AF}" {
+       m_sName "Guard Vybor_road"
+       m_aActions {
+        GC_SpawnAction "{56B04E17426C179A}" {
+         m_Spawn GC_PrefabSpawn "{56B04E17DF3E0E0D}" {
+          m_sPrefab "{9483333BFD9E2D0F}Prefabs/Compositions/Slotted/SlotRoadSmall/Checkpoint_S_USSR_01.et"
+          m_sLocation "VH_CHECK_VYBOR_ROAD_AT"
+         }
+        }
+        GC_SpawnAction "{56B04E17EC6276B6}" {
+         m_Spawn GC_PrefabSpawn "{56B04E17756B270C}" {
+          m_sPrefab "{8E1DF47DD56E69E6}Prefabs/Compositions/Slotted/SlotFlatSmall/SandbagPosition_S_USSR_01.et"
+          m_sLocation "VH_CHECK_VYBOR_ROAD_BAGS"
+         }
+        }
+        GC_SpawnAction "{56B04E174501D383}" {
+         m_Spawn GC_AIGroupSpawn "{56B04E17DB654620}" {
+          m_sPrefab "{56B04E17D86A9831}worlds/Burn0ut7/VyborHeights/Prefabs/Groups/VH_CDF_Checkpoint.et"
+          m_sLocation "VH_CHECK_VYBOR_ROAD_MEN"
+          m_sEntityName "VH_CHECK_VYBOR_ROAD"
+          m_aWaypoints {
+           "VH_WP_CHECK_VYBOR_ROAD"
+          }
+         }
+        }
+        GC_MessageAction "{56B04E177206E315}" {
+         m_iDelivery 2
+         m_sMessage "Vybor Heights: road guard Vybor_road"
+        }
+       }
+      }
+      GC_Event "{56B04E176E2C8040}" {
+       m_sName "Guard Pogorevka_road"
+       m_aActions {
+        GC_SpawnAction "{56B04E174CB79FA8}" {
+         m_Spawn GC_PrefabSpawn "{56B04E17DC088239}" {
+          m_sPrefab "{9483333BFD9E2D0F}Prefabs/Compositions/Slotted/SlotRoadSmall/Checkpoint_S_USSR_01.et"
+          m_sLocation "VH_CHECK_POGOREVKA_ROAD_AT"
+         }
+        }
+        GC_SpawnAction "{56B04E1769414459}" {
+         m_Spawn GC_PrefabSpawn "{56B04E177BB0AF3E}" {
+          m_sPrefab "{8E1DF47DD56E69E6}Prefabs/Compositions/Slotted/SlotFlatSmall/SandbagPosition_S_USSR_01.et"
+          m_sLocation "VH_CHECK_POGOREVKA_ROAD_BAGS"
+         }
+        }
+        GC_SpawnAction "{56B04E17C74F2575}" {
+         m_Spawn GC_AIGroupSpawn "{56B04E175E4674CF}" {
+          m_sPrefab "{56B04E17D86A9831}worlds/Burn0ut7/VyborHeights/Prefabs/Groups/VH_CDF_Checkpoint.et"
+          m_sLocation "VH_CHECK_POGOREVKA_ROAD_MEN"
+          m_sEntityName "VH_CHECK_POGOREVKA_ROAD"
+          m_aWaypoints {
+           "VH_WP_CHECK_POGOREVKA_ROAD"
+          }
+         }
+        }
+        GC_MessageAction "{56B04E17F04815E3}" {
+         m_iDelivery 2
+         m_sMessage "Vybor Heights: road guard Pogorevka_road"
+        }
+       }
+      }
+      GC_Event "{56B04E17DE541434}" {
+       m_sName "Guard Hill_road"
+       m_aActions {
+        GC_SpawnAction "{56B04E17C022E16C}" {
+         m_Spawn GC_PrefabSpawn "{56B04E17592BB0D6}" {
+          m_sPrefab "{9483333BFD9E2D0F}Prefabs/Compositions/Slotted/SlotRoadSmall/Checkpoint_S_USSR_01.et"
+          m_sLocation "VH_CHECK_HILL_ROAD_AT"
+         }
+        }
+        GC_SpawnAction "{56B04E17679ACC6B}" {
+         m_Spawn GC_PrefabSpawn "{56B04E17F725D1FA}" {
+          m_sPrefab "{8E1DF47DD56E69E6}Prefabs/Compositions/Slotted/SlotFlatSmall/SandbagPosition_S_USSR_01.et"
+          m_sLocation "VH_CHECK_HILL_ROAD_BAGS"
+         }
+        }
+        GC_SpawnAction "{56B04E17705A7518}" {
+         m_Spawn GC_AIGroupSpawn "{56B04E17509DFCFD}" {
+          m_sPrefab "{56B04E17D86A9831}worlds/Burn0ut7/VyborHeights/Prefabs/Groups/VH_CDF_Checkpoint.et"
+          m_sLocation "VH_CHECK_HILL_ROAD_MEN"
+          m_sEntityName "VH_CHECK_HILL_ROAD"
+          m_aWaypoints {
+           "VH_WP_CHECK_HILL_ROAD"
+          }
+         }
+        }
+        GC_MessageAction "{56B04E17475D458E}" {
+         m_iDelivery 2
+         m_sMessage "Vybor Heights: road guard Hill_road"
+        }
+       }
+      }
+     }
+    }
+    GC_Event "{56B04E175FDC6A3A}" {
+     m_sName "Garrison"
+     m_aActions {
+      GC_SpawnAction "{56B04E1740308197}" {
+       m_Spawn GC_AIGroupSpawn "{56B04E177737B101}" {
+        m_sPrefab "{56B04E176A79F31E}worlds/Burn0ut7/VyborHeights/Prefabs/Groups/VH_CDF_Team_Rifle.et"
+        m_sLocation "VH_HILL_TOP_AT"
+        m_sEntityName "VH_HILL_TOP"
+        m_aWaypoints {
+         "VH_WP_HILL_TOP"
+        }
+       }
+      }
+      GC_SpawnAction "{56B04E17EE3EE0BB}" {
+       m_bScheduleAction 1
+       m_fActionDelay 2
+       m_Spawn GC_AIGroupSpawn "{56B04E17D939D02D}" {
+        m_sPrefab "{56B04E17E14006E5}worlds/Burn0ut7/VyborHeights/Prefabs/Groups/VH_CDF_Team_MG.et"
+        m_sLocation "VH_HILL_SOUTH_AT"
+        m_sEntityName "VH_HILL_SOUTH"
+        m_aWaypoints {
+         "VH_WP_HILL_SOUTH"
+        }
+       }
+      }
+      GC_SpawnAction "{56B04E174986CDBC}" {
+       m_bScheduleAction 1
+       m_fActionDelay 4
+       m_Spawn GC_AIGroupSpawn "{56B04E177E81FD2A}" {
+        m_sPrefab "{56B04E176A79F31E}worlds/Burn0ut7/VyborHeights/Prefabs/Groups/VH_CDF_Team_Rifle.et"
+        m_sLocation "VH_HILL_WEST_AT"
+        m_sEntityName "VH_HILL_WEST"
+        m_aWaypoints {
+         "VH_WP_HILL_WEST"
+        }
+       }
+      }
+      GC_SpawnAction "{56B04E17481CD349}" {
+       m_bScheduleAction 1
+       m_fActionDelay 6
+       m_Spawn GC_AIGroupSpawn "{56B04E177F1BE3DF}" {
+        m_sPrefab "{56B04E17E14006E5}worlds/Burn0ut7/VyborHeights/Prefabs/Groups/VH_CDF_Team_MG.et"
+        m_sLocation "VH_HILL_EAST_AT"
+        m_sEntityName "VH_HILL_EAST"
+        m_aWaypoints {
+         "VH_WP_HILL_EAST"
+        }
+       }
+      }
+      GC_SpawnAction "{56B04E17E612B265}" {
+       m_bScheduleAction 1
+       m_fActionDelay 8
+       m_Spawn GC_AIGroupSpawn "{56B04E17D11582F3}" {
+        m_sPrefab "{56B04E17E14006E5}worlds/Burn0ut7/VyborHeights/Prefabs/Groups/VH_CDF_Team_MG.et"
+        m_sLocation "VH_CAMP_SOUTH_AT"
+        m_sEntityName "VH_CAMP_SOUTH"
+        m_aWaypoints {
+         "VH_WP_CAMP_SOUTH"
+        }
+       }
+      }
+      GC_SpawnAction "{56B04E174F711750}" {
+       m_bScheduleAction 1
+       m_fActionDelay 10
+       m_Spawn GC_AIGroupSpawn "{56B04E17787627C6}" {
+        m_sPrefab "{56B04E176A79F31E}worlds/Burn0ut7/VyborHeights/Prefabs/Groups/VH_CDF_Team_Rifle.et"
+        m_sLocation "VH_CAMP_EAST_AT"
+        m_sEntityName "VH_CAMP_EAST"
+        m_aWaypoints {
+         "VH_WP_CAMP_EAST"
+        }
+       }
+      }
+      GC_SpawnAction "{56B04E17E17F767C}" {
+       m_bScheduleAction 1
+       m_fActionDelay 12
+       m_Spawn GC_AIGroupSpawn "{56B04E17D67846EA}" {
+        m_sPrefab "{56B04E17E14006E5}worlds/Burn0ut7/VyborHeights/Prefabs/Groups/VH_CDF_Team_MG.et"
+        m_sLocation "VH_CAMP_WEST_AT"
+        m_sEntityName "VH_CAMP_WEST"
+        m_aWaypoints {
+         "VH_WP_CAMP_WEST"
+        }
+       }
+      }
+      GC_SpawnAction "{56B04E1746C75B7B}" {
+       m_bScheduleAction 1
+       m_fActionDelay 14
+       m_Spawn GC_AIGroupSpawn "{56B04E1771C06BED}" {
+        m_sPrefab "{56B04E176A79F31E}worlds/Burn0ut7/VyborHeights/Prefabs/Groups/VH_CDF_Team_Rifle.et"
+        m_sLocation "VH_CAMP_NORTH_AT"
+        m_sEntityName "VH_CAMP_NORTH"
+        m_aWaypoints {
+         "VH_WP_CAMP_NORTH"
+        }
+       }
+      }
+      GC_SpawnAction "{56B04E175107E208}" {
+       m_bScheduleAction 1
+       m_fActionDelay 16
+       m_Spawn GC_AIGroupSpawn "{56B04E176600D29E}" {
+        m_sPrefab "{56B04E176A79F31E}worlds/Burn0ut7/VyborHeights/Prefabs/Groups/VH_CDF_Team_Rifle.et"
+        m_sLocation "VH_CAMP_HQ_AT"
+        m_sEntityName "VH_CAMP_HQ"
+        m_aWaypoints {
+         "VH_WP_CAMP_HQ"
+        }
+       }
+      }
+      GC_SpawnAction "{56B04E17FF098324}" {
+       m_bScheduleAction 1
+       m_fActionDelay 18
+       m_Spawn GC_AIGroupSpawn "{56B04E17C80EB3B2}" {
+        m_sPrefab "{56B04E177E045AD4}worlds/Burn0ut7/VyborHeights/Prefabs/Groups/VH_CDF_Woods.et"
+        m_sLocation "VH_WOODS_NORTH_AT"
+        m_sEntityName "VH_WOODS_NORTH"
+        m_aWaypoints {
+         "VH_WP_WOODS_NORTH"
+        }
+       }
+      }
+      GC_SpawnAction "{56B04E17566A2611}" {
+       m_bScheduleAction 1
+       m_fActionDelay 20
+       m_Spawn GC_AIGroupSpawn "{56B04E17616D1687}" {
+        m_sPrefab "{56B04E177E045AD4}worlds/Burn0ut7/VyborHeights/Prefabs/Groups/VH_CDF_Woods.et"
+        m_sLocation "VH_WOODS_WEST_AT"
+        m_sEntityName "VH_WOODS_WEST"
+        m_aWaypoints {
+         "VH_WP_WOODS_WEST"
+        }
+       }
+      }
+      GC_SpawnAction "{56B04E17F864473D}" {
+       m_bScheduleAction 1
+       m_fActionDelay 22
+       m_Spawn GC_AIGroupSpawn "{56B04E17CF6377AB}" {
+        m_sPrefab "{56B04E177E045AD4}worlds/Burn0ut7/VyborHeights/Prefabs/Groups/VH_CDF_Woods.et"
+        m_sLocation "VH_WOODS_EAST_AT"
+        m_sEntityName "VH_WOODS_EAST"
+        m_aWaypoints {
+         "VH_WP_WOODS_EAST"
+        }
+       }
+      }
+      GC_MessageAction "{56B04E1768DB5AAC}" {
+       m_iDelivery 2
+       m_sMessage "Vybor Heights: garrison"
+      }
+     }
+    }
+    GC_RandomEventGroup "{56B04E17FD551529}" {
+     m_sName "Outer pickets"
+     m_iPickCount 2
+     m_aEvents {
+      GC_Event "{56B04E17D424D0E7}" {
+       m_sName "Picket west"
+       m_aActions {
+        GC_SpawnAction "{56B04E177A2AB1CB}" {
+         m_bScheduleAction 1
+         m_fActionDelay 26
+         m_Spawn GC_AIGroupSpawn "{56B04E174D2D815D}" {
+          m_sPrefab "{56B04E176A79F31E}worlds/Burn0ut7/VyborHeights/Prefabs/Groups/VH_CDF_Team_Rifle.et"
+          m_sLocation "VH_OUTER_WEST_AT"
+          m_sEntityName "VH_OUTER_WEST"
+          m_aWaypoints {
+           "VH_WP_OUTER_WEST"
+          }
+         }
+        }
+        GC_MessageAction "{56B04E17E323E071}" {
+         m_iDelivery 2
+         m_sMessage "Vybor Heights: picket OUTER_WEST"
+        }
+       }
+      }
+      GC_Event "{56B04E17D34914FE}" {
+       m_sName "Picket northwest"
+       m_aActions {
+        GC_SpawnAction "{56B04E177D4775D2}" {
+         m_bScheduleAction 1
+         m_fActionDelay 26
+         m_Spawn GC_AIGroupSpawn "{56B04E174A404544}" {
+          m_sPrefab "{56B04E176A79F31E}worlds/Burn0ut7/VyborHeights/Prefabs/Groups/VH_CDF_Team_Rifle.et"
+          m_sLocation "VH_OUTER_NORTHWEST_AT"
+          m_sEntityName "VH_OUTER_NORTHWEST"
+          m_aWaypoints {
+           "VH_WP_OUTER_NORTHWEST"
+          }
+         }
+        }
+        GC_MessageAction "{56B04E17E44E2468}" {
+         m_iDelivery 2
+         m_sMessage "Vybor Heights: picket OUTER_NORTHWEST"
+        }
+       }
+      }
+      GC_Event "{56B04E176331808A}" {
+       m_sName "Picket south"
+       m_aActions {
+        GC_SpawnAction "{56B04E1774F139F9}" {
+         m_bScheduleAction 1
+         m_fActionDelay 26
+         m_Spawn GC_AIGroupSpawn "{56B04E1743F6096F}" {
+          m_sPrefab "{56B04E176A79F31E}worlds/Burn0ut7/VyborHeights/Prefabs/Groups/VH_CDF_Team_Rifle.et"
+          m_sLocation "VH_OUTER_SOUTH_AT"
+          m_sEntityName "VH_OUTER_SOUTH"
+          m_aWaypoints {
+           "VH_WP_OUTER_SOUTH"
+          }
+         }
+        }
+        GC_MessageAction "{56B04E175436B01C}" {
+         m_iDelivery 2
+         m_sMessage "Vybor Heights: picket OUTER_SOUTH"
+        }
+       }
+      }
+      GC_Event "{56B04E17645C4493}" {
+       m_sName "Picket east"
+       m_aActions {
+        GC_SpawnAction "{56B04E17CD3FE1A6}" {
+         m_bScheduleAction 1
+         m_fActionDelay 26
+         m_Spawn GC_AIGroupSpawn "{56B04E17FA38D130}" {
+          m_sPrefab "{56B04E176A79F31E}worlds/Burn0ut7/VyborHeights/Prefabs/Groups/VH_CDF_Team_Rifle.et"
+          m_sLocation "VH_OUTER_EAST_AT"
+          m_sEntityName "VH_OUTER_EAST"
+          m_aWaypoints {
+           "VH_WP_OUTER_EAST"
+          }
+         }
+        }
+        GC_MessageAction "{56B04E17535B7405}" {
+         m_iDelivery 2
+         m_sMessage "Vybor Heights: picket OUTER_EAST"
+        }
+       }
+      }
+     }
+    }
+    GC_RandomEventGroup "{56B04E1753BCCC28}" {
+     m_sName "Patrols"
+     m_iPickCount 2
+     m_aEvents {
+      GC_Event "{56B04E17D3AEACD3}" {
+       m_sName "Patrol SW"
+       m_aActions {
+        GC_SpawnAction "{56B04E175AED382E}" {
+         m_bScheduleAction 1
+         m_fActionDelay 30
+         m_Spawn GC_AIGroupSpawn "{56B04E17CA5225BF}" {
+          m_sPrefab "{56B04E17CC770CB1}worlds/Burn0ut7/VyborHeights/Prefabs/Groups/VH_CDF_Patrol.et"
+          m_sLocation "VH_PATROL_SW_AT"
+          m_sEntityName "VH_PATROL_SW"
+          m_aWaypoints {
+           "VH_WP_PATROL_SW"
+          }
+         }
+        }
+        GC_MessageAction "{56B04E176DEA08B8}" {
+         m_iDelivery 2
+         m_sMessage "Vybor Heights: patrol SW"
+        }
+       }
+      }
+      GC_Event "{56B04E17D4C368CA}" {
+       m_sName "Patrol SE"
+       m_aActions {
+        GC_SpawnAction "{56B04E177DA0CDFF}" {
+         m_bScheduleAction 1
+         m_fActionDelay 30
+         m_Spawn GC_AIGroupSpawn "{56B04E17E4A99C45}" {
+          m_sPrefab "{56B04E17CC770CB1}worlds/Burn0ut7/VyborHeights/Prefabs/Groups/VH_CDF_Patrol.et"
+          m_sLocation "VH_PATROL_SE_AT"
+          m_sEntityName "VH_PATROL_SE"
+          m_aWaypoints {
+           "VH_WP_PATROL_SE"
+          }
+         }
+        }
+        GC_MessageAction "{56B04E174AA7FD69}" {
+         m_iDelivery 2
+         m_sMessage "Vybor Heights: patrol SE"
+        }
+       }
+      }
+      GC_Event "{56B04E17DD7524E1}" {
+       m_sName "Patrol NE"
+       m_aActions {
+        GC_SpawnAction "{56B04E177ACD09E6}" {
+         m_bScheduleAction 1
+         m_fActionDelay 30
+         m_Spawn GC_AIGroupSpawn "{56B04E17E3C4585C}" {
+          m_sPrefab "{56B04E17CC770CB1}worlds/Burn0ut7/VyborHeights/Prefabs/Groups/VH_CDF_Patrol.et"
+          m_sLocation "VH_PATROL_NE_AT"
+          m_sEntityName "VH_PATROL_NE"
+          m_aWaypoints {
+           "VH_WP_PATROL_NE"
+          }
+         }
+        }
+        GC_MessageAction "{56B04E174DCA3970}" {
+         m_iDelivery 2
+         m_sMessage "Vybor Heights: patrol NE"
+        }
+       }
+      }
+      GC_Event "{56B04E1764BBFCBE}" {
+       m_sName "Patrol NW"
+       m_aActions {
+        GC_SpawnAction "{56B04E17CAB59D92}" {
+         m_bScheduleAction 1
+         m_fActionDelay 30
+         m_Spawn GC_AIGroupSpawn "{56B04E17EA721477}" {
+          m_sPrefab "{56B04E17CC770CB1}worlds/Burn0ut7/VyborHeights/Prefabs/Groups/VH_CDF_Patrol.et"
+          m_sLocation "VH_PATROL_NW_AT"
+          m_sEntityName "VH_PATROL_NW"
+          m_aWaypoints {
+           "VH_WP_PATROL_NW"
+          }
+         }
+        }
+        GC_MessageAction "{56B04E17FDB2AD04}" {
+         m_iDelivery 2
+         m_sMessage "Vybor Heights: patrol NW"
+        }
+       }
+      }
+     }
+    }
+    GC_Event "{56B04E1754D10831}" {
+     m_sName "Reaction squad Vybor"
+     m_aActions {
+      GC_SpawnAction "{56B04E17FADF691D}" {
+       m_bScheduleAction 1
+       m_fActionDelay 34
+       m_Spawn GC_AIGroupSpawn "{56B04E17CDD8598B}" {
+        m_sPrefab "{56B04E1742E21BAE}worlds/Burn0ut7/VyborHeights/Prefabs/Groups/VH_CDF_React.et"
+        m_sLocation "VH_REACT_VYBOR_AT"
+        m_sEntityName "VH_REACT_VYBOR"
+        m_aWaypoints {
+         "VH_WP_REACT_VYBOR"
+        }
+       }
+      }
+      GC_MessageAction "{56B04E1763D638A7}" {
+       m_iDelivery 2
+       m_sMessage "Vybor Heights: reaction squad Vybor"
+      }
+     }
+    }
+    GC_Event "{56B04E17EA98415E}" {
+     m_sName "Vybor squad west"
+     m_aConditions {
+      GC_AreaCondition "{56B04E17E443C96C}" {
+       m_sArea "VH_ZONE_WEST"
+       m_Targets GC_CharacterAreaTargets "{56B04E17C46E15A0}" {
+        m_iWho 0
+        m_aFactions {
+         "RHS_AFRF"
+        }
+       }
+       m_Requirement GC_AreaCount "{56B04E17F3692536}" {
+        m_iComparison 0
+        m_iRequiredCount 1
+       }
+      }
+      GC_MissionFlagCondition "{56B04E177D4A98D6}" {
+       m_sFlagName "vh_sent_vybor"
+       m_bRequireFalse 1
+      }
+     }
+     m_aActions {
+      GC_FlagAction "{56B04E17E32E0D75}" {
+       m_sFlagName "vh_sent_vybor"
+       m_iOperation 0
+      }
+      GC_AssignWaypointsAction "{56B04E17D4293DE3}" {
+       m_sGroupName "VH_REACT_VYBOR"
+       m_aWaypoints {
+        "VH_WP_REACT_VYBOR_WEST_0"
+        "VH_WP_REACT_VYBOR_WEST_1"
+        "VH_WP_REACT_VYBOR_WEST_2"
+       }
+       m_bReplaceExisting 1
+      }
+      GC_MessageAction "{56B04E174D206C59}" {
+       m_iDelivery 0
+       m_sTitle "Squad moving"
+       m_sMessage "The Vybor squad is moving to the west of the hill."
+       m_aFactions {
+        "GC_CDF"
+       }
+      }
+      GC_MessageAction "{56B04E177A275CCF}" {
+       m_iDelivery 2
+       m_sMessage "Vybor Heights: Vybor squad to west"
+      }
+     }
+    }
+    GC_Event "{56B04E17C4844089}" {
+     m_sName "Vybor squad north"
+     m_aConditions {
+      GC_AreaCondition "{56B04E17CA5FC8BB}" {
+       m_sArea "VH_ZONE_NORTH"
+       m_Targets GC_CharacterAreaTargets "{56B04E17DD9F71C8}" {
+        m_iWho 0
+        m_aFactions {
+         "RHS_AFRF"
+        }
+       }
+       m_Requirement GC_AreaCount "{56B04E17FD58F82D}" {
+        m_iComparison 0
+        m_iRequiredCount 1
+       }
+      }
+      GC_MissionFlagCondition "{56B04E17FA353C34}" {
+       m_sFlagName "vh_sent_vybor"
+       m_bRequireFalse 1
+      }
+     }
+     m_aActions {
+      GC_FlagAction "{56B04E17CD320CA2}" {
+       m_sFlagName "vh_sent_vybor"
+       m_iOperation 0
+      }
+      GC_AssignWaypointsAction "{56B04E17543B5D18}" {
+       m_sGroupName "VH_REACT_VYBOR"
+       m_aWaypoints {
+        "VH_WP_REACT_VYBOR_NORTH_0"
+        "VH_WP_REACT_VYBOR_NORTH_1"
+        "VH_WP_REACT_VYBOR_NORTH_2"
+       }
+       m_bReplaceExisting 1
+      }
+      GC_MessageAction "{56B04E17633C6D8E}" {
+       m_iDelivery 0
+       m_sTitle "Squad moving"
+       m_sMessage "The Vybor squad is moving to the north of the hill."
+       m_aFactions {
+        "GC_CDF"
+       }
+      }
+      GC_MessageAction "{56B04E17F383701F}" {
+       m_iDelivery 2
+       m_sMessage "Vybor Heights: Vybor squad to north"
+      }
+     }
+    }
+    GC_Event "{56B04E17F869AA39}" {
+     m_sName "Vybor squad camp"
+     m_aConditions {
+      GC_ConditionGroup "{56B04E17D1186FF7}" {
+       m_iMatch 1
+       m_aConditions {
+        GC_AreaCondition "{56B04E17787BCAC2}" {
+         m_sArea "VH_ZONE_HEIGHTS"
+         m_Targets GC_CharacterAreaTargets "{56B04E17D675ABEE}" {
+          m_iWho 0
+          m_aFactions {
+           "RHS_AFRF"
+          }
+         }
+         m_Requirement GC_AreaCount "{56B04E17E1729B78}" {
+          m_iComparison 0
+          m_iRequiredCount 0
+         }
+        }
+        GC_TotalDeathsCondition "{56B04E174F7CFA54}" {
+         m_aFactions {
+          "GC_CDF"
+         }
+         m_iCount 1
+         m_iComparison 0
+         m_iRequiredDeaths 11
+        }
+       }
+      }
+      GC_MissionFlagCondition "{56B04E177F160EDB}" {
+       m_sFlagName "vh_sent_vybor"
+       m_bRequireFalse 1
+      }
+     }
+     m_aActions {
+      GC_FlagAction "{56B04E1748113E4D}" {
+       m_sFlagName "vh_sent_vybor"
+       m_iOperation 0
+      }
+      GC_AssignWaypointsAction "{56B04E17D8AE23DC}" {
+       m_sGroupName "VH_REACT_VYBOR"
+       m_aWaypoints {
+        "VH_WP_REACT_VYBOR_RUSH"
+        "VH_WP_REACT_VYBOR_CAMP"
+       }
+       m_bReplaceExisting 1
+      }
+      GC_MessageAction "{56B04E17EFA9134A}" {
+       m_iDelivery 0
+       m_sTitle "Squad moving"
+       m_sMessage "The Vybor squad is moving to the camp."
+       m_aFactions {
+        "GC_CDF"
+       }
+      }
+      GC_MessageAction "{56B04E17CF6E9AAF}" {
+       m_iDelivery 2
+       m_sMessage "Vybor Heights: Vybor squad to camp"
+      }
+     }
+    }
+    GC_Event "{56B04E17FF046E20}" {
+     m_sName "Reaction squad Kabanino"
+     m_aActions {
+      GC_SpawnAction "{56B04E175667CB15}" {
+       m_bScheduleAction 1
+       m_fActionDelay 34
+       m_Spawn GC_AIGroupSpawn "{56B04E176160FB83}" {
+        m_sPrefab "{56B04E1742E21BAE}worlds/Burn0ut7/VyborHeights/Prefabs/Groups/VH_CDF_React.et"
+        m_sLocation "VH_REACT_KABANINO_AT"
+        m_sEntityName "VH_REACT_KABANINO"
+        m_aWaypoints {
+         "VH_WP_REACT_KABANINO"
+        }
+       }
+      }
+      GC_MessageAction "{56B04E17C8035EB6}" {
+       m_iDelivery 2
+       m_sMessage "Vybor Heights: reaction squad Kabanino"
+      }
+     }
+    }
+    GC_Event "{56B04E17694CA95D}" {
+     m_sName "Kabanino squad east"
+     m_aConditions {
+      GC_AreaCondition "{56B04E17C1B5129D}" {
+       m_sArea "VH_ZONE_EAST"
+       m_Targets GC_CharacterAreaTargets "{56B04E17660D3F9A}" {
+        m_iWho 0
+        m_aFactions {
+         "RHS_AFRF"
+        }
+       }
+       m_Requirement GC_AreaCount "{56B04E17510A0F0C}" {
+        m_iComparison 0
+        m_iRequiredCount 1
+       }
+      }
+      GC_MissionFlagCondition "{56B04E17F7283CFE}" {
+       m_sFlagName "vh_sent_kabanino"
+       m_bRequireFalse 1
+      }
+     }
+     m_aActions {
+      GC_FlagAction "{56B04E176E216D44}" {
+       m_sFlagName "vh_sent_kabanino"
+       m_iOperation 0
+      }
+      GC_AssignWaypointsAction "{56B04E1759265DD2}" {
+       m_sGroupName "VH_REACT_KABANINO"
+       m_aWaypoints {
+        "VH_WP_REACT_KABANINO_EAST_0"
+        "VH_WP_REACT_KABANINO_EAST_1"
+        "VH_WP_REACT_KABANINO_EAST_2"
+       }
+       m_bReplaceExisting 1
+      }
+      GC_MessageAction "{56B04E17C742C871}" {
+       m_iDelivery 0
+       m_sTitle "Squad moving"
+       m_sMessage "The Kabanino squad is moving to the east of the hill."
+       m_aFactions {
+        "GC_CDF"
+       }
+      }
+      GC_MessageAction "{56B04E17F045F8E7}" {
+       m_iDelivery 2
+       m_sMessage "Vybor Heights: Kabanino squad to east"
+      }
+     }
+    }
+    GC_Event "{56B04E174750A88A}" {
+     m_sName "Kabanino squad south"
+     m_aConditions {
+      GC_AreaCondition "{56B04E17F9F3B4CC}" {
+       m_sArea "VH_ZONE_SOUTH"
+       m_Targets GC_CharacterAreaTargets "{56B04E175E4B99CB}" {
+        m_iWho 0
+        m_aFactions {
+         "RHS_AFRF"
+        }
+       }
+       m_Requirement GC_AreaCount "{56B04E17CEF4845A}" {
+        m_iComparison 0
+        m_iRequiredCount 1
+       }
+      }
+      GC_MissionFlagCondition "{56B04E17773A5C05}" {
+       m_sFlagName "vh_sent_kabanino"
+       m_bRequireFalse 1
+      }
+     }
+     m_aActions {
+      GC_FlagAction "{56B04E17403D6C93}" {
+       m_sFlagName "vh_sent_kabanino"
+       m_iOperation 0
+      }
+      GC_AssignWaypointsAction "{56B04E17DE59F930}" {
+       m_sGroupName "VH_REACT_KABANINO"
+       m_aWaypoints {
+        "VH_WP_REACT_KABANINO_SOUTH_0"
+        "VH_WP_REACT_KABANINO_SOUTH_1"
+        "VH_WP_REACT_KABANINO_SOUTH_2"
+       }
+       m_bReplaceExisting 1
+      }
+      GC_MessageAction "{56B04E17E95EC9A6}" {
+       m_iDelivery 0
+       m_sTitle "Squad moving"
+       m_sMessage "The Kabanino squad is moving to the south of the hill."
+       m_aFactions {
+        "GC_CDF"
+       }
+      }
+      GC_MessageAction "{56B04E177057981C}" {
+       m_iDelivery 2
+       m_sMessage "Vybor Heights: Kabanino squad to south"
+      }
+     }
+    }
+    GC_Event "{56B04E17CBC5D64E}" {
+     m_sName "Kabanino squad camp"
+     m_aConditions {
+      GC_ConditionGroup "{56B04E175C170FC6}" {
+       m_iMatch 1
+       m_aConditions {
+        GC_AreaCondition "{56B04E17F2196EEA}" {
+         m_sArea "VH_ZONE_HEIGHTS"
+         m_Targets GC_CharacterAreaTargets "{56B04E17D7EFB51B}" {
+          m_iWho 0
+          m_aFactions {
+           "RHS_AFRF"
+          }
+         }
+         m_Requirement GC_AreaCount "{56B04E17E0E8858D}" {
+          m_iComparison 0
+          m_iRequiredCount 0
+         }
+        }
+        GC_TotalDeathsCondition "{56B04E17C51E5E7C}" {
+         m_aFactions {
+          "GC_CDF"
+         }
+         m_iCount 1
+         m_iComparison 0
+         m_iRequiredDeaths 11
+        }
+       }
+      }
+      GC_MissionFlagCondition "{56B04E17F574AAF3}" {
+       m_sFlagName "vh_sent_kabanino"
+       m_bRequireFalse 1
+      }
+     }
+     m_aActions {
+      GC_FlagAction "{56B04E17C2739A65}" {
+       m_sFlagName "vh_sent_kabanino"
+       m_iOperation 0
+      }
+      GC_AssignWaypointsAction "{56B04E175B7ACBDF}" {
+       m_sGroupName "VH_REACT_KABANINO"
+       m_aWaypoints {
+        "VH_WP_REACT_KABANINO_RUSH"
+        "VH_WP_REACT_KABANINO_CAMP"
+       }
+       m_bReplaceExisting 1
+      }
+      GC_MessageAction "{56B04E176C7DFB49}" {
+       m_iDelivery 0
+       m_sTitle "Squad moving"
+       m_sMessage "The Kabanino squad is moving to the camp."
+       m_aFactions {
+        "GC_CDF"
+       }
+      }
+      GC_MessageAction "{56B04E17FCC2E6D8}" {
+       m_iDelivery 2
+       m_sMessage "Vybor Heights: Kabanino squad to camp"
+      }
+     }
+    }
+    GC_Event "{56B04E17D2DEE70F}" {
+     m_sName "Camp breached"
+     m_aConditions {
+      GC_AreaCondition "{56B04E17450C3E87}" {
+       m_sArea "Headquarters"
+       m_Targets GC_CharacterAreaTargets "{56B04E17EB025FAB}" {
+        m_iWho 0
+        m_aFactions {
+         "RHS_AFRF"
+        }
+       }
+       m_Requirement GC_AreaCount "{56B04E17DC056F3D}" {
+        m_iComparison 0
+        m_iRequiredCount 0
+       }
+      }
+     }
+     m_aActions {
+      GC_AssignWaypointsAction "{56B04E17EC6F9BB2}" {
+       m_sGroupName "VH_WOODS_NORTH"
+       m_aWaypoints {
+        "VH_WP_BACK_N"
+       }
+       m_bReplaceExisting 1
+      }
+      GC_AssignWaypointsAction "{56B04E174261FA9E}" {
+       m_sGroupName "VH_WOODS_WEST"
+       m_aWaypoints {
+        "VH_WP_BACK_W"
+       }
+       m_bReplaceExisting 1
+      }
+      GC_MessageAction "{56B04E177566CA08}" {
+       m_iDelivery 0
+       m_sTitle "Camp breached"
+       m_sMessage "Russian troops are inside the camp."
+       m_aFactions {
+        "GC_CDF"
+       }
+       m_bWarning 1
+      }
+      GC_MessageAction "{56B04E17E5D9D799}" {
+       m_iDelivery 2
+       m_sMessage "Vybor Heights: camp breached"
+      }
+     }
+    }
+    GC_Event "{56B04E175CF0B7EB}" {
+     m_sName "Reinforcements 1"
+     m_aConditions {
+      GC_TimerCondition "{56B04E176C9A4364}" {
+       m_fSeconds 1200
+      }
+     }
+     m_aActions {
+      GC_WaveRespawnAction "{56B04E175B9D73F2}" {
+       m_aFactions {
+        "RHS_AFRF"
+        "GC_CDF"
+       }
+       m_bUseTickets 0
+      }
+      GC_MessageAction "{56B04E17C2942248}" {
+       m_iDelivery 0
+       m_sTitle "Reinforcements"
+       m_sMessage "Your dead are back at the start point. One more wave comes in 20 minutes."
+       m_aFactions {
+        "RHS_AFRF"
+       }
+      }
+      GC_MessageAction "{56B04E17F59312DE}" {
+       m_iDelivery 0
+       m_sTitle "Reinforcements"
+       m_sMessage "Your dead are back in the camp. One more wave comes in 20 minutes."
+       m_aFactions {
+        "GC_CDF"
+       }
+      }
+      GC_MessageAction "{56B04E176BF7877D}" {
+       m_iDelivery 2
+       m_sMessage "Vybor Heights: wave 1"
+      }
+     }
+    }
+    GC_Event "{56B04E17428642B3}" {
+     m_sName "Reinforcements 2"
+     m_aConditions {
+      GC_TimerCondition "{56B04E17C5F9E651}" {
+       m_fSeconds 2400
+      }
+     }
+     m_aActions {
+      GC_WaveRespawnAction "{56B04E17F2FED6C7}" {
+       m_aFactions {
+        "RHS_AFRF"
+        "GC_CDF"
+       }
+       m_bUseTickets 0
+      }
+      GC_MessageAction "{56B04E176241CB56}" {
+       m_iDelivery 0
+       m_sTitle "Reinforcements"
+       m_sMessage "Your dead are back at the start point. This was the last wave."
+       m_aFactions {
+        "RHS_AFRF"
+       }
+      }
+      GC_MessageAction "{56B04E175546FBC0}" {
+       m_iDelivery 0
+       m_sTitle "Reinforcements"
+       m_sMessage "Your dead are back in the camp. This was the last wave."
+       m_aFactions {
+        "GC_CDF"
+       }
+      }
+      GC_MessageAction "{56B04E1775817225}" {
+       m_iDelivery 2
+       m_sMessage "Vybor Heights: wave 2"
+      }
+     }
+    }
+    GC_RandomEventGroup "{56B04E17E168B32C}" {
+     m_sName "Camp heavy machine gun"
+     m_iPickCount 1
+     m_aEvents {
+      GC_Event "{56B04E1745EB86AA}" {
+       m_sName "NSV east"
+       m_aActions {
+        GC_SpawnAction "{56B04E17EC88239F}" {
+         m_Spawn GC_PrefabSpawn "{56B04E17DB8F1309}" {
+          m_sPrefab "{A2D4DAC9EDE8BD6E}Prefabs/Compositions/Misc/SubCompositions/Fortifications/Sandbag_MG_USSR_01_NSV.et"
+          m_sLocation "VH_NSV_EAST"
+         }
+        }
+        GC_MessageAction "{56B04E1772ECB63C}" {
+         m_iDelivery 2
+         m_sMessage "Vybor Heights: NSV east"
+        }
+       }
+      }
+      GC_Event "{56B04E174C5DCA81}" {
+       m_sName "NSV south"
+       m_aActions {
+        GC_SpawnAction "{56B04E17EBE5E786}" {
+         m_Spawn GC_PrefabSpawn "{56B04E17DCE2D710}" {
+          m_sPrefab "{A2D4DAC9EDE8BD6E}Prefabs/Compositions/Misc/SubCompositions/Fortifications/Sandbag_MG_USSR_01_NSV.et"
+          m_sLocation "VH_NSV_SOUTH"
+         }
+        }
+        GC_MessageAction "{56B04E177B5AFA17}" {
+         m_iDelivery 2
+         m_sMessage "Vybor Heights: NSV south"
+        }
+       }
+      }
+      GC_Event "{56B04E177F0C268F}" {
+       m_sName "NSV west"
+       m_aActions {
+        GC_SpawnAction "{56B04E17D10247A3}" {
+         m_Spawn GC_PrefabSpawn "{56B04E17E6057735}" {
+          m_sPrefab "{A2D4DAC9EDE8BD6E}Prefabs/Compositions/Misc/SubCompositions/Fortifications/Sandbag_MG_USSR_01_NSV.et"
+          m_sLocation "VH_NSV_WEST"
+         }
+        }
+        GC_MessageAction "{56B04E17480B1619}" {
+         m_iDelivery 2
+         m_sMessage "Vybor Heights: NSV west"
+        }
+       }
+      }
+     }
+    }
+    GC_RandomEventGroup "{56B04E17E3342521}" {
+     m_sName "Extra wrecks"
+     m_iPickCount 2
+     m_aEvents {
+      GC_Event "{56B04E17E8DEFF07}" {
+       m_sName "Wreck 1"
+       m_aActions {
+        GC_SpawnAction "{56B04E174F66D200}" {
+         m_Spawn GC_PrefabSpawn "{56B04E17D66F83BA}" {
+          m_sPrefab "{25B265F3E7CBDFC8}Prefabs/Props/Wrecks/BMP1_wreck/BMP1_wreck.et"
+          m_sLocation "VH_WRECK_1"
+         }
+        }
+        GC_MessageAction "{56B04E177861E296}" {
+         m_iDelivery 2
+         m_sMessage "Vybor Heights: wreck 1"
+        }
+       }
+      }
+      GC_Event "{56B04E1751102758}" {
+       m_sName "Wreck 2"
+       m_aActions {
+        GC_SpawnAction "{56B04E17FF1E4674}" {
+         m_Spawn GC_PrefabSpawn "{56B04E17DFD9CF91}" {
+          m_sPrefab "{B90E5414AB7C325B}Prefabs/Props/Wrecks/BTR70_wreck/BTR70_wreck_static.et"
+          m_sLocation "VH_WRECK_2"
+         }
+        }
+        GC_MessageAction "{56B04E17C81976E2}" {
+         m_iDelivery 2
+         m_sMessage "Vybor Heights: wreck 2"
+        }
+       }
+      }
+      GC_Event "{56B04E17567DE341}" {
+       m_sName "Wreck 3"
+       m_aActions {
+        GC_SpawnAction "{56B04E17F873826D}" {
+         m_Spawn GC_PrefabSpawn "{56B04E17661717CE}" {
+          m_sPrefab "{AE300E34EA8FF40C}Prefabs/Props/Wrecks/Ural4320_wreck/Ural4320_wreck_static.et"
+          m_sLocation "VH_WRECK_3"
+         }
+        }
+        GC_MessageAction "{56B04E17CF74B2FB}" {
+         m_iDelivery 2
+         m_sMessage "Vybor Heights: wreck 3"
+        }
+       }
+      }
+      GC_Event "{56B04E17D43315B7}" {
+       m_sName "Wreck 4"
+       m_aActions {
+        GC_SpawnAction "{56B04E17F1C5CE46}" {
+         m_Spawn GC_PrefabSpawn "{56B04E17617AD3D7}" {
+          m_sPrefab "{388B774519BD6294}Prefabs/Props/Wrecks/T62_wreck/T62_wreck.et"
+          m_sLocation "VH_WRECK_4"
+         }
+        }
+        GC_MessageAction "{56B04E17C6C2FED0}" {
+         m_iDelivery 2
+         m_sMessage "Vybor Heights: wreck 4"
+        }
+       }
+      }
+     }
+    }
+    GC_Event "{56B04E17C3F3ACC4}" {
+     m_sName "BTR reserve"
+     m_aConditions {
+      GC_ConditionGroup "{56B04E17EDEFAD13}" {
+       m_iMatch 1
+       m_aConditions {
+        GC_AreaCondition "{56B04E174A578014}" {
+         m_sArea "VH_ZONE_HEIGHTS"
+         m_Targets GC_CharacterAreaTargets "{56B04E17E459E138}" {
+          m_iWho 0
+          m_aFactions {
+           "RHS_AFRF"
+          }
+         }
+         m_Requirement GC_AreaCount "{56B04E177D50B082}" {
+          m_iComparison 0
+          m_iRequiredCount 0
+         }
+        }
+        GC_TotalDeathsCondition "{56B04E17DAE89D85}" {
+         m_aFactions {
+          "GC_CDF"
+         }
+         m_iCount 1
+         m_iComparison 0
+         m_iRequiredDeaths 19
+        }
+       }
+      }
+     }
+     m_aActions {
+      GC_MessageAction "{56B04E17CD2824F6}" {
+       m_iDelivery 0
+       m_sTitle "Reserve on the way"
+       m_sMessage "The BTR-70 squad is leaving Vybor."
+       m_aFactions {
+        "GC_CDF"
+       }
+      }
+      GC_MessageAction "{56B04E17FA2F1460}" {
+       m_iDelivery 2
+       m_sMessage "Vybor Heights: BTR reserve"
+      }
+      GC_SpawnAction "{56B04E17534CB155}" {
+       m_Spawn GC_CrewedVehicleSpawn "{56B04E17644B81C3}" {
+        m_sPrefab "{FCEC036D7F903A66}Prefabs/Vehicles/Wheeled/BTR70/CDF/BTR70_CDF.et"
+        m_sLocation "VH_QRF_AT"
+        m_aCrewGroups {
+         GC_SpawnCrewGroup "{56B04E17632645DA}" {
+          m_bPassengers 0
+          m_aCharacters {
+           "{BCEDDA28CF95A98D}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_CrewDriver.et"
+           "{5BC67DC8E762A020}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_CrewGunner.et"
+          }
+          m_sGroupName "VH_QRF_V"
+          m_aWaypoints {
+           "VH_WP_QRF_VIA1"
+           "VH_WP_QRF_VIA2"
+           "VH_WP_QRF_VIA3"
+           "VH_WP_QRF_DROP"
+           "VH_WP_QRF_HOLD"
+          }
+          m_bKeepGunnersSeated 1
+         }
+         GC_SpawnCrewGroup "{56B04E175421754C}" {
+          m_bDriver 0
+          m_bGunners 0
+          m_aCharacters {
+           "{D8D30DE8FE5E91BF}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_SL.et"
+           "{B55BFCF7CCDA33AC}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_AR.et"
+           "{56B04E174C535F67}worlds/Burn0ut7/VyborHeights/Prefabs/Loadouts/VH_CDF_AT.et"
+           "{597FEF0054FC7880}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_Rifleman.et"
+           "{E74C22EDA295274F}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_MG.et"
+           "{3146BF015ED67124}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_Medic.et"
+          }
+          m_sGroupName "VH_QRF"
+          m_aWaypoints {
+           "VH_WP_QRF_OUT"
+           "VH_WP_QRF_CAMP"
+          }
+          m_fWaypointDelay 150
+         }
+        }
+       }
+      }
+      GC_AssignWaypointsAction "{56B04E17CA45E0EF}" {
+       m_bScheduleAction 1
+       m_fActionDelay 190
+       m_sGroupName "VH_QRF"
+       m_aWaypoints {
+        "VH_WP_QRF_OUT"
+        "VH_WP_QRF_CAMP"
+       }
+       m_bReplaceExisting 1
+      }
+      GC_AssignWaypointsAction "{56B04E17FD42D079}" {
+       m_bScheduleAction 1
+       m_fActionDelay 260
+       m_sGroupName "VH_QRF"
+       m_aWaypoints {
+        "VH_WP_QRF_CAMP"
+       }
+       m_bReplaceExisting 1
+      }
+     }
+    }
+    GC_Event "{56B04E17C5047628}" {
+     m_sName "Camp held"
+     m_aConditions {
+      GC_TimerCondition "{56B04E17F4F49C52}" {
+       m_fSeconds 4500
+      }
+      GC_MissionFlagCondition "{56B04E17C269B231}" {
+       m_sFlagName "vh_done"
+       m_bRequireFalse 1
+      }
+     }
+     m_aActions {
+      GC_FlagAction "{56B04E17F56E82A7}" {
+       m_sFlagName "vh_done"
+       m_iOperation 0
+      }
+      GC_EndMissionAction "{56B04E176C67D31D}" {
+       m_iResult 1
+       m_aWinningFactions {
+        "GC_CDF"
+       }
+       m_sMessage "Vybor Heights is still in CDF hands."
+      }
+      GC_MessageAction "{56B04E175B60E38B}" {
+       m_iDelivery 2
+       m_sMessage "Vybor Heights: ending Camp held"
+      }
+     }
+    }
+    GC_Event "{56B04E17EC75B3E6}" {
+     m_sName "Camp taken"
+     m_aConditions {
+      GC_TimerCondition "{56B04E17F20346BE}" {
+       m_fSeconds 420
+      }
+      GC_AreaControlCondition "{56B04E176B0A1704}" {
+       m_sArea "Headquarters"
+       m_aCaptureFactions {
+        "RHS_AFRF"
+       }
+       m_aContestOnlyFactions {
+        "GC_CDF"
+       }
+       m_fCaptureSeconds 60
+       m_bIncludeAI 1
+       m_bShowProgress 3
+      }
+      GC_MissionFlagCondition "{56B04E175C0D2792}" {
+       m_sFlagName "vh_done"
+       m_bRequireFalse 1
+      }
+     }
+     m_aActions {
+      GC_FlagAction "{56B04E17CCB23A03}" {
+       m_sFlagName "vh_done"
+       m_iOperation 0
+      }
+      GC_EndMissionAction "{56B04E17FBB50A95}" {
+       m_iResult 1
+       m_aWinningFactions {
+        "RHS_AFRF"
+       }
+       m_sMessage "Russian troops have taken Vybor Heights."
+      }
+      GC_MessageAction "{56B04E17DB728370}" {
+       m_iDelivery 2
+       m_sMessage "Vybor Heights: ending Camp taken"
+      }
+     }
+    }
+    GC_Event "{56B04E17E2AE3BD4}" {
+     m_sName "Attack broken"
+     m_aConditions {
+      GC_TimerCondition "{56B04E17757CE25C}" {
+       m_fSeconds 2460
+      }
+      GC_LivingCharactersCondition "{56B04E17DC1F4769}" {
+       m_iWho 0
+       m_aFactions {
+        "RHS_AFRF"
+       }
+       m_Count GC_AreaCount "{56B04E17427BD2CA}" {
+        m_iComparison 2
+        m_iRequiredCount 0
+       }
+      }
+      GC_MissionFlagCondition "{56B04E17EB1877FF}" {
+       m_sFlagName "vh_done"
+       m_bRequireFalse 1
+      }
+     }
+     m_aActions {
+      GC_FlagAction "{56B04E1772112645}" {
+       m_sFlagName "vh_done"
+       m_iOperation 0
+      }
+      GC_EndMissionAction "{56B04E17451616D3}" {
+       m_iResult 1
+       m_aWinningFactions {
+        "GC_CDF"
+       }
+       m_sMessage "The Russian attack is broken."
+      }
+      GC_MessageAction "{56B04E17D5A90B42}" {
+       m_iDelivery 2
+       m_sMessage "Vybor Heights: ending Attack broken"
+      }
+     }
+    }
+   }
+   m_aBriefings {
+    GC_Briefing "{56B04E17F05FD0B3}" {
+     m_iOrder 0
+     m_sTitle "Summary"
+     m_sContent "<p>Russian airborne troops attack a fortified CDF camp on Vybor Heights.</p>"
+    }
+    GC_Briefing "{56B04E17C758E025}" {
+     m_iOrder 1
+     m_sTitle "Situation"
+     m_sContent "<p>CDF troops have dug in on <marker name=\"VH_MARK_KNOLL\">Vybor Heights</marker> and in the <marker name=\"VH_MARK_CAMP\">camp</marker> beside it. They have had two days to prepare since the last attack. Its wrecks are still in the fields.</p>"
+     m_aFactionKeys {
+      "RHS_AFRF"
+     }
+    }
+    GC_Briefing "{56B04E175E51B19F}" {
+     m_iOrder 2
+     m_sTitle "Enemy Forces"
+     m_sContent "<p>About 90 CDF infantry and two BMP-1Ps. The wooded hill is their strongest position. Expect more troops in the camp and the woods around it, guard posts on the roads and patrols in the fields. They likely hold reserves near Vybor and Kabanino.</p>"
+     m_aFactionKeys {
+      "RHS_AFRF"
+     }
+    }
+    GC_Briefing "{56B04E1769568109}" {
+     m_iOrder 3
+     m_sTitle "Friendly Forces"
+     m_sContent "<p>A platoon headquarters and three airborne squads. Headquarters and 1 Squad each have a Tigr. 2 and 3 Squad each have a Ural truck.</p>"
+     m_aFactionKeys {
+      "RHS_AFRF"
+     }
+    }
+    GC_Briefing "{56B04E17F73214AA}" {
+     m_iOrder 4
+     m_sTitle "Mission"
+     m_sContent "<p>Take the camp headquarters and hold it for one minute. You have 75 minutes, including 5 minutes of setup, and can attack from any side. Dead players return at your start point after 20 and 40 minutes.</p>"
+     m_aFactionKeys {
+      "RHS_AFRF"
+     }
+    }
+    GC_Briefing "{56B04E17C035243C}" {
+     m_iOrder 5
+     m_sTitle "Comsig"
+     m_sContent "<p><b>50.0 MHz</b> Platoon net: headquarters and squad leaders<br/><b>47.0 MHz</b> 1 Squad<br/><b>48.0 MHz</b> 2 Squad<br/><b>49.0 MHz</b> 3 Squad<br/>Squad leaders carry one radio for each net.</p>"
+     m_aFactionKeys {
+      "RHS_AFRF"
+     }
+    }
+    GC_Briefing "{56B04E17593C7586}" {
+     m_iOrder 1
+     m_sTitle "Situation"
+     m_sContent "<p>You hold <marker name=\"VH_MARK_KNOLL\">Vybor Heights</marker> and the <marker name=\"VH_MARK_CAMP\">camp</marker> beside it. Russian airborne troops are gathering for an attack.</p>"
+     m_aFactionKeys {
+      "GC_CDF"
+     }
+    }
+    GC_Briefing "{56B04E176E3B4510}" {
+     m_iOrder 2
+     m_sTitle "Enemy Forces"
+     m_sContent "<p>About 22 airborne infantry with RPG-7s and PKP machine guns, two armed Tigrs and trucks. They can come from any side.</p>"
+     m_aFactionKeys {
+      "GC_CDF"
+     }
+    }
+    GC_Briefing "{56B04E17FE845881}" {
+     m_iOrder 3
+     m_sTitle "Friendly Forces"
+     m_sContent "<p>You are the command group and two BMP-1P gunners. Each BMP has one AI driver. Sit in the gunner seat, press F8 and drive with WASD. The BMP pits open to the rear, so back out first. AI troops hold the hill, the camp, the woods around it and the approach roads. Squads at Vybor and Kabanino will move to help you, and a BTR-70 squad is in reserve.</p>"
+     m_aFactionKeys {
+      "GC_CDF"
+     }
+    }
+    GC_Briefing "{56B04E17C9836817}" {
+     m_iOrder 4
+     m_sTitle "Mission"
+     m_sContent "<p>Hold the camp headquarters for 75 minutes. Stay inside the blue circle on your map. Leaving it kills you after 20 seconds. Dead players return at the camp after 20 and 40 minutes.</p>"
+     m_aFactionKeys {
+      "GC_CDF"
+     }
+    }
+    GC_Briefing "{56B04E17E944E1F2}" {
+     m_iOrder 5
+     m_sTitle "Comsig"
+     m_sContent "<p>Everyone with a radio starts on 45.0 MHz.</p>"
+     m_aFactionKeys {
+      "GC_CDF"
+     }
+    }
+   }
+  }
+  SCR_TimeAndWeatherHandlerComponent "{6B71E9A8B1A8C501}" {
+   m_iStartingHours 16
+   m_iStartingMinutes 40
+   m_bRandomStartingDaytime 0
+   m_bRandomStartingWeather 0
+   m_bUsePredefineStartingTimeAndWeather 1
+   m_aStartingWeatherAndTime {
+    SCR_TimeAndWeatherState "{56B04E17EE2925EB}" {
+     m_sWeatherPresetName "Cloudy"
+     m_iStartingHour 16
+     m_iStartingMinutes 40
+    }
+   }
+   m_bRandomWeatherChanges 0
+   m_bAllowHeaderSettings 0
+   m_bDateOverride 1
+   m_iDay 20
+   m_iMonth 9
+   m_iYear 2021
+  }
+ }
+ coords 4530 330 8310
+ {
+  SCR_FactionManager {
+   ID "6ADC9BB66394BE46"
+   Factions + {
+    SCR_Faction "{648D46336748B246}" {
+     m_bCanAIMarkTargets 0
+     m_iFactionRadioFrequency 45000
+    }
+    SCR_Faction "{5978B9CE6585BBE8}" {
+     m_bCanAIMarkTargets 0
+     m_iFactionRadioFrequency 50000
+    }
+   }
+  }
+ }
+}
