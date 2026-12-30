@@ -1,3 +1,9 @@
+class TLP_Chernodomi_RoadSnapshot
+{
+	float m_fWidth;
+	ref array<vector> m_aPoints = {};
+}
+
 // Server-only planner. BaseRoad exposes width and polyline, without a road class.
 class TLP_DominationCheckpoint
 {
@@ -10,7 +16,7 @@ class TLP_DominationCheckpoint
 
 	protected TLP_DominationWave m_Wave;
 	protected ref TLP_DominationPlacement m_Placement;
-	protected ref array<BaseRoad> m_aRoads = {};
+	protected ref array<ref TLP_Chernodomi_RoadSnapshot> m_aRoads = {};
 	protected ref array<vector> m_aPoints = {};
 	protected ref array<vector> m_aSites = {};
 	protected ref array<float> m_aAngles = {};
@@ -18,7 +24,6 @@ class TLP_DominationCheckpoint
 	protected int m_iSegment;
 	protected float m_fDistance;
 	protected float m_fWidth;
-	protected int m_iTried;
 	vector m_vSite;
 	float m_fYaw;
 	ref array<vector> m_aGuards = {};
@@ -32,25 +37,40 @@ class TLP_DominationCheckpoint
 		if (!world || !world.GetRoadNetworkManager())
 			return;
 		vector extent = "800 1000 800";
-		world.GetRoadNetworkManager().GetRoadsInAABB(wave.m_vCentre - extent, wave.m_vCentre + extent, m_aRoads);
+		// Copy geometry while the native road handles are fresh. Only values survive this frame.
+		array<BaseRoad> roads = {};
+		world.GetRoadNetworkManager().GetRoadsInAABB(wave.m_vCentre - extent, wave.m_vCentre + extent, roads);
+		foreach (BaseRoad road : roads)
+		{
+			if (!road)
+				continue;
+			float width = road.GetWidth();
+			if (width <= 0)
+				continue;
+			TLP_Chernodomi_RoadSnapshot snapshot = new TLP_Chernodomi_RoadSnapshot();
+			snapshot.m_fWidth = width;
+			road.GetPoints(snapshot.m_aPoints);
+			if (snapshot.m_aPoints.Count() >= 2)
+				m_aRoads.Insert(snapshot);
+		}
 	}
 
+	//------------------------------------------------------------------------------------------------
 	protected bool NextRoad()
 	{
 		int best = -1;
 		m_fWidth = -1;
-		foreach (int i, BaseRoad road : m_aRoads)
+		foreach (int i, TLP_Chernodomi_RoadSnapshot road : m_aRoads)
 		{
-			if (road && road.GetWidth() > m_fWidth)
+			if (road.m_fWidth > m_fWidth)
 			{
-				m_fWidth = road.GetWidth();
+				m_fWidth = road.m_fWidth;
 				best = i;
 			}
 		}
 		if (best < 0)
 			return false;
-		m_aPoints.Clear();
-		m_aRoads[best].GetPoints(m_aPoints);
+		m_aPoints = m_aRoads[best].m_aPoints;
 		m_aRoads.Remove(best);
 		m_iSegment = 1;
 		m_fDistance = Math.RandomFloat(0, 12);
@@ -66,10 +86,7 @@ class TLP_DominationCheckpoint
 			if (m_iSegment >= m_aPoints.Count())
 			{
 				if (!NextRoad())
-				{
-					PrintFormat("Domination | No clear checkpoint shoulder after %1 samples", m_iTried);
 					return true;
-				}
 				continue;
 			}
 			vector start = m_aPoints[m_iSegment - 1];
@@ -87,19 +104,9 @@ class TLP_DominationCheckpoint
 			if (vector.DistanceXZ(site, m_Wave.m_vCentre) > 755 || vector.DistanceXZ(site, m_Wave.m_vCore) < 1195)
 				continue;
 			site[1] = GetGame().GetWorld().GetSurfaceY(site[0], site[2]);
-			if (m_Wave.m_vFirstCheckpoint != vector.Zero)
-			{
-				vector first = m_Wave.m_vFirstCheckpoint - m_Wave.m_vCentre;
-				vector candidate = site - m_Wave.m_vCentre;
-				first[1] = 0;
-				candidate[1] = 0;
-				if (vector.DistanceXZ(site, m_Wave.m_vFirstCheckpoint) < 500 || vector.Dot(first, candidate) > 0)
-					continue;
-			}
 			if (!m_Wave.ClearOfPlayers(site, 225))
 				continue;
 			tested++;
-			m_iTried++;
 			m_vSite = site;
 			m_fYaw = Math.Atan2(delta[0], delta[2]) * Math.RAD2DEG;
 			if (Plan())
@@ -229,7 +236,6 @@ class TLP_DominationCheckpoint
 			m_aGuards.Insert(point + vector.Up * 0.04);
 			return true;
 		}
-		PrintFormat("Domination | Checkpoint bunker has no standing room at %1", bunker.GetOrigin());
 		return false;
 	}
 
@@ -248,7 +254,6 @@ class TLP_DominationCheckpoint
 		}
 		if (m_aGuards.Count() != 2)
 			return false;
-		PrintFormat("Domination | Checkpoint at %1 width=%2 yaw=%3 tent=%4 samples=%5 props=%6", m_vSite, m_fWidth, m_fYaw, m_aSites[m_aSites.Count() - 1], m_iTried, m_aTypes.Count());
 		return true;
 	}
 }

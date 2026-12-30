@@ -256,16 +256,11 @@ class TLP_CrewController : GC_LobbyPlayerController
 		IEntity root = seat.GetOwner().GetRootParent();
 		string groupName = TLP_CrewAccess.Requirement(root, seat);
 		bool permitted = groupName.IsEmpty() || TLP_CrewAccess.Qualified(user, groupName);
-		if (attempt == 0 && root && root.GetPrefabData())
-			PrintFormat("Domination | Seat check player=%1 vehicle=%2 seat=%3 required=%4 allowed=%5 localLock=%6", GetPlayerId(), root.GetPrefabData().GetPrefabName(), seat.GetCompartmentName(true), groupName, permitted, root.FindComponent(TLP_CrewLock) != null);
 		if (permitted)
 			return;
 
 		if (attempt == 0)
-		{
-			PrintFormat("Domination | Denied crew seat player=%1 vehicle=%2 seat=%3 required=%4", GetPlayerId(), root.GetPrefabData().GetPrefabName(), seat.GetCompartmentName(true), groupName);
 			Rpc(TLP_SeatDenied, groupName);
-		}
 		// Owner movement is asynchronous. Verify the actual seat after the RPC.
 		int delay = 150;
 		if (attempt >= 4)

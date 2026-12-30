@@ -25,7 +25,6 @@ class TLP_AirfieldServiceComponent : ScriptComponent
 	protected bool m_bTanker;
 
 	protected IEntity m_Core;
-	protected bool m_bStarted;
 
 	//------------------------------------------------------------------------------------------------
 	override void OnPostInit(IEntity owner)
@@ -49,7 +48,6 @@ class TLP_AirfieldServiceComponent : ScriptComponent
 
 		// Disable catalogues on the service boxes independently of the trunk UI.
 		SlotManagerComponent manager = SlotManagerComponent.Cast(truck.FindComponent(SlotManagerComponent));
-		int disabled = 0;
 		if (manager)
 		{
 			array<EntitySlotInfo> slots = {};
@@ -65,12 +63,9 @@ class TLP_AirfieldServiceComponent : ScriptComponent
 					continue;
 
 				arsenal.SetArsenalEnabled(false);
-				if (!arsenal.IsArsenalEnabled())
-					disabled++;
 			}
 		}
 
-		PrintFormat("Domination | Service %1 disabled arsenals=%2", truck.GetPrefabData().GetPrefabName(), disabled);
 		Refill();
 	}
 
@@ -88,8 +83,6 @@ class TLP_AirfieldServiceComponent : ScriptComponent
 
 		if (consumer.SetResourceRange(SUPPLY_RANGE_M))
 			GetGame().GetResourceGrid().UpdateInteractor(consumer);
-
-		PrintFormat("Domination | Service %1 supply range=%2 m", truck.GetPrefabData().GetPrefabName(), consumer.GetResourceRange());
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -110,8 +103,6 @@ class TLP_AirfieldServiceComponent : ScriptComponent
 				float capacity = node.GetMaxFuel();
 				if (previous < capacity)
 					node.SetFuel(capacity);
-				if (!m_bStarted || previous < capacity)
-					PrintFormat("Domination | Service tanker cargo %1 -> %2/%3 L", previous, node.GetFuel(), capacity);
 				return true;
 			}
 		}
@@ -131,8 +122,6 @@ class TLP_AirfieldServiceComponent : ScriptComponent
 		float capacity = cargo.GetMaxResourceValue();
 		if (previous < capacity)
 			cargo.SetResourceValue(capacity);
-		if (!m_bStarted || previous < capacity)
-			PrintFormat("Domination | Service %1 supplies %2 -> %3/%4 enabled=%5", truck.GetPrefabData().GetPrefabName(), previous, cargo.GetResourceValue(), capacity, resources.IsResourceTypeEnabled(EResourceType.SUPPLIES));
 		return true;
 	}
 
@@ -157,8 +146,6 @@ class TLP_AirfieldServiceComponent : ScriptComponent
 				found = FillSupplies(truck);
 			if (!found)
 				PrintFormat("Domination | Service cargo unavailable on %1", truck.GetPrefabData().GetPrefabName(), level: LogLevel.WARNING);
-			else
-				m_bStarted = true;
 		}
 		GetGame().GetCallqueue().CallLater(Refill, REFILL_MS, false);
 	}

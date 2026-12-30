@@ -21,7 +21,6 @@ class TLP_DominationPerimeter
 	protected bool m_bLoop;
 	protected float m_fLength;
 	protected float m_fBestCost;
-	protected int m_iNavChecks;
 
 	//------------------------------------------------------------------------------------------------
 	//! Use an existing infantry group's mesh. Remote tiles may still be streaming during Briefing.
@@ -33,7 +32,6 @@ class TLP_DominationPerimeter
 		if (!mesh || !mesh.IsTileLoaded(site) || !mesh.IsTileValid(site))
 			return true;
 		vector nearest;
-		m_iNavChecks++;
 		return m_Paths.GetClosestPositionOnNavmesh(site, extent, nearest);
 	}
 
@@ -213,7 +211,6 @@ class TLP_DominationPerimeter
 		}
 		if (m_bLoop)
 			m_fLength += vector.DistanceXZ(m_aSites[m_aSites.Count() - 1], m_aSites[0]);
-		PrintFormat("Domination | Perimeter route loop=%1 points=%2 length=%3 navChecks=%4", m_bLoop, m_aSites.Count(), m_fLength, m_iNavChecks);
 		return true;
 	}
 
@@ -290,6 +287,5 @@ class TLP_DominationPerimeter
 	void Commit(int index)
 	{
 		m_aStarts.Insert(Site(index));
-		PrintFormat("Domination | Perimeter start=%1 node=%2 position=%3", m_aStarts.Count(), index, Site(index));
 	}
 }

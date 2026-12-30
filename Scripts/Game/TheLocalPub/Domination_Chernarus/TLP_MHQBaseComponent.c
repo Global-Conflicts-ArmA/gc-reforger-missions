@@ -156,7 +156,6 @@ class TLP_MHQBaseComponent : ScriptComponent
 		vector transform[4];
 		user.GetWorldTransform(transform);
 		transform[3] = landing;
-		if (editable.GC_SetBoundaryTransform(transform))
-			PrintFormat("Domination | MHQ %1 teleport dispatched to %2", number, landing);
+		editable.GC_SetBoundaryTransform(transform);
 	}
 }

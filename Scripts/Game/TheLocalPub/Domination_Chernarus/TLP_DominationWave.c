@@ -70,7 +70,6 @@ class TLP_DominationCleanup
 					item.m_iExpiry -= CHECK_SECONDS;
 				if (item.m_iExpiry > 0)
 					continue;
-				PrintFormat("Domination | Removing abandoned captured vehicle at %1", entity.GetOrigin());
 				SCR_EntityHelper.DeleteEntityAndChildren(entity);
 			}
 			else if (entity && !EntityUtils.IsPlayer(entity) && !TLP_DominationWave.RemoveDefender(entity))
@@ -122,14 +121,12 @@ class TLP_DominationWave
 	protected ref array<int> m_aFleet = {};
 	int m_iTownGroups;
 	int m_iPostTarget;
-	vector m_vFirstCheckpoint;
 	protected ref TLP_DominationField m_Field;
 	int m_iBudget;
 	protected int m_iCheckpointStage;
 	protected static const int PERIMETER_RADIUS = 12;
 	int m_iSpawned;
 	int m_iSquads;
-	int m_iVehicles;
 
 	//------------------------------------------------------------------------------------------------
 	protected void Retain(IEntity entity, int age, bool vehicle = false)
@@ -225,8 +222,6 @@ class TLP_DominationWave
 					member.HoldPost();
 
 				vector position = unit.GetOrigin();
-				if ((age == 1 || age == 15 || age == 60) && team.m_vPerimeterCentre != vector.Zero)
-					PrintFormat("Domination | Sentry age=%1 post=%2 member=%3 position=%4 radius=%5", age, team.m_vPerimeterCentre, j, position, vector.DistanceXZ(position, team.m_vPerimeterCentre));
 				float distance = vector.DistanceXZ(position, m_vCentre);
 				// External patrols remain active without contributing to zone control.
 				if (distance <= CAPTURE_RADIUS)
@@ -279,8 +274,6 @@ class TLP_DominationWave
 		}
 		if (age % 30 == 0)
 			Sweep(age, false);
-		if (age == 1 || age % 300 == 0)
-			PrintFormat("Domination | Roster age=%1 active=%2 inbound=%3 in AO=%4 groups=%5 pending cleanup=%6", age, m_iActive, m_iInboundUnits, inside, m_aTeams.Count(), m_aRemnants.Count());
 		return inside;
 	}
 
@@ -576,17 +569,13 @@ class TLP_DominationWave
 		if (tier >= 3)
 			m_aFleet.Insert(2 - scout);
 		if (tier >= 4)
-		{
-			m_iCheckpoints = 2;
 			m_aFleet.Insert(3);
-		}
 		if (tier == 5)
 		{
 			m_aFleet.Insert(Math.RandomInt(4, 6));
 			m_aFleet.Insert(6);
 		}
 		m_iCheckpointStage = FleetSize() + 3 + patrolGroups[tier];
-		PrintFormat("Domination | Tier plan vehicles=%1 posts=%2 checkpoints=%3 circuits=%4 town=%5 patrols=%6 cooldown=%7 inbound=%8", FleetSize(), m_iPostTarget, m_iCheckpoints, m_iCircuits, m_iTownGroups, patrolGroups[tier], m_iCooldown, m_iInboundLimit);
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -600,8 +589,9 @@ class TLP_DominationWave
 	{
 		if (index < FleetSize())
 			return true;
-		if (index <= m_iCheckpointStage)
+		if (index < m_iCheckpointStage)
 			return false;
+		// Unstaffed checkpoints leave their three slots for the final infantry sections.
 		if (index < m_iCheckpointStage + m_iCheckpoints)
 			return true;
 		int circuit = index - m_iCheckpointStage - m_iCheckpoints;
@@ -688,11 +678,7 @@ class TLP_DominationWave
 			team.m_Route = new TLP_DominationRoute(team.m_Group, team.m_Crew, type >= 3);
 		m_aTeams.Insert(team);
 		if (!inbound)
-		{
 			m_iSpawned += team.m_aMembers.Count();
-			m_iVehicles++;
-		}
-		PrintFormat("Domination | Deployment age=%1 type=%2 site=%3 bunker=%4", age, type, site, bunker + 1);
 		return true;
 	}
 
@@ -722,7 +708,7 @@ class TLP_DominationWave
 		TLP_DominationCrew watch = new TLP_DominationCrew();
 		watch.m_Vehicle = vehicle;
 		if (trench)
-			watch.ParkTank(site);
+			watch.ParkTank();
 		bool driver;
 		bool gunner;
 		foreach (BaseCompartmentSlot slot : slots)
@@ -750,7 +736,6 @@ class TLP_DominationWave
 				continue;
 			crew.Insert(soldier);
 			watch.Watch(soldier, slot, character == GUNNER);
-			PrintFormat("Domination | Seat type=%1 name=%2 gunner=%3", type, name, character == GUNNER);
 			if (character == DRIVER)
 			{
 				driver = true;
@@ -785,14 +770,13 @@ class TLP_DominationWave
 
 	//------------------------------------------------------------------------------------------------
 	//! Only the five initial bunker sentries may overlap the protected airfield.
-	protected bool BunkerPosts(int bunker, int count, array<vector> positions, out int inside)
+	protected bool BunkerPosts(int bunker, int count, array<vector> positions)
 	{
 		IEntity nest = m_aNests[bunker];
 		if (!nest)
 			return false;
 
 		BaseWorld world = nest.GetWorld();
-		vector centre = nest.GetOrigin();
 		TraceParam ray = new TraceParam();
 		ray.Flags = TraceFlags.WORLD | TraceFlags.ENTS;
 		ray.LayerMask = EPhysicsLayerDefs.Projectile;
@@ -803,7 +787,7 @@ class TLP_DominationWave
 		body.Maxs = "0.35 1.75 0.35";
 
 		// Probe the actual roof and floor before using posts immediately outside.
-		inside = 0;
+		int inside = 0;
 		float bearing = Math.RandomFloat(0, 360);
 		// Two interleaved passes keep accepted posts. Never reserve slots for outdoor guards.
 		for (int i; i < 240 && positions.Count() < count; i++)
@@ -819,7 +803,7 @@ class TLP_DominationWave
 				radius = 4.5 + ring * 0.75;
 			}
 
-			vector point = centre + vector.FromYaw(bearing + i * 137.508) * radius;
+			vector point = nest.CoordToParent(vector.FromYaw(bearing + i * 137.508) * radius);
 			point[1] = world.GetSurfaceY(point[0], point[2]);
 			if (vector.DistanceXZ(point, m_vCentre) > 800 || ChimeraWorldUtils.TryGetWaterSurfaceSimple(world, point))
 				continue;
@@ -839,14 +823,19 @@ class TLP_DominationWave
 			ray.Start = point + vector.Up * 1.35;
 			ray.End = point - vector.Up * 0.25;
 			float hit = world.TraceMove(ray, null);
-			if (hit >= 1 || ray.TraceNorm[1] < 0.9 || (ray.TraceEnt && ray.TraceEnt != nest))
+			// Allow standing surfaces up to 30 degrees in the objective bunkers.
+			if (hit >= 1 || ray.TraceNorm[1] < 0.8660254)
+				continue;
+			if (ray.TraceEnt && ray.TraceEnt != nest && !GenericTerrainEntity.Cast(ray.TraceEnt))
 				continue;
 
 			vector floorPoint = vector.Lerp(ray.Start, ray.End, hit);
 			if (floorPoint[1] - point[1] > 0.65)
 				continue;
 
-			body.Start = floorPoint + vector.Up * 0.12;
+			// Test the standing volume at the exact position used to spawn the guard.
+			vector guardPosition = floorPoint + vector.Up * 0.03;
+			body.Start = guardPosition;
 			body.End = body.Start + vector.Up * 0.05;
 			if (world.TraceMove(body, null) < 1)
 				continue;
@@ -856,11 +845,9 @@ class TLP_DominationWave
 			bool sheltered = world.TraceMove(ray, null) < 1 && ray.TraceEnt == nest;
 			if (interior && !sheltered)
 				continue;
-			if (!ClearOfPlayers(floorPoint, 180))
-				continue;
 			if (sheltered)
 				inside++;
-			positions.Insert(floorPoint + vector.Up * 0.03);
+			positions.Insert(guardPosition);
 		}
 
 		return inside > 0 && positions.Count() == count;
@@ -892,13 +879,8 @@ class TLP_DominationWave
 		if (bunker >= 0)
 		{
 			site = m_aBunkers[bunker];
-			int inside;
-			if (!BunkerPosts(bunker, count, positions, inside))
-			{
-				PrintFormat("Domination | Bunker %1 posts unavailable: %2 inside, %3 total", bunker + 1, inside, positions.Count());
+			if (!BunkerPosts(bunker, count, positions))
 				return false;
-			}
-			PrintFormat("Domination | Bunker %1 sentries: %2 inside, %3 close", bunker + 1, inside, count - inside);
 		}
 		else if (!patrol)
 		{
@@ -932,7 +914,6 @@ class TLP_DominationWave
 			{
 				// The mobile AT man leads. The two anchored guards keep their own arcs.
 				positions.InsertAt(m_Checkpoint.m_vAT, 0);
-				PrintFormat("Domination | Checkpoint AT=%1 guards=%2 and %3", positions[0], positions[1], positions[2]);
 			}
 			m_Checkpoint = null;
 		}
@@ -942,8 +923,6 @@ class TLP_DominationWave
 		{
 			if (!checkpoint)
 				m_Field.Commit();
-			else if (m_vFirstCheckpoint == vector.Zero)
-				m_vFirstCheckpoint = site;
 			foreach (IEntity prop : props)
 				m_aProps.Insert(prop);
 			return true;
@@ -1043,15 +1022,12 @@ class TLP_DominationWave
 				ReleaseTeam(team, 0, true);
 				return false;
 			}
-			if (perimeter)
-				team.m_vPerimeterCentre = site;
-			else if (!checkpoint)
+			if (!perimeter && !checkpoint)
 				m_Town.Commit(site, positions, town);
 		}
 		m_aTeams.Insert(team);
 		m_iSpawned += count;
 		m_iSquads++;
-		PrintFormat("Domination | Infantry=%1 bunker=%2 patrol=%3 site=%4", count, bunker + 1, patrol, site);
 		return true;
 	}
 

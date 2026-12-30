@@ -88,7 +88,6 @@ class TLP_MHQComponent : ScriptComponent
 		Replication.BumpMe();
 		m_Base.Refresh();
 		UpdateMarker();
-		PrintFormat("Domination | MHQ %1 deployed=%2 at %3", m_iNumber, deployed, m_vAnchor);
 	}
 
 	//------------------------------------------------------------------------------------------------

@@ -24,7 +24,6 @@ class TLP_DominationTown
 		m_aDensity.Resize(21 * 21);
 		vector extent = "540 1000 540";
 		m_World.QueryEntitiesByAABB(wave.m_vCentre - extent, wave.m_vCentre + extent, Collect, null, EQueryEntitiesFlags.STATIC);
-		PrintFormat("Domination | Town survey: %1 buildings", m_aHouses.Count());
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -191,12 +190,8 @@ class TLP_DominationTown
 	{
 		m_aPosts.Insert(site);
 		if (!town)
-		{
-			PrintFormat("Domination | Area defence: %1 soldiers at %2, %3m from centre", positions.Count(), site, vector.DistanceXZ(site, m_Wave.m_vCentre));
 			return;
-		}
 		foreach (vector point : positions)
 			m_aOccupied.Insert(point);
-		PrintFormat("Domination | Town defence: %1 soldiers at %2, %3m from centre", positions.Count(), site, vector.DistanceXZ(site, m_Wave.m_vCentre));
 	}
 }

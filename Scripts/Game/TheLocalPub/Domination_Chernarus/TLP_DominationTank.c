@@ -5,7 +5,6 @@ class TLP_DominationTank
 	protected BaseWorld m_World;
 	protected ref TraceParam m_Obstacles = new TraceParam();
 	protected ref TraceParam m_Ray = new TraceParam();
-	protected ref array<vector> m_aTrees = {};
 	protected ref array<vector> m_aBuildings = {};
 	protected ref array<BaseRoad> m_aRoads = {};
 	protected ref array<vector> m_aPoints = {};
@@ -15,13 +14,6 @@ class TLP_DominationTank
 	protected int m_iAttempts;
 	protected int m_iSites;
 	protected float m_fScore = -1;
-	protected float m_fRange;
-	protected int m_iScreen;
-	protected int m_iFlanks;
-	protected int m_iTrees;
-	protected int m_iBuildings;
-	protected int m_iWalls;
-	protected bool m_bRoad;
 	vector m_vSite;
 	vector m_vTarget;
 
@@ -42,20 +34,14 @@ class TLP_DominationTank
 	{
 		if (!entity || entity.GetParent())
 			return true;
-		bool tree = Tree.Cast(entity) != null;
-		if (!tree && (!Building.Cast(entity) || m_Wave.m_aNests.Contains(entity)))
+		if (Tree.Cast(entity) || !Building.Cast(entity) || m_Wave.m_aNests.Contains(entity))
 			return true;
 
 		vector low;
 		vector high;
 		entity.GetBounds(low, high);
 		vector size = high - low;
-		if (tree)
-		{
-			if (size[1] >= 7)
-				m_aTrees.Insert(entity.GetOrigin());
-		}
-		else if (size[1] >= 3 && Math.Max(size[0], size[2]) >= 8)
+		if (size[1] >= 3 && Math.Max(size[0], size[2]) >= 8)
 			m_aBuildings.Insert(entity.CoordToParent((low + high) * 0.5));
 		return true;
 	}
@@ -63,7 +49,6 @@ class TLP_DominationTank
 	//------------------------------------------------------------------------------------------------
 	protected void Scan(vector centre, float radius)
 	{
-		m_aTrees.Clear();
 		m_aBuildings.Clear();
 		m_World.QueryEntitiesBySphere(centre, radius, Collect, null, EQueryEntitiesFlags.STATIC);
 	}
@@ -296,7 +281,6 @@ class TLP_DominationTank
 		if (nose + retreat < 3.4 || !m_Wave.ValidDeployment(adjusted, false, true))
 			return false;
 		m_vSite = adjusted;
-		PrintFormat("Domination | T-72 clearance pairs=%1 left=%2 right=%3 shift=%4 nose=%5 retreat=%6", pairs, leftGap, rightGap, shift, nose, retreat);
 		return true;
 	}
 
@@ -323,10 +307,8 @@ class TLP_DominationTank
 			if (!CentreHull(trench, params.Transform[0], params.Transform[2]))
 			{
 				SCR_EntityHelper.DeleteEntityAndChildren(trench);
-				Print("Domination | T-72 rejected trench clearance");
 				return null;
 			}
-			PrintFormat("Domination | T-72 trench at %1 yaw=%2", trench.GetOrigin(), yaw);
 		}
 		return trench;
 	}
@@ -348,7 +330,6 @@ class TLP_DominationTank
 			vector rear = site - forward * 3;
 			float rise = m_World.GetSurfaceY(front[0], front[2]) - m_World.GetSurfaceY(rear[0], rear[2]);
 			float pitch = Math.Atan2(rise, 6) * Math.RAD2DEG;
-			int trees = Shelter(m_aTrees, site, forward, 18);
 			int buildings = Shelter(m_aBuildings, site, forward, 20);
 			bool settlement = buildings > 0 && walls >= 4;
 
@@ -387,13 +368,6 @@ class TLP_DominationTank
 						m_fScore = score;
 						m_vSite = site;
 						m_vTarget = target;
-						m_fRange = distance;
-						m_iScreen = screen;
-						m_iFlanks = flanks;
-						m_iTrees = trees;
-						m_iBuildings = buildings;
-						m_iWalls = walls;
-						m_bRoad = road;
 					}
 				}
 				break;
@@ -426,9 +400,6 @@ class TLP_DominationTank
 	{
 		if (m_fScore < 0 || !m_Wave.ValidDeployment(m_vSite, false, true))
 			return false;
-
-		PrintFormat("Domination | Tank site=%1 facing=%2 lane=%3m hull=%4/3 flanks=%5/2 trees=%6 buildings=%7 road=%8 walls=%9/32",
-			m_vSite, m_vTarget, m_fRange, m_iScreen, m_iFlanks, m_iTrees, m_iBuildings, m_bRoad, m_iWalls);
 		return true;
 	}
 }

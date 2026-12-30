@@ -55,13 +55,10 @@ class TLP_DominationCrew
 	bool m_bImmobile;
 	protected bool m_bReady;
 	protected CarControllerComponent m_ParkedController;
-	protected vector m_vParkedSite;
-	protected int m_iParkChecks;
 
 	//------------------------------------------------------------------------------------------------
-	void ParkTank(vector site)
+	void ParkTank()
 	{
-		m_vParkedSite = site;
 		m_ParkedController = CarControllerComponent.Cast(m_Vehicle.FindComponent(CarControllerComponent));
 		if (m_ParkedController)
 			m_ParkedController.SetPersistentHandBrake(true);
@@ -92,9 +89,6 @@ class TLP_DominationCrew
 		bool engaged = m_ParkedController.GetPersistentHandBrake();
 		if (!engaged)
 			m_ParkedController.SetPersistentHandBrake(true);
-		m_iParkChecks++;
-		if (m_iParkChecks == 1 || m_iParkChecks == 10 || m_iParkChecks == 60)
-			PrintFormat("Domination | T-72 parked check=%1 drift=%2 brake=%3 position=%4", m_iParkChecks, vector.DistanceXZ(m_vParkedSite, m_Vehicle.GetOrigin()), engaged, m_Vehicle.GetOrigin());
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -136,7 +130,6 @@ class TLP_DominationCrew
 				m_aTurrets.Insert(hit);
 		}
 		m_bReady = true;
-		PrintFormat("Domination | Crew %1 running wheels=%2 mobility=%3 turret=%4", m_Vehicle.GetPrefabData().GetPrefabName(), m_aWheels.Count(), m_aMobility.Count(), m_aTurrets.Count());
 	}
 
 	//------------------------------------------------------------------------------------------------

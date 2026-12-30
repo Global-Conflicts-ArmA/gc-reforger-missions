@@ -90,7 +90,6 @@ class TLP_ArmouryKit
 		}
 		AddCommonEquipment();
 		AddNationalEquipment(role, rainObserver);
-		PrintFormat("Domination | Armoury kit %1: %2 items", FilePath.StripPath(role), m_aItems.Count());
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -208,7 +207,6 @@ class TLP_ArmouryKit
 		}
 
 		// WCS Javelin and LAW66 are issued as complete single-shot launchers.
-		int first = m_aItems.Count();
 		AddItem("{246737687711A367}Prefabs/Weapons/Launchers/FGM148_Javelin/Launcher_FGM148_Javelin.et");
 		AddItem("{AE8BF1F7476AA76D}Prefabs/Weapons/Launchers/MAW_84MM/Launcher_84mm_MAW_Optic.et");
 		AddItem("{F2E474689BD7C2E1}Prefabs/Weapons/Ammo/Ammo_Rocket_HEAT_L40.et");
@@ -218,8 +216,6 @@ class TLP_ArmouryKit
 			AddItem("{A6ACF0C81DCC2390}Prefabs/Weapons/Launchers/M67/BC_Launcher_M67.et");
 			AddItem("{4D44C563104F77BB}Prefabs/Weapons/Ammo/BC_Ammo_Rocket_M37A1.et");
 		}
-		for (int i = first; i < m_aItems.Count(); i++)
-			PrintFormat("Domination | Armoury AT %1 added %2", name, FilePath.StripPath(m_aItems[i]));
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -472,8 +468,6 @@ class TLP_ArmouryRequests : SCR_ResourcePlayerControllerInventoryComponent
 
 			if (!inventory.TrySpawnPrefabToStorage(requested, destination, cb: new SCR_PrefabSpawnCallback(destination)))
 				stock.SetResourceValue(balance);
-			else
-				PrintFormat("Domination | Arty_box %1 cost=%2 remaining=%3", requested, cost, stock.GetResourceValue());
 
 			source.Replicate();
 			return;

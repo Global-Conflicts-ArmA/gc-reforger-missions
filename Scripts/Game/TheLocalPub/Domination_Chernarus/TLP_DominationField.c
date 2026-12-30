@@ -5,9 +5,6 @@ class TLP_DominationPostPlan
 	float Yaw;
 	float Rotation;
 	int Count;
-	int Trees;
-	int NearTrees;
-	int FrontTrees;
 }
 
 class TLP_DominationField
@@ -148,7 +145,6 @@ class TLP_DominationField
 		}
 		if (positions.Count() != count)
 			return false;
-		PrintFormat("Domination | Field section at %1, nearby cover=%2 first=%3 last=%4", site, m_aCover.Count(), positions[0], positions[count - 1]);
 		return true;
 	}
 
@@ -206,7 +202,6 @@ class TLP_DominationField
 			if (m_iSectorPass < 3)
 				return false;
 
-			PrintFormat("Domination | Retaining %1 of %2 concealed posts, remaining personnel assigned to infantry", m_aPlans.Count(), m_iPostCount);
 			m_iPostCount = m_aPlans.Count();
 			return true;
 		}
@@ -353,9 +348,6 @@ class TLP_DominationField
 			plan.Count = pieces;
 			plan.Rotation = turn;
 			best = score;
-			plan.Trees = m_iTrees;
-			plan.NearTrees = m_iNearTrees;
-			plan.FrontTrees = front;
 			plan.Site = point;
 			plan.Yaw = angle;
 			if (m_iNearTrees >= 4 && m_iTrees >= 12)
@@ -386,7 +378,6 @@ class TLP_DominationField
 			return false;
 		positions.Insert(first + vector.Up * 0.05);
 		positions.Insert(second + vector.Up * 0.05);
-		PrintFormat("Domination | Perimeter post %1/%2 at %3 yaw=%4 trees=%5 within15=%6 trenches=%7 radius=%8 front=%9", m_iPlaced + 1, m_iPostCount, site, yaw, plan.Trees, plan.NearTrees, plan.Count, vector.DistanceXZ(site, m_Wave.m_vCentre), plan.FrontTrees);
 		return true;
 	}
 

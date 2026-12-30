@@ -92,8 +92,6 @@ class TLP_BunkerHud
 			if (state.IsCaptured())
 				continue;
 			state.Sample(m_Options, coalition[i] && !other[i], age);
-			if (state.IsCaptured())
-				PrintFormat("Domination | GC bunker %1 captured at AO second %2", i + 1, age);
 		}
 
 		array<string> empty = {};

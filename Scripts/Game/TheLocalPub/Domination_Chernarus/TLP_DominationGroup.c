@@ -57,7 +57,6 @@ class TLP_DominationMember
 class TLP_DominationGroup
 {
 	AIGroup m_Group;
-	vector m_vPerimeterCentre;
 	ref TLP_DominationCrew m_Crew;
 	ref TLP_DominationRoute m_Route;
 	ref array<ref TLP_DominationMember> m_aMembers = {};
@@ -165,7 +164,6 @@ class TLP_DominationGroup
 		if (distance <= 800)
 		{
 			m_bInbound = false;
-			PrintFormat("Domination | Reinforcements entered AO at age %1", age);
 			return false;
 		}
 		if (age < m_iNextCheck)
@@ -192,10 +190,9 @@ class TLP_DominationGroup
 
 		if (!m_bRerouted && m_Group)
 		{
-			bool redirected = wave.Redirect(this, nearest, m_iBunker);
+			wave.Redirect(this, nearest, m_iBunker);
 			m_bRerouted = true;
 			m_iStalls = 0;
-			PrintFormat("Domination | Stalled reinforcements at %1, new approach assigned=%2", nearest, redirected);
 			return false;
 		}
 
@@ -204,7 +201,6 @@ class TLP_DominationGroup
 			if (member.m_Unit && !wave.ClearOfPlayers(member.m_Unit.GetOrigin(), 350))
 				return false;
 		}
-		PrintFormat("Domination | Retiring stalled reinforcements at %1", nearest);
 		return true;
 	}
 

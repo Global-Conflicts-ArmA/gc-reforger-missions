@@ -13,7 +13,6 @@ class TLP_DominationRoute
 	protected float m_fAngle;
 	protected int m_iCircuit = -1;
 	protected int m_iDirection = 1;
-	protected int m_iStart;
 	protected vector m_vDestination;
 	protected float m_fClosest;
 	protected int m_iLastAdvance;
@@ -28,7 +27,6 @@ class TLP_DominationRoute
 		m_bFoot = !crew;
 		m_bLoiter = loiter;
 		m_iCircuit = circuit;
-		m_iStart = circuit;
 		m_fAngle = Math.RandomFloat(0, Math.PI2);
 	}
 
@@ -80,7 +78,6 @@ class TLP_DominationRoute
 		m_vDestination = site;
 		m_fClosest = vector.DistanceXZ(position, site);
 		m_iLastAdvance = age;
-		PrintFormat("Domination | Perimeter age=%1 start=%2 node=%3 from=%4 target=%5", age, m_iStart, index, position, site);
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -110,13 +107,6 @@ class TLP_DominationRoute
 		{
 			Clear();
 			return;
-		}
-		if (age < 6 || (age >= 61 && age < 66))
-		{
-			if (m_Vehicle)
-				PrintFormat("Domination | Patrol age=%1 loiter=%2 vehicle=%3 position=%4", age, m_bLoiter, m_Vehicle.GetPrefabData().GetPrefabName(), m_Vehicle.GetOrigin());
-			else if (m_Group.GetLeaderAgent() && m_Group.GetLeaderAgent().GetControlledEntity())
-				PrintFormat("Domination | Patrol age=%1 infantry=%2", age, m_Group.GetLeaderAgent().GetControlledEntity().GetOrigin());
 		}
 		if (m_Order)
 		{

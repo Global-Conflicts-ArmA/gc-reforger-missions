@@ -153,7 +153,6 @@ class TLP_DominationMortars
 			else if (m_iSalvo == 3)
 				m_fSpread = 40;
 			m_iNextFire = age + Math.RandomInt(14, 29);
-			PrintFormat("Domination | Mortar report at %1 salvo=%2 rounds=%3 spread=%4 delay=%5", m_vReported, m_iSalvo, m_iRemaining, m_fSpread, m_iNextFire - age);
 			return;
 		}
 
@@ -175,7 +174,6 @@ class TLP_DominationMortars
 			m_iNextFire = age + Math.RandomInt(35, 76);
 		else
 			Rest(age);
-		PrintFormat("Domination | Mortar rounds launched=%1 next check in %2s", m_iFired, m_iNextFire - age);
 	}
 
 	//------------------------------------------------------------------------------------------------
