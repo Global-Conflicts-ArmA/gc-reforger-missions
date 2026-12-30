@@ -6,43 +6,67 @@ SCR_DestructionManager : "{E5B570B5F32A7BAE}Prefabs/Systems/Destruction/Destruct
 }
 GC_LobbyGameMode GC_LobbyGameMode : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_LobbyGameMode.et" {
  components {
-  GC_PeakFactionPopulationComponent "{9D8BACB3B6C9A0CB}" {
+  GC_PeakFactionPopulationComponent "{77337991D58DABF9}" {
   }
   GC_LobbyManager "{6A137A39106A4973}" {
    m_aMissionFlags {
-    GC_MissionFlag "{2FCD68631E793514}" {
+    GC_MissionFlag "{AF3F99D10893CAAD}" {
      m_sName "RUN_1"
     }
-    GC_MissionFlag "{6C4064CFA0933C7D}" {
+    GC_MissionFlag "{9A0D5A0E6ABC6F48}" {
      m_sName "RUN_2"
     }
-    GC_MissionFlag "{261766BC7868764B}" {
+    GC_MissionFlag "{D7DFD28FB1CCAC9F}" {
      m_sName "RUN_3"
     }
-    GC_MissionFlag "{17B6145770211C19}" {
+    GC_MissionFlag "{59C1536D5DC018E3}" {
      m_sName "LATE_1"
     }
-    GC_MissionFlag "{E92DBE7F4290CF17}" {
+    GC_MissionFlag "{5312C2518DC821EB}" {
      m_sName "LATE_2"
     }
-    GC_MissionFlag "{60A50842BA9C8EFC}" {
+    GC_MissionFlag "{E53D8F1F9FBCAF35}" {
      m_sName "LATE_3"
     }
-    GC_MissionFlag "{2454982D3B6C3A6A}" {
+    GC_MissionFlag "{518F0EBD1B83D346}" {
      m_sName "NEXT_2"
     }
-    GC_MissionFlag "{A4C32B5E8D86A453}" {
+    GC_MissionFlag "{7F235A023F417B92}" {
      m_sName "NEXT_3"
     }
-    GC_MissionFlag "{539AF732F6220AD7}" {
+    GC_MissionFlag "{38C872DEC81BF167}" {
+     m_sName "START_1"
+    }
+    GC_MissionFlag "{AC0600ABBF0BC875}" {
+     m_sName "START_2"
+    }
+    GC_MissionFlag "{0D409CF511F9A654}" {
+     m_sName "START_3"
+    }
+    GC_MissionFlag "{691C2B46B18E4FE5}" {
      m_sName "RETROGRADE"
     }
-    GC_MissionFlag "{11F3783400793401}" {
+    GC_MissionFlag "{EC2F945F108651DD}" {
      m_sName "OVERRUN"
+    }
+    GC_MissionFlag "{549EC025ECFBF440}" {
+     m_sName "CHARGE_SET"
+    }
+    GC_MissionFlag "{D4749EE7F34A540B}" {
+     m_sName "ROAD_OPEN"
+    }
+    GC_MissionFlag "{EE9477CE450D0273}" {
+     m_sName "STAND"
+    }
+    GC_MissionFlag "{CAA5138BE62BC624}" {
+     m_sName "HELI_DOWN"
+    }
+    GC_MissionFlag "{68FF5E99BB450062}" {
+     m_sName "AWAY"
     }
    }
    m_aMissionEvents {
-    GC_Event "{C6A235AED4B82F51}" {
+    GC_Event "{881AD83314EEBBD0}" {
      m_sName "Wave 1"
      m_aConditions {
       GC_TimerCondition "{311454ACBBE1ADA2}" {
@@ -64,17 +88,6 @@ GC_LobbyGameMode GC_LobbyGameMode : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_Lobby
       GC_SpawnAction "{FA6160ACB1AC930C}" {
        m_Spawn GC_AIGroupSpawn "{AE2DA36A3FDC38CE}" {
         m_sPrefab "{9C4B21E7D05A0003}worlds/Fruz/HoldTheKorengal/Prefabs/Group_Korengal_Assault.et"
-        m_sLocation "HK_SP_W"
-        m_sEntityName "HK_W1_W"
-        m_aWaypoints {
-          "HK_W1_W_WP1"
-          "HK_W1_W_WP2"
-        }
-       }
-      }
-      GC_SpawnAction "{E26619372A1BA66D}" {
-       m_Spawn GC_AIGroupSpawn "{B5C5C284C71DCFBB}" {
-        m_sPrefab "{9C4B21E7D05A0003}worlds/Fruz/HoldTheKorengal/Prefabs/Group_Korengal_Assault.et"
         m_sLocation "HK_SP_SW"
         m_sEntityName "HK_W1_SW"
         m_aWaypoints {
@@ -83,86 +96,90 @@ GC_LobbyGameMode GC_LobbyGameMode : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_Lobby
         }
        }
       }
-      GC_SpawnAction "{8CA2A13B7508CFB4}" {
-       m_Spawn GC_AIGroupSpawn "{31BAC9D9D31AA333}" {
-        m_sPrefab "{9C4B21E7D05A0003}worlds/Fruz/HoldTheKorengal/Prefabs/Group_Korengal_Assault.et"
-        m_sLocation "HK_SP_NE"
-        m_sEntityName "HK_W1_NE"
-        m_aWaypoints {
-          "HK_W1_NE_WP1"
-          "HK_W1_NE_WP2"
-        }
-       }
+      GC_FlagAction "{62BAE788ED5025D0}" {
+       m_sFlagName "START_1"
+       m_iOperation 1
+       m_iAmount 1
       }
-      GC_FlagAction "{1B2AF42D8B339828}" {
+      GC_FlagAction "{835678F21AD24CD0}" {
        m_bScheduleAction 1
        m_fActionDelay 90
        m_sFlagName "RUN_1"
        m_iOperation 1
        m_iAmount 1
       }
-      GC_FlagAction "{554285B339DBD40F}" {
+      GC_FlagAction "{1A618630486267AE}" {
        m_bScheduleAction 1
        m_fActionDelay 660
        m_sFlagName "LATE_1"
        m_iOperation 1
        m_iAmount 1
       }
-      GC_MessageAction "{8E6CA896C98D146A}" {
+      GC_MessageAction "{986538F05BBFB89A}" {
        m_iDelivery 2
        m_sMessage "Korengal: wave 1"
       }
      }
     }
-    GC_Event "{77D5890AABFDDF1A}" {
+    GC_Event "{6449C9CA3F56E9AC}" {
      m_sName "Wave 1 beaten"
      m_aConditions {
-      GC_MissionFlagCondition "{751692D9995DEF87}" {
+      GC_MissionFlagCondition "{34E2BA69F72F7C06}" {
        m_sFlagName "RUN_1"
       }
-      GC_ConditionGroup "{B6E3542EEF10A75A}" {
+      GC_ConditionGroup "{F2610253E3D9060D}" {
        m_iMatch 1
        m_aConditions {
-        GC_LivingCharactersCondition "{BC9AADAC5A1B0D99}" {
+        GC_LivingCharactersCondition "{1195A48E0C94F372}" {
          m_iWho 1
          m_aFactions {
           "GC_INSURGENT"
          }
-         m_Count GC_AreaCount "{A6B620A8FF94920D}" {
+         m_Count GC_AreaCount "{9F69B6B63B40DAC4}" {
           m_iComparison 1
-          m_iRequiredCount 7
+          m_iRequiredCount 6
          }
         }
-        GC_MissionFlagCondition "{541CB4A14372F7AD}" {
+        GC_MissionFlagCondition "{374EE50A70C66467}" {
          m_sFlagName "LATE_1"
         }
        }
       }
      }
      m_aActions {
-      GC_FlagAction "{6E1B8428FFFA9E47}" {
+      GC_FlagAction "{80A13F5C7880C250}" {
        m_bScheduleAction 1
-       m_fActionDelay 120
+       m_fActionDelay 240
        m_sFlagName "NEXT_2"
        m_iOperation 1
        m_iAmount 1
       }
-      GC_MessageAction "{496A8B8AA791BA07}" {
+      GC_MessageAction "{C89B73CB40E8DA92}" {
+       m_bScheduleAction 1
+       m_fActionDelay 5
+       m_sTitle "ATTACK BEATEN BACK"
+       m_sMessage "The enemy is pulling back to regroup. Expect another attack in a few minutes. Treat the wounded, move the M2s to where you need them and share out the ammunition."
+       m_aFactions {
+        "RHS_USAF"
+       }
+       m_bWarning 0
+      }
+      GC_MessageAction "{226AD58F02E4D11D}" {
        m_iDelivery 2
        m_sMessage "Korengal: wave 1 beaten"
       }
      }
     }
-    GC_Event "{374EE50A70C66467}" {
+    GC_Event "{1A5C8664EB986244}" {
      m_sName "Wave 2"
      m_aConditions {
-      GC_MissionFlagCondition "{D1822037BCF5EC23}" {
+      GC_MissionFlagCondition "{2CC7220996CEE292}" {
        m_sFlagName "NEXT_2"
       }
      }
      m_aActions {
-      GC_SpawnAction "{EA034886EC1BBA22}" {
-       m_Spawn GC_AIGroupSpawn "{58BFA49C6D98C21C}" {
+      GC_SpawnAction "{6E980D00A591F5C0}" {
+       m_Spawn GC_AIGroupSpawn "{B2177D6AEB05D4B3}" {
         m_sPrefab "{9C4B21E7D05A0003}worlds/Fruz/HoldTheKorengal/Prefabs/Group_Korengal_Assault.et"
         m_sLocation "HK_SP_N"
         m_sEntityName "HK_W2_N"
@@ -172,19 +189,8 @@ GC_LobbyGameMode GC_LobbyGameMode : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_Lobby
         }
        }
       }
-      GC_SpawnAction "{DC6477965BDBD8EF}" {
-       m_Spawn GC_AIGroupSpawn "{36DF4322DA81B97D}" {
-        m_sPrefab "{9C4B21E7D05A0003}worlds/Fruz/HoldTheKorengal/Prefabs/Group_Korengal_Assault.et"
-        m_sLocation "HK_SP_NW"
-        m_sEntityName "HK_W2_NW"
-        m_aWaypoints {
-          "HK_W2_NW_WP1"
-          "HK_W2_NW_WP2"
-        }
-       }
-      }
-      GC_SpawnAction "{09DB285106FFEE93}" {
-       m_Spawn GC_AIGroupSpawn "{5B961EFB1A768B91}" {
+      GC_SpawnAction "{7068123D4B6C3053}" {
+       m_Spawn GC_AIGroupSpawn "{B0BE93C6F4CBC0EA}" {
         m_sPrefab "{9C4B21E7D05A0003}worlds/Fruz/HoldTheKorengal/Prefabs/Group_Korengal_Assault.et"
         m_sLocation "HK_SP_W"
         m_sEntityName "HK_W2_W"
@@ -194,19 +200,8 @@ GC_LobbyGameMode GC_LobbyGameMode : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_Lobby
         }
        }
       }
-      GC_SpawnAction "{4C8423CE684F5BA8}" {
-       m_Spawn GC_AIGroupSpawn "{62BAE788ED5025D0}" {
-        m_sPrefab "{9C4B21E7D05A0003}worlds/Fruz/HoldTheKorengal/Prefabs/Group_Korengal_Assault.et"
-        m_sLocation "HK_SP_S"
-        m_sEntityName "HK_W2_S"
-        m_aWaypoints {
-          "HK_W2_S_WP1"
-          "HK_W2_S_WP2"
-        }
-       }
-      }
-      GC_SpawnAction "{835678F21AD24CD0}" {
-       m_Spawn GC_AIGroupSpawn "{1A618630486267AE}" {
+      GC_SpawnAction "{B944A24A219404B9}" {
+       m_Spawn GC_AIGroupSpawn "{F6A5EE65ED32475C}" {
         m_sPrefab "{9C4B21E7D05A0003}worlds/Fruz/HoldTheKorengal/Prefabs/Group_Korengal_Assault.et"
         m_sLocation "HK_SP_NE"
         m_sEntityName "HK_W2_NE"
@@ -216,85 +211,90 @@ GC_LobbyGameMode GC_LobbyGameMode : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_Lobby
         }
        }
       }
-      GC_SpawnAction "{986538F05BBFB89A}" {
-       m_Spawn GC_AIGroupSpawn "{881AD83314EEBBD0}" {
-        m_sPrefab "{9C4B21E7D05A0004}worlds/Fruz/HoldTheKorengal/Prefabs/Group_Korengal_FireSupport.et"
-        m_sLocation "HK_SP_E"
-        m_sEntityName "HK_W2_E"
-        m_aWaypoints {
-          "HK_W2_E_WP1"
-        }
-       }
+      GC_FlagAction "{7DFCCB6873E3A939}" {
+       m_sFlagName "START_2"
+       m_iOperation 1
+       m_iAmount 1
       }
-      GC_FlagAction "{34E2BA69F72F7C06}" {
+      GC_FlagAction "{53E7BD93380D3A9A}" {
        m_bScheduleAction 1
        m_fActionDelay 90
        m_sFlagName "RUN_2"
        m_iOperation 1
        m_iAmount 1
       }
-      GC_FlagAction "{1195A48E0C94F372}" {
+      GC_FlagAction "{7ED9DA94026C8B51}" {
        m_bScheduleAction 1
        m_fActionDelay 660
        m_sFlagName "LATE_2"
        m_iOperation 1
        m_iAmount 1
       }
-      GC_MessageAction "{9F69B6B63B40DAC4}" {
+      GC_MessageAction "{C2AC7870849EBA0C}" {
        m_iDelivery 2
        m_sMessage "Korengal: wave 2"
       }
      }
     }
-    GC_Event "{B2177D6AEB05D4B3}" {
+    GC_Event "{33FFE5AA2DF8BEEB}" {
      m_sName "Wave 2 beaten"
      m_aConditions {
-      GC_MissionFlagCondition "{F2610253E3D9060D}" {
+      GC_MissionFlagCondition "{B21E16EBB8E578A2}" {
        m_sFlagName "RUN_2"
       }
-      GC_ConditionGroup "{6449C9CA3F56E9AC}" {
+      GC_ConditionGroup "{EC336CC5F43DF173}" {
        m_iMatch 1
        m_aConditions {
-        GC_LivingCharactersCondition "{80A13F5C7880C250}" {
+        GC_LivingCharactersCondition "{D8B45020E89F4BE9}" {
          m_iWho 1
          m_aFactions {
           "GC_INSURGENT"
          }
-         m_Count GC_AreaCount "{C89B73CB40E8DA92}" {
+         m_Count GC_AreaCount "{C291A26AA2D14EB3}" {
           m_iComparison 1
-          m_iRequiredCount 9
+          m_iRequiredCount 7
          }
         }
-        GC_MissionFlagCondition "{226AD58F02E4D11D}" {
+        GC_MissionFlagCondition "{92236229F3453E73}" {
          m_sFlagName "LATE_2"
         }
        }
       }
      }
      m_aActions {
-      GC_FlagAction "{2CC7220996CEE292}" {
+      GC_FlagAction "{155FB1CC14EF3C2D}" {
        m_bScheduleAction 1
-       m_fActionDelay 120
+       m_fActionDelay 240
        m_sFlagName "NEXT_3"
        m_iOperation 1
        m_iAmount 1
       }
-      GC_MessageAction "{6E980D00A591F5C0}" {
+      GC_MessageAction "{5B2EC63FC282BA29}" {
+       m_bScheduleAction 1
+       m_fActionDelay 5
+       m_sTitle "ATTACK BEATEN BACK"
+       m_sMessage "The enemy is pulling back to regroup. Expect another attack in a few minutes. Treat the wounded, move the M2s to where you need them and share out the ammunition."
+       m_aFactions {
+        "RHS_USAF"
+       }
+       m_bWarning 0
+      }
+      GC_MessageAction "{AD3B198DFDBCFBF0}" {
        m_iDelivery 2
        m_sMessage "Korengal: wave 2 beaten"
       }
      }
     }
-    GC_Event "{A3024ACF544BE1A7}" {
+    GC_Event "{8D6D081B89377658}" {
      m_sName "Wave 3"
      m_aConditions {
-      GC_MissionFlagCondition "{7068123D4B6C3053}" {
+      GC_MissionFlagCondition "{E9F3ED8A1A46F558}" {
        m_sFlagName "NEXT_3"
       }
      }
      m_aActions {
-      GC_SpawnAction "{B0BE93C6F4CBC0EA}" {
-       m_Spawn GC_AIGroupSpawn "{B944A24A219404B9}" {
+      GC_SpawnAction "{29F77ACA31285A2B}" {
+       m_Spawn GC_AIGroupSpawn "{2B60E00B787F5541}" {
         m_sPrefab "{9C4B21E7D05A0003}worlds/Fruz/HoldTheKorengal/Prefabs/Group_Korengal_Assault.et"
         m_sLocation "HK_SP_N"
         m_sEntityName "HK_W3_N"
@@ -304,19 +304,8 @@ GC_LobbyGameMode GC_LobbyGameMode : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_Lobby
         }
        }
       }
-      GC_SpawnAction "{F6A5EE65ED32475C}" {
-       m_Spawn GC_AIGroupSpawn "{13B0027E2F8104FB}" {
-        m_sPrefab "{9C4B21E7D05A0003}worlds/Fruz/HoldTheKorengal/Prefabs/Group_Korengal_Assault.et"
-        m_sLocation "HK_SP_NW"
-        m_sEntityName "HK_W3_NW"
-        m_aWaypoints {
-          "HK_W3_NW_WP1"
-          "HK_W3_NW_WP2"
-        }
-       }
-      }
-      GC_SpawnAction "{01C7E86F6C3B0F64}" {
-       m_Spawn GC_AIGroupSpawn "{D9925F9EFA8F6325}" {
+      GC_SpawnAction "{B1FDB4DAFD8FEAF6}" {
+       m_Spawn GC_AIGroupSpawn "{0AED7C0CE7C03C5D}" {
         m_sPrefab "{9C4B21E7D05A0003}worlds/Fruz/HoldTheKorengal/Prefabs/Group_Korengal_Assault.et"
         m_sLocation "HK_SP_W"
         m_sEntityName "HK_W3_W"
@@ -326,19 +315,8 @@ GC_LobbyGameMode GC_LobbyGameMode : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_Lobby
         }
        }
       }
-      GC_SpawnAction "{4CC88FEAAC0BAA91}" {
-       m_Spawn GC_AIGroupSpawn "{03EC47749B3983B6}" {
-        m_sPrefab "{9C4B21E7D05A0003}worlds/Fruz/HoldTheKorengal/Prefabs/Group_Korengal_Assault.et"
-        m_sLocation "HK_SP_SW"
-        m_sEntityName "HK_W3_SW"
-        m_aWaypoints {
-          "HK_W3_SW_WP1"
-          "HK_W3_SW_WP2"
-        }
-       }
-      }
-      GC_SpawnAction "{AAC6617BF1C3EA76}" {
-       m_Spawn GC_AIGroupSpawn "{6AFDBEF053C042CE}" {
+      GC_SpawnAction "{85EF2C9B5242D072}" {
+       m_Spawn GC_AIGroupSpawn "{3A7FF18243864B9C}" {
         m_sPrefab "{9C4B21E7D05A0003}worlds/Fruz/HoldTheKorengal/Prefabs/Group_Korengal_Assault.et"
         m_sLocation "HK_SP_S"
         m_sEntityName "HK_W3_S"
@@ -348,8 +326,8 @@ GC_LobbyGameMode GC_LobbyGameMode : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_Lobby
         }
        }
       }
-      GC_SpawnAction "{9F1FC7A5D8E1950B}" {
-       m_Spawn GC_AIGroupSpawn "{7A27E75A7CA684D8}" {
+      GC_SpawnAction "{14A6DDBA7A9C2A40}" {
+       m_Spawn GC_AIGroupSpawn "{B5880266C296DF32}" {
         m_sPrefab "{9C4B21E7D05A0003}worlds/Fruz/HoldTheKorengal/Prefabs/Group_Korengal_Assault.et"
         m_sLocation "HK_SP_NE"
         m_sEntityName "HK_W3_NE"
@@ -359,18 +337,381 @@ GC_LobbyGameMode GC_LobbyGameMode : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_Lobby
         }
        }
       }
-      GC_SpawnAction "{EB9E94AA8719330F}" {
-       m_Spawn GC_AIGroupSpawn "{5ED1E15A5028C634}" {
-        m_sPrefab "{9C4B21E7D05A0004}worlds/Fruz/HoldTheKorengal/Prefabs/Group_Korengal_FireSupport.et"
-        m_sLocation "HK_SP_E"
-        m_sEntityName "HK_W3_E"
+      GC_FlagAction "{12E943CA5EE3A4B1}" {
+       m_sFlagName "START_3"
+       m_iOperation 1
+       m_iAmount 1
+      }
+      GC_FlagAction "{660EB71AB0FD7CDD}" {
+       m_bScheduleAction 1
+       m_fActionDelay 90
+       m_sFlagName "RUN_3"
+       m_iOperation 1
+       m_iAmount 1
+      }
+      GC_FlagAction "{4B8887B2218644DF}" {
+       m_bScheduleAction 1
+       m_fActionDelay 660
+       m_sFlagName "LATE_3"
+       m_iOperation 1
+       m_iAmount 1
+      }
+      GC_MessageAction "{51F3790E0C78F37B}" {
+       m_iDelivery 2
+       m_sMessage "Korengal: wave 3"
+      }
+     }
+    }
+    GC_Event "{1634B4FC77606572}" {
+     m_sName "Reinforcement pool"
+     m_aConditions {
+      GC_TimerCondition "{C6AA8BDBC6893613}" {
+       m_fSeconds 1
+      }
+     }
+     m_aActions {
+      GC_RespawnTicketsAction "{EEF3A60E10A45A10}" {
+       m_sFaction "RHS_USAF"
+       m_iOperation 0
+       m_iAmount 12
+      }
+      GC_MessageAction "{0E593BA2BE3305CB}" {
+       m_iDelivery 2
+       m_sMessage "Korengal: 12 respawns available"
+      }
+     }
+    }
+    GC_Event "{47B5A59BC5D2221A}" {
+     m_sName "Reinforcement clock"
+     m_Advanced GC_EventOptions "{D3021AB605C7A069}" {
+      m_bRepeatable 1
+     }
+     m_aConditions {
+      GC_TimerCondition "{130BB23C20D4B3DC}" {
+       m_sTimerName "HK_REINFORCE"
+       m_fSeconds 60
+      }
+      GC_MissionFlagCondition "{9759837D4745A36F}" {
+       m_sFlagName "RETROGRADE"
+       m_bRequireFalse 1
+      }
+     }
+     m_aActions {
+      GC_WaveRespawnAction "{01195081B97B3409}" {
+       m_bScheduleAction 1
+       m_fActionDelay 60
+       m_aFactions {
+        "RHS_USAF"
+       }
+       m_Location GC_PositionRespawnLocation "{801604956663AF03}" {
+        m_fSpacing 1.6
+        m_iColumns 4
+        m_bSnapToTerrain 1
+        m_vPosition 2347.200 163.500 1826.200
+        m_fHeading 0
+       }
+      }
+      GC_TimerAction "{6E14940A6100918F}" {
+       m_sTimerName "HK_REINFORCE"
+       m_iOperation 0
+      }
+     }
+    }
+    GC_Event "{8D5292407854815C}" {
+     m_sName "Reinforcements used up"
+     m_aConditions {
+      GC_TimerCondition "{24785F65E4AE8C46}" {
+       m_fSeconds 10
+      }
+      GC_CustomScriptCondition "{F58F1D81F687029F}" {
+       m_Script GC_KorengalReinforcementsSpent "{0E569A4533B3CF5E}" {
+        m_sFaction "RHS_USAF"
+       }
+      }
+      GC_MissionFlagCondition "{8EE948A80663E9C6}" {
+       m_sFlagName "RETROGRADE"
+       m_bRequireFalse 1
+      }
+     }
+     m_aActions {
+      GC_MessageAction "{05CFFB509E7A5351}" {
+       m_sTitle "NO REINFORCEMENTS LEFT"
+       m_sMessage "All 12 respawns have been used. From now on nobody who dies comes back."
+       m_aFactions {
+        "RHS_USAF"
+       }
+       m_bWarning 1
+      }
+      GC_MessageAction "{8247E7CD920D255D}" {
+       m_iDelivery 2
+       m_sMessage "Korengal: reinforcements used up"
+      }
+     }
+    }
+    GC_Event "{C6A235AED4B82F51}" {
+     m_sName "Wave 1 extra W"
+     m_aConditions {
+      GC_MissionFlagCondition "{8CA2A13B7508CFB4}" {
+       m_sFlagName "START_1"
+      }
+      GC_MissionFlagCondition "{31BAC9D9D31AA333}" {
+       m_sFlagName "RUN_1"
+       m_bRequireFalse 1
+      }
+      GC_CustomScriptCondition "{1B2AF42D8B339828}" {
+       m_Script GC_KorengalPlayerCount "{554285B339DBD40F}" {
+        m_sFaction "RHS_USAF"
+        m_iMinimum 10
+       }
+      }
+     }
+     m_aActions {
+      GC_SpawnAction "{E26619372A1BA66D}" {
+       m_Spawn GC_AIGroupSpawn "{B5C5C284C71DCFBB}" {
+        m_sPrefab "{9C4B21E7D05A0003}worlds/Fruz/HoldTheKorengal/Prefabs/Group_Korengal_Assault.et"
+        m_sLocation "HK_SP_W"
+        m_sEntityName "HK_W1_W"
         m_aWaypoints {
-          "HK_W3_E_WP1"
+          "HK_W1_W_WP1"
+          "HK_W1_W_WP2"
         }
        }
       }
-      GC_SpawnAction "{CDCA3A4B9F535D6E}" {
-       m_Spawn GC_AIGroupSpawn "{68764E824E5B7FB1}" {
+      GC_MessageAction "{8E6CA896C98D146A}" {
+       m_iDelivery 2
+       m_sMessage "Korengal: wave 1 extra group W"
+      }
+     }
+    }
+    GC_Event "{77D5890AABFDDF1A}" {
+     m_sName "Wave 1 extra NE"
+     m_aConditions {
+      GC_MissionFlagCondition "{A6B620A8FF94920D}" {
+       m_sFlagName "START_1"
+      }
+      GC_MissionFlagCondition "{541CB4A14372F7AD}" {
+       m_sFlagName "RUN_1"
+       m_bRequireFalse 1
+      }
+      GC_CustomScriptCondition "{B6E3542EEF10A75A}" {
+       m_Script GC_KorengalPlayerCount "{6E1B8428FFFA9E47}" {
+        m_sFaction "RHS_USAF"
+        m_iMinimum 16
+       }
+      }
+     }
+     m_aActions {
+      GC_SpawnAction "{751692D9995DEF87}" {
+       m_Spawn GC_AIGroupSpawn "{BC9AADAC5A1B0D99}" {
+        m_sPrefab "{9C4B21E7D05A0003}worlds/Fruz/HoldTheKorengal/Prefabs/Group_Korengal_Assault.et"
+        m_sLocation "HK_SP_NE"
+        m_sEntityName "HK_W1_NE"
+        m_aWaypoints {
+          "HK_W1_NE_WP1"
+          "HK_W1_NE_WP2"
+        }
+       }
+      }
+      GC_MessageAction "{496A8B8AA791BA07}" {
+       m_iDelivery 2
+       m_sMessage "Korengal: wave 1 extra group NE"
+      }
+     }
+    }
+    GC_Event "{4C8423CE684F5BA8}" {
+     m_sName "Wave 1 extra S"
+     m_aConditions {
+      GC_MissionFlagCondition "{58BFA49C6D98C21C}" {
+       m_sFlagName "START_1"
+      }
+      GC_MissionFlagCondition "{DC6477965BDBD8EF}" {
+       m_sFlagName "RUN_1"
+       m_bRequireFalse 1
+      }
+      GC_CustomScriptCondition "{36DF4322DA81B97D}" {
+       m_Script GC_KorengalPlayerCount "{09DB285106FFEE93}" {
+        m_sFaction "RHS_USAF"
+        m_iMinimum 22
+       }
+      }
+     }
+     m_aActions {
+      GC_SpawnAction "{D1822037BCF5EC23}" {
+       m_Spawn GC_AIGroupSpawn "{EA034886EC1BBA22}" {
+        m_sPrefab "{9C4B21E7D05A0003}worlds/Fruz/HoldTheKorengal/Prefabs/Group_Korengal_Assault.et"
+        m_sLocation "HK_SP_S"
+        m_sEntityName "HK_W1_S"
+        m_aWaypoints {
+          "HK_W1_S_WP1"
+          "HK_W1_S_WP2"
+        }
+       }
+      }
+      GC_MessageAction "{5B961EFB1A768B91}" {
+       m_iDelivery 2
+       m_sMessage "Korengal: wave 1 extra group S"
+      }
+     }
+    }
+    GC_Event "{9F1FC7A5D8E1950B}" {
+     m_sName "Wave 2 extra E"
+     m_aConditions {
+      GC_MissionFlagCondition "{D9925F9EFA8F6325}" {
+       m_sFlagName "START_2"
+      }
+      GC_MissionFlagCondition "{4CC88FEAAC0BAA91}" {
+       m_sFlagName "RUN_2"
+       m_bRequireFalse 1
+      }
+      GC_CustomScriptCondition "{03EC47749B3983B6}" {
+       m_Script GC_KorengalPlayerCount "{AAC6617BF1C3EA76}" {
+        m_sFaction "RHS_USAF"
+        m_iMinimum 8
+       }
+      }
+     }
+     m_aActions {
+      GC_SpawnAction "{13B0027E2F8104FB}" {
+       m_Spawn GC_AIGroupSpawn "{01C7E86F6C3B0F64}" {
+        m_sPrefab "{9C4B21E7D05A0004}worlds/Fruz/HoldTheKorengal/Prefabs/Group_Korengal_FireSupport.et"
+        m_sLocation "HK_SP_E"
+        m_sEntityName "HK_W2_E"
+        m_aWaypoints {
+          "HK_W2_E_WP1"
+        }
+       }
+      }
+      GC_MessageAction "{6AFDBEF053C042CE}" {
+       m_iDelivery 2
+       m_sMessage "Korengal: wave 2 extra group E"
+      }
+     }
+    }
+    GC_Event "{832C0413CC75B0AA}" {
+     m_sName "Wave 2 extra S"
+     m_aConditions {
+      GC_MissionFlagCondition "{5ED1E15A5028C634}" {
+       m_sFlagName "START_2"
+      }
+      GC_MissionFlagCondition "{CDCA3A4B9F535D6E}" {
+       m_sFlagName "RUN_2"
+       m_bRequireFalse 1
+      }
+      GC_CustomScriptCondition "{68764E824E5B7FB1}" {
+       m_Script GC_KorengalPlayerCount "{A08D7F71C4974DF9}" {
+        m_sFaction "RHS_USAF"
+        m_iMinimum 12
+       }
+      }
+     }
+     m_aActions {
+      GC_SpawnAction "{7A27E75A7CA684D8}" {
+       m_Spawn GC_AIGroupSpawn "{EB9E94AA8719330F}" {
+        m_sPrefab "{9C4B21E7D05A0003}worlds/Fruz/HoldTheKorengal/Prefabs/Group_Korengal_Assault.et"
+        m_sLocation "HK_SP_S"
+        m_sEntityName "HK_W2_S"
+        m_aWaypoints {
+          "HK_W2_S_WP1"
+          "HK_W2_S_WP2"
+        }
+       }
+      }
+      GC_MessageAction "{69DD2565C8774BEF}" {
+       m_iDelivery 2
+       m_sMessage "Korengal: wave 2 extra group S"
+      }
+     }
+    }
+    GC_Event "{119FA755E1EC330F}" {
+     m_sName "Wave 2 extra NW"
+     m_aConditions {
+      GC_MissionFlagCondition "{2DE3ED159E21E654}" {
+       m_sFlagName "START_2"
+      }
+      GC_MissionFlagCondition "{3067480D7CD29E3C}" {
+       m_sFlagName "RUN_2"
+       m_bRequireFalse 1
+      }
+      GC_CustomScriptCondition "{9AD4D88A3EE79FD5}" {
+       m_Script GC_KorengalPlayerCount "{7DB5308FC4B73A45}" {
+        m_sFaction "RHS_USAF"
+        m_iMinimum 17
+       }
+      }
+     }
+     m_aActions {
+      GC_SpawnAction "{A3024ACF544BE1A7}" {
+       m_Spawn GC_AIGroupSpawn "{C95DD2AAD7CCC2D1}" {
+        m_sPrefab "{9C4B21E7D05A0003}worlds/Fruz/HoldTheKorengal/Prefabs/Group_Korengal_Assault.et"
+        m_sLocation "HK_SP_NW"
+        m_sEntityName "HK_W2_NW"
+        m_aWaypoints {
+          "HK_W2_NW_WP1"
+          "HK_W2_NW_WP2"
+        }
+       }
+      }
+      GC_MessageAction "{B735E9F03F65F30C}" {
+       m_iDelivery 2
+       m_sMessage "Korengal: wave 2 extra group NW"
+      }
+     }
+    }
+    GC_Event "{F8E10DD0D50C2A5A}" {
+     m_sName "Wave 2 extra SW"
+     m_aConditions {
+      GC_MissionFlagCondition "{903BEA253609C228}" {
+       m_sFlagName "START_2"
+      }
+      GC_MissionFlagCondition "{FA84B969C13429E0}" {
+       m_sFlagName "RUN_2"
+       m_bRequireFalse 1
+      }
+      GC_CustomScriptCondition "{CA872C321A65E32A}" {
+       m_Script GC_KorengalPlayerCount "{8B31E111232F4F76}" {
+        m_sFaction "RHS_USAF"
+        m_iMinimum 22
+       }
+      }
+     }
+     m_aActions {
+      GC_SpawnAction "{8FDFBBDA3AB2EDDB}" {
+       m_Spawn GC_AIGroupSpawn "{01DAD7F39A773F7C}" {
+        m_sPrefab "{9C4B21E7D05A0003}worlds/Fruz/HoldTheKorengal/Prefabs/Group_Korengal_Assault.et"
+        m_sLocation "HK_SP_SW"
+        m_sEntityName "HK_W2_SW"
+        m_aWaypoints {
+          "HK_W2_SW_WP1"
+          "HK_W2_SW_WP2"
+        }
+       }
+      }
+      GC_MessageAction "{AE650804E80A547D}" {
+       m_iDelivery 2
+       m_sMessage "Korengal: wave 2 extra group SW"
+      }
+     }
+    }
+    GC_Event "{978E0CE1EDDB2D1E}" {
+     m_sName "Wave 3 extra WH"
+     m_aConditions {
+      GC_MissionFlagCondition "{553E6FE59208B7B3}" {
+       m_sFlagName "START_3"
+      }
+      GC_MissionFlagCondition "{BBE95D78FE00C7FC}" {
+       m_sFlagName "RUN_3"
+       m_bRequireFalse 1
+      }
+      GC_CustomScriptCondition "{5B4BED54D3652853}" {
+       m_Script GC_KorengalPlayerCount "{45007EB85039A928}" {
+        m_sFaction "RHS_USAF"
+        m_iMinimum 10
+       }
+      }
+     }
+     m_aActions {
+      GC_SpawnAction "{ECCA17046FE4850B}" {
+       m_Spawn GC_AIGroupSpawn "{7DA93A59BD1A5AD9}" {
         m_sPrefab "{9C4B21E7D05A0004}worlds/Fruz/HoldTheKorengal/Prefabs/Group_Korengal_FireSupport.et"
         m_sLocation "HK_SP_WH"
         m_sEntityName "HK_W3_WH"
@@ -379,73 +720,165 @@ GC_LobbyGameMode GC_LobbyGameMode : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_Lobby
         }
        }
       }
-      GC_FlagAction "{A08D7F71C4974DF9}" {
-       m_bScheduleAction 1
-       m_fActionDelay 90
-       m_sFlagName "RUN_3"
-       m_iOperation 1
-       m_iAmount 1
-      }
-      GC_FlagAction "{69DD2565C8774BEF}" {
-       m_bScheduleAction 1
-       m_fActionDelay 660
-       m_sFlagName "LATE_3"
-       m_iOperation 1
-       m_iAmount 1
-      }
-      GC_MessageAction "{832C0413CC75B0AA}" {
+      GC_MessageAction "{EC40D04C5A6178D5}" {
        m_iDelivery 2
-       m_sMessage "Korengal: wave 3"
+       m_sMessage "Korengal: wave 3 extra group WH"
       }
      }
     }
-    GC_Event "{CA872C321A65E32A}" {
+    GC_Event "{A8CFAA782E6E0A29}" {
+     m_sName "Wave 3 extra NW"
+     m_aConditions {
+      GC_MissionFlagCondition "{B4E1644620ED571F}" {
+       m_sFlagName "START_3"
+      }
+      GC_MissionFlagCondition "{25CBBAEB63D9D248}" {
+       m_sFlagName "RUN_3"
+       m_bRequireFalse 1
+      }
+      GC_CustomScriptCondition "{7BAB0E248DD2063C}" {
+       m_Script GC_KorengalPlayerCount "{A1B04F6ACAAE92BB}" {
+        m_sFaction "RHS_USAF"
+        m_iMinimum 10
+       }
+      }
+     }
+     m_aActions {
+      GC_SpawnAction "{E5F24F291579BBC4}" {
+       m_Spawn GC_AIGroupSpawn "{116C4FA1121E5380}" {
+        m_sPrefab "{9C4B21E7D05A0003}worlds/Fruz/HoldTheKorengal/Prefabs/Group_Korengal_Assault.et"
+        m_sLocation "HK_SP_NW"
+        m_sEntityName "HK_W3_NW"
+        m_aWaypoints {
+          "HK_W3_NW_WP1"
+          "HK_W3_NW_WP2"
+        }
+       }
+      }
+      GC_MessageAction "{DCDA5E4D0BCE5B49}" {
+       m_iDelivery 2
+       m_sMessage "Korengal: wave 3 extra group NW"
+      }
+     }
+    }
+    GC_Event "{D23B53F226952FC5}" {
+     m_sName "Wave 3 extra SW"
+     m_aConditions {
+      GC_MissionFlagCondition "{67323FF0E196AD46}" {
+       m_sFlagName "START_3"
+      }
+      GC_MissionFlagCondition "{18BB7854865375E4}" {
+       m_sFlagName "RUN_3"
+       m_bRequireFalse 1
+      }
+      GC_CustomScriptCondition "{500A90E65ECCFBDD}" {
+       m_Script GC_KorengalPlayerCount "{60712C1C555A9D32}" {
+        m_sFaction "RHS_USAF"
+        m_iMinimum 15
+       }
+      }
+     }
+     m_aActions {
+      GC_SpawnAction "{499ADE4E4440DC5A}" {
+       m_Spawn GC_AIGroupSpawn "{6267F56BD81960A3}" {
+        m_sPrefab "{9C4B21E7D05A0003}worlds/Fruz/HoldTheKorengal/Prefabs/Group_Korengal_Assault.et"
+        m_sLocation "HK_SP_SW"
+        m_sEntityName "HK_W3_SW"
+        m_aWaypoints {
+          "HK_W3_SW_WP1"
+          "HK_W3_SW_WP2"
+        }
+       }
+      }
+      GC_MessageAction "{19C5E3B593FCF4D9}" {
+       m_iDelivery 2
+       m_sMessage "Korengal: wave 3 extra group SW"
+      }
+     }
+    }
+    GC_Event "{D0B1F84631599EF9}" {
+     m_sName "Wave 3 extra E"
+     m_aConditions {
+      GC_MissionFlagCondition "{37155D196CA5673B}" {
+       m_sFlagName "START_3"
+      }
+      GC_MissionFlagCondition "{83D7929E6D329992}" {
+       m_sFlagName "RUN_3"
+       m_bRequireFalse 1
+      }
+      GC_CustomScriptCondition "{4AD1009940517CCA}" {
+       m_Script GC_KorengalPlayerCount "{D093FD4F638AE68C}" {
+        m_sFaction "RHS_USAF"
+        m_iMinimum 19
+       }
+      }
+     }
+     m_aActions {
+      GC_SpawnAction "{56D435823B91AEDF}" {
+       m_Spawn GC_AIGroupSpawn "{267B77234BD9BB03}" {
+        m_sPrefab "{9C4B21E7D05A0004}worlds/Fruz/HoldTheKorengal/Prefabs/Group_Korengal_FireSupport.et"
+        m_sLocation "HK_SP_E"
+        m_sEntityName "HK_W3_E"
+        m_aWaypoints {
+          "HK_W3_E_WP1"
+        }
+       }
+      }
+      GC_MessageAction "{6C05CA6E9559DBC2}" {
+       m_iDelivery 2
+       m_sMessage "Korengal: wave 3 extra group E"
+      }
+     }
+    }
+    GC_Event "{4A8446DA723E6D26}" {
      m_sName "Wave 3 beaten"
      m_aConditions {
-      GC_MissionFlagCondition "{C95DD2AAD7CCC2D1}" {
+      GC_MissionFlagCondition "{DFF8CDB37E75D494}" {
        m_sFlagName "RUN_3"
       }
-      GC_ConditionGroup "{7DB5308FC4B73A45}" {
+      GC_ConditionGroup "{93F8D75BB6F95601}" {
        m_iMatch 1
        m_aConditions {
-        GC_LivingCharactersCondition "{2DE3ED159E21E654}" {
+        GC_LivingCharactersCondition "{438832C93F0DD9B0}" {
          m_iWho 1
          m_aFactions {
           "GC_INSURGENT"
          }
-         m_Count GC_AreaCount "{3067480D7CD29E3C}" {
+         m_Count GC_AreaCount "{D7EE90E19D107FDA}" {
           m_iComparison 1
           m_iRequiredCount 9
          }
         }
-        GC_MissionFlagCondition "{9AD4D88A3EE79FD5}" {
+        GC_MissionFlagCondition "{42095518DA5189AE}" {
          m_sFlagName "LATE_3"
         }
        }
       }
      }
      m_aActions {
-      GC_CustomScriptAction "{B735E9F03F65F30C}" {
-       m_Script GC_KorengalBreakContact "{119FA755E1EC330F}" {
+      GC_CustomScriptAction "{D0FF67E322DC0D37}" {
+       m_Script GC_KorengalBreakContact "{F7DB03FCDFB1876F}" {
         m_aGroups {
          "HK_W1_N"
-         "HK_W1_W"
          "HK_W1_SW"
+         "HK_W1_W"
          "HK_W1_NE"
+         "HK_W1_S"
          "HK_W2_N"
-         "HK_W2_NW"
          "HK_W2_W"
-         "HK_W2_S"
          "HK_W2_NE"
          "HK_W2_E"
+         "HK_W2_S"
+         "HK_W2_NW"
+         "HK_W2_SW"
          "HK_W3_N"
-         "HK_W3_NW"
          "HK_W3_W"
-         "HK_W3_SW"
          "HK_W3_S"
          "HK_W3_NE"
-         "HK_W3_E"
          "HK_W3_WH"
+         "HK_W3_NW"
+         "HK_W3_SW"
+         "HK_W3_E"
         }
         m_aWithdrawTo {
          "HK_AWAY_N"
@@ -455,56 +888,63 @@ GC_LobbyGameMode GC_LobbyGameMode : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_Lobby
         }
        }
       }
-      GC_CustomScriptAction "{8FDFBBDA3AB2EDDB}" {
+      GC_CustomScriptAction "{A76226404231B316}" {
        m_bScheduleAction 1
        m_fActionDelay 45
-       m_Script GC_KorengalBreakContact "{01DAD7F39A773F7C}" {
+       m_Script GC_KorengalBreakContact "{176D83EF90B2A779}" {
         m_aGroups {
          "HK_W1_N"
-         "HK_W1_W"
          "HK_W1_SW"
+         "HK_W1_W"
          "HK_W1_NE"
+         "HK_W1_S"
          "HK_W2_N"
-         "HK_W2_NW"
          "HK_W2_W"
-         "HK_W2_S"
          "HK_W2_NE"
          "HK_W2_E"
+         "HK_W2_S"
+         "HK_W2_NW"
+         "HK_W2_SW"
          "HK_W3_N"
-         "HK_W3_NW"
          "HK_W3_W"
-         "HK_W3_SW"
          "HK_W3_S"
          "HK_W3_NE"
-         "HK_W3_E"
          "HK_W3_WH"
+         "HK_W3_NW"
+         "HK_W3_SW"
+         "HK_W3_E"
         }
         m_bRemove 1
        }
       }
-      GC_FlagAction "{903BEA253609C228}" {
+      GC_FlagAction "{657CED56CC117075}" {
        m_bScheduleAction 1
        m_fActionDelay 50
        m_sFlagName "RETROGRADE"
        m_iOperation 1
        m_iAmount 1
       }
-      GC_MessageAction "{FA84B969C13429E0}" {
+      GC_MessageAction "{76E4A1884C1DA4CB}" {
        m_iDelivery 2
        m_sMessage "Korengal: enemy breaks contact"
       }
      }
     }
-    GC_Event "{B1FDB4DAFD8FEAF6}" {
+    GC_Event "{A97DDF6268CE3F75}" {
      m_sName "New orders"
      m_aConditions {
-      GC_MissionFlagCondition "{5B2EC63FC282BA29}" {
+      GC_MissionFlagCondition "{6E0032FEAA39C4BB}" {
        m_sFlagName "RETROGRADE"
       }
      }
      m_aActions {
-      GC_SpawnAction "{8B31E111232F4F76}" {
-       m_Spawn GC_AIGroupSpawn "{AE650804E80A547D}" {
+      GC_RespawnTicketsAction "{19C2A955B3674A48}" {
+       m_sFaction "RHS_USAF"
+       m_iOperation 0
+       m_iAmount 0
+      }
+      GC_SpawnAction "{F979EC0324B93541}" {
+       m_Spawn GC_AIGroupSpawn "{682C91E4031C9C81}" {
         m_sPrefab "{9C4B21E7D05A0005}worlds/Fruz/HoldTheKorengal/Prefabs/Group_Korengal_Ambush.et"
         m_sLocation "HK_SP_BEND"
         m_sEntityName "HK_R_BEND"
@@ -513,8 +953,8 @@ GC_LobbyGameMode GC_LobbyGameMode : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_Lobby
         }
        }
       }
-      GC_SpawnAction "{F8E10DD0D50C2A5A}" {
-       m_Spawn GC_AIGroupSpawn "{7DFCCB6873E3A939}" {
+      GC_SpawnAction "{AD6079301253F1FA}" {
+       m_Spawn GC_AIGroupSpawn "{875C79A4822F7CF7}" {
         m_sPrefab "{9C4B21E7D05A0005}worlds/Fruz/HoldTheKorengal/Prefabs/Group_Korengal_Ambush.et"
         m_sLocation "HK_SP_CLIFF"
         m_sEntityName "HK_R_CLIFF"
@@ -523,8 +963,8 @@ GC_LobbyGameMode GC_LobbyGameMode : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_Lobby
         }
        }
       }
-      GC_SpawnAction "{53E7BD93380D3A9A}" {
-       m_Spawn GC_AIGroupSpawn "{7ED9DA94026C8B51}" {
+      GC_SpawnAction "{E0E745C44D39757C}" {
+       m_Spawn GC_AIGroupSpawn "{AC80E5AF6C53BD19}" {
         m_sPrefab "{9C4B21E7D05A0005}worlds/Fruz/HoldTheKorengal/Prefabs/Group_Korengal_Ambush.et"
         m_sLocation "HK_SP_RIVER"
         m_sEntityName "HK_R_RIVER"
@@ -533,8 +973,8 @@ GC_LobbyGameMode GC_LobbyGameMode : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_Lobby
         }
        }
       }
-      GC_SpawnAction "{C2AC7870849EBA0C}" {
-       m_Spawn GC_AIGroupSpawn "{1A5C8664EB986244}" {
+      GC_SpawnAction "{6713503E946CD614}" {
+       m_Spawn GC_AIGroupSpawn "{8741E67B4E025E33}" {
         m_sPrefab "{9C4B21E7D05A0005}worlds/Fruz/HoldTheKorengal/Prefabs/Group_Korengal_Ambush.et"
         m_sLocation "HK_SP_ABAD_S"
         m_sEntityName "HK_R_ABAD_S"
@@ -543,8 +983,8 @@ GC_LobbyGameMode GC_LobbyGameMode : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_Lobby
         }
        }
       }
-      GC_SpawnAction "{B21E16EBB8E578A2}" {
-       m_Spawn GC_AIGroupSpawn "{D8B45020E89F4BE9}" {
+      GC_SpawnAction "{8520A304710B3680}" {
+       m_Spawn GC_AIGroupSpawn "{D7081C19387B229F}" {
         m_sPrefab "{9C4B21E7D05A0005}worlds/Fruz/HoldTheKorengal/Prefabs/Group_Korengal_Ambush.et"
         m_sLocation "HK_SP_ABAD_N"
         m_sEntityName "HK_R_ABAD_N"
@@ -553,8 +993,8 @@ GC_LobbyGameMode GC_LobbyGameMode : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_Lobby
         }
        }
       }
-      GC_SpawnAction "{C291A26AA2D14EB3}" {
-       m_Spawn GC_AIGroupSpawn "{92236229F3453E73}" {
+      GC_SpawnAction "{E2E20F032737823F}" {
+       m_Spawn GC_AIGroupSpawn "{A4E513C290D08464}" {
         m_sPrefab "{9C4B21E7D05A0005}worlds/Fruz/HoldTheKorengal/Prefabs/Group_Korengal_Ambush.et"
         m_sLocation "HK_SP_BRIDGE"
         m_sEntityName "HK_R_BRIDGE"
@@ -563,8 +1003,18 @@ GC_LobbyGameMode GC_LobbyGameMode : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_Lobby
         }
        }
       }
-      GC_SpawnAction "{EC336CC5F43DF173}" {
-       m_Spawn GC_AIGroupSpawn "{155FB1CC14EF3C2D}" {
+      GC_SpawnAction "{C6C8B8F89A1E21EE}" {
+       m_Spawn GC_AIGroupSpawn "{6C38D0F6BFC0D583}" {
+        m_sPrefab "{9C4B21E7D05A0005}worlds/Fruz/HoldTheKorengal/Prefabs/Group_Korengal_Ambush.et"
+        m_sLocation "HK_SP_FACTORY"
+        m_sEntityName "HK_R_FACTORY"
+        m_aWaypoints {
+          "HK_WP_FACTORY"
+        }
+       }
+      }
+      GC_SpawnAction "{FC4B201246EC9EDD}" {
+       m_Spawn GC_AIGroupSpawn "{F1398B3DFF9DA61D}" {
         m_sPrefab "{9C4B21E7D05A0004}worlds/Fruz/HoldTheKorengal/Prefabs/Group_Korengal_FireSupport.et"
         m_sLocation "HK_SP_OVERWATCH"
         m_sEntityName "HK_R_OVERWATCH"
@@ -573,64 +1023,64 @@ GC_LobbyGameMode GC_LobbyGameMode : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_Lobby
         }
        }
       }
-      GC_MapMarkerVisibilityAction "{AD3B198DFDBCFBF0}" {
+      GC_MapMarkerVisibilityAction "{A9E0C4A13A165D20}" {
        m_aMarkers {
         "HK_MKR_AIRFIELD"
        }
        m_aFactions {
-        GC_MarkerFactionVisibility "{33FFE5AA2DF8BEEB}" {
+        GC_MarkerFactionVisibility "{F55753EA185AACEA}" {
          m_sFaction "RHS_USAF"
          m_bVisible 1
         }
        }
       }
-      GC_MessageAction "{E9F3ED8A1A46F558}" {
+      GC_MessageAction "{AE9104B0677D2BE8}" {
        m_sTitle "NEW ORDERS: RETROGRADE TO THE AIRFIELD"
-       m_sMessage "New orders from battalion. The enemy has broken contact and COP Korengal is being closed. Your platoon is to retrograde down the valley to Bargam Airfield at FOB Michigan. Expect to fight your way there. Commander: rally your men, brief them and move when you are ready. Take the vehicles and all the ammunition you can carry. The airfield is now marked on your map."
+       m_sMessage "New orders from battalion. The enemy has broken contact and COP Korengal is being closed. Your platoon is to retrograde down the valley to Bargam Airfield at FOB Michigan, marked on your map. Expect to fight your way there. Commander: rally and brief your men, then move when you are ready. Take the vehicles and all the ammunition you can carry. RESPAWNS ARE NOW DISABLED: nobody who dies from here on comes back."
        m_aFactions {
         "RHS_USAF"
        }
        m_bWarning 0
       }
-      GC_MessageAction "{29F77ACA31285A2B}" {
+      GC_MessageAction "{B1F6FA1DA55A6CFD}" {
        m_bScheduleAction 1
        m_fActionDelay 90
        m_sTitle "REMINDER: RETROGRADE TO THE AIRFIELD"
-       m_sMessage "Get the platoon to Bargam Airfield at FOB Michigan. It is marked on your map. Move out when the commander is ready."
+       m_sMessage "Get the platoon to Bargam Airfield at FOB Michigan. It is marked on your map. Move out when the commander is ready. Respawns are disabled."
        m_aFactions {
         "RHS_USAF"
        }
        m_bWarning 0
       }
-      GC_MessageAction "{2B60E00B787F5541}" {
+      GC_MessageAction "{DC72640E9241E9C4}" {
        m_iDelivery 2
        m_sMessage "Korengal: retrograde announced"
       }
      }
     }
-    GC_Event "{5B4BED54D3652853}" {
+    GC_Event "{E7485682D688DEB5}" {
      m_sName "Pursuit"
      m_aConditions {
-      GC_MissionFlagCondition "{0AED7C0CE7C03C5D}" {
+      GC_MissionFlagCondition "{87FB3BB9222CD395}" {
        m_sFlagName "RETROGRADE"
       }
-      GC_AreaCondition "{3A7FF18243864B9C}" {
-       m_Targets GC_CharacterAreaTargets "{14A6DDBA7A9C2A40}" {
+      GC_AreaCondition "{F646FAB587FE3463}" {
+       m_Targets GC_CharacterAreaTargets "{BE64641F4E7C4435}" {
         m_iWho 0
         m_aFactions {
          "RHS_USAF"
         }
        }
        m_sArea "HK_COP_FAR"
-       m_Requirement GC_AreaCount "{85EF2C9B5242D072}" {
+       m_Requirement GC_AreaCount "{50F9B69065A45B70}" {
         m_iComparison 2
         m_iRequiredCount 0
        }
       }
      }
      m_aActions {
-      GC_SpawnAction "{B5880266C296DF32}" {
-       m_Spawn GC_AIGroupSpawn "{ECCA17046FE4850B}" {
+      GC_SpawnAction "{3A3C1C5347B04745}" {
+       m_Spawn GC_AIGroupSpawn "{C33BA938CF0C6067}" {
         m_sPrefab "{9C4B21E7D05A0003}worlds/Fruz/HoldTheKorengal/Prefabs/Group_Korengal_Assault.et"
         m_sLocation "HK_SP_W"
         m_sEntityName "HK_CHASE_1"
@@ -642,8 +1092,8 @@ GC_LobbyGameMode GC_LobbyGameMode : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_Lobby
         }
        }
       }
-      GC_SpawnAction "{7DA93A59BD1A5AD9}" {
-       m_Spawn GC_AIGroupSpawn "{553E6FE59208B7B3}" {
+      GC_SpawnAction "{787EE9330ADDFBB5}" {
+       m_Spawn GC_AIGroupSpawn "{22FE353923C85887}" {
         m_sPrefab "{9C4B21E7D05A0003}worlds/Fruz/HoldTheKorengal/Prefabs/Group_Korengal_Assault.et"
         m_sLocation "HK_SP_S"
         m_sEntityName "HK_CHASE_2"
@@ -654,131 +1104,469 @@ GC_LobbyGameMode GC_LobbyGameMode : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_Lobby
         }
        }
       }
-      GC_MessageAction "{BBE95D78FE00C7FC}" {
+      GC_MessageAction "{51879EACA37FC46F}" {
        m_iDelivery 2
        m_sMessage "Korengal: pursuit"
       }
      }
     }
-    GC_Event "{25CBBAEB63D9D248}" {
-     m_sName "Reached the airfield"
+    GC_Event "{8051ADA60120DC5A}" {
+     m_sName "Roadblock seen"
      m_aConditions {
-      GC_MissionFlagCondition "{45007EB85039A928}" {
+      GC_MissionFlagCondition "{D334C0E1AC87C038}" {
        m_sFlagName "RETROGRADE"
       }
-      GC_AreaCondition "{E5F24F291579BBC4}" {
-       m_Targets GC_CharacterAreaTargets "{116C4FA1121E5380}" {
+      GC_MissionFlagCondition "{0F70D102D1C81925}" {
+       m_sFlagName "ROAD_OPEN"
+       m_bRequireFalse 1
+      }
+      GC_AreaCondition "{C7420E7C6F73D1C9}" {
+       m_Targets GC_CharacterAreaTargets "{45AA0557A830F1AE}" {
+        m_iWho 0
+        m_aFactions {
+         "RHS_USAF"
+        }
+       }
+       m_sArea "HK_ROADBLOCK_NEAR"
+       m_Requirement GC_AreaCount "{C8167D0FF36278D9}" {
+        m_iComparison 0
+        m_iRequiredCount 0
+       }
+      }
+     }
+     m_aActions {
+      GC_MapMarkerVisibilityAction "{30624C454A8CC2C3}" {
+       m_aMarkers {
+        "HK_MKR_ROADBLOCK"
+       }
+       m_aFactions {
+        GC_MarkerFactionVisibility "{4AF30E3FDD935C47}" {
+         m_sFaction "RHS_USAF"
+         m_bVisible 1
+        }
+       }
+      }
+      GC_MessageAction "{F48F52FDC337F2B1}" {
+       m_sTitle "THE ROAD IS BLOCKED"
+       m_sMessage "Wrecks block the road at the west end of Kunar Abad and vehicles cannot get past. Dismount, clear the insurgents who cover it, then set a charge on the wrecked truck to open the road."
+       m_aFactions {
+        "RHS_USAF"
+       }
+       m_bWarning 0
+      }
+      GC_MessageAction "{5BD5FC59ED403F9D}" {
+       m_iDelivery 2
+       m_sMessage "Korengal: roadblock seen"
+      }
+     }
+    }
+    GC_Event "{276B7EEDB6289EAF}" {
+     m_sName "Charge set"
+     m_aConditions {
+      GC_MissionFlagCondition "{83DB647AADEEEF5E}" {
+       m_sFlagName "CHARGE_SET"
+      }
+     }
+     m_aActions {
+      GC_MessageAction "{DB6D81056D6D7064}" {
+       m_sTitle "CHARGE SET"
+       m_sMessage "The roadblock blows in 20 seconds. Get at least 50 metres away."
+       m_aFactions {
+        "RHS_USAF"
+       }
+       m_bWarning 1
+      }
+      GC_CustomScriptAction "{272169B525957FD5}" {
+       m_bScheduleAction 1
+       m_fActionDelay 20
+       m_Script GC_KorengalDemolition "{B0F693C93FA4CE87}" {
+        m_sTarget "HK_ROADBLOCK"
+       }
+      }
+      GC_FlagAction "{C986947E1F85AE9D}" {
+       m_bScheduleAction 1
+       m_fActionDelay 21
+       m_sFlagName "ROAD_OPEN"
+       m_iOperation 1
+       m_iAmount 1
+      }
+      GC_DeleteEntitiesAction "{A9B0E87EE2265696}" {
+       m_aEntities {
+        "HK_ROADBLOCK_CHARGE"
+       }
+      }
+      GC_MessageAction "{3F553FC68B3EF304}" {
+       m_bScheduleAction 1
+       m_fActionDelay 22
+       m_sTitle "THE ROAD IS OPEN"
+       m_sMessage "The way to the airfield is clear."
+       m_aFactions {
+        "RHS_USAF"
+       }
+       m_bWarning 0
+      }
+      GC_MessageAction "{E61690F52E5F0BF3}" {
+       m_iDelivery 2
+       m_sMessage "Korengal: charge set"
+      }
+     }
+    }
+    GC_Event "{AABEC4A576D5EBA1}" {
+     m_sName "Last stand"
+     m_aConditions {
+      GC_MissionFlagCondition "{CD37E72B27B1F69B}" {
+       m_sFlagName "RETROGRADE"
+      }
+      GC_AreaCondition "{FFA0DC71C8A718E1}" {
+       m_Targets GC_CharacterAreaTargets "{DB1D0D7044DC9E01}" {
         m_iWho 0
         m_aFactions {
          "RHS_USAF"
         }
        }
        m_sArea "HK_AIRFIELD"
-       m_Requirement GC_LivingProportion "{978E0CE1EDDB2D1E}" {
+       m_Requirement GC_LivingProportion "{2B9915150F884991}" {
         m_fRequiredProportion 0.8
        }
       }
      }
      m_aActions {
-      GC_EndMissionAction "{B4E1644620ED571F}" {
+      GC_FlagAction "{5B111809926EAB3B}" {
+       m_sFlagName "STAND"
+       m_iOperation 1
+       m_iAmount 1
+      }
+      GC_MessageAction "{4F3E435BE3BF9FE3}" {
+       m_sTitle "HOLD THE AIRFIELD"
+       m_sMessage "Two Black Hawks are on their way and will land on the taxiway north of the control tower in about five minutes. The enemy is closing in on the airfield. Take up positions and hold until they are down."
+       m_aFactions {
+        "RHS_USAF"
+       }
+       m_bWarning 0
+      }
+      GC_MapMarkerVisibilityAction "{CCBF5A5E41016E4C}" {
+       m_aMarkers {
+        "HK_MKR_LZ"
+       }
+       m_aFactions {
+        GC_MarkerFactionVisibility "{972714C1BBBE9762}" {
+         m_sFaction "RHS_USAF"
+         m_bVisible 1
+        }
+       }
+      }
+      GC_SpawnAction "{C0C68269D94B625F}" {
+       m_Spawn GC_AIGroupSpawn "{996B75047616E23A}" {
+        m_sPrefab "{9C4B21E7D05A0003}worlds/Fruz/HoldTheKorengal/Prefabs/Group_Korengal_Assault.et"
+        m_sLocation "HK_SP_AIR_N"
+        m_sEntityName "HK_AIR_N_1"
+        m_aWaypoints {
+          "HK_WP_AIR_N_1"
+          "HK_WP_AIR"
+        }
+       }
+      }
+      GC_SpawnAction "{F7155E62CD7FED69}" {
+       m_bScheduleAction 1
+       m_fActionDelay 60
+       m_Spawn GC_AIGroupSpawn "{905F7D1752AF8D31}" {
+        m_sPrefab "{9C4B21E7D05A0003}worlds/Fruz/HoldTheKorengal/Prefabs/Group_Korengal_Assault.et"
+        m_sLocation "HK_SP_AIR_W"
+        m_sEntityName "HK_AIR_W_1"
+        m_aWaypoints {
+          "HK_WP_AIR_W_1"
+          "HK_WP_AIR"
+        }
+       }
+      }
+      GC_SpawnAction "{D43AEE355BF68BBF}" {
+       m_bScheduleAction 1
+       m_fActionDelay 120
+       m_Spawn GC_AIGroupSpawn "{70BDA513F09C8157}" {
+        m_sPrefab "{9C4B21E7D05A0003}worlds/Fruz/HoldTheKorengal/Prefabs/Group_Korengal_Assault.et"
+        m_sLocation "HK_SP_AIR_E"
+        m_sEntityName "HK_AIR_E_1"
+        m_aWaypoints {
+          "HK_WP_AIR_E_1"
+          "HK_WP_AIR"
+        }
+       }
+      }
+      GC_MessageAction "{DFDD6E699FA01BAF}" {
+       m_bScheduleAction 1
+       m_fActionDelay 240
+       m_sTitle "HELICOPTERS ONE MINUTE OUT"
+       m_sMessage "Hold on. Keep clear of the landing zone until they are down."
+       m_aFactions {
+        "RHS_USAF"
+       }
+       m_bWarning 0
+      }
+      GC_CustomScriptAction "{A089BC4E487E204F}" {
+       m_bScheduleAction 1
+       m_fActionDelay 240
+       m_Script GC_KorengalExtraction "{4E4BB8A34BE5A0D4}" {
+        m_sPrefab "{420562B2B5D106C3}Prefabs/Vehicles/Helicopters/AUS_MH60/AUS_UH60_unarmed.et"
+        m_sApproach "HK_HELI_START"
+        m_aLandingPoints {
+         "HK_LZ_1" "HK_LZ_2"
+        }
+        m_sLandedFlag "HELI_DOWN"
+       }
+      }
+      GC_MessageAction "{1BAAFA08FBA6E312}" {
+       m_iDelivery 2
+       m_sMessage "Korengal: last stand at the airfield"
+      }
+     }
+    }
+    GC_Event "{7B764E59141FBCA1}" {
+     m_sName "Last stand extra S1"
+     m_aConditions {
+      GC_MissionFlagCondition "{7A2D1853EEFCFFAC}" {
+       m_sFlagName "STAND"
+      }
+      GC_CustomScriptCondition "{1E990FBDC64A66BA}" {
+       m_Script GC_KorengalPlayerCount "{A905EE2DE397C146}" {
+        m_sFaction "RHS_USAF"
+        m_iMinimum 10
+       }
+      }
+     }
+     m_aActions {
+      GC_SpawnAction "{FD1B7813B028A801}" {
+       m_bScheduleAction 1
+       m_fActionDelay 90
+       m_Spawn GC_AIGroupSpawn "{418AFFC178B4AA22}" {
+        m_sPrefab "{9C4B21E7D05A0003}worlds/Fruz/HoldTheKorengal/Prefabs/Group_Korengal_Assault.et"
+        m_sLocation "HK_SP_AIR_S"
+        m_sEntityName "HK_AIR_S_1"
+        m_aWaypoints {
+          "HK_WP_AIR_S_1"
+          "HK_WP_AIR"
+        }
+       }
+      }
+      GC_MessageAction "{95B99E38B47DD905}" {
+       m_iDelivery 2
+       m_sMessage "Korengal: last stand extra group S1"
+      }
+     }
+    }
+    GC_Event "{0099F00935EE8E29}" {
+     m_sName "Last stand extra N2"
+     m_aConditions {
+      GC_MissionFlagCondition "{B87749F190A67F96}" {
+       m_sFlagName "STAND"
+      }
+      GC_CustomScriptCondition "{9AA20161720D6DE6}" {
+       m_Script GC_KorengalPlayerCount "{1F114E8E064F677F}" {
+        m_sFaction "RHS_USAF"
+        m_iMinimum 16
+       }
+      }
+     }
+     m_aActions {
+      GC_SpawnAction "{D9A405B6389D7CB6}" {
+       m_bScheduleAction 1
+       m_fActionDelay 150
+       m_Spawn GC_AIGroupSpawn "{19C9908EBAD63AC0}" {
+        m_sPrefab "{9C4B21E7D05A0003}worlds/Fruz/HoldTheKorengal/Prefabs/Group_Korengal_Assault.et"
+        m_sLocation "HK_SP_AIR_N"
+        m_sEntityName "HK_AIR_N_2"
+        m_aWaypoints {
+          "HK_WP_AIR_N_1"
+          "HK_WP_AIR"
+        }
+       }
+      }
+      GC_MessageAction "{CBABFF44CF168921}" {
+       m_iDelivery 2
+       m_sMessage "Korengal: last stand extra group N2"
+      }
+     }
+    }
+    GC_Event "{123B24C554A29C85}" {
+     m_sName "Last stand extra W2"
+     m_aConditions {
+      GC_MissionFlagCondition "{232390287B109D4E}" {
+       m_sFlagName "STAND"
+      }
+      GC_CustomScriptCondition "{6F48FA2755A73B93}" {
+       m_Script GC_KorengalPlayerCount "{565BAE89FBDDCF21}" {
+        m_sFaction "RHS_USAF"
+        m_iMinimum 21
+       }
+      }
+     }
+     m_aActions {
+      GC_SpawnAction "{2CD6DB13074A7903}" {
+       m_bScheduleAction 1
+       m_fActionDelay 180
+       m_Spawn GC_AIGroupSpawn "{328C097475B6CFEF}" {
+        m_sPrefab "{9C4B21E7D05A0003}worlds/Fruz/HoldTheKorengal/Prefabs/Group_Korengal_Assault.et"
+        m_sLocation "HK_SP_AIR_W"
+        m_sEntityName "HK_AIR_W_2"
+        m_aWaypoints {
+          "HK_WP_AIR_W_1"
+          "HK_WP_AIR"
+        }
+       }
+      }
+      GC_MessageAction "{624CAEA603B670EC}" {
+       m_iDelivery 2
+       m_sMessage "Korengal: last stand extra group W2"
+      }
+     }
+    }
+    GC_Event "{4E7F6D42044A3582}" {
+     m_sName "Extraction"
+     m_aConditions {
+      GC_MissionFlagCondition "{04CF07B4E5DF6BD3}" {
+       m_sFlagName "HELI_DOWN"
+      }
+      GC_AreaCondition "{D90E5B5F23F8097B}" {
+       m_Targets GC_CharacterAreaTargets "{80CB6C068BD988D7}" {
+        m_iWho 0
+        m_aFactions {
+         "RHS_USAF"
+        }
+       }
+       m_sArea "HK_AIRFIELD"
+       m_Requirement GC_LivingProportion "{B469F2D935106FC2}" {
+        m_fRequiredProportion 0.8
+       }
+      }
+     }
+     m_aActions {
+      GC_MessageAction "{658689E8354A62C2}" {
+       m_sTitle "HELICOPTERS ON THE GROUND"
+       m_sMessage "Get to the helicopters."
+       m_aFactions {
+        "RHS_USAF"
+       }
+       m_bWarning 0
+      }
+      GC_FlagAction "{FE0B916AA6F4B1FA}" {
+       m_bScheduleAction 1
+       m_fActionDelay 20
+       m_sFlagName "AWAY"
+       m_iOperation 1
+       m_iAmount 1
+      }
+      GC_MessageAction "{E8D67EC44B969755}" {
+       m_iDelivery 2
+       m_sMessage "Korengal: helicopters on the ground"
+      }
+     }
+    }
+    GC_Event "{610AD938FEE48BA9}" {
+     m_sName "Victory"
+     m_aConditions {
+      GC_MissionFlagCondition "{5B3F93B5DA87AA72}" {
+       m_sFlagName "AWAY"
+      }
+     }
+     m_aActions {
+      GC_EndMissionAction "{F0062EED7D0E5E66}" {
        m_iResult 1
        m_aWinningFactions {
         "RHS_USAF"
        }
-       m_sMessage "The platoon has reached Bargam Airfield. COP Korengal is closed."
+       m_sMessage "The platoon held Bargam Airfield until the helicopters came. COP Korengal is closed."
       }
      }
     }
-    GC_Event "{19C5E3B593FCF4D9}" {
+    GC_Event "{45EB10E0FCD8EF28}" {
      m_sName "COP empty"
      m_aConditions {
-      GC_TimerCondition "{7BAB0E248DD2063C}" {
+      GC_TimerCondition "{26B54014B666D0D8}" {
        m_fSeconds 390
       }
-      GC_MissionFlagCondition "{A1B04F6ACAAE92BB}" {
+      GC_MissionFlagCondition "{DFBBE58B59553640}" {
        m_sFlagName "RETROGRADE"
        m_bRequireFalse 1
       }
-      GC_AreaCondition "{A8CFAA782E6E0A29}" {
-       m_Targets GC_CharacterAreaTargets "{499ADE4E4440DC5A}" {
+      GC_AreaCondition "{D23CA0FA8BB4FA23}" {
+       m_Targets GC_CharacterAreaTargets "{AB2921A5E018BE59}" {
         m_iWho 0
         m_aFactions {
          "RHS_USAF"
         }
        }
        m_sArea "HK_COP"
-       m_Requirement GC_AreaCount "{DCDA5E4D0BCE5B49}" {
+       m_Requirement GC_AreaCount "{CF281818F786D207}" {
         m_iComparison 2
         m_iRequiredCount 0
        }
       }
-      GC_AreaCondition "{67323FF0E196AD46}" {
-       m_Targets GC_CharacterAreaTargets "{18BB7854865375E4}" {
+      GC_AreaCondition "{A4B8689605A26A75}" {
+       m_Targets GC_CharacterAreaTargets "{2F2111EDDE3DD768}" {
         m_iWho 1
         m_aFactions {
          "GC_INSURGENT"
         }
        }
        m_sArea "HK_COP"
-       m_Requirement GC_AreaCount "{6267F56BD81960A3}" {
+       m_Requirement GC_AreaCount "{3EF1F22E6C133ABE}" {
         m_iComparison 0
         m_iRequiredCount 2
        }
       }
      }
      m_aActions {
-      GC_FlagAction "{500A90E65ECCFBDD}" {
+      GC_FlagAction "{E6FA421169F3041F}" {
        m_bScheduleAction 1
        m_fActionDelay 60
        m_sFlagName "OVERRUN"
        m_iOperation 1
        m_iAmount 1
       }
-      GC_MessageAction "{60712C1C555A9D32}" {
+      GC_MessageAction "{B97C5125D9EA5892}" {
        m_iDelivery 2
        m_sMessage "Korengal: no defender left in the COP"
       }
      }
     }
-    GC_Event "{12E943CA5EE3A4B1}" {
+    GC_Event "{9D8BACB3B6C9A0CB}" {
      m_sName "Defeat - COP lost"
      m_aConditions {
-      GC_MissionFlagCondition "{D23B53F226952FC5}" {
+      GC_MissionFlagCondition "{E5FA093464C64A3B}" {
        m_sFlagName "OVERRUN"
       }
-      GC_MissionFlagCondition "{56D435823B91AEDF}" {
+      GC_MissionFlagCondition "{BB127C0F4F4248DE}" {
        m_sFlagName "RETROGRADE"
        m_bRequireFalse 1
       }
-      GC_AreaCondition "{37155D196CA5673B}" {
-       m_Targets GC_CharacterAreaTargets "{83D7929E6D329992}" {
+      GC_AreaCondition "{7B43996216EDDA50}" {
+       m_Targets GC_CharacterAreaTargets "{A76F94CF3A008F86}" {
         m_iWho 0
         m_aFactions {
          "RHS_USAF"
         }
        }
        m_sArea "HK_COP"
-       m_Requirement GC_AreaCount "{267B77234BD9BB03}" {
+       m_Requirement GC_AreaCount "{5B5A0517BB4422D6}" {
         m_iComparison 2
         m_iRequiredCount 0
        }
       }
-      GC_AreaCondition "{D093FD4F638AE68C}" {
-       m_Targets GC_CharacterAreaTargets "{6C05CA6E9559DBC2}" {
+      GC_AreaCondition "{0E59A9CABC9E2C95}" {
+       m_Targets GC_CharacterAreaTargets "{3CB1CFE2B9949260}" {
         m_iWho 1
         m_aFactions {
          "GC_INSURGENT"
         }
        }
        m_sArea "HK_COP"
-       m_Requirement GC_AreaCount "{4AD1009940517CCA}" {
+       m_Requirement GC_AreaCount "{6101AA4C08C8127C}" {
         m_iComparison 0
         m_iRequiredCount 2
        }
       }
      }
      m_aActions {
-      GC_EndMissionAction "{D0B1F84631599EF9}" {
+      GC_EndMissionAction "{45975604CFCD5400}" {
        m_iResult 2
        m_aWinningFactions {
         "RHS_USAF"
@@ -787,18 +1575,26 @@ GC_LobbyGameMode GC_LobbyGameMode : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_Lobby
       }
      }
     }
-    GC_Event "{8D6D081B89377658}" {
+    GC_Event "{2454982D3B6C3A6A}" {
      m_sName "Defeat - casualties"
      m_aConditions {
-      GC_CustomScriptCondition "{660EB71AB0FD7CDD}" {
-       m_Script GC_PeakFactionPopulationCheck "{4B8887B2218644DF}" {
+      GC_TimerCondition "{2FCD68631E793514}" {
+       m_fSeconds 30
+      }
+      GC_CustomScriptCondition "{6C4064CFA0933C7D}" {
+       m_Script GC_KorengalCasualties "{261766BC7868764B}" {
         m_sFaction "RHS_USAF"
         m_fRatio 0.8
        }
       }
+      GC_CustomScriptCondition "{17B6145770211C19}" {
+       m_Script GC_KorengalReinforcementsSpent "{E92DBE7F4290CF17}" {
+        m_sFaction "RHS_USAF"
+       }
+      }
      }
      m_aActions {
-      GC_EndMissionAction "{51F3790E0C78F37B}" {
+      GC_EndMissionAction "{60A50842BA9C8EFC}" {
        m_iResult 2
        m_aWinningFactions {
         "RHS_USAF"
@@ -807,15 +1603,15 @@ GC_LobbyGameMode GC_LobbyGameMode : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_Lobby
       }
      }
     }
-    GC_Event "{0E593BA2BE3305CB}" {
+    GC_Event "{11F3783400793401}" {
      m_sName "Defeat - out of time"
      m_aConditions {
-      GC_TimerCondition "{C6AA8BDBC6893613}" {
-       m_fSeconds 6300
+      GC_TimerCondition "{A4C32B5E8D86A453}" {
+       m_fSeconds 7200
       }
      }
      m_aActions {
-      GC_EndMissionAction "{EEF3A60E10A45A10}" {
+      GC_EndMissionAction "{539AF732F6220AD7}" {
        m_iResult 2
        m_aWinningFactions {
         "RHS_USAF"
@@ -826,12 +1622,12 @@ GC_LobbyGameMode GC_LobbyGameMode : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_Lobby
     }
    }
    m_aBriefings {
-    GC_Briefing "{7B43996216EDDA50}" {
+    GC_Briefing "{389038ED1B610B97}" {
      m_iOrder 0
      m_sTitle "Overview"
-     m_sContent "<h1>Hold the Korengal</h1><p>October 2010, Kunar Province, Afghanistan. A US Army platoon holds COP Korengal, a small outpost on a rock spur above the river, with hills on every side. The insurgents have been gathering in those hills for days. Co-op, 15 to 20 players, no respawn.</p>"
+     m_sContent "<h1>Hold the Korengal</h1><p>October 2010, Kunar Province, Afghanistan. A US Army platoon holds COP Korengal, a small outpost on a rock spur above the river, with hills on every side. The insurgents have been gathering in those hills for days. Co-op, 15 to 25 players. The platoon shares 12 respawns while it defends the outpost.</p>"
     }
-    GC_Briefing "{A76F94CF3A008F86}" {
+    GC_Briefing "{76E5ABB5367408C7}" {
      m_iOrder 1
      m_sTitle "Situation"
      m_sContent "<h1>Situation</h1><p>Map: <marker name=\"HK_MKR_COP\">COP Korengal</marker></p><p><b>Enemy forces.</b> Insurgents have moved into the hills around the outpost, in the areas circled in red. They have rifles, machine guns, marksmen and RPGs. They know the ground, they outnumber us and they can come from any direction, more than once.</p><p><b>Terrain.</b> The south, east and west sides of the COP are steep rock. The open way in is from the north, past the helipad. Expect fire from the high ground on all sides.</p><p><b>Friendly forces.</b> One platoon. Battalion is at FOB Michigan, down the valley to the north. No other unit is near enough to help.</p>"
@@ -839,7 +1635,7 @@ GC_LobbyGameMode GC_LobbyGameMode : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_Lobby
       "RHS_USAF"
      }
     }
-    GC_Briefing "{6101AA4C08C8127C}" {
+    GC_Briefing "{CE9F9E601C4A9D22}" {
      m_iOrder 2
      m_sTitle "Mission"
      m_sContent "<h1>Mission</h1><p>Defend <marker name=\"HK_MKR_COP\">COP Korengal</marker> against the insurgent attack. Do not let the enemy take the outpost.</p>"
@@ -847,15 +1643,15 @@ GC_LobbyGameMode GC_LobbyGameMode : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_Lobby
       "RHS_USAF"
      }
     }
-    GC_Briefing "{0E59A9CABC9E2C95}" {
+    GC_Briefing "{2BE6A2B5D99FD77E}" {
      m_iOrder 3
      m_sTitle "Execution"
-     m_sContent "<h1>Execution</h1><p>Map: <marker name=\"HK_MKR_DECK\">south deck</marker>, <marker name=\"HK_MKR_ROOF\">house roof</marker>, <marker name=\"HK_MKR_BUNKER\">north bunker</marker></p><p><b>Preparation.</b> You have five minutes to get ready before the enemy can reach you. During that time nobody can leave the COP and the north bunker.</p><p><b>Heavy weapons.</b> Three M2 machine guns are packed in crates on the helipad. Each crate holds a tripod, a gun and four boxes of ammunition. One man carries the tripod and another the gun. The walls are three metres high, so the guns need height. The edge of the south deck covers the south, the west side of the house roof covers the west, and the terrace of the north bunker looks down on the valley. The north and east sides need the vehicle turrets and rifles.</p><p><b>Vehicles.</b> Four M-ATVs with M2 turrets are parked by the helipad. Each seats five.</p><p><b>Tasks.</b><br/><b>Platoon Headquarters:</b> decides who holds which side and moves men to where the attack is.<br/><b>1st Squad and 2nd Squad:</b> hold the walls and man the vehicles.<br/><b>Weapons Squad:</b> sets up the M240s and helps with the M2s.</p><p><b>Supplies.</b> Two ammunition crates and one medical crate stand next to the M2 crates. There will be no resupply, so share it out with care.</p>"
+     m_sContent "<h1>Execution</h1><p>Map: <marker name=\"HK_MKR_DECK\">south deck</marker>, <marker name=\"HK_MKR_ROOF\">house roof</marker>, <marker name=\"HK_MKR_BUNKER\">north bunker</marker></p><p><b>Preparation.</b> You have five minutes to get ready before the enemy can reach you. During that time nobody can leave the COP and the north bunker.</p><p><b>Heavy weapons.</b> Three M2 machine guns are packed in crates on the helipad. Each crate holds a tripod, a gun and four boxes of ammunition. One man carries the tripod and another the gun. The walls are three metres high, so the guns need height. The edge of the south deck covers the south, the west side of the house roof covers the west, and the terrace of the north bunker looks down on the valley. The north and east sides need the vehicle turrets and rifles.</p><p><b>Vehicles.</b> Four M-ATVs with M2 turrets are parked by the helipad. Each seats five. A covered M923 truck and a Humvee ambulance stand at the north end of the helipad. The ambulance carries dressings, tourniquets, saline, morphine, epinephrine and splints.</p><p><b>Tasks.</b><br/><b>Platoon Headquarters:</b> decides who holds which side and moves men to where the attack is. Its two-man aid and litter team fetches the wounded. One carries extra dressings and tourniquets, the other a folding litter.<br/><b>1st Squad and 2nd Squad:</b> hold the walls and man the vehicles.<br/><b>Weapons Squad:</b> sets up the M240s and helps with the M2s.</p><p><b>Reinforcements.</b> The platoon shares 12 respawns. Those who die come back in groups, once a minute, by the portable toilets next to the <marker name=\"HK_MKR_DECK\">south deck</marker>. When the respawns are used up, nobody comes back.</p><p><b>Supplies.</b> Two ammunition crates and one medical crate stand next to the M2 crates. There will be no resupply, so share it out with care.</p>"
      m_aFactionKeys {
       "RHS_USAF"
      }
     }
-    GC_Briefing "{3CB1CFE2B9949260}" {
+    GC_Briefing "{33D5292E4A67003B}" {
      m_iOrder 4
      m_sTitle "Command and Signal"
      m_sContent "<h1>Command and Signal</h1><p><b>Platoon Headquarters:</b> 41.0 MHz<br/><b>1st Squad:</b> 43.0 MHz<br/><b>2nd Squad:</b> 45.0 MHz<br/><b>Weapons Squad:</b> 47.0 MHz</p><p>Chain of command: platoon leader, platoon sergeant, 1st Squad leader, 2nd Squad leader, Weapons Squad leader. Orders from battalion are shown on screen.</p>"
@@ -863,10 +1659,10 @@ GC_LobbyGameMode GC_LobbyGameMode : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_Lobby
       "RHS_USAF"
      }
     }
-    GC_Briefing "{45975604CFCD5400}" {
+    GC_Briefing "{7B3A21619547E44B}" {
      m_iOrder 5
      m_sTitle "Mission Notes"
-     m_sContent "<h1>Mission notes</h1><p>Missionmaker: Fruz<br/>Setup time: 5 minutes. Time limit: 105 minutes including setup. No respawn.<br/>Defeat: 80 percent of the platoon are casualties, the COP is overrun or the time runs out.<br/>All enemies are AI.</p>"
+     m_sContent "<h1>Mission notes</h1><p>Missionmaker: Fruz<br/>Setup time: 5 minutes. Time limit: 120 minutes including setup.<br/>Respawns: 12, shared by the platoon, while it defends the COP.<br/>Defeat: 80 percent of the platoon are casualties and no respawns are left, the COP is overrun or the time runs out.<br/>All enemies are AI. Their number depends on how many players take part.<br/>Required mod: Buddy Carry and Litter. Press the action key on a wounded man to carry him, or unfold the litter next to him.</p>"
     }
    }
   }
@@ -877,7 +1673,7 @@ GC_LobbyGameMode GC_LobbyGameMode : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_Lobby
    m_bRandomStartingWeather 0
    m_bUsePredefineStartingTimeAndWeather 1
    m_aStartingWeatherAndTime {
-    SCR_TimeAndWeatherState "{252ECBF3806BBF6E}" {
+    SCR_TimeAndWeatherState "{EBD879F431F72F1E}" {
      m_sWeatherPresetName "Clear"
      m_iStartingHour 13
      m_iStartingMinutes 0
