@@ -1,7 +1,7 @@
-//! Hold the Korengal: true while this share of the faction's connected players is dead.
+//! True while this share of the faction's connected players is dead.
 //! Counts at the moment of the check, so players who came back with a respawn wave count as alive again.
-[BaseContainerProps(), BaseContainerCustomStringTitleField("Korengal Casualties")]
-class GC_KorengalCasualties : GC_MissionScript
+[BaseContainerProps(), BaseContainerCustomStringTitleField("Living Casualties")]
+class GC_LivingCasualtiesCheck : GC_MissionScript
 {
 	[Attribute("", UIWidgets.Auto, "Faction whose players are counted.")]
 	FactionKey m_sFaction;
