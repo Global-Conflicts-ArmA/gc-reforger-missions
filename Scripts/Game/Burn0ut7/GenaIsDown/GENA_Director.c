@@ -45,6 +45,8 @@ class GENA_Director : GenericEntity
 
 	//! Milliseconds between two looks at the flight. Only while the crews are on their way.
 	protected static const int TICK = 250;
+	//! How often the own character is looked for after the crash, one minute in all.
+	protected static const int MOST_SEAT_TRIES = 240;
 	//! Seconds to wait for the character of somebody who took a crew slot.
 	protected static const float SETTLE_LIMIT = 60;
 	//! The helicopters hang at their start, hidden by the black screen, until everybody sits and the rotors turn.
@@ -55,11 +57,13 @@ class GENA_Director : GenericEntity
 	protected static const float HOUSE_LIMIT = 12;
 	protected static const float WAKE_TIME = 2;
 	//! The crew cannot be hurt for this long after waking up, so nobody is shot at a window with a dark screen.
-	protected static const float SHIELD_TIME = 20;
+	protected static const float SHIELD_TIME = 45;
 	//! Black falls this fast once the helicopter hits the ground.
 	protected static const float IMPACT_FADE = 0.08;
 	//! Seconds the helicopter that got away stands on the pad, engine off, before its crew gets control.
 	protected static const float SHUTDOWN_TIME = 3;
+	//! Meters around the outpost place where a late crew member counts as arrived.
+	protected static const float OUTPOST_REACH = 20;
 	//! It would lift off again if it was let go before the rotor has slowed down.
 	protected static const float LONGEST_SHUTDOWN = 20;
 	//! The search circle. The house is always inside it, but not in its middle.
@@ -137,6 +141,7 @@ class GENA_Director : GenericEntity
 	protected bool m_bStarted;
 	protected bool m_bBusy;
 	protected bool m_bSeating;
+	protected int m_iSeatTries;
 	protected bool m_bHouseLimited;
 	protected bool m_bExposed;
 	//! Somebody was in the helicopter that went down, even if nobody of them is left.
@@ -148,6 +153,8 @@ class GENA_Director : GenericEntity
 	protected IEntity m_House;
 	protected bool m_bWrecked;
 	protected ref array<ref GENA_CrewMember> m_aCrew = {};
+	//! Bodies of players who left for good. Whoever takes one over stays where it is.
+	protected ref array<IEntity> m_aLeftBodies = {};
 	protected ref GENA_CrewScreen m_Screen;
 	protected ref GENA_HouseWaves m_Waves;
 	//! The local crew member's own access component, watched during the flight.
@@ -235,14 +242,14 @@ class GENA_Director : GenericEntity
 		UpdateCrew(manager);
 		UpdateSiege();
 		ReportLoss();
-		if (!IsSettled())
+		if (!IsSettled() || IsSomebodyOut())
 			StartJob();
 	}
 
 	//------------------------------------------------------------------------------------------------
 	protected void OnPlayerSpawned(int player, IEntity character)
 	{
-		if (FindMember(player) && !IsSettled())
+		if (FindMember(player) && (!IsSettled() || IsSomebodyOut()))
 			StartJob();
 	}
 
@@ -318,6 +325,19 @@ class GENA_Director : GenericEntity
 	{
 		m_bBusy = false;
 		GetGame().GetCallqueue().Remove(UpdateFlight);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Somebody of the crews still has to be brought to the house or to the outpost.
+	protected bool IsSomebodyOut()
+	{
+		foreach (GENA_CrewMember member : m_aCrew)
+		{
+			if (!member.m_bHoused && !member.m_bDead)
+				return true;
+		}
+
+		return false;
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -432,6 +452,11 @@ class GENA_Director : GenericEntity
 		bool isKilled = slot.IsKIA();
 		if (member && (slot.GetState() == GC_SlotState.FREE || (member.m_bSlotKilled && !isKilled)))
 		{
+			// Whoever leaves the slot may already control a spectator or a new body, so only the old one counts here.
+			SetProtected(member.m_Character, false);
+			if (member.m_bHoused && member.m_Character)
+				m_aLeftBodies.Insert(member.m_Character);
+
 			m_aCrew.RemoveItem(member);
 			member = null;
 		}
@@ -446,6 +471,8 @@ class GENA_Director : GenericEntity
 			member.m_Slot = slot;
 			member.m_iHind = hind;
 			member.m_iPlayer = player;
+			member.m_Character = ChimeraCharacter.Cast(slot.GetEntity());
+			member.m_bHoused = member.m_Character && m_aLeftBodies.Contains(member.m_Character);
 			m_aCrew.Insert(member);
 			if (hind == m_iDowned)
 				m_bHadCrew = true;
@@ -455,6 +482,13 @@ class GENA_Director : GenericEntity
 		{
 			member.m_bSlotKilled = true;
 			member.m_bDead = true;
+		}
+
+		// An admin gave the player a new body, which has to be placed again.
+		if (member.m_bHoused && slot.GetEntity() && slot.GetEntity() != member.m_Character && !IsAlive(member.m_Character))
+		{
+			member.m_bHoused = false;
+			member.m_Character = ChimeraCharacter.Cast(slot.GetEntity());
 		}
 
 		if (player <= 0 || player == member.m_iPlayer)
@@ -469,6 +503,15 @@ class GENA_Director : GenericEntity
 		m_aSeats[old] = player;
 		Replication.BumpMe();
 		OnSeatsChanged();
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected static bool IsAlive(ChimeraCharacter character)
+	{
+		if (!character)
+			return false;
+
+		return character.GetCharacterController().GetLifeState() != ECharacterLifeState.DEAD;
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -720,8 +763,14 @@ class GENA_Director : GenericEntity
 		if (character)
 			member.m_Character = character;
 
-		if (member.m_Character)
-			SCR_DamageManagerComponent.GetDamageManager(member.m_Character).EnableDamageHandling(!protect);
+		SetProtected(member.m_Character, protect);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected static void SetProtected(ChimeraCharacter character, bool protect)
+	{
+		if (character)
+			SCR_DamageManagerComponent.GetDamageManager(character).EnableDamageHandling(!protect);
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -759,10 +808,28 @@ class GENA_Director : GenericEntity
 		if (!m_Hind)
 			return;
 
+		EjectDisconnected();
+
 		GENA_HindComponent.Cast(m_Hind.FindComponent(GENA_HindComponent)).LetGo();
 		SCR_DamageManagerComponent damage = SCR_DamageManagerComponent.GetDamageManager(m_Hind);
 		damage.EnableDamageHandling(true);
 		damage.SetHealthScaled(0);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Players get out on their own machine. The body of somebody who is disconnected belongs to the server.
+	protected void EjectDisconnected()
+	{
+		foreach (GENA_CrewMember member : m_aCrew)
+		{
+			if (member.m_iHind != m_iDowned || GetCharacter(member.m_iPlayer) || !IsAlive(member.m_Character) || !member.m_Character.IsInVehicle())
+				continue;
+
+			vector transform[4];
+			Math3D.MatrixIdentity4(transform);
+			transform[3] = m_aHideouts[m_iHideout].m_vPilotPlace;
+			member.m_Character.GetCompartmentAccessComponent().GetOutVehicle_NoDoor(transform, false, true);
+		}
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -791,8 +858,22 @@ class GENA_Director : GenericEntity
 			if (IsOperator(member.m_iPlayer))
 				place = m_aHideouts[m_iHideout].m_vOperatorPlace;
 
-			SCR_Global.TeleportPlayer(member.m_iPlayer, place);
+			Move(character, place);
 		}
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! A player's own machine decides where the character is, so Lobby asks that machine to move it.
+	protected static void Move(ChimeraCharacter character, vector place)
+	{
+		SCR_EditableEntityComponent editable = SCR_EditableEntityComponent.Cast(character.FindComponent(SCR_EditableEntityComponent));
+		if (!editable)
+			return;
+
+		vector transform[4];
+		character.GetWorldTransform(transform);
+		transform[3] = place;
+		editable.GC_SetBoundaryTransform(transform);
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -842,8 +923,12 @@ class GENA_Director : GenericEntity
 				continue;
 
 			// Somebody who takes one of these slots late starts at the outpost.
-			if (!character.IsInVehicle())
-				SCR_Global.TeleportPlayer(member.m_iPlayer, GetOutpostPlace(member.m_iPlayer));
+			vector place = GetOutpostPlace(member.m_iPlayer);
+			if (!character.IsInVehicle() && vector.DistanceXZ(character.GetOrigin(), place) > OUTPOST_REACH)
+			{
+				Move(character, place);
+				continue;
+			}
 
 			member.m_bHoused = true;
 			Protect(member, false);
@@ -1184,6 +1269,7 @@ class GENA_Director : GenericEntity
 			return;
 
 		m_bSeating = true;
+		m_iSeatTries = 0;
 		GetGame().GetCallqueue().CallLater(UpdateSeat, TICK, true);
 	}
 
@@ -1228,7 +1314,9 @@ class GENA_Director : GenericEntity
 		if (!character)
 		{
 			// Somebody who takes the slot after the flight is placed by the server.
-			if (m_eStage >= GENA_EStage.HOLDING)
+			// After a reconnect the character can arrive a moment later than the seat.
+			m_iSeatTries++;
+			if (m_eStage >= GENA_EStage.HOLDING && m_iSeatTries > MOST_SEAT_TRIES)
 				StopSeating();
 
 			return;
