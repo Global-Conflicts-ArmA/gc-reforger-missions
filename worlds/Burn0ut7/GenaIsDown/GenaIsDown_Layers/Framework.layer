@@ -1,0 +1,2754 @@
+SCR_AIWorld GC_MissionAIWorld : "{E0A05C76552E7F58}Prefabs/AI/SCR_AIWorld.et" {
+ components {
+  NavmeshWorldComponent "{5584F30E67F617AD}" {
+   NavmeshSettings NavmeshWorld "{50FC63BEBE3973C5}" {
+    NavmeshFilesConfig BaseNavmeshFilesConfig "{6A61288DDF2B2D47}" {
+     NavmeshFile "{A73C56FB3B82C174}Worlds/Navmesh/soliders.nmn"
+    }
+   }
+  }
+  NavmeshWorldComponent "{5584F30EEFEE1223}" {
+   NavmeshSettings ChimeraNavmeshWorld "{50FC63BEBE3973C5}" {
+    NavmeshFilesConfig BaseNavmeshFilesConfig "{60CA9BE5536BF701}" {
+     NavmeshFile "{496DB79F7F4F33BE}Worlds/Navmesh/BTRlike.nmn"
+    }
+   }
+  }
+  NavmeshWorldComponent "{5C8C9B750D124A63}" {
+   NavmeshSettings NavmeshWorld "{5C8C9B750B60C6E2}" {
+    NavmeshFilesConfig BaseNavmeshFilesConfig "{5C90BD0EC793647D}" {
+     NavmeshFile "{7C34271D8EC6FA18}Worlds/Navmesh/LowRes.nmn"
+    }
+   }
+  }
+ }
+ coords 12150 150 12200
+}
+SCR_DestructionManager : "{E5B570B5F32A7BAE}Prefabs/Systems/Destruction/DestructionManager.et" {
+ coords 12150 150 12204
+}
+GC_LobbyGameMode GENA_GameMode : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_LobbyGameMode.et" {
+ components {
+  GC_LobbyManager "{6A137A39106A4973}" {
+   m_aMissionFlags {
+    GC_MissionFlag "{6E1D0A5B6854FDBF}" {
+     m_sName "gena_reached"
+    }
+    GC_MissionFlag "{6E1D0A5B5EC9D3DC}" {
+     m_sName "gena_nobody_flew"
+    }
+    GC_MissionFlag "{6E1D0A5B69CEE34A}" {
+     m_sName "gena_lost"
+    }
+    GC_MissionFlag "{6E1D0A5BF0C7B2F0}" {
+     m_sName "gena_checked"
+    }
+    GC_MissionFlag "{6E1D0A5BC7C08266}" {
+     m_sName "gena_checked_twice"
+    }
+    GC_MissionFlag "{6E1D0A5B59A417C5}" {
+     m_sName "gena_done"
+    }
+    GC_MissionFlag "{6E1D0A5B6EA32753}" {
+     m_sName "gena_checked_right"
+    }
+    GC_MissionFlag "{6E1D0A5BF7AA76E9}" {
+     m_sName "gena_checked_left"
+    }
+    GC_MissionFlag "{6E1D0A5BC0AD467F}" {
+     m_sName "gena_checked_khelm"
+    }
+    GC_MissionFlag "{6E1D0A5B50125BEE}" {
+     m_sName "gena_checked_east"
+    }
+    GC_MissionFlag "{6E1D0A5B67156B78}" {
+     m_sName "gena_checked_klen"
+    }
+    GC_MissionFlag "{6E1D0A5B47D2E29D}" {
+     m_sName "gena_checked_west"
+    }
+   }
+   m_aMissionEvents {
+    GC_Event "{6E1D0A5B66EBFC66}" {
+     m_sName "Story starts"
+     m_aActions {
+      GC_CustomScriptAction "{6E1D0A5B51ECCCF0}" {
+       m_Script GENA_StartStory "{6E1D0A5BC8E59D4A}" {
+       }
+      }
+     }
+    }
+    GC_RandomEventGroup "{6E1D0A5BE779A0DD}" {
+     m_sName "Outposts"
+     m_iPickCount 5
+     m_aEvents {
+      GC_Event "{6E1D0A5B568108E9}" {
+       m_sName "Outpost RIGHT"
+       m_aActions {
+        GC_SpawnAction "{6E1D0A5BCF885953}" {
+         m_Spawn GC_AIGroupSpawn "{6E1D0A5BF88F69C5}" {
+          m_sPrefab "{6E1D0A5B7DABBC1E}worlds/Burn0ut7/GenaIsDown/Prefabs/Groups/GENA_CDF_TeamA.et"
+          m_sLocation "GENA_OP_RIGHT_AT"
+          m_sEntityName "GENA_OP_RIGHT"
+          m_aWaypoints {
+           "GENA_WP_OP_RIGHT"
+          }
+         }
+        }
+       }
+      }
+      GC_Event "{6E1D0A5BC63E1578}" {
+       m_sName "Outpost LEFT"
+       m_aActions {
+        GC_SpawnAction "{6E1D0A5BF13925EE}" {
+         m_Spawn GC_AIGroupSpawn "{6E1D0A5B6186387F}" {
+          m_sPrefab "{6E1D0A5BE4A2EDA4}worlds/Burn0ut7/GenaIsDown/Prefabs/Groups/GENA_CDF_TeamB.et"
+          m_sLocation "GENA_OP_LEFT_AT"
+          m_sEntityName "GENA_OP_LEFT"
+          m_aWaypoints {
+           "GENA_WP_OP_LEFT"
+          }
+         }
+        }
+       }
+      }
+      GC_Event "{6E1D0A5BCC54F31E}" {
+       m_sName "Outpost KHELM"
+       m_aActions {
+        GC_SpawnAction "{6E1D0A5B555DA2A4}" {
+         m_Spawn GC_AIGroupSpawn "{6E1D0A5B625A9232}" {
+          m_sPrefab "{6E1D0A5B7DABBC1E}worlds/Burn0ut7/GenaIsDown/Prefabs/Groups/GENA_CDF_TeamA.et"
+          m_sLocation "GENA_OP_KHELM_AT"
+          m_sEntityName "GENA_OP_KHELM"
+          m_aWaypoints {
+           "GENA_WP_OP_KHELM"
+          }
+         }
+        }
+       }
+      }
+      GC_Event "{6E1D0A5B523066BD}" {
+       m_sName "Outpost EAST"
+       m_aActions {
+        GC_SpawnAction "{6E1D0A5B6537562B}" {
+         m_Spawn GC_AIGroupSpawn "{6E1D0A5BFB53C388}" {
+          m_sPrefab "{6E1D0A5BE4A2EDA4}worlds/Burn0ut7/GenaIsDown/Prefabs/Groups/GENA_CDF_TeamB.et"
+          m_sLocation "GENA_OP_EAST_AT"
+          m_sEntityName "GENA_OP_EAST"
+          m_aWaypoints {
+           "GENA_WP_OP_EAST"
+          }
+         }
+        }
+       }
+      }
+      GC_Event "{6E1D0A5B6C811A00}" {
+       m_sName "Outpost KLEN"
+       m_aActions {
+        GC_SpawnAction "{6E1D0A5BFC3E0791}" {
+         m_Spawn GC_AIGroupSpawn "{6E1D0A5BCB393707}" {
+          m_sPrefab "{6E1D0A5B7DABBC1E}worlds/Burn0ut7/GenaIsDown/Prefabs/Groups/GENA_CDF_TeamA.et"
+          m_sLocation "GENA_OP_KLEN_AT"
+          m_sEntityName "GENA_OP_KLEN"
+          m_aWaypoints {
+           "GENA_WP_OP_KLEN"
+          }
+         }
+        }
+       }
+      }
+      GC_Event "{6E1D0A5B7E70F167}" {
+       m_sName "Outpost WEST"
+       m_aActions {
+        GC_SpawnAction "{6E1D0A5B4977C1F1}" {
+         m_Spawn GC_AIGroupSpawn "{6E1D0A5B5B862A96}" {
+          m_sPrefab "{6E1D0A5BE4A2EDA4}worlds/Burn0ut7/GenaIsDown/Prefabs/Groups/GENA_CDF_TeamB.et"
+          m_sLocation "GENA_OP_WEST_AT"
+          m_sEntityName "GENA_OP_WEST"
+          m_aWaypoints {
+           "GENA_WP_OP_WEST"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+    GC_RandomEventGroup "{6E1D0A5B5840A26E}" {
+     m_sName "Town garrison"
+     m_iPickCount 6
+     m_aEvents {
+      GC_Event "{6E1D0A5B791D357E}" {
+       m_sName "Town team 1"
+       m_aActions {
+        GC_SpawnAction "{6E1D0A5B4E1A05E8}" {
+         m_Spawn GC_AIGroupSpawn "{6E1D0A5BD07E904B}" {
+          m_sPrefab "{6E1D0A5BE4A2EDA4}worlds/Burn0ut7/GenaIsDown/Prefabs/Groups/GENA_CDF_TeamB.et"
+          m_sLocation "GENA_TOWN_1_AT"
+          m_sEntityName "GENA_TOWN_1"
+          m_aWaypoints {
+           "GENA_WP_TOWN_1"
+          }
+         }
+        }
+       }
+      }
+      GC_Event "{6E1D0A5B47AC49C3}" {
+       m_sName "Town team 2"
+       m_aActions {
+        GC_SpawnAction "{6E1D0A5BD7135452}" {
+         m_Spawn GC_AIGroupSpawn "{6E1D0A5BE01464C4}" {
+          m_sPrefab "{6E1D0A5B7DABBC1E}worlds/Burn0ut7/GenaIsDown/Prefabs/Groups/GENA_CDF_TeamA.et"
+          m_sLocation "GENA_TOWN_2_AT"
+          m_sEntityName "GENA_TOWN_2"
+          m_aWaypoints {
+           "GENA_WP_TOWN_2"
+          }
+         }
+        }
+       }
+      }
+      GC_Event "{6E1D0A5B676BC026}" {
+       m_sName "Town team 3"
+       m_aActions {
+        GC_SpawnAction "{6E1D0A5B506CF0B0}" {
+         m_Spawn GC_AIGroupSpawn "{6E1D0A5B70AB7955}" {
+          m_sPrefab "{6E1D0A5BE4A2EDA4}worlds/Burn0ut7/GenaIsDown/Prefabs/Groups/GENA_CDF_TeamB.et"
+          m_sLocation "GENA_TOWN_3_AT"
+          m_sEntityName "GENA_TOWN_3"
+          m_aWaypoints {
+           "GENA_WP_TOWN_3"
+          }
+         }
+        }
+       }
+      }
+      GC_Event "{6E1D0A5B570134A9}" {
+       m_sName "Town team 4"
+       m_aActions {
+        GC_SpawnAction "{6E1D0A5BC965A10A}" {
+         m_Spawn GC_AIGroupSpawn "{6E1D0A5BFE62919C}" {
+          m_sPrefab "{6E1D0A5B7DABBC1E}worlds/Burn0ut7/GenaIsDown/Prefabs/Groups/GENA_CDF_TeamA.et"
+          m_sLocation "GENA_TOWN_4_AT"
+          m_sEntityName "GENA_TOWN_4"
+          m_aWaypoints {
+           "GENA_WP_TOWN_4"
+          }
+         }
+        }
+       }
+      }
+      GC_Event "{6E1D0A5BCE086513}" {
+       m_sName "Town team 5"
+       m_aActions {
+        GC_SpawnAction "{6E1D0A5BF90F5585}" {
+         m_Spawn GC_AIGroupSpawn "{6E1D0A5B6006043F}" {
+          m_sPrefab "{6E1D0A5BE4A2EDA4}worlds/Burn0ut7/GenaIsDown/Prefabs/Groups/GENA_CDF_TeamB.et"
+          m_sLocation "GENA_TOWN_5_AT"
+          m_sEntityName "GENA_TOWN_5"
+          m_aWaypoints {
+           "GENA_WP_TOWN_5"
+          }
+         }
+        }
+       }
+      }
+      GC_Event "{6E1D0A5B5F2D6677}" {
+       m_sName "Town team 6"
+       m_aActions {
+        GC_SpawnAction "{6E1D0A5B69B04814}" {
+         m_Spawn GC_AIGroupSpawn "{6E1D0A5B5EB77882}" {
+          m_sPrefab "{6E1D0A5B7DABBC1E}worlds/Burn0ut7/GenaIsDown/Prefabs/Groups/GENA_CDF_TeamA.et"
+          m_sLocation "GENA_TOWN_6_AT"
+          m_sEntityName "GENA_TOWN_6"
+          m_aWaypoints {
+           "GENA_WP_TOWN_6"
+          }
+         }
+        }
+       }
+      }
+      GC_Event "{6E1D0A5BC62437CD}" {
+       m_sName "Town team 7"
+       m_aActions {
+        GC_SpawnAction "{6E1D0A5BF123075B}" {
+         m_Spawn GC_AIGroupSpawn "{6E1D0A5B682A56E1}" {
+          m_sPrefab "{6E1D0A5BE4A2EDA4}worlds/Burn0ut7/GenaIsDown/Prefabs/Groups/GENA_CDF_TeamB.et"
+          m_sLocation "GENA_TOWN_7_AT"
+          m_sEntityName "GENA_TOWN_7"
+          m_aWaypoints {
+           "GENA_WP_TOWN_7"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+    GC_RandomEventGroup "{6E1D0A5B415B932F}" {
+     m_sName "Town center"
+     m_iPickCount 2
+     m_aEvents {
+      GC_Event "{6E1D0A5BC149F3D4}" {
+       m_sName "Center team 1"
+       m_aActions {
+        GC_SpawnAction "{6E1D0A5BF64EC342}" {
+         m_Spawn GC_AIGroupSpawn "{6E1D0A5B6F4792F8}" {
+          m_sPrefab "{6E1D0A5B7DABBC1E}worlds/Burn0ut7/GenaIsDown/Prefabs/Groups/GENA_CDF_TeamA.et"
+          m_sLocation "GENA_CENTER_1_AT"
+          m_sEntityName "GENA_CENTER_1"
+          m_aWaypoints {
+           "GENA_WP_CENTER_1"
+          }
+         }
+        }
+       }
+      }
+      GC_Event "{6E1D0A5B46365736}" {
+       m_sName "Center team 2"
+       m_aActions {
+        GC_SpawnAction "{6E1D0A5B66F1DED3}" {
+         m_Spawn GC_AIGroupSpawn "{6E1D0A5B51F6EE45}" {
+          m_sPrefab "{6E1D0A5BE4A2EDA4}worlds/Burn0ut7/GenaIsDown/Prefabs/Groups/GENA_CDF_TeamB.et"
+          m_sLocation "GENA_CENTER_2_AT"
+          m_sEntityName "GENA_CENTER_2"
+          m_aWaypoints {
+           "GENA_WP_CENTER_2"
+          }
+         }
+        }
+       }
+      }
+      GC_Event "{6E1D0A5BDF3F068C}" {
+       m_sName "Center team 3"
+       m_aActions {
+        GC_SpawnAction "{6E1D0A5BE838361A}" {
+         m_Spawn GC_AIGroupSpawn "{6E1D0A5B713167A0}" {
+          m_sPrefab "{6E1D0A5B7DABBC1E}worlds/Burn0ut7/GenaIsDown/Prefabs/Groups/GENA_CDF_TeamA.et"
+          m_sLocation "GENA_CENTER_3_AT"
+          m_sEntityName "GENA_CENTER_3"
+          m_aWaypoints {
+           "GENA_WP_CENTER_3"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+    GC_RandomEventGroup "{6E1D0A5BF37F9156}" {
+     m_sName "Foot patrols"
+     m_iPickCount 3
+     m_aEvents {
+      GC_Event "{6E1D0A5BD852C295}" {
+       m_sName "Patrol TOWN"
+       m_aActions {
+        GC_SpawnAction "{6E1D0A5BEF55F203}" {
+         m_Spawn GC_AIGroupSpawn "{6E1D0A5B765CA3B9}" {
+          m_sPrefab "{6E1D0A5B799FFA3B}worlds/Burn0ut7/GenaIsDown/Prefabs/Groups/GENA_CDF_Patrol.et"
+          m_sLocation "GENA_PAT_TOWN_AT"
+          m_sEntityName "GENA_PAT_TOWN"
+          m_aWaypoints {
+           "GENA_WP_PAT_TOWN"
+          }
+         }
+        }
+       }
+      }
+      GC_Event "{6E1D0A5B6D1B04F5}" {
+       m_sName "Patrol SOUTH"
+       m_aActions {
+        GC_SpawnAction "{6E1D0A5B7FEAEF92}" {
+         m_Spawn GC_AIGroupSpawn "{6E1D0A5B48EDDF04}" {
+          m_sPrefab "{6E1D0A5B799FFA3B}worlds/Burn0ut7/GenaIsDown/Prefabs/Groups/GENA_CDF_Patrol.et"
+          m_sLocation "GENA_PAT_SOUTH_AT"
+          m_sEntityName "GENA_PAT_SOUTH"
+          m_aWaypoints {
+           "GENA_WP_PAT_SOUTH"
+          }
+         }
+        }
+       }
+      }
+      GC_Event "{6E1D0A5BF412554F}" {
+       m_sName "Patrol EAST"
+       m_aActions {
+        GC_SpawnAction "{6E1D0A5BC31565D9}" {
+         m_Spawn GC_AIGroupSpawn "{6E1D0A5B5A1C3463}" {
+          m_sPrefab "{6E1D0A5B799FFA3B}worlds/Burn0ut7/GenaIsDown/Prefabs/Groups/GENA_CDF_Patrol.et"
+          m_sLocation "GENA_PAT_EAST_AT"
+          m_sEntityName "GENA_PAT_EAST"
+          m_aWaypoints {
+           "GENA_WP_PAT_EAST"
+          }
+         }
+        }
+       }
+      }
+      GC_Event "{6E1D0A5BC478A1C0}" {
+       m_sName "Patrol WEST"
+       m_aActions {
+        GC_SpawnAction "{6E1D0A5B5D71F07A}" {
+         m_Spawn GC_AIGroupSpawn "{6E1D0A5B6A76C0EC}" {
+          m_sPrefab "{6E1D0A5B799FFA3B}worlds/Burn0ut7/GenaIsDown/Prefabs/Groups/GENA_CDF_Patrol.et"
+          m_sLocation "GENA_PAT_WEST_AT"
+          m_sEntityName "GENA_PAT_WEST"
+          m_aWaypoints {
+           "GENA_WP_PAT_WEST"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+    GC_RandomEventGroup "{6E1D0A5BCA4491DF}" {
+     m_sName "Sentries"
+     m_iPickCount 5
+     m_aEvents {
+      GC_Event "{6E1D0A5B740035B4}" {
+       m_sName "Sentry 1"
+       m_aActions {
+        GC_SpawnAction "{6E1D0A5B54C7BC51}" {
+         m_Spawn GC_PrefabSpawn "{6E1D0A5B63C08CC7}" {
+          m_sPrefab "{6E1D0A5BE3136DEB}worlds/Burn0ut7/GenaIsDown/Prefabs/GENA_CDF_Sentry.et"
+          m_sLocation "GENA_SENTRY_1_AT"
+         }
+        }
+       }
+      }
+      GC_Event "{6E1D0A5BED09640E}" {
+       m_sName "Sentry 2"
+       m_aActions {
+        GC_SpawnAction "{6E1D0A5BDA0E5498}" {
+         m_Spawn GC_PrefabSpawn "{6E1D0A5B43070522}" {
+          m_sPrefab "{6E1D0A5BE3136DEB}worlds/Burn0ut7/GenaIsDown/Prefabs/GENA_CDF_Sentry.et"
+          m_sLocation "GENA_SENTRY_2_AT"
+         }
+        }
+       }
+      }
+      GC_Event "{6E1D0A5BDD639081}" {
+       m_sName "Sentry 3"
+       m_aActions {
+        GC_SpawnAction "{6E1D0A5B446AC13B}" {
+         m_Spawn GC_PrefabSpawn "{6E1D0A5B736DF1AD}" {
+          m_sPrefab "{6E1D0A5BE3136DEB}worlds/Burn0ut7/GenaIsDown/Prefabs/GENA_CDF_Sentry.et"
+          m_sLocation "GENA_SENTRY_3_AT"
+         }
+        }
+       }
+      }
+      GC_Event "{6E1D0A5B4DDC8D10}" {
+       m_sName "Sentry 4"
+       m_aActions {
+        GC_SpawnAction "{6E1D0A5B7ADBBD86}" {
+         m_Spawn GC_PrefabSpawn "{6E1D0A5BEA64A017}" {
+          m_sPrefab "{6E1D0A5BE3136DEB}worlds/Burn0ut7/GenaIsDown/Prefabs/GENA_CDF_Sentry.et"
+          m_sLocation "GENA_SENTRY_4_AT"
+         }
+        }
+       }
+      }
+      GC_Event "{6E1D0A5B5D964857}" {
+       m_sName "Sentry 5"
+       m_aActions {
+        GC_SpawnAction "{6E1D0A5BC49F19ED}" {
+         m_Spawn GC_PrefabSpawn "{6E1D0A5BF398297B}" {
+          m_sPrefab "{6E1D0A5BE3136DEB}worlds/Burn0ut7/GenaIsDown/Prefabs/GENA_CDF_Sentry.et"
+          m_sLocation "GENA_SENTRY_5_AT"
+         }
+        }
+       }
+      }
+      GC_Event "{6E1D0A5BC3F2DDF4}" {
+       m_sName "Sentry 6"
+       m_aActions {
+        GC_SpawnAction "{6E1D0A5BF4F5ED62}" {
+         m_Spawn GC_PrefabSpawn "{6E1D0A5B6A9178C1}" {
+          m_sPrefab "{6E1D0A5BE3136DEB}worlds/Burn0ut7/GenaIsDown/Prefabs/GENA_CDF_Sentry.et"
+          m_sLocation "GENA_SENTRY_6_AT"
+         }
+        }
+       }
+      }
+      GC_Event "{6E1D0A5BFD43A149}" {
+       m_sName "Sentry 7"
+       m_aActions {
+        GC_SpawnAction "{6E1D0A5B6DFCBCD8}" {
+         m_Spawn GC_PrefabSpawn "{6E1D0A5B5AFB8C4E}" {
+          m_sPrefab "{6E1D0A5BE3136DEB}worlds/Burn0ut7/GenaIsDown/Prefabs/GENA_CDF_Sentry.et"
+          m_sLocation "GENA_SENTRY_7_AT"
+         }
+        }
+       }
+      }
+     }
+    }
+    GC_RandomEventGroup "{6E1D0A5BD50D7106}" {
+     m_sName "Heavy machine guns"
+     m_iPickCount 2
+     m_aEvents {
+      GC_Event "{6E1D0A5B738A4980}" {
+       m_sName "Machine gun 1"
+       m_aActions {
+        GC_SpawnAction "{6E1D0A5B448D7916}" {
+         m_Spawn GC_CrewedVehicleSpawn "{6E1D0A5BDD8428AC}" {
+          m_sPrefab "{29F0CC704A582154}Prefabs/Weapons/Tripods/6T7/Tripod_6T7_NSV.et"
+          m_sLocation "GENA_NSV_1_AT"
+          m_aCrewGroups {
+           GC_SpawnCrewGroup "{6E1D0A5BEA83183A}" {
+            m_bPassengers 0
+            m_aCharacters {
+             "{E74C22EDA295274F}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_MG.et"
+            }
+            m_bKeepGunnersSeated 1
+           }
+          }
+         }
+        }
+       }
+      }
+      GC_Event "{6E1D0A5B74E78D99}" {
+       m_sName "Machine gun 2"
+       m_aActions {
+        GC_SpawnAction "{6E1D0A5B43E0BD0F}" {
+         m_Spawn GC_CrewedVehicleSpawn "{6E1D0A5BDAE9ECB5}" {
+          m_sPrefab "{29F0CC704A582154}Prefabs/Weapons/Tripods/6T7/Tripod_6T7_NSV.et"
+          m_sLocation "GENA_NSV_2_AT"
+          m_aCrewGroups {
+           GC_SpawnCrewGroup "{6E1D0A5BEDEEDC23}" {
+            m_bPassengers 0
+            m_aCharacters {
+             "{E74C22EDA295274F}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_MG.et"
+            }
+            m_bKeepGunnersSeated 1
+           }
+          }
+         }
+        }
+       }
+      }
+      GC_Event "{6E1D0A5B4B69E4A5}" {
+       m_sName "Machine gun 3"
+       m_aActions {
+        GC_SpawnAction "{6E1D0A5B7C6ED433}" {
+         m_Spawn GC_CrewedVehicleSpawn "{6E1D0A5BD35FA09E}" {
+          m_sPrefab "{29F0CC704A582154}Prefabs/Weapons/Tripods/6T7/Tripod_6T7_NSV.et"
+          m_sLocation "GENA_NSV_3_AT"
+          m_aCrewGroups {
+           GC_SpawnCrewGroup "{6E1D0A5BE4589008}" {
+            m_bPassengers 0
+            m_aCharacters {
+             "{E74C22EDA295274F}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_MG.et"
+            }
+            m_bKeepGunnersSeated 1
+           }
+          }
+         }
+        }
+       }
+      }
+      GC_Event "{6E1D0A5B4C0420BC}" {
+       m_sName "Machine gun 4"
+       m_aActions {
+        GC_SpawnAction "{6E1D0A5B7B03102A}" {
+         m_Spawn GC_CrewedVehicleSpawn "{6E1D0A5BE5678589}" {
+          m_sPrefab "{29F0CC704A582154}Prefabs/Weapons/Tripods/6T7/Tripod_6T7_NSV.et"
+          m_sLocation "GENA_NSV_4_AT"
+          m_aCrewGroups {
+           GC_SpawnCrewGroup "{6E1D0A5BD260B51F}" {
+            m_bPassengers 0
+            m_aCharacters {
+             "{E74C22EDA295274F}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_MG.et"
+            }
+            m_bKeepGunnersSeated 1
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+    GC_Event "{6E1D0A5B45B26C97}" {
+     m_sName "Airfield guard"
+     m_aActions {
+      GC_SpawnAction "{6E1D0A5B72B55C01}" {
+       m_Spawn GC_AIGroupSpawn "{6E1D0A5BE20A4190}" {
+        m_sPrefab "{6E1D0A5B7DABBC1E}worlds/Burn0ut7/GenaIsDown/Prefabs/Groups/GENA_CDF_TeamA.et"
+        m_sLocation "GENA_AIRFIELD_AT"
+        m_sEntityName "GENA_AIRFIELD"
+        m_aWaypoints {
+         "GENA_WP_AIRFIELD"
+        }
+       }
+      }
+     }
+    }
+    GC_RandomEventGroup "{6E1D0A5B6BAE6D40}" {
+     m_sName "Vehicle patrol"
+     m_iPickCount 1
+     m_aEvents {
+      GC_Event "{6E1D0A5BFC7CB4C8}" {
+       m_sName "BRDM patrol"
+       m_aActions {
+        GC_SpawnAction "{6E1D0A5BCB7B845E}" {
+         m_Spawn GC_CrewedVehicleSpawn "{6E1D0A5B5272D5E4}" {
+          m_sPrefab "{442939C9617DF228}Prefabs/Vehicles/Wheeled/BRDM2/BRDM2_FIA.et"
+          m_sLocation "GENA_CAR_AT"
+          m_aCrewGroups {
+           GC_SpawnCrewGroup "{6E1D0A5B6575E572}" {
+            m_bPassengers 0
+            m_aCharacters {
+             "{BCEDDA28CF95A98D}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_CrewDriver.et"
+             "{5BC67DC8E762A020}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_CrewGunner.et"
+            }
+            m_sGroupName "GENA_CAR_V"
+            m_aWaypoints {
+             "GENA_WP_CAR_1"
+            }
+            m_bKeepGunnersSeated 1
+           }
+          }
+         }
+        }
+       }
+      }
+      GC_Event "{6E1D0A5BFB1170D1}" {
+       m_sName "UAZ patrol"
+       m_aActions {
+        GC_SpawnAction "{6E1D0A5BCC164047}" {
+         m_Spawn GC_CrewedVehicleSpawn "{6E1D0A5B551F11FD}" {
+          m_sPrefab "{22B327C6752EC4D4}Prefabs/Vehicles/Wheeled/UAZ469/UAZ469_PKM_FIA.et"
+          m_sLocation "GENA_CAR_AT"
+          m_aCrewGroups {
+           GC_SpawnCrewGroup "{6E1D0A5B6218216B}" {
+            m_bPassengers 0
+            m_aCharacters {
+             "{BCEDDA28CF95A98D}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_CrewDriver.et"
+             "{5BC67DC8E762A020}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_CrewGunner.et"
+            }
+            m_sGroupName "GENA_CAR_V"
+            m_aWaypoints {
+             "GENA_WP_CAR_2"
+            }
+            m_bKeepGunnersSeated 1
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+    GC_Event "{6E1D0A5B58021137}" {
+     m_sName "Investigate RIGHT"
+     m_aConditions {
+      GC_CustomScriptCondition "{6E1D0A5B6044B766}" {
+       m_Script GENA_GroupsLost "{6E1D0A5B574387F0}" {
+        m_aGroups {
+         "GENA_OP_RIGHT"
+        }
+        m_iCount 1
+       }
+      }
+      GC_MissionFlagCondition "{6E1D0A5BF94DE6DC}" {
+       m_sFlagName "gena_checked"
+       m_bRequireFalse 1
+      }
+      GC_AreaCondition "{6E1D0A5B6729737F}" {
+       m_sArea "GENA_AREA_AIRFIELD"
+       m_Targets GC_CharacterAreaTargets "{6E1D0A5BCE4AD64A}" {
+        m_iWho 0
+        m_aFactions {
+         "RHS_AFRF"
+        }
+       }
+       m_Requirement GC_AreaCount "{6E1D0A5B502E43E9}" {
+        m_iComparison 2
+        m_iRequiredCount 0
+       }
+      }
+     }
+     m_aActions {
+      GC_FlagAction "{6E1D0A5BFE2022C5}" {
+       m_sFlagName "gena_checked"
+      }
+      GC_FlagAction "{6E1D0A5BC9271253}" {
+       m_sFlagName "gena_checked_right"
+      }
+      GC_MessageAction "{6E1D0A5B59980FC2}" {
+       m_iDelivery 2
+       m_sMessage "Gena Is Down: squad sent to outpost RIGHT"
+      }
+      GC_SpawnAction "{6E1D0A5B493572A8}" {
+       m_Spawn GC_CrewedVehicleSpawn "{6E1D0A5BD751E70B}" {
+        m_sPrefab "{22B327C6752EC4D4}Prefabs/Vehicles/Wheeled/UAZ469/UAZ469_PKM_FIA.et"
+        m_sLocation "GENA_QRF_1"
+        m_aCrewGroups {
+         GC_SpawnCrewGroup "{6E1D0A5BE056D79D}" {
+          m_bPassengers 0
+          m_aCharacters {
+           "{BCEDDA28CF95A98D}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_CrewDriver.et"
+           "{5BC67DC8E762A020}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_CrewGunner.et"
+          }
+          m_sGroupName "GENA_CHECK_RIGHT_CAR_V"
+          m_aWaypoints {
+           "GENA_WP_RIGHT_DROP"
+           "GENA_WP_RIGHT_HOLD"
+          }
+          m_bKeepGunnersSeated 1
+         }
+        }
+       }
+      }
+      GC_SpawnAction "{6E1D0A5B77840E15}" {
+       m_bScheduleAction 1
+       m_fActionDelay 8
+       m_Spawn GC_CrewedVehicleSpawn "{6E1D0A5B40833E83}" {
+        m_sPrefab "{16E32C3ABEAFC2C6}Prefabs/Vehicles/Wheeled/Ural4320/Ural4320_FIA_transport.et"
+        m_sLocation "GENA_QRF_2"
+        m_aCrewGroups {
+         GC_SpawnCrewGroup "{6E1D0A5B7E32423E}" {
+          m_bPassengers 0
+          m_aCharacters {
+           "{BCEDDA28CF95A98D}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_CrewDriver.et"
+          }
+          m_sGroupName "GENA_CHECK_RIGHT_V"
+          m_aWaypoints {
+           "GENA_WP_RIGHT_DROP"
+           "GENA_WP_RIGHT_HOLD"
+          }
+          m_bKeepGunnersSeated 1
+         }
+         GC_SpawnCrewGroup "{6E1D0A5BE73B1384}" {
+          m_bDriver 0
+          m_bGunners 0
+          m_aCharacters {
+           "{D8D30DE8FE5E91BF}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_SL.et"
+           "{B55BFCF7CCDA33AC}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_AR.et"
+           "{6DF39536B5532DF0}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_AT.et"
+           "{17E6C181CE0882BD}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_AAT.et"
+           "{597FEF0054FC7880}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_Rifleman.et"
+           "{E74C22EDA295274F}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_MG.et"
+           "{3146BF015ED67124}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_Medic.et"
+          }
+          m_sGroupName "GENA_CHECK_RIGHT"
+          m_aWaypoints {
+           "GENA_WP_RIGHT_OUT"
+           "GENA_WP_RIGHT_SWEEP"
+          }
+          m_fWaypointDelay 330
+         }
+        }
+       }
+      }
+      GC_AssignWaypointsAction "{6E1D0A5BD03C2312}" {
+       m_bScheduleAction 1
+       m_fActionDelay 428
+       m_sGroupName "GENA_CHECK_RIGHT"
+       m_aWaypoints {
+        "GENA_WP_RIGHT_OUT"
+        "GENA_WP_RIGHT_SWEEP"
+       }
+       m_bReplaceExisting 1
+      }
+     }
+     m_Advanced GC_EventOptions "{6E1D0A5B6E9F3F54}" {
+      m_fDelay 30
+     }
+    }
+    GC_Event "{6E1D0A5BEF17415A}" {
+     m_sName "Investigate second RIGHT"
+     m_aConditions {
+      GC_CustomScriptCondition "{6E1D0A5BF60C701B}" {
+       m_Script GENA_GroupsLost "{6E1D0A5B6F0521A1}" {
+        m_aGroups {
+         "GENA_OP_RIGHT"
+        }
+        m_iCount 1
+       }
+      }
+      GC_MissionFlagCondition "{6E1D0A5BC10B408D}" {
+       m_sFlagName "gena_checked"
+      }
+      GC_MissionFlagCondition "{6E1D0A5B5F6FD52E}" {
+       m_sFlagName "gena_checked_right"
+       m_bRequireFalse 1
+      }
+      GC_MissionFlagCondition "{6E1D0A5B6868E5B8}" {
+       m_sFlagName "gena_checked_twice"
+       m_bRequireFalse 1
+      }
+      GC_AreaCondition "{6E1D0A5B56D99905}" {
+       m_sArea "GENA_AREA_AIRFIELD"
+       m_Targets GC_CharacterAreaTargets "{6E1D0A5BF161B402}" {
+        m_iWho 0
+        m_aFactions {
+         "RHS_AFRF"
+        }
+       }
+       m_Requirement GC_AreaCount "{6E1D0A5BC6668494}" {
+        m_iComparison 2
+        m_iRequiredCount 0
+       }
+      }
+     }
+     m_aActions {
+      GC_FlagAction "{6E1D0A5B61DEA993}" {
+       m_sFlagName "gena_checked_twice"
+      }
+      GC_MessageAction "{6E1D0A5B41192076}" {
+       m_iDelivery 2
+       m_sMessage "Gena Is Down: second squad sent to outpost RIGHT"
+      }
+      GC_SpawnAction "{6E1D0A5B493572A8}" {
+       m_Spawn GC_CrewedVehicleSpawn "{6E1D0A5BD751E70B}" {
+        m_sPrefab "{22B327C6752EC4D4}Prefabs/Vehicles/Wheeled/UAZ469/UAZ469_PKM_FIA.et"
+        m_sLocation "GENA_QRF_1"
+        m_aCrewGroups {
+         GC_SpawnCrewGroup "{6E1D0A5BE056D79D}" {
+          m_bPassengers 0
+          m_aCharacters {
+           "{BCEDDA28CF95A98D}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_CrewDriver.et"
+           "{5BC67DC8E762A020}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_CrewGunner.et"
+          }
+          m_sGroupName "GENA_CHECK_RIGHT_CAR_V"
+          m_aWaypoints {
+           "GENA_WP_RIGHT_DROP"
+           "GENA_WP_RIGHT_HOLD"
+          }
+          m_bKeepGunnersSeated 1
+         }
+        }
+       }
+      }
+      GC_SpawnAction "{6E1D0A5B77840E15}" {
+       m_bScheduleAction 1
+       m_fActionDelay 8
+       m_Spawn GC_CrewedVehicleSpawn "{6E1D0A5B40833E83}" {
+        m_sPrefab "{16E32C3ABEAFC2C6}Prefabs/Vehicles/Wheeled/Ural4320/Ural4320_FIA_transport.et"
+        m_sLocation "GENA_QRF_2"
+        m_aCrewGroups {
+         GC_SpawnCrewGroup "{6E1D0A5B7E32423E}" {
+          m_bPassengers 0
+          m_aCharacters {
+           "{BCEDDA28CF95A98D}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_CrewDriver.et"
+          }
+          m_sGroupName "GENA_CHECK_RIGHT_V"
+          m_aWaypoints {
+           "GENA_WP_RIGHT_DROP"
+           "GENA_WP_RIGHT_HOLD"
+          }
+          m_bKeepGunnersSeated 1
+         }
+         GC_SpawnCrewGroup "{6E1D0A5BE73B1384}" {
+          m_bDriver 0
+          m_bGunners 0
+          m_aCharacters {
+           "{D8D30DE8FE5E91BF}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_SL.et"
+           "{B55BFCF7CCDA33AC}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_AR.et"
+           "{6DF39536B5532DF0}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_AT.et"
+           "{17E6C181CE0882BD}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_AAT.et"
+           "{597FEF0054FC7880}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_Rifleman.et"
+           "{E74C22EDA295274F}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_MG.et"
+           "{3146BF015ED67124}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_Medic.et"
+          }
+          m_sGroupName "GENA_CHECK_RIGHT"
+          m_aWaypoints {
+           "GENA_WP_RIGHT_OUT"
+           "GENA_WP_RIGHT_SWEEP"
+          }
+          m_fWaypointDelay 330
+         }
+        }
+       }
+      }
+      GC_AssignWaypointsAction "{6E1D0A5BD03C2312}" {
+       m_bScheduleAction 1
+       m_fActionDelay 428
+       m_sGroupName "GENA_CHECK_RIGHT"
+       m_aWaypoints {
+        "GENA_WP_RIGHT_OUT"
+        "GENA_WP_RIGHT_SWEEP"
+       }
+       m_bReplaceExisting 1
+      }
+     }
+     m_Advanced GC_EventOptions "{6E1D0A5B761E10E0}" {
+      m_fDelay 100
+     }
+    }
+    GC_Event "{6E1D0A5B744286ED}" {
+     m_sName "Investigate LEFT"
+     m_aConditions {
+      GC_CustomScriptCondition "{6E1D0A5B5A5E873A}" {
+       m_Script GENA_GroupsLost "{6E1D0A5B6D59B7AC}" {
+        m_aGroups {
+         "GENA_OP_LEFT"
+        }
+        m_iCount 1
+       }
+      }
+      GC_MissionFlagCondition "{6E1D0A5BC357D680}" {
+       m_sFlagName "gena_checked"
+       m_bRequireFalse 1
+      }
+      GC_AreaCondition "{6E1D0A5B53E8CB11}" {
+       m_sArea "GENA_AREA_AIRFIELD"
+       m_Targets GC_CharacterAreaTargets "{6E1D0A5BF450E616}" {
+        m_iWho 0
+        m_aFactions {
+         "RHS_AFRF"
+        }
+       }
+       m_Requirement GC_AreaCount "{6E1D0A5B64EFFB87}" {
+        m_iComparison 2
+        m_iRequiredCount 0
+       }
+      }
+     }
+     m_aActions {
+      GC_FlagAction "{6E1D0A5B732F42F4}" {
+       m_sFlagName "gena_checked"
+      }
+      GC_FlagAction "{6E1D0A5B44287262}" {
+       m_sFlagName "gena_checked_left"
+      }
+      GC_MessageAction "{6E1D0A5BDD2123D8}" {
+       m_iDelivery 2
+       m_sMessage "Gena Is Down: squad sent to outpost LEFT"
+      }
+      GC_SpawnAction "{6E1D0A5B4FC2A844}" {
+       m_Spawn GC_CrewedVehicleSpawn "{6E1D0A5BDF7DB5D5}" {
+        m_sPrefab "{22B327C6752EC4D4}Prefabs/Vehicles/Wheeled/UAZ469/UAZ469_PKM_FIA.et"
+        m_sLocation "GENA_QRF_1"
+        m_aCrewGroups {
+         GC_SpawnCrewGroup "{6E1D0A5BE87A8543}" {
+          m_bPassengers 0
+          m_aCharacters {
+           "{BCEDDA28CF95A98D}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_CrewDriver.et"
+           "{5BC67DC8E762A020}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_CrewGunner.et"
+          }
+          m_sGroupName "GENA_CHECK_LEFT_CAR_V"
+          m_aWaypoints {
+           "GENA_WP_LEFT_DROP"
+           "GENA_WP_LEFT_HOLD"
+          }
+          m_bKeepGunnersSeated 1
+         }
+        }
+       }
+      }
+      GC_SpawnAction "{6E1D0A5BF33D220F}" {
+       m_bScheduleAction 1
+       m_fActionDelay 8
+       m_Spawn GC_CrewedVehicleSpawn "{6E1D0A5BC43A1299}" {
+        m_sPrefab "{16E32C3ABEAFC2C6}Prefabs/Vehicles/Wheeled/Ural4320/Ural4320_FIA_transport.et"
+        m_sLocation "GENA_QRF_2"
+        m_aCrewGroups {
+         GC_SpawnCrewGroup "{6E1D0A5B78C598D2}" {
+          m_bPassengers 0
+          m_aCharacters {
+           "{BCEDDA28CF95A98D}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_CrewDriver.et"
+          }
+          m_sGroupName "GENA_CHECK_LEFT_V"
+          m_aWaypoints {
+           "GENA_WP_LEFT_DROP"
+           "GENA_WP_LEFT_HOLD"
+          }
+          m_bKeepGunnersSeated 1
+         }
+         GC_SpawnCrewGroup "{6E1D0A5B6A3473B5}" {
+          m_bDriver 0
+          m_bGunners 0
+          m_aCharacters {
+           "{D8D30DE8FE5E91BF}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_SL.et"
+           "{B55BFCF7CCDA33AC}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_AR.et"
+           "{6DF39536B5532DF0}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_AT.et"
+           "{17E6C181CE0882BD}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_AAT.et"
+           "{597FEF0054FC7880}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_Rifleman.et"
+           "{E74C22EDA295274F}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_MG.et"
+           "{3146BF015ED67124}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_Medic.et"
+          }
+          m_sGroupName "GENA_CHECK_LEFT"
+          m_aWaypoints {
+           "GENA_WP_LEFT_OUT"
+           "GENA_WP_LEFT_SWEEP"
+          }
+          m_fWaypointDelay 520
+         }
+        }
+       }
+      }
+      GC_AssignWaypointsAction "{6E1D0A5B5D334323}" {
+       m_bScheduleAction 1
+       m_fActionDelay 618
+       m_sGroupName "GENA_CHECK_LEFT"
+       m_aWaypoints {
+        "GENA_WP_LEFT_OUT"
+        "GENA_WP_LEFT_SWEEP"
+       }
+       m_bReplaceExisting 1
+      }
+     }
+     m_Advanced GC_EventOptions "{6E1D0A5BEA26134E}" {
+      m_fDelay 30
+     }
+    }
+    GC_Event "{6E1D0A5B5DD4FB0E}" {
+     m_sName "Investigate second LEFT"
+     m_aConditions {
+      GC_CustomScriptCondition "{6E1D0A5BDA4CE7C1}" {
+       m_Script GENA_GroupsLost "{6E1D0A5B4345B67B}" {
+        m_aGroups {
+         "GENA_OP_LEFT"
+        }
+        m_iCount 1
+       }
+      }
+      GC_MissionFlagCondition "{6E1D0A5BED4BD757}" {
+       m_sFlagName "gena_checked"
+      }
+      GC_MissionFlagCondition "{6E1D0A5B7DF4CAC6}" {
+       m_sFlagName "gena_checked_left"
+       m_bRequireFalse 1
+      }
+      GC_MissionFlagCondition "{6E1D0A5B4AF3FA50}" {
+       m_sFlagName "gena_checked_twice"
+       m_bRequireFalse 1
+      }
+      GC_AreaCondition "{6E1D0A5B5AB93F17}" {
+       m_sArea "GENA_AREA_AIRFIELD"
+       m_Targets GC_CharacterAreaTargets "{6E1D0A5BF4B75E3B}" {
+        m_iWho 0
+        m_aFactions {
+         "RHS_AFRF"
+        }
+       }
+       m_Requirement GC_AreaCount "{6E1D0A5BC3B06EAD}" {
+        m_iComparison 2
+        m_iRequiredCount 0
+       }
+      }
+     }
+     m_aActions {
+      GC_FlagAction "{6E1D0A5B6DBE0F81}" {
+       m_sFlagName "gena_checked_twice"
+      }
+      GC_MessageAction "{6E1D0A5BF3DA9A22}" {
+       m_iDelivery 2
+       m_sMessage "Gena Is Down: second squad sent to outpost LEFT"
+      }
+      GC_SpawnAction "{6E1D0A5B4FC2A844}" {
+       m_Spawn GC_CrewedVehicleSpawn "{6E1D0A5BDF7DB5D5}" {
+        m_sPrefab "{22B327C6752EC4D4}Prefabs/Vehicles/Wheeled/UAZ469/UAZ469_PKM_FIA.et"
+        m_sLocation "GENA_QRF_1"
+        m_aCrewGroups {
+         GC_SpawnCrewGroup "{6E1D0A5BE87A8543}" {
+          m_bPassengers 0
+          m_aCharacters {
+           "{BCEDDA28CF95A98D}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_CrewDriver.et"
+           "{5BC67DC8E762A020}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_CrewGunner.et"
+          }
+          m_sGroupName "GENA_CHECK_LEFT_CAR_V"
+          m_aWaypoints {
+           "GENA_WP_LEFT_DROP"
+           "GENA_WP_LEFT_HOLD"
+          }
+          m_bKeepGunnersSeated 1
+         }
+        }
+       }
+      }
+      GC_SpawnAction "{6E1D0A5BF33D220F}" {
+       m_bScheduleAction 1
+       m_fActionDelay 8
+       m_Spawn GC_CrewedVehicleSpawn "{6E1D0A5BC43A1299}" {
+        m_sPrefab "{16E32C3ABEAFC2C6}Prefabs/Vehicles/Wheeled/Ural4320/Ural4320_FIA_transport.et"
+        m_sLocation "GENA_QRF_2"
+        m_aCrewGroups {
+         GC_SpawnCrewGroup "{6E1D0A5B78C598D2}" {
+          m_bPassengers 0
+          m_aCharacters {
+           "{BCEDDA28CF95A98D}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_CrewDriver.et"
+          }
+          m_sGroupName "GENA_CHECK_LEFT_V"
+          m_aWaypoints {
+           "GENA_WP_LEFT_DROP"
+           "GENA_WP_LEFT_HOLD"
+          }
+          m_bKeepGunnersSeated 1
+         }
+         GC_SpawnCrewGroup "{6E1D0A5B6A3473B5}" {
+          m_bDriver 0
+          m_bGunners 0
+          m_aCharacters {
+           "{D8D30DE8FE5E91BF}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_SL.et"
+           "{B55BFCF7CCDA33AC}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_AR.et"
+           "{6DF39536B5532DF0}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_AT.et"
+           "{17E6C181CE0882BD}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_AAT.et"
+           "{597FEF0054FC7880}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_Rifleman.et"
+           "{E74C22EDA295274F}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_MG.et"
+           "{3146BF015ED67124}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_Medic.et"
+          }
+          m_sGroupName "GENA_CHECK_LEFT"
+          m_aWaypoints {
+           "GENA_WP_LEFT_OUT"
+           "GENA_WP_LEFT_SWEEP"
+          }
+          m_fWaypointDelay 520
+         }
+        }
+       }
+      }
+      GC_AssignWaypointsAction "{6E1D0A5B5D334323}" {
+       m_bScheduleAction 1
+       m_fActionDelay 618
+       m_sGroupName "GENA_CHECK_LEFT"
+       m_aWaypoints {
+        "GENA_WP_LEFT_OUT"
+        "GENA_WP_LEFT_SWEEP"
+       }
+       m_bReplaceExisting 1
+      }
+     }
+     m_Advanced GC_EventOptions "{6E1D0A5BC4DDAAB4}" {
+      m_fDelay 100
+     }
+    }
+    GC_Event "{6E1D0A5B70F3E258}" {
+     m_sName "Investigate KHELM"
+     m_aConditions {
+      GC_CustomScriptCondition "{6E1D0A5BD470D7DE}" {
+       m_Script GENA_GroupsLost "{6E1D0A5BE377E748}" {
+        m_aGroups {
+         "GENA_OP_KHELM"
+        }
+        m_iCount 1
+       }
+      }
+      GC_MissionFlagCondition "{6E1D0A5B7E286A6A}" {
+       m_sFlagName "gena_checked"
+       m_bRequireFalse 1
+      }
+      GC_AreaCondition "{6E1D0A5BE7213BD0}" {
+       m_sArea "GENA_AREA_AIRFIELD"
+       m_Targets GC_CharacterAreaTargets "{6E1D0A5B492F5AFC}" {
+        m_iWho 0
+        m_aFactions {
+         "RHS_AFRF"
+        }
+       }
+       m_Requirement GC_AreaCount "{6E1D0A5BD0260B46}" {
+        m_iComparison 2
+        m_iRequiredCount 0
+       }
+      }
+     }
+     m_aActions {
+      GC_FlagAction "{6E1D0A5B7945AE73}" {
+       m_sFlagName "gena_checked"
+      }
+      GC_FlagAction "{6E1D0A5B4E429EE5}" {
+       m_sFlagName "gena_checked_khelm"
+      }
+      GC_MessageAction "{6E1D0A5BD74BCF5F}" {
+       m_iDelivery 2
+       m_sMessage "Gena Is Down: squad sent to outpost KHELM"
+      }
+      GC_SpawnAction "{6E1D0A5B43A20E56}" {
+       m_Spawn GC_CrewedVehicleSpawn "{6E1D0A5BDAAB5FEC}" {
+        m_sPrefab "{22B327C6752EC4D4}Prefabs/Vehicles/Wheeled/UAZ469/UAZ469_PKM_FIA.et"
+        m_sLocation "GENA_QRF_1"
+        m_aCrewGroups {
+         GC_SpawnCrewGroup "{6E1D0A5BEDAC6F7A}" {
+          m_bPassengers 0
+          m_aCharacters {
+           "{BCEDDA28CF95A98D}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_CrewDriver.et"
+           "{5BC67DC8E762A020}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_CrewGunner.et"
+          }
+          m_sGroupName "GENA_CHECK_KHELM_CAR_V"
+          m_aWaypoints {
+           "GENA_WP_KHELM_DROP"
+           "GENA_WP_KHELM_HOLD"
+          }
+          m_bKeepGunnersSeated 1
+         }
+        }
+       }
+      }
+      GC_SpawnAction "{6E1D0A5B73C8FAD9}" {
+       m_bScheduleAction 1
+       m_fActionDelay 8
+       m_Spawn GC_CrewedVehicleSpawn "{6E1D0A5B44CFCA4F}" {
+        m_sPrefab "{16E32C3ABEAFC2C6}Prefabs/Vehicles/Wheeled/Ural4320/Ural4320_FIA_transport.et"
+        m_sLocation "GENA_QRF_2"
+        m_aCrewGroups {
+         GC_SpawnCrewGroup "{6E1D0A5B74A53EC0}" {
+          m_bPassengers 0
+          m_aCharacters {
+           "{BCEDDA28CF95A98D}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_CrewDriver.et"
+          }
+          m_sGroupName "GENA_CHECK_KHELM_V"
+          m_aWaypoints {
+           "GENA_WP_KHELM_DROP"
+           "GENA_WP_KHELM_HOLD"
+          }
+          m_bKeepGunnersSeated 1
+         }
+         GC_SpawnCrewGroup "{6E1D0A5BEAC1AB63}" {
+          m_bDriver 0
+          m_bGunners 0
+          m_aCharacters {
+           "{D8D30DE8FE5E91BF}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_SL.et"
+           "{B55BFCF7CCDA33AC}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_AR.et"
+           "{6DF39536B5532DF0}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_AT.et"
+           "{17E6C181CE0882BD}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_AAT.et"
+           "{597FEF0054FC7880}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_Rifleman.et"
+           "{E74C22EDA295274F}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_MG.et"
+           "{3146BF015ED67124}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_Medic.et"
+          }
+          m_sGroupName "GENA_CHECK_KHELM"
+          m_aWaypoints {
+           "GENA_WP_KHELM_OUT"
+           "GENA_WP_KHELM_SWEEP"
+          }
+          m_fWaypointDelay 330
+         }
+        }
+       }
+      }
+      GC_AssignWaypointsAction "{6E1D0A5BDDC69BF5}" {
+       m_bScheduleAction 1
+       m_fActionDelay 428
+       m_sGroupName "GENA_CHECK_KHELM"
+       m_aWaypoints {
+        "GENA_WP_KHELM_OUT"
+        "GENA_WP_KHELM_SWEEP"
+       }
+       m_bReplaceExisting 1
+      }
+     }
+     m_Advanced GC_EventOptions "{6E1D0A5BE04CFFC9}" {
+      m_fDelay 30
+     }
+    }
+    GC_Event "{6E1D0A5B4C1E08E8}" {
+     m_sName "Investigate second KHELM"
+     m_aConditions {
+      GC_CustomScriptCondition "{6E1D0A5B67335B2B}" {
+       m_Script GENA_GroupsLost "{6E1D0A5B47F4D2CE}" {
+        m_aGroups {
+         "GENA_OP_KHELM"
+        }
+        m_iCount 1
+       }
+      }
+      GC_MissionFlagCondition "{6E1D0A5B50346BBD}" {
+       m_sFlagName "gena_checked"
+      }
+      GC_MissionFlagCondition "{6E1D0A5BC93D3A07}" {
+       m_sFlagName "gena_checked_khelm"
+       m_bRequireFalse 1
+      }
+      GC_MissionFlagCondition "{6E1D0A5BFE3A0A91}" {
+       m_sFlagName "gena_checked_twice"
+       m_bRequireFalse 1
+      }
+      GC_AreaCondition "{6E1D0A5BCE50FE1E}" {
+       m_sArea "GENA_AREA_AIRFIELD"
+       m_Targets GC_CharacterAreaTargets "{6E1D0A5B605E9F32}" {
+        m_iWho 0
+        m_aFactions {
+         "RHS_AFRF"
+        }
+       }
+       m_Requirement GC_AreaCount "{6E1D0A5B5759AFA4}" {
+        m_iComparison 2
+        m_iRequiredCount 0
+       }
+      }
+     }
+     m_aActions {
+      GC_FlagAction "{6E1D0A5BF957CE88}" {
+       m_sFlagName "gena_checked_twice"
+      }
+      GC_MessageAction "{6E1D0A5B69E8D319}" {
+       m_iDelivery 2
+       m_sMessage "Gena Is Down: second squad sent to outpost KHELM"
+      }
+      GC_SpawnAction "{6E1D0A5B43A20E56}" {
+       m_Spawn GC_CrewedVehicleSpawn "{6E1D0A5BDAAB5FEC}" {
+        m_sPrefab "{22B327C6752EC4D4}Prefabs/Vehicles/Wheeled/UAZ469/UAZ469_PKM_FIA.et"
+        m_sLocation "GENA_QRF_1"
+        m_aCrewGroups {
+         GC_SpawnCrewGroup "{6E1D0A5BEDAC6F7A}" {
+          m_bPassengers 0
+          m_aCharacters {
+           "{BCEDDA28CF95A98D}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_CrewDriver.et"
+           "{5BC67DC8E762A020}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_CrewGunner.et"
+          }
+          m_sGroupName "GENA_CHECK_KHELM_CAR_V"
+          m_aWaypoints {
+           "GENA_WP_KHELM_DROP"
+           "GENA_WP_KHELM_HOLD"
+          }
+          m_bKeepGunnersSeated 1
+         }
+        }
+       }
+      }
+      GC_SpawnAction "{6E1D0A5B73C8FAD9}" {
+       m_bScheduleAction 1
+       m_fActionDelay 8
+       m_Spawn GC_CrewedVehicleSpawn "{6E1D0A5B44CFCA4F}" {
+        m_sPrefab "{16E32C3ABEAFC2C6}Prefabs/Vehicles/Wheeled/Ural4320/Ural4320_FIA_transport.et"
+        m_sLocation "GENA_QRF_2"
+        m_aCrewGroups {
+         GC_SpawnCrewGroup "{6E1D0A5B74A53EC0}" {
+          m_bPassengers 0
+          m_aCharacters {
+           "{BCEDDA28CF95A98D}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_CrewDriver.et"
+          }
+          m_sGroupName "GENA_CHECK_KHELM_V"
+          m_aWaypoints {
+           "GENA_WP_KHELM_DROP"
+           "GENA_WP_KHELM_HOLD"
+          }
+          m_bKeepGunnersSeated 1
+         }
+         GC_SpawnCrewGroup "{6E1D0A5BEAC1AB63}" {
+          m_bDriver 0
+          m_bGunners 0
+          m_aCharacters {
+           "{D8D30DE8FE5E91BF}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_SL.et"
+           "{B55BFCF7CCDA33AC}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_AR.et"
+           "{6DF39536B5532DF0}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_AT.et"
+           "{17E6C181CE0882BD}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_AAT.et"
+           "{597FEF0054FC7880}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_Rifleman.et"
+           "{E74C22EDA295274F}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_MG.et"
+           "{3146BF015ED67124}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_Medic.et"
+          }
+          m_sGroupName "GENA_CHECK_KHELM"
+          m_aWaypoints {
+           "GENA_WP_KHELM_OUT"
+           "GENA_WP_KHELM_SWEEP"
+          }
+          m_fWaypointDelay 330
+         }
+        }
+       }
+      }
+      GC_AssignWaypointsAction "{6E1D0A5BDDC69BF5}" {
+       m_bScheduleAction 1
+       m_fActionDelay 428
+       m_sGroupName "GENA_CHECK_KHELM"
+       m_aWaypoints {
+        "GENA_WP_KHELM_OUT"
+        "GENA_WP_KHELM_SWEEP"
+       }
+       m_bReplaceExisting 1
+      }
+     }
+     m_Advanced GC_EventOptions "{6E1D0A5B5EEFE38F}" {
+      m_fDelay 100
+     }
+    }
+    GC_Event "{6E1D0A5BF44ACE42}" {
+     m_sName "Investigate EAST"
+     m_aConditions {
+      GC_CustomScriptCondition "{6E1D0A5BCC0C6813}" {
+       m_Script GENA_GroupsLost "{6E1D0A5BFB0B5885}" {
+        m_aGroups {
+         "GENA_OP_EAST"
+        }
+        m_iCount 1
+       }
+      }
+      GC_MissionFlagCondition "{6E1D0A5B5268FDB0}" {
+       m_sFlagName "gena_checked"
+       m_bRequireFalse 1
+      }
+      GC_AreaCondition "{6E1D0A5BCB61AC0A}" {
+       m_sArea "GENA_AREA_AIRFIELD"
+       m_Targets GC_CharacterAreaTargets "{6E1D0A5B656FCD26}" {
+        m_iWho 0
+        m_aFactions {
+         "RHS_AFRF"
+        }
+       }
+       m_Requirement GC_AreaCount "{6E1D0A5BFC669C9C}" {
+        m_iComparison 2
+        m_iRequiredCount 0
+       }
+      }
+     }
+     m_aActions {
+      GC_FlagAction "{6E1D0A5B5BDEB19B}" {
+       m_sFlagName "gena_checked"
+      }
+      GC_FlagAction "{6E1D0A5B6CD9810D}" {
+       m_sFlagName "gena_checked_east"
+      }
+      GC_MessageAction "{6E1D0A5B5A44AF6E}" {
+       m_iDelivery 2
+       m_sMessage "Gena Is Down: squad sent to outpost EAST"
+      }
+      GC_SpawnAction "{6E1D0A5BE57DADDD}" {
+       m_Spawn GC_CrewedVehicleSpawn "{6E1D0A5B7C74FC67}" {
+        m_sPrefab "{22B327C6752EC4D4}Prefabs/Vehicles/Wheeled/UAZ469/UAZ469_PKM_FIA.et"
+        m_sLocation "GENA_QRF_1"
+        m_aCrewGroups {
+         GC_SpawnCrewGroup "{6E1D0A5B4B73CCF1}" {
+          m_bPassengers 0
+          m_aCharacters {
+           "{BCEDDA28CF95A98D}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_CrewDriver.et"
+           "{5BC67DC8E762A020}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_CrewGunner.et"
+          }
+          m_sGroupName "GENA_CHECK_EAST_CAR_V"
+          m_aWaypoints {
+           "GENA_WP_EAST_DROP"
+           "GENA_WP_EAST_HOLD"
+          }
+          m_bKeepGunnersSeated 1
+         }
+        }
+       }
+      }
+      GC_SpawnAction "{6E1D0A5B6202093F}" {
+       m_bScheduleAction 1
+       m_fActionDelay 8
+       m_Spawn GC_CrewedVehicleSpawn "{6E1D0A5B550539A9}" {
+        m_sPrefab "{16E32C3ABEAFC2C6}Prefabs/Vehicles/Wheeled/Ural4320/Ural4320_FIA_transport.et"
+        m_sLocation "GENA_QRF_2"
+        m_aCrewGroups {
+         GC_SpawnCrewGroup "{6E1D0A5BD27A9D4B}" {
+          m_bPassengers 0
+          m_aCharacters {
+           "{BCEDDA28CF95A98D}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_CrewDriver.et"
+          }
+          m_sGroupName "GENA_CHECK_EAST_V"
+          m_aWaypoints {
+           "GENA_WP_EAST_DROP"
+           "GENA_WP_EAST_HOLD"
+          }
+          m_bKeepGunnersSeated 1
+         }
+         GC_SpawnCrewGroup "{6E1D0A5B42C580DA}" {
+          m_bDriver 0
+          m_bGunners 0
+          m_aCharacters {
+           "{D8D30DE8FE5E91BF}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_SL.et"
+           "{B55BFCF7CCDA33AC}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_AR.et"
+           "{6DF39536B5532DF0}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_AT.et"
+           "{17E6C181CE0882BD}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_AAT.et"
+           "{597FEF0054FC7880}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_Rifleman.et"
+           "{E74C22EDA295274F}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_MG.et"
+           "{3146BF015ED67124}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_Medic.et"
+          }
+          m_sGroupName "GENA_CHECK_EAST"
+          m_aWaypoints {
+           "GENA_WP_EAST_OUT"
+           "GENA_WP_EAST_SWEEP"
+          }
+          m_fWaypointDelay 120
+         }
+        }
+       }
+      }
+      GC_AssignWaypointsAction "{6E1D0A5B75C2B04C}" {
+       m_bScheduleAction 1
+       m_fActionDelay 218
+       m_sGroupName "GENA_CHECK_EAST"
+       m_aWaypoints {
+        "GENA_WP_EAST_OUT"
+        "GENA_WP_EAST_SWEEP"
+       }
+       m_bReplaceExisting 1
+      }
+     }
+     m_Advanced GC_EventOptions "{6E1D0A5B6D439FF8}" {
+      m_fDelay 30
+     }
+    }
+    GC_Event "{6E1D0A5B44325A36}" {
+     m_sName "Investigate second EAST"
+     m_aConditions {
+      GC_CustomScriptCondition "{6E1D0A5B5D296B77}" {
+       m_Script GENA_GroupsLost "{6E1D0A5BC34DFED4}" {
+        m_aGroups {
+         "GENA_OP_EAST"
+        }
+        m_iCount 1
+       }
+      }
+      GC_MissionFlagCondition "{6E1D0A5B6A2E5BE1}" {
+       m_sFlagName "gena_checked"
+      }
+      GC_MissionFlagCondition "{6E1D0A5BF3270A5B}" {
+       m_sFlagName "gena_checked_east"
+       m_bRequireFalse 1
+      }
+      GC_MissionFlagCondition "{6E1D0A5BC4203ACD}" {
+       m_sFlagName "gena_checked_twice"
+       m_bRequireFalse 1
+      }
+      GC_AreaCondition "{6E1D0A5B435F9E2F}" {
+       m_sArea "GENA_AREA_AIRFIELD"
+       m_Targets GC_CharacterAreaTargets "{6E1D0A5B549F275C}" {
+        m_iWho 0
+        m_aFactions {
+         "RHS_AFRF"
+        }
+       }
+       m_Requirement GC_AreaCount "{6E1D0A5B639817CA}" {
+        m_iComparison 2
+        m_iRequiredCount 0
+       }
+      }
+     }
+     m_aActions {
+      GC_FlagAction "{6E1D0A5B7458AEB9}" {
+       m_sFlagName "gena_checked_twice"
+      }
+      GC_MessageAction "{6E1D0A5BED51FF03}" {
+       m_iDelivery 2
+       m_sMessage "Gena Is Down: second squad sent to outpost EAST"
+      }
+      GC_SpawnAction "{6E1D0A5BE57DADDD}" {
+       m_Spawn GC_CrewedVehicleSpawn "{6E1D0A5B7C74FC67}" {
+        m_sPrefab "{22B327C6752EC4D4}Prefabs/Vehicles/Wheeled/UAZ469/UAZ469_PKM_FIA.et"
+        m_sLocation "GENA_QRF_1"
+        m_aCrewGroups {
+         GC_SpawnCrewGroup "{6E1D0A5B4B73CCF1}" {
+          m_bPassengers 0
+          m_aCharacters {
+           "{BCEDDA28CF95A98D}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_CrewDriver.et"
+           "{5BC67DC8E762A020}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_CrewGunner.et"
+          }
+          m_sGroupName "GENA_CHECK_EAST_CAR_V"
+          m_aWaypoints {
+           "GENA_WP_EAST_DROP"
+           "GENA_WP_EAST_HOLD"
+          }
+          m_bKeepGunnersSeated 1
+         }
+        }
+       }
+      }
+      GC_SpawnAction "{6E1D0A5B6202093F}" {
+       m_bScheduleAction 1
+       m_fActionDelay 8
+       m_Spawn GC_CrewedVehicleSpawn "{6E1D0A5B550539A9}" {
+        m_sPrefab "{16E32C3ABEAFC2C6}Prefabs/Vehicles/Wheeled/Ural4320/Ural4320_FIA_transport.et"
+        m_sLocation "GENA_QRF_2"
+        m_aCrewGroups {
+         GC_SpawnCrewGroup "{6E1D0A5BD27A9D4B}" {
+          m_bPassengers 0
+          m_aCharacters {
+           "{BCEDDA28CF95A98D}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_CrewDriver.et"
+          }
+          m_sGroupName "GENA_CHECK_EAST_V"
+          m_aWaypoints {
+           "GENA_WP_EAST_DROP"
+           "GENA_WP_EAST_HOLD"
+          }
+          m_bKeepGunnersSeated 1
+         }
+         GC_SpawnCrewGroup "{6E1D0A5B42C580DA}" {
+          m_bDriver 0
+          m_bGunners 0
+          m_aCharacters {
+           "{D8D30DE8FE5E91BF}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_SL.et"
+           "{B55BFCF7CCDA33AC}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_AR.et"
+           "{6DF39536B5532DF0}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_AT.et"
+           "{17E6C181CE0882BD}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_AAT.et"
+           "{597FEF0054FC7880}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_Rifleman.et"
+           "{E74C22EDA295274F}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_MG.et"
+           "{3146BF015ED67124}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_Medic.et"
+          }
+          m_sGroupName "GENA_CHECK_EAST"
+          m_aWaypoints {
+           "GENA_WP_EAST_OUT"
+           "GENA_WP_EAST_SWEEP"
+          }
+          m_fWaypointDelay 120
+         }
+        }
+       }
+      }
+      GC_AssignWaypointsAction "{6E1D0A5B75C2B04C}" {
+       m_bScheduleAction 1
+       m_fActionDelay 218
+       m_sGroupName "GENA_CHECK_EAST"
+       m_aWaypoints {
+        "GENA_WP_EAST_OUT"
+        "GENA_WP_EAST_SWEEP"
+       }
+       m_bReplaceExisting 1
+      }
+     }
+     m_Advanced GC_EventOptions "{6E1D0A5BDA56CF95}" {
+      m_fDelay 100
+     }
+    }
+    GC_Event "{6E1D0A5BD80A5998}" {
+     m_sName "Investigate KLEN"
+     m_aConditions {
+      GC_CustomScriptCondition "{6E1D0A5BF616584F}" {
+       m_Script GENA_GroupsLost "{6E1D0A5BC11168D9}" {
+        m_aGroups {
+         "GENA_OP_KLEN"
+        }
+        m_iCount 1
+       }
+      }
+      GC_MissionFlagCondition "{6E1D0A5B66A945DE}" {
+       m_sFlagName "gena_checked"
+       m_bRequireFalse 1
+      }
+      GC_AreaCondition "{6E1D0A5B466ECC3B}" {
+       m_sArea "GENA_AREA_AIRFIELD"
+       m_Targets GC_CharacterAreaTargets "{6E1D0A5B51AE7548}" {
+        m_iWho 0
+        m_aFactions {
+         "RHS_AFRF"
+        }
+       }
+       m_Requirement GC_AreaCount "{6E1D0A5B7169FCAD}" {
+        m_iComparison 2
+        m_iRequiredCount 0
+       }
+      }
+     }
+     m_aActions {
+      GC_FlagAction "{6E1D0A5BDF679D81}" {
+       m_sFlagName "gena_checked"
+      }
+      GC_FlagAction "{6E1D0A5BE860AD17}" {
+       m_sFlagName "gena_checked_klen"
+      }
+      GC_MessageAction "{6E1D0A5B760438B4}" {
+       m_iDelivery 2
+       m_sMessage "Gena Is Down: squad sent to outpost KLEN"
+      }
+      GC_SpawnAction "{6E1D0A5B6872CDEC}" {
+       m_Spawn GC_CrewedVehicleSpawn "{6E1D0A5B7A83268B}" {
+        m_sPrefab "{22B327C6752EC4D4}Prefabs/Vehicles/Wheeled/UAZ469/UAZ469_PKM_FIA.et"
+        m_sLocation "GENA_QRF_1"
+        m_aCrewGroups {
+         GC_SpawnCrewGroup "{6E1D0A5B4D84161D}" {
+          m_bPassengers 0
+          m_aCharacters {
+           "{BCEDDA28CF95A98D}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_CrewDriver.et"
+           "{5BC67DC8E762A020}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_CrewGunner.et"
+          }
+          m_sGroupName "GENA_CHECK_KLEN_CAR_V"
+          m_aWaypoints {
+           "GENA_WP_KLEN_DROP"
+           "GENA_WP_KLEN_HOLD"
+          }
+          m_bKeepGunnersSeated 1
+         }
+        }
+       }
+      }
+      GC_SpawnAction "{6E1D0A5B58183963}" {
+       m_bScheduleAction 1
+       m_fActionDelay 8
+       m_Spawn GC_CrewedVehicleSpawn "{6E1D0A5B6F1F09F5}" {
+        m_sPrefab "{16E32C3ABEAFC2C6}Prefabs/Vehicles/Wheeled/Ural4320/Ural4320_FIA_transport.et"
+        m_sLocation "GENA_QRF_2"
+        m_aCrewGroups {
+         GC_SpawnCrewGroup "{6E1D0A5B5F75FD7A}" {
+          m_bPassengers 0
+          m_aCharacters {
+           "{BCEDDA28CF95A98D}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_CrewDriver.et"
+          }
+          m_sGroupName "GENA_CHECK_KLEN_V"
+          m_aWaypoints {
+           "GENA_WP_KLEN_DROP"
+           "GENA_WP_KLEN_HOLD"
+          }
+          m_bKeepGunnersSeated 1
+         }
+         GC_SpawnCrewGroup "{6E1D0A5BC67CACC0}" {
+          m_bDriver 0
+          m_bGunners 0
+          m_aCharacters {
+           "{D8D30DE8FE5E91BF}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_SL.et"
+           "{B55BFCF7CCDA33AC}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_AR.et"
+           "{6DF39536B5532DF0}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_AT.et"
+           "{17E6C181CE0882BD}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_AAT.et"
+           "{597FEF0054FC7880}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_Rifleman.et"
+           "{E74C22EDA295274F}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_MG.et"
+           "{3146BF015ED67124}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_Medic.et"
+          }
+          m_sGroupName "GENA_CHECK_KLEN"
+          m_aWaypoints {
+           "GENA_WP_KLEN_OUT"
+           "GENA_WP_KLEN_SWEEP"
+          }
+          m_fWaypointDelay 380
+         }
+        }
+       }
+      }
+      GC_AssignWaypointsAction "{6E1D0A5BF17B9C56}" {
+       m_bScheduleAction 1
+       m_fActionDelay 478
+       m_sGroupName "GENA_CHECK_KLEN"
+       m_aWaypoints {
+        "GENA_WP_KLEN_OUT"
+        "GENA_WP_KLEN_SWEEP"
+       }
+       m_bReplaceExisting 1
+      }
+     }
+     m_Advanced GC_EventOptions "{6E1D0A5B41030822}" {
+      m_fDelay 30
+     }
+    }
+    GC_Event "{6E1D0A5BF82A6850}" {
+     m_sName "Investigate second KLEN"
+     m_aConditions {
+      GC_CustomScriptCondition "{6E1D0A5B7FB2749F}" {
+       m_Script GENA_GroupsLost "{6E1D0A5BEF0D690E}" {
+        m_aGroups {
+         "GENA_OP_KLEN"
+        }
+        m_iCount 1
+       }
+      }
+      GC_MissionFlagCondition "{6E1D0A5B48B54409}" {
+       m_sFlagName "gena_checked"
+      }
+      GC_MissionFlagCondition "{6E1D0A5BF6F1E062}" {
+       m_sFlagName "gena_checked_klen"
+       m_bRequireFalse 1
+      }
+      GC_MissionFlagCondition "{6E1D0A5BC1F6D0F4}" {
+       m_sFlagName "gena_checked_twice"
+       m_bRequireFalse 1
+      }
+      GC_AreaCondition "{6E1D0A5BF19C247B}" {
+       m_sArea "GENA_AREA_AIRFIELD"
+       m_Targets GC_CharacterAreaTargets "{6E1D0A5B58FF814E}" {
+        m_iWho 0
+        m_aFactions {
+         "RHS_AFRF"
+        }
+       }
+       m_Requirement GC_AreaCount "{6E1D0A5B6FF8B1D8}" {
+        m_iComparison 2
+        m_iRequiredCount 0
+       }
+      }
+     }
+     m_aActions {
+      GC_FlagAction "{6E1D0A5BC69B14ED}" {
+       m_sFlagName "gena_checked_twice"
+      }
+      GC_MessageAction "{6E1D0A5B5F924557}" {
+       m_iDelivery 2
+       m_sMessage "Gena Is Down: second squad sent to outpost KLEN"
+      }
+      GC_SpawnAction "{6E1D0A5B6872CDEC}" {
+       m_Spawn GC_CrewedVehicleSpawn "{6E1D0A5B7A83268B}" {
+        m_sPrefab "{22B327C6752EC4D4}Prefabs/Vehicles/Wheeled/UAZ469/UAZ469_PKM_FIA.et"
+        m_sLocation "GENA_QRF_1"
+        m_aCrewGroups {
+         GC_SpawnCrewGroup "{6E1D0A5B4D84161D}" {
+          m_bPassengers 0
+          m_aCharacters {
+           "{BCEDDA28CF95A98D}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_CrewDriver.et"
+           "{5BC67DC8E762A020}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_CrewGunner.et"
+          }
+          m_sGroupName "GENA_CHECK_KLEN_CAR_V"
+          m_aWaypoints {
+           "GENA_WP_KLEN_DROP"
+           "GENA_WP_KLEN_HOLD"
+          }
+          m_bKeepGunnersSeated 1
+         }
+        }
+       }
+      }
+      GC_SpawnAction "{6E1D0A5B58183963}" {
+       m_bScheduleAction 1
+       m_fActionDelay 8
+       m_Spawn GC_CrewedVehicleSpawn "{6E1D0A5B6F1F09F5}" {
+        m_sPrefab "{16E32C3ABEAFC2C6}Prefabs/Vehicles/Wheeled/Ural4320/Ural4320_FIA_transport.et"
+        m_sLocation "GENA_QRF_2"
+        m_aCrewGroups {
+         GC_SpawnCrewGroup "{6E1D0A5B5F75FD7A}" {
+          m_bPassengers 0
+          m_aCharacters {
+           "{BCEDDA28CF95A98D}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_CrewDriver.et"
+          }
+          m_sGroupName "GENA_CHECK_KLEN_V"
+          m_aWaypoints {
+           "GENA_WP_KLEN_DROP"
+           "GENA_WP_KLEN_HOLD"
+          }
+          m_bKeepGunnersSeated 1
+         }
+         GC_SpawnCrewGroup "{6E1D0A5BC67CACC0}" {
+          m_bDriver 0
+          m_bGunners 0
+          m_aCharacters {
+           "{D8D30DE8FE5E91BF}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_SL.et"
+           "{B55BFCF7CCDA33AC}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_AR.et"
+           "{6DF39536B5532DF0}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_AT.et"
+           "{17E6C181CE0882BD}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_AAT.et"
+           "{597FEF0054FC7880}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_Rifleman.et"
+           "{E74C22EDA295274F}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_MG.et"
+           "{3146BF015ED67124}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_Medic.et"
+          }
+          m_sGroupName "GENA_CHECK_KLEN"
+          m_aWaypoints {
+           "GENA_WP_KLEN_OUT"
+           "GENA_WP_KLEN_SWEEP"
+          }
+          m_fWaypointDelay 380
+         }
+        }
+       }
+      }
+      GC_AssignWaypointsAction "{6E1D0A5BF17B9C56}" {
+       m_bScheduleAction 1
+       m_fActionDelay 478
+       m_sGroupName "GENA_CHECK_KLEN"
+       m_aWaypoints {
+        "GENA_WP_KLEN_OUT"
+        "GENA_WP_KLEN_SWEEP"
+       }
+       m_bReplaceExisting 1
+      }
+     }
+     m_Advanced GC_EventOptions "{6E1D0A5B689575C1}" {
+      m_fDelay 100
+     }
+    }
+    GC_Event "{6E1D0A5B66F1311C}" {
+     m_sName "Investigate WEST"
+     m_aConditions {
+      GC_CustomScriptCondition "{6E1D0A5B48ED30CB}" {
+       m_Script GENA_GroupsLost "{6E1D0A5B7FEA005D}" {
+        m_aGroups {
+         "GENA_OP_WEST"
+        }
+        m_iCount 1
+       }
+      }
+      GC_MissionFlagCondition "{6E1D0A5BD1E46171}" {
+       m_sFlagName "gena_checked"
+       m_bRequireFalse 1
+      }
+      GC_AreaCondition "{6E1D0A5B4F80F4D2}" {
+       m_sArea "GENA_AREA_AIRFIELD"
+       m_Targets GC_CharacterAreaTargets "{6E1D0A5BE6E351E7}" {
+        m_iWho 0
+        m_aFactions {
+         "RHS_AFRF"
+        }
+       }
+       m_Requirement GC_AreaCount "{6E1D0A5B7887C444}" {
+        m_iComparison 2
+        m_iRequiredCount 0
+       }
+      }
+     }
+     m_aActions {
+      GC_FlagAction "{6E1D0A5BD689A568}" {
+       m_sFlagName "gena_checked"
+      }
+      GC_FlagAction "{6E1D0A5BE18E95FE}" {
+       m_sFlagName "gena_checked_west"
+      }
+      GC_MessageAction "{6E1D0A5B7131886F}" {
+       m_iDelivery 2
+       m_sMessage "Gena Is Down: squad sent to outpost WEST"
+      }
+      GC_SpawnAction "{6E1D0A5BE887153A}" {
+       m_Spawn GC_CrewedVehicleSpawn "{6E1D0A5B76E38099}" {
+        m_sPrefab "{22B327C6752EC4D4}Prefabs/Vehicles/Wheeled/UAZ469/UAZ469_PKM_FIA.et"
+        m_sLocation "GENA_QRF_1"
+        m_aCrewGroups {
+         GC_SpawnCrewGroup "{6E1D0A5B41E4B00F}" {
+          m_bPassengers 0
+          m_aCharacters {
+           "{BCEDDA28CF95A98D}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_CrewDriver.et"
+           "{5BC67DC8E762A020}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_CrewGunner.et"
+          }
+          m_sGroupName "GENA_CHECK_WEST_CAR_V"
+          m_aWaypoints {
+           "GENA_WP_WEST_DROP"
+           "GENA_WP_WEST_HOLD"
+          }
+          m_bKeepGunnersSeated 1
+         }
+        }
+       }
+      }
+      GC_SpawnAction "{6E1D0A5BD6366987}" {
+       m_bScheduleAction 1
+       m_fActionDelay 8
+       m_Spawn GC_CrewedVehicleSpawn "{6E1D0A5BE1315911}" {
+        m_sPrefab "{16E32C3ABEAFC2C6}Prefabs/Vehicles/Wheeled/Ural4320/Ural4320_FIA_transport.et"
+        m_sLocation "GENA_QRF_2"
+        m_aCrewGroups {
+         GC_SpawnCrewGroup "{6E1D0A5BDF8025AC}" {
+          m_bPassengers 0
+          m_aCharacters {
+           "{BCEDDA28CF95A98D}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_CrewDriver.et"
+          }
+          m_sGroupName "GENA_CHECK_WEST_V"
+          m_aWaypoints {
+           "GENA_WP_WEST_DROP"
+           "GENA_WP_WEST_HOLD"
+          }
+          m_bKeepGunnersSeated 1
+         }
+         GC_SpawnCrewGroup "{6E1D0A5B46897416}" {
+          m_bDriver 0
+          m_bGunners 0
+          m_aCharacters {
+           "{D8D30DE8FE5E91BF}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_SL.et"
+           "{B55BFCF7CCDA33AC}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_AR.et"
+           "{6DF39536B5532DF0}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_AT.et"
+           "{17E6C181CE0882BD}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_AAT.et"
+           "{597FEF0054FC7880}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_Rifleman.et"
+           "{E74C22EDA295274F}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_MG.et"
+           "{3146BF015ED67124}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_Medic.et"
+          }
+          m_sGroupName "GENA_CHECK_WEST"
+          m_aWaypoints {
+           "GENA_WP_WEST_OUT"
+           "GENA_WP_WEST_SWEEP"
+          }
+          m_fWaypointDelay 320
+         }
+        }
+       }
+      }
+      GC_AssignWaypointsAction "{6E1D0A5B718E4480}" {
+       m_bScheduleAction 1
+       m_fActionDelay 418
+       m_sGroupName "GENA_CHECK_WEST"
+       m_aWaypoints {
+        "GENA_WP_WEST_OUT"
+        "GENA_WP_WEST_SWEEP"
+       }
+       m_bReplaceExisting 1
+      }
+     }
+     m_Advanced GC_EventOptions "{6E1D0A5B4636B8F9}" {
+      m_fDelay 30
+     }
+    }
+    GC_Event "{6E1D0A5BE3D203F3}" {
+     m_sName "Investigate second WEST"
+     m_aConditions {
+      GC_CustomScriptCondition "{6E1D0A5BC8FF5030}" {
+       m_Script GENA_GroupsLost "{6E1D0A5B51F6018A}" {
+        m_aGroups {
+         "GENA_OP_WEST"
+        }
+        m_iCount 1
+       }
+      }
+      GC_MissionFlagCondition "{6E1D0A5BFFF860A6}" {
+       m_sFlagName "gena_checked"
+      }
+      GC_MissionFlagCondition "{6E1D0A5B619CF505}" {
+       m_sFlagName "gena_checked_west"
+       m_bRequireFalse 1
+      }
+      GC_MissionFlagCondition "{6E1D0A5B569BC593}" {
+       m_sFlagName "gena_checked_twice"
+       m_bRequireFalse 1
+      }
+      GC_AreaCondition "{6E1D0A5B682AB92E}" {
+       m_sArea "GENA_AREA_AIRFIELD"
+       m_Targets GC_CharacterAreaTargets "{6E1D0A5BCF929429}" {
+        m_iWho 0
+        m_aFactions {
+         "RHS_AFRF"
+        }
+       }
+       m_Requirement GC_AreaCount "{6E1D0A5BF895A4BF}" {
+        m_iComparison 2
+        m_iRequiredCount 0
+       }
+      }
+     }
+     m_aActions {
+      GC_FlagAction "{6E1D0A5B5F2D89B8}" {
+       m_sFlagName "gena_checked_twice"
+      }
+      GC_MessageAction "{6E1D0A5B4DDC62DF}" {
+       m_iDelivery 2
+       m_sMessage "Gena Is Down: second squad sent to outpost WEST"
+      }
+      GC_SpawnAction "{6E1D0A5BE887153A}" {
+       m_Spawn GC_CrewedVehicleSpawn "{6E1D0A5B76E38099}" {
+        m_sPrefab "{22B327C6752EC4D4}Prefabs/Vehicles/Wheeled/UAZ469/UAZ469_PKM_FIA.et"
+        m_sLocation "GENA_QRF_1"
+        m_aCrewGroups {
+         GC_SpawnCrewGroup "{6E1D0A5B41E4B00F}" {
+          m_bPassengers 0
+          m_aCharacters {
+           "{BCEDDA28CF95A98D}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_CrewDriver.et"
+           "{5BC67DC8E762A020}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_CrewGunner.et"
+          }
+          m_sGroupName "GENA_CHECK_WEST_CAR_V"
+          m_aWaypoints {
+           "GENA_WP_WEST_DROP"
+           "GENA_WP_WEST_HOLD"
+          }
+          m_bKeepGunnersSeated 1
+         }
+        }
+       }
+      }
+      GC_SpawnAction "{6E1D0A5BD6366987}" {
+       m_bScheduleAction 1
+       m_fActionDelay 8
+       m_Spawn GC_CrewedVehicleSpawn "{6E1D0A5BE1315911}" {
+        m_sPrefab "{16E32C3ABEAFC2C6}Prefabs/Vehicles/Wheeled/Ural4320/Ural4320_FIA_transport.et"
+        m_sLocation "GENA_QRF_2"
+        m_aCrewGroups {
+         GC_SpawnCrewGroup "{6E1D0A5BDF8025AC}" {
+          m_bPassengers 0
+          m_aCharacters {
+           "{BCEDDA28CF95A98D}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_CrewDriver.et"
+          }
+          m_sGroupName "GENA_CHECK_WEST_V"
+          m_aWaypoints {
+           "GENA_WP_WEST_DROP"
+           "GENA_WP_WEST_HOLD"
+          }
+          m_bKeepGunnersSeated 1
+         }
+         GC_SpawnCrewGroup "{6E1D0A5B46897416}" {
+          m_bDriver 0
+          m_bGunners 0
+          m_aCharacters {
+           "{D8D30DE8FE5E91BF}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_SL.et"
+           "{B55BFCF7CCDA33AC}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_AR.et"
+           "{6DF39536B5532DF0}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_AT.et"
+           "{17E6C181CE0882BD}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_AAT.et"
+           "{597FEF0054FC7880}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_Rifleman.et"
+           "{E74C22EDA295274F}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_MG.et"
+           "{3146BF015ED67124}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_Medic.et"
+          }
+          m_sGroupName "GENA_CHECK_WEST"
+          m_aWaypoints {
+           "GENA_WP_WEST_OUT"
+           "GENA_WP_WEST_SWEEP"
+          }
+          m_fWaypointDelay 320
+         }
+        }
+       }
+      }
+      GC_AssignWaypointsAction "{6E1D0A5B718E4480}" {
+       m_bScheduleAction 1
+       m_fActionDelay 418
+       m_sGroupName "GENA_CHECK_WEST"
+       m_aWaypoints {
+        "GENA_WP_WEST_OUT"
+        "GENA_WP_WEST_SWEEP"
+       }
+       m_bReplaceExisting 1
+      }
+     }
+     m_Advanced GC_EventOptions "{6E1D0A5B7ADB5249}" {
+      m_fDelay 100
+     }
+    }
+    GC_Event "{6E1D0A5BDB94A5A2}" {
+     m_sName "BTR reserve"
+     m_aConditions {
+      GC_ConditionGroup "{6E1D0A5BFDA4F6AB}" {
+       m_iMatch 1
+       m_aConditions {
+        GC_CustomScriptCondition "{6E1D0A5BFAC932B2}" {
+         m_Script GENA_GroupsLost "{6E1D0A5B63C06308}" {
+          m_aGroups {
+           "GENA_OP_RIGHT"
+           "GENA_OP_LEFT"
+           "GENA_OP_KHELM"
+           "GENA_OP_EAST"
+           "GENA_OP_KLEN"
+           "GENA_OP_WEST"
+          }
+          m_iCount 2
+         }
+        }
+        GC_ConditionGroup "{6E1D0A5B64ADA711}" {
+         m_aConditions {
+          GC_CustomScriptCondition "{6E1D0A5B53AA9787}" {
+           m_Script GENA_GroupsLost "{6E1D0A5BCDCE0224}" {
+            m_aGroups {
+             "GENA_TOWN_1"
+             "GENA_TOWN_2"
+             "GENA_TOWN_3"
+             "GENA_TOWN_4"
+             "GENA_TOWN_5"
+             "GENA_TOWN_6"
+             "GENA_TOWN_7"
+            }
+            m_iCount 2
+           }
+          }
+         }
+        }
+       }
+      }
+      GC_TimerCondition "{6E1D0A5BCAA3C63D}" {
+       m_fSeconds 600
+      }
+      GC_AreaCondition "{6E1D0A5B5B86C559}" {
+       m_sArea "GENA_AREA_AIRFIELD"
+       m_Targets GC_CharacterAreaTargets "{6E1D0A5B5A1CDBAC}" {
+        m_iWho 0
+        m_aFactions {
+         "RHS_AFRF"
+        }
+       }
+       m_Requirement GC_AreaCount "{6E1D0A5B6D1BEB3A}" {
+        m_iComparison 2
+        m_iRequiredCount 0
+       }
+      }
+     }
+     m_aActions {
+      GC_MessageAction "{6E1D0A5B6C81F5CF}" {
+       m_iDelivery 2
+       m_sMessage "Gena Is Down: BTR reserve sent to town"
+      }
+      GC_SpawnAction "{6E1D0A5BF2E5606C}" {
+       m_Spawn GC_CrewedVehicleSpawn "{6E1D0A5B6BEC31D6}" {
+        m_sPrefab "{FCEC036D7F903A66}Prefabs/Vehicles/Wheeled/BTR70/CDF/BTR70_CDF.et"
+        m_sLocation "GENA_QRF_3"
+        m_aCrewGroups {
+         GC_SpawnCrewGroup "{6E1D0A5BF588A475}" {
+          m_bPassengers 0
+          m_aCharacters {
+           "{BCEDDA28CF95A98D}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_CrewDriver.et"
+           "{5BC67DC8E762A020}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_CrewGunner.et"
+           "{24756E37D2290DE5}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_CrewCommander.et"
+          }
+          m_sGroupName "GENA_BTR_V"
+          m_aWaypoints {
+           "GENA_WP_BTR_DROP"
+           "GENA_WP_BTR_HOLD"
+           "GENA_WP_BTR_UP"
+          }
+          m_bKeepGunnersSeated 1
+         }
+         GC_SpawnCrewGroup "{6E1D0A5BC28F94E3}" {
+          m_bDriver 0
+          m_bGunners 0
+          m_aCharacters {
+           "{D8D30DE8FE5E91BF}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_SL.et"
+           "{B55BFCF7CCDA33AC}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_AR.et"
+           "{6DF39536B5532DF0}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_AT.et"
+           "{17E6C181CE0882BD}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_AAT.et"
+           "{597FEF0054FC7880}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_Rifleman.et"
+           "{E74C22EDA295274F}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_MG.et"
+           "{3146BF015ED67124}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_Medic.et"
+          }
+          m_sGroupName "GENA_BTR"
+          m_aWaypoints {
+           "GENA_WP_BTR_OUT"
+           "GENA_WP_BTR_SWEEP1"
+           "GENA_WP_BTR_SWEEP2"
+          }
+          m_fWaypointDelay 200
+         }
+        }
+       }
+      }
+      GC_AssignWaypointsAction "{6E1D0A5B5CEB0140}" {
+       m_bScheduleAction 1
+       m_fActionDelay 290
+       m_sGroupName "GENA_BTR"
+       m_aWaypoints {
+        "GENA_WP_BTR_OUT"
+        "GENA_WP_BTR_SWEEP1"
+        "GENA_WP_BTR_SWEEP2"
+       }
+       m_bReplaceExisting 1
+      }
+      GC_SpawnAction "{6E1D0A5B759AC48E}" {
+       m_bScheduleAction 1
+       m_fActionDelay 45
+       m_Spawn GC_CrewedVehicleSpawn "{6E1D0A5B429DF418}" {
+        m_sPrefab "{16E32C3ABEAFC2C6}Prefabs/Vehicles/Wheeled/Ural4320/Ural4320_FIA_transport.et"
+        m_sLocation "GENA_QRF_3"
+        m_aCrewGroups {
+         GC_SpawnCrewGroup "{6E1D0A5BC5E250FA}" {
+          m_bPassengers 0
+          m_aCharacters {
+           "{BCEDDA28CF95A98D}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_CrewDriver.et"
+          }
+          m_sGroupName "GENA_BTR_TRUCK_V"
+          m_aWaypoints {
+           "GENA_WP_TRUCK_DROP"
+           "GENA_WP_TRUCK_HOLD"
+          }
+          m_bKeepGunnersSeated 1
+         }
+         GC_SpawnCrewGroup "{6E1D0A5B555D4D6B}" {
+          m_bDriver 0
+          m_bGunners 0
+          m_aCharacters {
+           "{D8D30DE8FE5E91BF}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_SL.et"
+           "{B55BFCF7CCDA33AC}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_AR.et"
+           "{6DF39536B5532DF0}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_AT.et"
+           "{17E6C181CE0882BD}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_AAT.et"
+           "{597FEF0054FC7880}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_Rifleman.et"
+           "{E74C22EDA295274F}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_MG.et"
+           "{3146BF015ED67124}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_Medic.et"
+          }
+          m_sGroupName "GENA_BTR_TRUCK"
+          m_aWaypoints {
+           "GENA_WP_TRUCK_OUT"
+           "GENA_WP_TRUCK_SWEEP1"
+           "GENA_WP_TRUCK_SWEEP2"
+          }
+          m_fWaypointDelay 220
+         }
+        }
+       }
+      }
+      GC_AssignWaypointsAction "{6E1D0A5B625A7DFD}" {
+       m_bScheduleAction 1
+       m_fActionDelay 355
+       m_sGroupName "GENA_BTR_TRUCK"
+       m_aWaypoints {
+        "GENA_WP_TRUCK_OUT"
+        "GENA_WP_TRUCK_SWEEP1"
+        "GENA_WP_TRUCK_SWEEP2"
+       }
+       m_bReplaceExisting 1
+      }
+     }
+     m_Advanced GC_EventOptions "{6E1D0A5BEC939534}" {
+      m_fDelay 20
+     }
+    }
+    GC_Event "{6E1D0A5B6E3ADBEF}" {
+     m_sName "Northern reserve"
+     m_aConditions {
+      GC_ConditionGroup "{6E1D0A5B6EDD63C2}" {
+       m_iMatch 1
+       m_aConditions {
+        GC_MissionFlagCondition "{6E1D0A5BC7BEC6F7}" {
+         m_sFlagName "gena_reached"
+        }
+        GC_TimerCondition "{6E1D0A5BF0B9F661}" {
+         m_fSeconds 2100
+         m_fRandomMaxSeconds "3000"
+        }
+       }
+      }
+      GC_AreaCondition "{6E1D0A5BF7D43278}" {
+       m_sArea "GENA_AREA_NORTH"
+       m_Targets GC_CharacterAreaTargets "{6E1D0A5B59DA5354}" {
+        m_iWho 0
+        m_aFactions {
+         "RHS_AFRF"
+        }
+       }
+       m_Requirement GC_AreaCount "{6E1D0A5BC0D302EE}" {
+        m_iComparison 2
+        m_iRequiredCount 0
+       }
+      }
+     }
+     m_aActions {
+      GC_MessageAction "{6E1D0A5B676B2FE9}" {
+       m_iDelivery 2
+       m_sMessage "Gena Is Down: trucks sent from the north"
+      }
+      GC_SpawnAction "{6E1D0A5BE9A2C720}" {
+       m_Spawn GC_CrewedVehicleSpawn "{6E1D0A5BDEA5F7B6}" {
+        m_sPrefab "{16E32C3ABEAFC2C6}Prefabs/Vehicles/Wheeled/Ural4320/Ural4320_FIA_transport.et"
+        m_sLocation "GENA_QRF_N1"
+        m_aCrewGroups {
+         GC_SpawnCrewGroup "{6E1D0A5B506C1F7F}" {
+          m_bPassengers 0
+          m_aCharacters {
+           "{BCEDDA28CF95A98D}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_CrewDriver.et"
+          }
+          m_sGroupName "GENA_NORTH_V"
+          m_aWaypoints {
+           "GENA_WP_NORTH_DROP"
+           "GENA_WP_NORTH_HOLD"
+          }
+          m_bKeepGunnersSeated 1
+         }
+         GC_SpawnCrewGroup "{6E1D0A5B70AB969A}" {
+          m_bDriver 0
+          m_bGunners 0
+          m_aCharacters {
+           "{D8D30DE8FE5E91BF}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_SL.et"
+           "{B55BFCF7CCDA33AC}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_AR.et"
+           "{6DF39536B5532DF0}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_AT.et"
+           "{17E6C181CE0882BD}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_AAT.et"
+           "{597FEF0054FC7880}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_Rifleman.et"
+           "{E74C22EDA295274F}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_MG.et"
+           "{3146BF015ED67124}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_Medic.et"
+          }
+          m_sGroupName "GENA_NORTH"
+          m_aWaypoints {
+           "GENA_WP_NORTH_OUT"
+           "GENA_WP_NORTH_SWEEP1"
+           "GENA_WP_NORTH_SWEEP2"
+          }
+          m_fWaypointDelay 130
+         }
+        }
+       }
+      }
+      GC_AssignWaypointsAction "{6E1D0A5B47ACA60C}" {
+       m_bScheduleAction 1
+       m_fActionDelay 220
+       m_sGroupName "GENA_NORTH"
+       m_aWaypoints {
+        "GENA_WP_NORTH_OUT"
+        "GENA_WP_NORTH_SWEEP1"
+        "GENA_WP_NORTH_SWEEP2"
+       }
+       m_bReplaceExisting 1
+      }
+      GC_SpawnAction "{6E1D0A5BD9C833AF}" {
+       m_bScheduleAction 1
+       m_fActionDelay 6
+       m_Spawn GC_CrewedVehicleSpawn "{6E1D0A5B40C16215}" {
+        m_sPrefab "{22B327C6752EC4D4}Prefabs/Vehicles/Wheeled/UAZ469/UAZ469_PKM_FIA.et"
+        m_sLocation "GENA_QRF_N2"
+        m_aCrewGroups {
+         GC_SpawnCrewGroup "{6E1D0A5B77C65283}" {
+          m_bPassengers 0
+          m_aCharacters {
+           "{BCEDDA28CF95A98D}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_CrewDriver.et"
+           "{5BC67DC8E762A020}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_CrewGunner.et"
+          }
+          m_sGroupName "GENA_NORTH_CAR_V"
+          m_aWaypoints {
+           "GENA_WP_NORTH_DROP"
+           "GENA_WP_NORTH_HOLD"
+          }
+          m_bKeepGunnersSeated 1
+         }
+        }
+       }
+      }
+      GC_SpawnAction "{6E1D0A5BC034BAC3}" {
+       m_bScheduleAction 1
+       m_fActionDelay 45
+       m_Spawn GC_CrewedVehicleSpawn "{6E1D0A5BF7338A55}" {
+        m_sPrefab "{16E32C3ABEAFC2C6}Prefabs/Vehicles/Wheeled/Ural4320/Ural4320_FIA_transport.et"
+        m_sLocation "GENA_QRF_N1"
+        m_aCrewGroups {
+         GC_SpawnCrewGroup "{6E1D0A5BEECF0339}" {
+          m_bPassengers 0
+          m_aCharacters {
+           "{BCEDDA28CF95A98D}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_CrewDriver.et"
+          }
+          m_sGroupName "GENA_NORTH_TRUCK_V"
+          m_aWaypoints {
+           "GENA_WP_NORTH2_DROP"
+           "GENA_WP_NORTH2_HOLD"
+          }
+          m_bKeepGunnersSeated 1
+         }
+         GC_SpawnCrewGroup "{6E1D0A5B7E701EA8}" {
+          m_bDriver 0
+          m_bGunners 0
+          m_aCharacters {
+           "{D8D30DE8FE5E91BF}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_SL.et"
+           "{B55BFCF7CCDA33AC}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_AR.et"
+           "{6DF39536B5532DF0}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_AT.et"
+           "{17E6C181CE0882BD}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_AAT.et"
+           "{597FEF0054FC7880}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_Rifleman.et"
+           "{E74C22EDA295274F}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_MG.et"
+           "{3146BF015ED67124}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_Medic.et"
+          }
+          m_sGroupName "GENA_NORTH_TRUCK"
+          m_aWaypoints {
+           "GENA_WP_NORTH2_OUT"
+           "GENA_WP_NORTH2_SWEEP1"
+           "GENA_WP_NORTH2_SWEEP2"
+          }
+          m_fWaypointDelay 130
+         }
+        }
+       }
+      }
+      GC_AssignWaypointsAction "{6E1D0A5B49772E3E}" {
+       m_bScheduleAction 1
+       m_fActionDelay 265
+       m_sGroupName "GENA_NORTH_TRUCK"
+       m_aWaypoints {
+        "GENA_WP_NORTH2_OUT"
+        "GENA_WP_NORTH2_SWEEP1"
+        "GENA_WP_NORTH2_SWEEP2"
+       }
+       m_bReplaceExisting 1
+      }
+     }
+     m_Advanced GC_EventOptions "{6E1D0A5B593DEB79}" {
+      m_fDelay 20
+     }
+    }
+    GC_Event "{6E1D0A5BE0F33326}" {
+     m_sName "Last reserve"
+     m_aConditions {
+      GC_MissionFlagCondition "{6E1D0A5BF05E4E4C}" {
+       m_sFlagName "gena_reached"
+      }
+      GC_AreaCondition "{6E1D0A5B69571FF6}" {
+       m_sArea "GENA_AREA_AIRFIELD"
+       m_Targets GC_CharacterAreaTargets "{6E1D0A5BC7597EDA}" {
+        m_iWho 0
+        m_aFactions {
+         "RHS_AFRF"
+        }
+       }
+       m_Requirement GC_AreaCount "{6E1D0A5B5E502F60}" {
+        m_iComparison 2
+        m_iRequiredCount 0
+       }
+      }
+     }
+     m_aActions {
+      GC_MessageAction "{6E1D0A5BF9E80267}" {
+       m_iDelivery 2
+       m_sMessage "Gena Is Down: last reserve sent to town"
+      }
+      GC_SpawnAction "{6E1D0A5BD92F8B82}" {
+       m_Spawn GC_CrewedVehicleSpawn "{6E1D0A5BEE28BB14}" {
+        m_sPrefab "{22B327C6752EC4D4}Prefabs/Vehicles/Wheeled/UAZ469/UAZ469_PKM_FIA.et"
+        m_sLocation "GENA_QRF_1"
+        m_aCrewGroups {
+         GC_SpawnCrewGroup "{6E1D0A5BCEEF32F1}" {
+          m_bPassengers 0
+          m_aCharacters {
+           "{BCEDDA28CF95A98D}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_CrewDriver.et"
+           "{5BC67DC8E762A020}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_CrewGunner.et"
+          }
+          m_sGroupName "GENA_LAST_CAR_V"
+          m_aWaypoints {
+           "GENA_WP_TRUCK_DROP"
+           "GENA_WP_TRUCK_HOLD"
+          }
+          m_bKeepGunnersSeated 1
+         }
+        }
+       }
+      }
+      GC_SpawnAction "{6E1D0A5B474B1E21}" {
+       m_bScheduleAction 1
+       m_fActionDelay 8
+       m_Spawn GC_CrewedVehicleSpawn "{6E1D0A5BDE424F9B}" {
+        m_sPrefab "{16E32C3ABEAFC2C6}Prefabs/Vehicles/Wheeled/Ural4320/Ural4320_FIA_transport.et"
+        m_sLocation "GENA_QRF_2"
+        m_aCrewGroups {
+         GC_SpawnCrewGroup "{6E1D0A5B4026DA38}" {
+          m_bPassengers 0
+          m_aCharacters {
+           "{BCEDDA28CF95A98D}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_CrewDriver.et"
+          }
+          m_sGroupName "GENA_LAST_V"
+          m_aWaypoints {
+           "GENA_WP_TRUCK_DROP"
+           "GENA_WP_TRUCK_HOLD"
+          }
+          m_bKeepGunnersSeated 1
+         }
+         GC_SpawnCrewGroup "{6E1D0A5B7721EAAE}" {
+          m_bDriver 0
+          m_bGunners 0
+          m_aCharacters {
+           "{D8D30DE8FE5E91BF}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_SL.et"
+           "{B55BFCF7CCDA33AC}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_AR.et"
+           "{6DF39536B5532DF0}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_AT.et"
+           "{17E6C181CE0882BD}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_AAT.et"
+           "{597FEF0054FC7880}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_Rifleman.et"
+           "{E74C22EDA295274F}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_MG.et"
+           "{3146BF015ED67124}Prefabs/Characters/Factions/BLUFOR/CDF_Army/Modern_Mech/Character_CDF_Modern_Medic.et"
+          }
+          m_sGroupName "GENA_LAST"
+          m_aWaypoints {
+           "GENA_WP_TRUCK_OUT"
+           "GENA_WP_TRUCK_SWEEP1"
+           "GENA_WP_TRUCK_SWEEP2"
+          }
+          m_fWaypointDelay 170
+         }
+        }
+       }
+      }
+      GC_AssignWaypointsAction "{6E1D0A5BE9457F0D}" {
+       m_bScheduleAction 1
+       m_fActionDelay 268
+       m_sGroupName "GENA_LAST"
+       m_aWaypoints {
+        "GENA_WP_TRUCK_OUT"
+        "GENA_WP_TRUCK_SWEEP1"
+        "GENA_WP_TRUCK_SWEEP2"
+       }
+       m_bReplaceExisting 1
+      }
+     }
+     m_Advanced GC_EventOptions "{6E1D0A5B704C2EB7}" {
+      m_fDelay 240
+     }
+    }
+    GC_Event "{6E1D0A5B4DA2264E}" {
+     m_sName "Crew reached"
+     m_aConditions {
+      GC_MissionFlagCondition "{6E1D0A5BD7F403B0}" {
+       m_sFlagName "gena_reached"
+      }
+     }
+     m_aActions {
+      GC_MessageAction "{6E1D0A5B7AA516D8}" {
+       m_iDelivery 0
+       m_sTitle "Crew reached"
+       m_sMessage "The beacon is off. Get the crew to a pickup point."
+       m_aFactions {
+        "RHS_AFRF"
+       }
+      }
+     }
+    }
+    GC_Event "{6E1D0A5B4379AE7C}" {
+     m_sName "Crew saved"
+     m_aConditions {
+      GC_MissionFlagCondition "{6E1D0A5BD4AB77F4}" {
+       m_sFlagName "gena_reached"
+      }
+      GC_CustomScriptCondition "{6E1D0A5B7DC8D2C1}" {
+       m_Script GENA_CrewAtPickup "{6E1D0A5BE3AC4762}" {
+       }
+      }
+      GC_MissionFlagCondition "{6E1D0A5B4ACFE257}" {
+       m_sFlagName "gena_done"
+       m_bRequireFalse 1
+      }
+     }
+     m_aActions {
+      GC_FlagAction "{6E1D0A5BD3C6B3ED}" {
+       m_sFlagName "gena_done"
+      }
+      GC_EndMissionAction "{6E1D0A5BE4C1837B}" {
+       m_iResult 1
+       m_aWinningFactions {
+        "RHS_AFRF"
+       }
+       m_sMessage "The crew of Gena is out of Krasnostav."
+      }
+     }
+     m_Advanced GC_EventOptions "{6E1D0A5B747E9EEA}" {
+      m_fDelay 5
+     }
+    }
+    GC_Event "{6E1D0A5B53D4D316}" {
+     m_sName "Nobody flew"
+     m_aConditions {
+      GC_MissionFlagCondition "{6E1D0A5B63BE2799}" {
+       m_sFlagName "gena_nobody_flew"
+      }
+      GC_MissionFlagCondition "{6E1D0A5B54B9170F}" {
+       m_sFlagName "gena_done"
+       m_bRequireFalse 1
+      }
+     }
+     m_aActions {
+      GC_FlagAction "{6E1D0A5BCDB046B5}" {
+       m_sFlagName "gena_done"
+      }
+      GC_EndMissionAction "{6E1D0A5BFAB77623}" {
+       m_iResult 1
+       m_aWinningFactions {
+        "RHS_AFRF"
+       }
+       m_sMessage "The beacon is off. The house was empty."
+      }
+     }
+     m_Advanced GC_EventOptions "{6E1D0A5B64D3E380}" {
+      m_fDelay 15
+     }
+    }
+    GC_Event "{6E1D0A5B7F9444CC}" {
+     m_sName "Crew lost"
+     m_aConditions {
+      GC_MissionFlagCondition "{6E1D0A5BCADD82AC}" {
+       m_sFlagName "gena_lost"
+      }
+      GC_MissionFlagCondition "{6E1D0A5BFDDAB23A}" {
+       m_sFlagName "gena_done"
+       m_bRequireFalse 1
+      }
+     }
+     m_aActions {
+      GC_FlagAction "{6E1D0A5B6D65AFAB}" {
+       m_sFlagName "gena_done"
+      }
+      GC_EndMissionAction "{6E1D0A5B5A629F3D}" {
+       m_iResult 2
+       m_aWinningFactions {
+        "RHS_AFRF"
+       }
+       m_sMessage "The platoon reached the house, but the crew is dead."
+      }
+     }
+     m_Advanced GC_EventOptions "{6E1D0A5B4893745A}" {
+      m_fDelay 15
+     }
+    }
+    GC_Event "{6E1D0A5BE1F0D16F}" {
+     m_sName "Too late"
+     m_aConditions {
+      GC_TimerCondition "{6E1D0A5BE69D1576}" {
+       m_fSeconds 4800
+      }
+      GC_MissionFlagCondition "{6E1D0A5BD19A25E0}" {
+       m_sFlagName "gena_done"
+       m_bRequireFalse 1
+      }
+     }
+     m_aActions {
+      GC_FlagAction "{6E1D0A5B4FFEB043}" {
+       m_sFlagName "gena_done"
+      }
+      GC_EndMissionAction "{6E1D0A5B78F980D5}" {
+       m_iResult 2
+       m_aWinningFactions {
+        "RHS_AFRF"
+       }
+       m_sMessage "The platoon ran out of time. The crew is still behind enemy lines."
+      }
+     }
+    }
+    GC_Event "{6E1D0A5B668F758D}" {
+     m_sName "Platoon lost"
+     m_aConditions {
+      GC_CasualtiesCondition "{6E1D0A5BD6F7E1F9}" {
+       m_aFactions {
+        "RHS_AFRF"
+       }
+       m_iCount 0
+       m_fCasualtyRatio 0.9
+      }
+      GC_MissionFlagCondition "{6E1D0A5B4648FC68}" {
+       m_sFlagName "gena_done"
+       m_bRequireFalse 1
+      }
+     }
+     m_aActions {
+      GC_FlagAction "{6E1D0A5B714FCCFE}" {
+       m_sFlagName "gena_done"
+      }
+      GC_EndMissionAction "{6E1D0A5B5188451B}" {
+       m_iResult 2
+       m_aWinningFactions {
+        "RHS_AFRF"
+       }
+       m_sMessage "The platoon is gone. Nobody is coming for the crew."
+      }
+     }
+    }
+   }
+   m_aBriefings {
+    GC_Briefing "{6E1D0A5BFF862437}" {
+     m_iOrder 0
+     m_sTitle "Summary"
+     m_sContent "<p>A Russian Mi-24 has been shot down over northern Chernarus. A motor rifle platoon drives in to bring its two-man crew home.</p>"
+     m_eAudience LISTED_AND_UNASSIGNED
+    }
+    GC_Briefing "{6E1D0A5BC88114A1}" {
+     m_iOrder 1
+     m_sTitle "Situation"
+     m_sContent "<p>Gena, one of a pair of Mi-24s, was hit near Krasnostav and went down at the edge of town. Both crew members got out and are hiding in a house near the middle of town. The other Mi-24 got clear and is at the <marker name=\"GENA_MARK_OUTPOST\">outpost</marker> north of Berezino. The rescue beacon of the downed crew came on a few minutes ago and is accurate to about 140 metres.</p>"
+     m_aFactionKeys {
+      "RHS_AFRF"
+     }
+    }
+    GC_Briefing "{6E1D0A5B56E58102}" {
+     m_iOrder 2
+     m_sTitle "Enemy Forces"
+     m_sContent "<p>CDF motorised infantry hold Krasnostav, with outposts on the roads around it. CDF squads are searching the town for the crew. Expect heavy machine guns, BRDMs or armed UAZs on patrol, and BTR-70s at the Northeast Airfield.</p>"
+     m_aFactionKeys {
+      "RHS_AFRF"
+     }
+    }
+    GC_Briefing "{6E1D0A5B61E2B194}" {
+     m_iOrder 3
+     m_sTitle "Friendly Forces"
+     m_sContent "<p>A platoon headquarters, three rifle squads and one BMP-1P with its crew, plus a Tigr and a Ural. One Mi-24 is still flying. It can rearm and refuel at the outpost north of Berezino, and it may leave the mission area. Everyone on foot must stay inside it. Both Mi-24 crews of two carry short carbines, a few grenades and a handheld radio.</p>"
+     m_aFactionKeys {
+      "RHS_AFRF"
+     }
+    }
+    GC_Briefing "{6E1D0A5BF8EBE02E}" {
+     m_iOrder 4
+     m_sTitle "Mission"
+     m_sContent "<p>Find the crew inside the beacon circle, switch off the beacon and bring everyone who is still alive to a <marker name=\"GENA_MARK_PICKUP_1\">pickup point</marker> at Dubrovka or Berezino. You have 80 minutes.</p>"
+     m_aFactionKeys {
+      "RHS_AFRF"
+     }
+    }
+    GC_Briefing "{6E1D0A5BCFECD0B8}" {
+     m_iOrder 5
+     m_sTitle "Comsig"
+     m_sContent "<p>Everyone with a radio is on 45.0 MHz. The crew radio only reaches about 900 metres.</p>"
+     m_aFactionKeys {
+      "RHS_AFRF"
+     }
+    }
+    GC_Briefing "{6E1D0A5B5F53CD29}" {
+     m_iOrder 10
+     m_sTitle "Mission Notes"
+     m_sContent "<p>The crew cannot leave their house until someone from the platoon switches off the beacon. Sandbags block the doors and can be cleared from either side.</p>"
+     m_aFactionKeys {
+      "RHS_AFRF"
+     }
+    }
+   }
+  }
+  SCR_TimeAndWeatherHandlerComponent "{6B71E9A8B1A8C501}" {
+   m_iStartingHours 8
+   m_iStartingMinutes 20
+   m_bRandomStartingDaytime 0
+   m_bRandomStartingWeather 0
+   m_bUsePredefineStartingTimeAndWeather 1
+   m_aStartingWeatherAndTime {
+    SCR_TimeAndWeatherState "{6E1D0A5B70D5D20B}" {
+     m_sWeatherPresetName "Cloudy"
+     m_iStartingHour 8
+     m_iStartingMinutes 20
+    }
+   }
+   m_bRandomWeatherChanges 0
+   m_bAllowHeaderSettings 0
+   m_bFogOverride 1
+   m_fFogAmount 0.06
+   m_fFogHeightDensity 0.25
+   m_bDateOverride 1
+   m_iDay 12
+   m_iMonth 10
+   m_iYear 2025
+  }
+ }
+ coords 10340 135 9790
+}
