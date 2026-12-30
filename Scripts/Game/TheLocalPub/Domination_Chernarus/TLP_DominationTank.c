@@ -208,7 +208,7 @@ class TLP_DominationTank
 
 	//------------------------------------------------------------------------------------------------
 	//! The ACE model's raised end faces +Z. Keep the T-72 nose behind its inner lip.
-	protected static const ResourceName TRENCH = "{6EDAC82F356D10A0}worlds/TheLocalPub/Domination_Chernarus/Prefabs/DomVehicleTrench.et";
+	protected static const ResourceName TRENCH = "{6EDAC82F356D10A0}worlds/TheLocalPub/Domination_Chernarus/Prefabs/Props/Defences/TLP_Chernodomi_DomVehicleTrench.et";
 
 	//------------------------------------------------------------------------------------------------
 	protected bool TrenchTransform(vector site, float yaw, out vector transform[4])

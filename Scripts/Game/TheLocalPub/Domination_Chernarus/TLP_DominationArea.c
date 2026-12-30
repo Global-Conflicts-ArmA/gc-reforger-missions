@@ -25,7 +25,7 @@ class TLP_DominationArea : GC_MissionScript
 	protected int m_iDefenderCount = 110;
 	protected int m_iCaptured;
 	protected int m_iAge;
-	protected static const ResourceName NEST = "{6EDAC82F356D1003}worlds/TheLocalPub/Domination_Chernarus/Prefabs/DomBunkerNest.et";
+	protected static const ResourceName NEST = "{6EDAC82F356D1003}worlds/TheLocalPub/Domination_Chernarus/Prefabs/Props/Defences/TLP_Chernodomi_DomBunkerNest.et";
 
 	//------------------------------------------------------------------------------------------------
 	override bool Run(GC_LobbyManager manager)
@@ -167,9 +167,9 @@ class TLP_DominationArea : GC_MissionScript
 	protected bool BuildCapturePoints()
 	{
 		array<ResourceName> triggers = {
-			"{6B372E9FA3905A01}worlds/TheLocalPub/Domination_Chernarus/Prefabs/Bunker1.et",
-			"{6B372E9FA3905A02}worlds/TheLocalPub/Domination_Chernarus/Prefabs/Bunker2.et",
-			"{6B372E9FA3905A03}worlds/TheLocalPub/Domination_Chernarus/Prefabs/Bunker3.et"
+			"{6B372E9FA3905A01}worlds/TheLocalPub/Domination_Chernarus/Prefabs/Props/TLP_Chernodomi_Bunker1.et",
+			"{6B372E9FA3905A02}worlds/TheLocalPub/Domination_Chernarus/Prefabs/Props/TLP_Chernodomi_Bunker2.et",
+			"{6B372E9FA3905A03}worlds/TheLocalPub/Domination_Chernarus/Prefabs/Props/TLP_Chernodomi_Bunker3.et"
 		};
 		for (int i; i < 3; i++)
 		{

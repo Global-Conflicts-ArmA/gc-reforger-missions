@@ -5,6 +5,12 @@ class TLP_CrewAccess
 	static const string ARMOUR = "Players_Armoursquad";
 	static const string ARTY = "Players_ArtySquad";
 
+	// Unique to Rain in the authored roster. Available even when the group is streamed out.
+	static bool IsRainObserver(string role)
+	{
+		return role.EndsWith("/Character_US_2003_W_FO.et");
+	}
+
 	static bool Qualified(IEntity user, string groupName)
 	{
 		if (!user)
@@ -25,7 +31,7 @@ class TLP_CrewAccess
 		// squads. The named editor group may be absent on a remote client.
 		string role = slot.GetAuthoredPrefab();
 		if (groupName == ARTY)
-			return role.EndsWith("/Character_US_2003_W_MortarCO.et") || role.EndsWith("/Character_US_2003_W_MortarCrew.et") || role.EndsWith("/Character_US_2003_D_FO.et");
+			return role.EndsWith("/Character_US_2003_W_MortarCO.et") || role.EndsWith("/Character_US_2003_W_MortarCrew.et") || IsRainObserver(role);
 		if (groupName == AIR)
 			return role.EndsWith("/Character_2009_US_Pilot.et");
 		if (groupName == ARMOUR)
@@ -40,15 +46,15 @@ class TLP_CrewAccess
 
 		string path = root.GetPrefabData().GetPrefabName();
 		path.ToLower();
-		if (path.EndsWith("/domm777.et") || path.EndsWith("/m777_howitzer.et"))
+		if (path.EndsWith("/tlp_chernodomi_domm777.et") || path.EndsWith("/m777_howitzer.et"))
 			return ARTY;
 
 		Vehicle vehicle = Vehicle.Cast(root);
 		if (!vehicle)
 			return "";
 
-		bool aircraft = HelicopterControllerComponent.Cast(vehicle.GetVehicleController()) != null || path.Contains("/helicopters/") || path.Contains("/domlynx.et") || path.Contains("/domchinook.et") || path.Contains("/dommh60.et");
-		bool armour = vehicle.m_eVehicleType == EVehicleType.APC || path.Contains("/tracked/") || path.Contains("/ifv/") || path.Contains("/bmp") || path.Contains("/btr") || path.Contains("/brdm") || path.Contains("/lav25") || path.Contains("/m113") || path.Contains("dombradley");
+		bool aircraft = HelicopterControllerComponent.Cast(vehicle.GetVehicleController()) != null || path.Contains("/helicopters/") || path.Contains("/tlp_chernodomi_domlynx.et") || path.Contains("/tlp_chernodomi_domchinook.et") || path.Contains("/tlp_chernodomi_dommh60.et");
+		bool armour = vehicle.m_eVehicleType == EVehicleType.APC || path.Contains("/tracked/") || path.Contains("/ifv/") || path.Contains("/bmp") || path.Contains("/btr") || path.Contains("/brdm") || path.Contains("/lav25") || path.Contains("/m113") || path.Contains("/tlp_chernodomi_dombradley");
 		if (!aircraft && !armour)
 			return "";
 

@@ -27,8 +27,8 @@ class TLP_DominationField
 	protected vector m_vScan;
 	protected int m_iPostCount;
 	protected float m_fStart;
-	protected static const ResourceName PIT = "{6EDAC82F356D10B0}worlds/TheLocalPub/Domination_Chernarus/Prefabs/DomPersonalTrench.et";
-	protected static const ResourceName BANK = "{6EDAC82F356D10C0}worlds/TheLocalPub/Domination_Chernarus/Prefabs/DomTrenchSegment.et";
+	protected static const ResourceName PIT = "{6EDAC82F356D10B0}worlds/TheLocalPub/Domination_Chernarus/Prefabs/Props/Defences/TLP_Chernodomi_DomPersonalTrench.et";
+	protected static const ResourceName BANK = "{6EDAC82F356D10C0}worlds/TheLocalPub/Domination_Chernarus/Prefabs/Props/Defences/TLP_Chernodomi_DomTrenchSegment.et";
 
 	//------------------------------------------------------------------------------------------------
 	void TLP_DominationField(TLP_DominationWave wave)

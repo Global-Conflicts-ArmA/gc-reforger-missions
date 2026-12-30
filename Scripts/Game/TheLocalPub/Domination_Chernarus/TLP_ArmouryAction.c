@@ -339,16 +339,7 @@ class TLP_ArmouryComponent : ScriptComponent
 		if (role.IsEmpty())
 			return null;
 		string key = role;
-		bool rainObserver = false;
-		if (role.EndsWith("/Character_US_2003_D_FO.et"))
-		{
-			IEntity rain = GetGame().GetWorld().FindEntityByName("Players_ArtySquad");
-			if (rain && slot.GetGroupRplId().IsValid() && slot.GetGroupRplId() == Replication.FindItemId(rain))
-			{
-				rainObserver = true;
-				key += "#Rain";
-			}
-		}
+		bool rainObserver = TLP_CrewAccess.IsRainObserver(role);
 		TLP_ArmouryKit kit = m_mKits.Get(key);
 		if (!kit)
 		{
@@ -429,7 +420,7 @@ typedef SCR_ResourceSystemSubscriptionHandle<TLP_ArmouryRequests> TLP_ArmouryReq
 //! Only the mission controller uses this component. Leave ordinary storage and field pickups alone.
 class TLP_ArmouryRequests : SCR_ResourcePlayerControllerInventoryComponent
 {
-	protected static const ResourceName ARTY_BOX = "{6EDAC82F356D1300}worlds/TheLocalPub/Domination_Chernarus/Prefabs/DomArtyBox.et";
+	protected static const ResourceName ARTY_BOX = "{6EDAC82F356D1300}worlds/TheLocalPub/Domination_Chernarus/Prefabs/Props/Crates/TLP_Chernodomi_DomArtyBox.et";
 
 	//------------------------------------------------------------------------------------------------
 	protected bool IsArtillerySource(SCR_ResourceComponent source)

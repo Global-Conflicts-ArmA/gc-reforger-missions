@@ -105,10 +105,7 @@ class TLP_MHQComponent : ScriptComponent
 
 		if (!m_Base)
 		{
-			IEntity pole = GetGame().GetWorld().FindEntityByName("Base_FlagTP");
-			if (!pole)
-				return;
-			TLP_MHQBaseComponent base = TLP_MHQBaseComponent.Cast(pole.FindComponent(TLP_MHQBaseComponent));
+			TLP_MHQBaseComponent base = TLP_MHQBaseComponent.Registry();
 			if (!base || !base.Register(this))
 				return;
 			m_Base = base;

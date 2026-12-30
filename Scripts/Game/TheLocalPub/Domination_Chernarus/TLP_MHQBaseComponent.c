@@ -6,12 +6,45 @@ class TLP_MHQBaseComponentClass : ScriptComponentClass
 //! Only availability replicates to the pole. The destination truck can be outside client streaming range.
 class TLP_MHQBaseComponent : ScriptComponent
 {
+	// Only mission MHQ poles register. One server-side pole owns both trucks and the landing cursor.
+	protected static ref array<TLP_MHQBaseComponent> s_aPoles = {};
 	protected TLP_MHQComponent m_First;
 	protected TLP_MHQComponent m_Second;
 	protected int m_iNextLanding;
 
 	[RplProp()]
 	protected int m_iAvailable;
+
+	//------------------------------------------------------------------------------------------------
+	static TLP_MHQBaseComponent Registry()
+	{
+		if (s_aPoles.IsEmpty())
+			return null;
+		return s_aPoles[0];
+	}
+
+	//------------------------------------------------------------------------------------------------
+	override void OnPostInit(IEntity owner)
+	{
+		super.OnPostInit(owner);
+		if (SCR_Global.IsEditMode() || !Replication.IsServer())
+			return;
+
+		s_aPoles.Insert(this);
+		Registry().Refresh();
+	}
+
+	//------------------------------------------------------------------------------------------------
+	override void OnDelete(IEntity owner)
+	{
+		int index = s_aPoles.Find(this);
+		if (index >= 0)
+			s_aPoles.RemoveOrdered(index);
+		// Trucks re-register on their next sample when the registry disappears.
+		if (index == 0 && Registry())
+			Registry().Refresh();
+		super.OnDelete(owner);
+	}
 
 	//------------------------------------------------------------------------------------------------
 	bool Register(TLP_MHQComponent truck)
@@ -44,6 +77,16 @@ class TLP_MHQBaseComponent : ScriptComponent
 			available += 1;
 		if (m_Second && m_Second.IsDeployed())
 			available += 2;
+		foreach (TLP_MHQBaseComponent pole : s_aPoles)
+		{
+			if (pole)
+				pole.SetAvailability(available);
+		}
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void SetAvailability(int available)
+	{
 		if (available == m_iAvailable)
 			return;
 		m_iAvailable = available;
@@ -82,10 +125,18 @@ class TLP_MHQBaseComponent : ScriptComponent
 	//------------------------------------------------------------------------------------------------
 	void Travel(IEntity user, int number)
 	{
-		if (!Replication.IsServer() || !Available(number) || GetOwner() != GetGame().GetWorld().FindEntityByName("Base_FlagTP"))
+		if (!Replication.IsServer() || !Available(number) || s_aPoles.Find(this) < 0)
 			return;
 		if (!TLP_MHQAction.CanUse(user) || vector.DistanceSq(user.GetOrigin(), GetOwner().GetOrigin()) > 12.25)
 			return;
+		TLP_MHQBaseComponent registryPole = Registry();
+		if (registryPole)
+			registryPole.Dispatch(user, number);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void Dispatch(IEntity user, int number)
+	{
 		TLP_MHQComponent truck = m_First;
 		if (number == 2)
 			truck = m_Second;

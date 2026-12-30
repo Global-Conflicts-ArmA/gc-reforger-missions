@@ -344,9 +344,9 @@ class TLP_DominationWave
 		if (index < m_aFlags.Count() && m_aFlags[index] && m_aBlue[index] == held)
 			return true;
 
-		ResourceName prefab = "{6EDAC82F356D1000}worlds/TheLocalPub/Domination_Chernarus/Prefabs/DomFlagRed.et";
+		ResourceName prefab = "{6EDAC82F356D1000}worlds/TheLocalPub/Domination_Chernarus/Prefabs/Props/TLP_Chernodomi_DomFlagRed.et";
 		if (held)
-			prefab = "{6EDAC82F356D1001}worlds/TheLocalPub/Domination_Chernarus/Prefabs/DomFlagBlue.et";
+			prefab = "{6EDAC82F356D1001}worlds/TheLocalPub/Domination_Chernarus/Prefabs/Props/TLP_Chernodomi_DomFlagBlue.et";
 
 		IEntity pole = Spawn(prefab, m_aBunkers[index]);
 		if (!pole)
@@ -368,7 +368,7 @@ class TLP_DominationWave
 	//------------------------------------------------------------------------------------------------
 	bool BuildTower()
 	{
-		m_Tower = Spawn("{6EDAC82F356D1002}worlds/TheLocalPub/Domination_Chernarus/Prefabs/DomTransmitter.et", m_vTower);
+		m_Tower = Spawn("{6EDAC82F356D1002}worlds/TheLocalPub/Domination_Chernarus/Prefabs/Props/TLP_Chernodomi_DomTransmitter.et", m_vTower);
 		if (!m_Tower)
 			return false;
 		m_vTower = m_Tower.GetOrigin();

@@ -78,35 +78,35 @@ GC_LobbyGameMode GC_LobbyGameMode : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_Lobby
     GC_Briefing "{6B3B610F379CE21A}" {
      m_iOrder 1
      m_sTitle "How to domination"
-     m_sContent "<h2>Gameplay Flow</h2>"\
-     "<p>Deploy from the secured airfield in north-western Chernarus and advance across the region to secure Russian strongholds, which will appear one at a time at randomly selected, predetermined locations.</p>"\
+     m_sContent "<h1><color rgba=\"255,255,0,255\">Gameplay Flow</color></h1>"\
+     "Deploy from the secured airfield in north-western Chernarus and advance across the region to secure Russian strongholds, which will appear one at a time at randomly selected, predetermined locations."\
      ""\
      "<p>To secure a stronghold, capture all three bunkers marked with <img resource=\"{E23427CAC80DA8B7}UI/Textures/Icons/icons_mapMarkersUI.imageset\" name=\"objective-marker-2\" inline=\"true\" width=\"32\" height=\"32\"/> and establish a Coalition majority of at least 55% within the red circle.</p>"\
+     "Once both conditions are met, the area will be secured, remaining Russian forces will withdraw, and the next objective will appear within approximately 30 seconds."\
      ""\
-     "<p>Once both conditions are met, the area will be secured, remaining Russian forces will withdraw, and the next objective will appear within approximately 30 seconds.</p>"\
-     ""\
-     "<p>Continue this process until you have secured the number of objectives specified in the mission parameters and achieved victory in the campaign.</p>"
+     "Continue this process until you have secured the number of objectives specified in the mission parameters and achieved victory in the campaign."
      m_eShowAtGameModeState BRIEFING
     }
     GC_Briefing "{6B3B61045F233A8F}" {
+     m_iOrder 2
      m_sTitle "Mission mechanics"
      m_sContent "<h1>Strongholds</h1>"\
-     ""\
-     "<h2>Bunkers</h2>"\
+     "<h2><color rgba=\"255,255,0,255\">Bunkers</color></h2>"\
      "Each objective contains three bunkers, each requiring three minutes to capture. Leaving the capture radius before securing a bunker will cause capture progress to gradually regress to zero."\
      ""\
      "Capture all three bunkers and establish a BLUFOR majority of at least 55% within the red circle to secure the objective."\
      ""\
-     "<h2>Radio Towers</h2>"\
+     "<h2><color rgba=\"255,255,0,255\">Radio Towers</color></h2>"\
      "While the radio tower remains operational, OPFOR can call in reinforcements to replace sustained losses and request off-map mortar support against BLUFOR positions."\
      ""\
      "<p>Locate the radio tower marked by <img resource=\"{E23427CAC80DA8B7}UI/Textures/Icons/icons_mapMarkersUI.imageset\" name=\"objective-marker\" inline=\"true\" width=\"32\" height=\"32\"/> and destroy it using explosives.</p>"\
      ""\
+     "<b>The radio tower can only be destroyed using explosives.</b>"\
+     ""\
      "Destroying the radio tower is optional. Capturing all three bunkers will also prevent OPFOR from requesting further reinforcements and mortar support."\
      ""\
      "<h1>Role and Nation Restrictions</h1>"\
-     ""\
-     "<h2>Loadouts and Arsenal</h2>"\
+     "<h2><color rgba=\"255,255,0,255\">Loadouts and Arsenal</color></h2>"\
      "To encourage realism and prevent excessive Barbie dress-up sessions, the equipment available to each player through the arsenal is determined by their nation (US, UK or CAN) and individual role."\
      ""\
      "For example, riflemen from each nation will have access to different equipment but will also be able to acquire additional ammunition for their nation's machine guns, automatic rifles and anti-tank weapon systems, allowing squads to cross-load ammunition effectively."\
@@ -115,10 +115,44 @@ GC_LobbyGameMode GC_LobbyGameMode : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_Lobby
      ""\
      "<b>These restrictions apply exclusively to the arsenal.</b> Players are free to recover and use equipment found in the field."\
      ""\
-     "<h2>Asset Role Restrictions</h2>"\
+     "<h2><color rgba=\"255,255,0,255\">Asset Role Restrictions</color></h2>"\
      "Assets such as helicopters, IFVs, tanks and artillery are subject to role restrictions. Only players assigned to the appropriate squads and roles may operate these assets."\
      ""\
      "Infantry and other personnel may still occupy passenger seats where available. This prevents the unauthorised use of specialist assets and ensures they remain available to their designated crews."
+     m_eShowAtGameModeState BRIEFING
+    }
+    GC_Briefing "{6B3D0380B3A98723}" {
+     m_iOrder 3
+     m_sTitle "Base features"
+     m_sContent "<p><marker name=\"Airfield_Radiotruck1_marker\">Radio Truck</marker> | <marker name=\"Airfield_MP_Marker\">Motor Pool</marker> | <marker name=\"Airfield_Arty_Marker\">Artillery Pit</marker></p>"\
+     ""\
+     "<h1><color rgba=\"255,255,0,255\">Radio Trucks</color></h1>"\
+     "Long-range radio trucks provide access to extended-range communications through their built-in rack radios."\
+     ""\
+     "These are particularly useful if your personal radio is out of range or your role isn't equipped with one, allowing you to contact your squad or request a helicopter pickup after respawning."\
+     ""\
+     "<h1><color rgba=\"255,255,0,255\">Motor Pool</color></h1>"\
+     "The motor pool contains all BLUFOR ground vehicles. Most combat vehicles have unlimited respawns with a five-minute delay following their destruction. Unarmed transport vehicles will generally respawn once the previous vehicle has travelled 1,000 metres from its spawn location."\
+     ""\
+     "<h2><color rgba=\"255,255,0,2555\">Mobile Headquarters (MHQ)</color></h2>"\
+     "Establish a mobile deployment point in the field by deploying the MHQ."\
+     ""\
+     "Drive to your chosen location, switch off the engine and apply the handbrake. Approach the rear doors and use the interaction menu to deploy or pack up the MHQ."\
+     ""\
+     "Once deployed, troops can teleport directly to the MHQ using the flagpoles at the main base."\
+     ""\
+     "<b>Teleportation is one-way. Troops cannot teleport back to base from the MHQ.</b>"\
+     ""\
+     "<h2><color rgba=\"255,255,0,2555\">Maintenance Vehicles</color></h2>"\
+     "The repair, rearm and refuelling trucks provide unlimited support while stationed at the main base, automatically replenishing their supplies every five minutes."\
+     ""\
+     "Taking these vehicles beyond the base boundary will prevent automatic replenishment, leaving them with limited resources until they return to base."\
+     ""\
+     "<h1><color rgba=\"255,255,0,255\">Artillery Pit</color></h1>"\
+     "The artillery pit contains an M777 howitzer for the Rain gun crew to operate."\
+     ""\
+     "The artillery arsenal has a maximum capacity of 500 supply points. Each shell and propellant charge costs 10 points, giving the gun crew access to 25 complete rounds when fully stocked."\
+     "Supply points replenish at a rate of 20 points per minute, equivalent to one complete artillery round per minute."
      m_eShowAtGameModeState BRIEFING
     }
    }
@@ -341,7 +375,7 @@ GC_LobbyGameMode GC_LobbyGameMode : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_Lobby
   }
  }
  coords 0 0 0
- PlayerControllerPrefab "{A39D81F0B6CE529B}worlds/TheLocalPub/Domination_Chernarus/Prefabs/RoleController.et"
+ PlayerControllerPrefab "{A39D81F0B6CE529B}worlds/TheLocalPub/Domination_Chernarus/Prefabs/TLP_Chernodomi_RoleController.et"
  {
   SCR_FactionManager "6B38A0DE171BD8BB" {
    ID "6ADC9BB66394BE46"
@@ -350,7 +384,7 @@ GC_LobbyGameMode GC_LobbyGameMode : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_Lobby
      FactionKey "COAL"
      UIInfo SCR_FactionUIInfo "{528C961236B7DCD3}" {
       Name "Coalition"
-      Icon "{9B580D476238F653}worlds/TheLocalPub/Domination_Chernarus/Images/Factions/Coalition/EditableEntity_Faction_TLP_Coalition.edds"
+      Icon "{9B580D476238F653}worlds/TheLocalPub/Domination_Chernarus/Images/Factions/Coalition/TLP_Chernodomi_EditableEntity_Faction_TLP_Coalition.edds"
       m_sNameUpper "COALITION"
      }
     }

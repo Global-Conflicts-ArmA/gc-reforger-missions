@@ -1,12 +1,12 @@
 // Server-only planner. BaseRoad exposes width and polyline, without a road class.
 class TLP_DominationCheckpoint
 {
-	protected static const ResourceName BAG = "{6EDAC82F356D1100}worlds/TheLocalPub/Domination_Chernarus/Prefabs/DomCheckBag.et";
-	protected static const ResourceName WIRE = "{6EDAC82F356D1150}worlds/TheLocalPub/Domination_Chernarus/Prefabs/DomCheckLongWire.et";
-	protected static const ResourceName BUNKER = "{6EDAC82F356D1140}worlds/TheLocalPub/Domination_Chernarus/Prefabs/DomCheckBunker.et";
-	protected static const ResourceName TALL = "{6EDAC82F356D1160}worlds/TheLocalPub/Domination_Chernarus/Prefabs/DomCheckTallBag.et";
-	protected static const ResourceName TRAP = "{6EDAC82F356D1120}worlds/TheLocalPub/Domination_Chernarus/Prefabs/DomCheckTrap.et";
-	protected static const ResourceName TENT = "{6EDAC82F356D1130}worlds/TheLocalPub/Domination_Chernarus/Prefabs/DomCheckTent.et";
+	protected static const ResourceName BAG = "{6EDAC82F356D1100}worlds/TheLocalPub/Domination_Chernarus/Prefabs/Props/Defences/TLP_Chernodomi_DomCheckBag.et";
+	protected static const ResourceName WIRE = "{6EDAC82F356D1150}worlds/TheLocalPub/Domination_Chernarus/Prefabs/Props/Defences/TLP_Chernodomi_DomCheckLongWire.et";
+	protected static const ResourceName BUNKER = "{6EDAC82F356D1140}worlds/TheLocalPub/Domination_Chernarus/Prefabs/Props/Defences/TLP_Chernodomi_DomCheckBunker.et";
+	protected static const ResourceName TALL = "{6EDAC82F356D1160}worlds/TheLocalPub/Domination_Chernarus/Prefabs/Props/Defences/TLP_Chernodomi_DomCheckTallBag.et";
+	protected static const ResourceName TRAP = "{6EDAC82F356D1120}worlds/TheLocalPub/Domination_Chernarus/Prefabs/Props/Defences/TLP_Chernodomi_DomCheckTrap.et";
+	protected static const ResourceName TENT = "{6EDAC82F356D1130}worlds/TheLocalPub/Domination_Chernarus/Prefabs/Props/Defences/TLP_Chernodomi_DomCheckTent.et";
 
 	protected TLP_DominationWave m_Wave;
 	protected ref TLP_DominationPlacement m_Placement;
