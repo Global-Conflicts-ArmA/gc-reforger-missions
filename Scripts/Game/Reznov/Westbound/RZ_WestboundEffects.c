@@ -457,6 +457,20 @@ class RZ_WestboundEffects : ScriptComponent
   if (sky && sky.GetRainIntensity() < 0.49) sky.SetRainIntensityOverride(true,0.5);
  }
 
+ // Use the same gameplay clock for watches and the extraction deadline.
+ protected int m_LastClockSecond = -1;
+ void SyncWestboundClock(int elapsed)
+ {
+  if (elapsed == m_LastClockSecond || !Replication.IsServer()) return;
+  ChimeraWorld world = ChimeraWorld.CastFrom(GetOwner().GetWorld());
+  if (!world) return;
+  TimeAndWeatherManagerEntity sky = world.GetTimeAndWeatherManager();
+  if (!sky) return;
+  int seconds = 5 * 3600 + 5 * 60 + elapsed;
+  sky.SetHoursMinutesSeconds(seconds / 3600, (seconds / 60) % 60, seconds % 60);
+  m_LastClockSecond = elapsed;
+ }
+
  void ApplyMorning()
  {
   if (!Replication.IsServer()) return;
@@ -469,7 +483,8 @@ class RZ_WestboundEffects : ScriptComponent
   if (year != 1944 || month != 6 || day != 24) sky.SetDate(1944,6,24);
   sky.GetDate(year,month,day);
   PrintFormat("WBDate scenario %1/%2/%3",year,month,day);
-  sky.SetHoursMinutesSeconds(5,15,0);
+  m_LastClockSecond = -1;
+  SyncWestboundClock(0);
   sky.SetIsDayAutoAdvanced(false);
   // Belleau defaults to Clear, even when a precipitation override is set.
   sky.ForceWeatherTo(true,"Rainy",0);
@@ -1267,18 +1282,11 @@ class RZ_WestboundEffects : ScriptComponent
  }
 
  // All other salvos remain cosmetic.
- protected ref array<int> m_SmokeCounts = {0,0,0,0};
  void Salvo(int type, int pass)
  {
-  // One server seed keeps the ripple identical on every client.
-  if (type == 3) return; // Retired southern extension.
-  if (type == 1 || type == 2)
-  {
-   // Encode the fourth salvo in the server seed so late joiners use the same count.
-   m_SmokeCounts[type] = m_SmokeCounts[type] + 1;
-   pass = pass * 10000 + Math.RandomInt(1,5000);
-   if ((m_SmokeCounts[type] % 4) == 0) pass += 5000;
-  }
+  // Only the original eastern sector gets smoke. Keep the ripple synchronized.
+  if (type == 2 || type == 3) return;
+  if (type == 1) pass = pass * 10000 + Math.RandomInt(1,5000);
   Rpc(ReceiveSalvo, type, pass);
   if (!System.IsConsoleApp()) ReceiveSalvo(type, pass);
  }
@@ -1307,11 +1315,10 @@ class RZ_WestboundEffects : ScriptComponent
    Impact(edge[pass],false,true,0);
    return;
   }
-  // Overlap smoke banks without extending the initial flash or impact trails.
-  float lifetime = 135;
-  // 45 instead of 60 impacts per four salvos. Preserve the original outer limits.
+  if (type != 1) return;
+  // Last impact is 69.1 s after the first salvo starts. Clear before the next screen at 180 s.
+  float lifetime = 105;
   int count = 11;
-  if ((pass % 10000) >= 5000) count = 12;
   array<vector> bank = {};
   vector bend = "5900 0 6528";
   for (int n = 0; n < count; n++)
@@ -1322,18 +1329,10 @@ class RZ_WestboundEffects : ScriptComponent
    float leg = vector.Distance(pos,bend);
    if (along <= leg) pos = pos + (bend-pos)*(along/leg);
    else pos = bend + Vector(0,0,along-leg);
-   if (type == 1)
-   {
-    // Stagger three rounds west onto measured crater floors, clear of the trench.
-    if (n == 2) pos = "5866 0 6362";
-    if (n == 4) pos = "5895 0 6455";
-    if (n == 6) pos = "5847 0 6509";
-   }
-   if (type == 2)
-   {
-    vector northAxis = "322 0 -10";
-    pos = Vector(5861,0,6800) + northAxis * ((fraction-0.5)*(1.0 + 70.0/vector.Distance(vector.Zero,northAxis)));
-   }
+   // Stagger three rounds west onto measured crater floors, clear of the trench.
+   if (n == 2) pos = "5866 0 6362";
+   if (n == 4) pos = "5895 0 6455";
+   if (n == 6) pos = "5847 0 6509";
    bank.Insert(pos);
    int j = n;
    while (j > 0)
@@ -1349,7 +1348,6 @@ class RZ_WestboundEffects : ScriptComponent
   RandomGenerator ripple = new RandomGenerator();
   ripple.SetSeed(pass);
   array<int> gaps = {2,2,3,3,3,3,4,4,5,5};
-  if (count == 12) { gaps.Remove(9); gaps.Insert(2); gaps.Insert(3); }
   int delay = 100;
   foreach (int k, vector point : bank)
   {
