@@ -39,6 +39,7 @@ class GC_KorengalHelicopter
 	vector m_vTarget;
 	float m_fHeading;
 	float m_fDescentTime;
+	float m_fFlightTime;
 	bool m_bLanded;
 }
 
@@ -52,6 +53,7 @@ class GC_KorengalFlight
 	protected static const float DESCENT_SPEED = 2.5;
 	protected static const float SPACING = 45;
 	protected static const float DESCENT_TIME_LIMIT = 25;
+	protected static const float FLIGHT_TIME_LIMIT = 180;
 
 	//! Keeps the running flight alive. A new world starts with none.
 	protected static ref GC_KorengalFlight s_Active;
@@ -166,6 +168,14 @@ class GC_KorengalFlight
 		vector flat = helicopter.m_vTarget - position;
 		flat[1] = 0;
 		float distance = flat.Length();
+
+		// A helicopter that gets stuck on the way must not keep the mission from ending
+		helicopter.m_fFlightTime += timeSlice;
+		if (helicopter.m_fFlightTime > FLIGHT_TIME_LIMIT)
+		{
+			Land(helicopter, physics);
+			return;
+		}
 
 		vector wanted;
 		float heading = helicopter.m_fHeading;

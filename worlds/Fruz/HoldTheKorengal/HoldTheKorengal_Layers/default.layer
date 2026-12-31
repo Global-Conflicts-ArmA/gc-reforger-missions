@@ -6,62 +6,59 @@ SCR_DestructionManager : "{E5B570B5F32A7BAE}Prefabs/Systems/Destruction/Destruct
 }
 GC_LobbyGameMode GC_LobbyGameMode : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_LobbyGameMode.et" {
  components {
-  GC_PeakFactionPopulationComponent "{8DCE79FDBF3C63E3}" {
+  GC_PeakFactionPopulationComponent "{EEAB545F5493669F}" {
   }
   GC_LobbyManager "{6A137A39106A4973}" {
    m_aMissionFlags {
-    GC_MissionFlag "{50A4E3974F876635}" {
+    GC_MissionFlag "{7B550CD65A170EB9}" {
      m_sName "RUN_1"
     }
-    GC_MissionFlag "{D4CD7EEAA53D6131}" {
+    GC_MissionFlag "{EB60E9769597E994}" {
      m_sName "RUN_2"
     }
-    GC_MissionFlag "{92689495C6F3022D}" {
+    GC_MissionFlag "{485574ECF3A095C0}" {
      m_sName "RUN_3"
     }
-    GC_MissionFlag "{499654A7B6BB49B7}" {
+    GC_MissionFlag "{54BE1C5788FB7A6B}" {
      m_sName "LATE_1"
     }
-    GC_MissionFlag "{F4EB5B49CC252B49}" {
+    GC_MissionFlag "{0474401615A68704}" {
      m_sName "LATE_2"
     }
-    GC_MissionFlag "{89AE26844EA2679F}" {
+    GC_MissionFlag "{BBBB19C4F5EB6B59}" {
      m_sName "LATE_3"
     }
-    GC_MissionFlag "{F304530D28461267}" {
+    GC_MissionFlag "{F5DF7C0282A52D39}" {
      m_sName "NEXT_2"
     }
-    GC_MissionFlag "{E8A4A00AD845FE59}" {
+    GC_MissionFlag "{6A0F4B8390C0BAC7}" {
      m_sName "NEXT_3"
     }
-    GC_MissionFlag "{C3C232BD0B3AC994}" {
+    GC_MissionFlag "{7B0CA506E23583B7}" {
      m_sName "START_1"
     }
-    GC_MissionFlag "{44C3ED1B2836B6AD}" {
+    GC_MissionFlag "{B5A121641280B5A8}" {
      m_sName "START_2"
     }
-    GC_MissionFlag "{020A794D3DF25DA8}" {
+    GC_MissionFlag "{F7FF178AE4F25AEB}" {
      m_sName "START_3"
     }
-    GC_MissionFlag "{FB7043A18A4A8818}" {
+    GC_MissionFlag "{8DCE79FDBF3C63E3}" {
      m_sName "RETROGRADE"
     }
-    GC_MissionFlag "{3BF28CF9FC5BF4F8}" {
-     m_sName "OVERRUN"
-    }
-    GC_MissionFlag "{3410914E45E64876}" {
+    GC_MissionFlag "{50A4E3974F876635}" {
      m_sName "CHARGE_SET"
     }
-    GC_MissionFlag "{6866A27D45DF8285}" {
+    GC_MissionFlag "{D4CD7EEAA53D6131}" {
      m_sName "ROAD_OPEN"
     }
-    GC_MissionFlag "{BC6E64DEFD36315E}" {
+    GC_MissionFlag "{92689495C6F3022D}" {
      m_sName "STAND"
     }
-    GC_MissionFlag "{C9E4DEDAA0A8C19D}" {
+    GC_MissionFlag "{499654A7B6BB49B7}" {
      m_sName "HELI_DOWN"
     }
-    GC_MissionFlag "{C49DF4ACAB3D0EB8}" {
+    GC_MissionFlag "{F4EB5B49CC252B49}" {
      m_sName "AWAY"
     }
    }
@@ -1705,8 +1702,11 @@ GC_LobbyGameMode GC_LobbyGameMode : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_Lobby
       }
      }
     }
-    GC_Event "{E6FF8E6272151A33}" {
-     m_sName "COP empty"
+    GC_Event "{28550120434F1ACF}" {
+     m_sName "Defeat - COP lost"
+     m_Advanced GC_EventOptions "{E6FF8E6272151A33}" {
+      m_fDelay 60
+     }
      m_aConditions {
       GC_LivingCharactersCondition "{1C984CAF4DFDED2A}" {
        m_iWho 0
@@ -1753,68 +1753,7 @@ GC_LobbyGameMode GC_LobbyGameMode : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_Lobby
       }
      }
      m_aActions {
-      GC_FlagAction "{8FEFCF733DF1A773}" {
-       m_bScheduleAction 1
-       m_fActionDelay 60
-       m_sFlagName "OVERRUN"
-       m_iOperation 1
-       m_iAmount 1
-      }
-      GC_MessageAction "{28550120434F1ACF}" {
-       m_iDelivery 2
-       m_sMessage "Korengal: no defender left in the COP"
-      }
-     }
-    }
-    GC_Event "{808C915B419F0207}" {
-     m_sName "Defeat - COP lost"
-     m_aConditions {
-      GC_LivingCharactersCondition "{47001C30D850B7A4}" {
-       m_iWho 0
-       m_aFactions {
-        "RHS_USAF"
-       }
-       m_Count GC_AreaCount "{82E5DAB7860DC358}" {
-        m_iComparison 0
-        m_iRequiredCount 0
-       }
-      }
-      GC_MissionFlagCondition "{39E50E32AAD970C9}" {
-       m_sFlagName "OVERRUN"
-      }
-      GC_MissionFlagCondition "{7934AE652811688F}" {
-       m_sFlagName "RETROGRADE"
-       m_bRequireFalse 1
-      }
-      GC_AreaCondition "{560B9EE922561609}" {
-       m_Targets GC_CharacterAreaTargets "{DCEAF0F418231183}" {
-        m_iWho 0
-        m_aFactions {
-         "RHS_USAF"
-        }
-       }
-       m_sArea "HK_COP"
-       m_Requirement GC_AreaCount "{4D2933A4EE756ECB}" {
-        m_iComparison 2
-        m_iRequiredCount 0
-       }
-      }
-      GC_AreaCondition "{D8EC3B88ADCE2009}" {
-       m_Targets GC_CharacterAreaTargets "{5F21EF3984C23F9D}" {
-        m_iWho 1
-        m_aFactions {
-         "GC_INSURGENT"
-        }
-       }
-       m_sArea "HK_COP"
-       m_Requirement GC_AreaCount "{078F46607F81DB3D}" {
-        m_iComparison 0
-        m_iRequiredCount 2
-       }
-      }
-     }
-     m_aActions {
-      GC_EndMissionAction "{26E8EA5599A426C9}" {
+      GC_EndMissionAction "{8FEFCF733DF1A773}" {
        m_iResult 2
        m_aWinningFactions {
         "RHS_USAF"
@@ -1823,15 +1762,15 @@ GC_LobbyGameMode GC_LobbyGameMode : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_Lobby
       }
      }
     }
-    GC_Event "{B90E4B991535D6AE}" {
+    GC_Event "{39E50E32AAD970C9}" {
      m_sName "Defeat - out of time"
      m_aConditions {
-      GC_TimerCondition "{0A5D146DDFA0CB41}" {
+      GC_TimerCondition "{47001C30D850B7A4}" {
        m_fSeconds 7200
       }
      }
      m_aActions {
-      GC_EndMissionAction "{DE00EFEDC0570316}" {
+      GC_EndMissionAction "{82E5DAB7860DC358}" {
        m_iResult 2
        m_aWinningFactions {
         "RHS_USAF"
@@ -1842,13 +1781,13 @@ GC_LobbyGameMode GC_LobbyGameMode : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_Lobby
     }
    }
    m_aBriefings {
-    GC_Briefing "{0474401615A68704}" {
+    GC_Briefing "{CC87D4ECF9D795BD}" {
      m_iOrder 0
      m_sTitle "Summary"
      m_sContent "<p>An American platoon holds COP Korengal, a small outpost in the mountains of Kunar. Insurgents have been gathering above it for days.</p>"
      m_eAudience 1
     }
-    GC_Briefing "{BBBB19C4F5EB6B59}" {
+    GC_Briefing "{94C0E22EFEB00D74}" {
      m_iOrder 1
      m_sTitle "Situation"
      m_sContent "<p><b>14 October 2010, 1300</b><br/>Battalion keeps this outpost to hold a foothold in the Korengal valley. Insurgents have been gathering above it for days, and an attack looks close.</p><p><b>Ground</b><br/>The COP stands on a rock spur above the river. Its south, east and west sides are steep rock. The open way in is from the north, past the helipad.<br/>Two mountains rise more than 100 metres above us: Barak to the north-west and Koh-e Murdar to the north. Both look down into the COP.</p>"
@@ -1856,7 +1795,7 @@ GC_LobbyGameMode GC_LobbyGameMode : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_Lobby
       "RHS_USAF"
      }
     }
-    GC_Briefing "{F5DF7C0282A52D39}" {
+    GC_Briefing "{81D644150DC72604}" {
      m_iOrder 2
      m_sTitle "Enemy Forces"
      m_sContent "<p><b>Reported</b><br/>Insurgents are on Barak and Koh-e Murdar. We expect them to outnumber us and to attack on foot.</p><p><b>Threat</b><br/>- NSV heavy machine guns have been carried up. From the mountains they can hit the helipad, the courtyard and the roofs.<br/>- Rifles, machine guns, marksmen and RPGs. An RPG can destroy a parked vehicle.</p><p><b>Unknown</b><br/>How many they are, where their heavy guns stand and which side they will come from first. They may attack more than once.</p>"
@@ -1864,7 +1803,7 @@ GC_LobbyGameMode GC_LobbyGameMode : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_Lobby
       "RHS_USAF"
      }
     }
-    GC_Briefing "{6A0F4B8390C0BAC7}" {
+    GC_Briefing "{18397CB671190775}" {
      m_iOrder 3
      m_sTitle "Friendly Forces"
      m_sContent "<p>The platoon starts at the <marker name=\"HK_MKR_COP\">COP Korengal helipad</marker>, next to its vehicles. No other unit is close enough to help.</p><p><b>Platoon</b><br/>- Platoon Headquarters<br/>- Medical Section: Physician's Assistant, medic, aid and litter team<br/>- 1st Squad and 2nd Squad<br/>- Weapons Squad: two M240 teams and an anti-tank gunner</p><p><b>Vehicles</b><br/>- Five M-ATVs with M2 turrets, five seats each<br/>- One LMTV truck, carries a whole squad, no armor<br/>- One Humvee ambulance with most of our medical supplies, no armor</p><p><b>Do not lose the vehicles</b><br/>The turrets are our only heavy machine guns. The insurgents watch the valley road, so battalion cannot send replacements, spare parts or a recovery team. A lost vehicle stays lost, with its gun and everything in it.</p><p><b>Supplies</b><br/>On the tables in the courtyard, south of the helipad. There is no resupply.<br/>- Two crates with 100 sandbags and eight entrenching tools<br/>- Two ammunition crates<br/>- One medical crate</p>"
@@ -1872,7 +1811,7 @@ GC_LobbyGameMode GC_LobbyGameMode : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_Lobby
       "RHS_USAF"
      }
     }
-    GC_Briefing "{7B0CA506E23583B7}" {
+    GC_Briefing "{6B087723B9416A66}" {
      m_iOrder 4
      m_sTitle "Mission"
      m_sContent "<p>The platoon defends <marker name=\"HK_MKR_COP\">COP Korengal</marker> and keeps it out of insurgent hands.</p><p><b>Intent</b><br/>The outpost stays ours, the wounded are cared for and the vehicles stay in working order.</p>"
@@ -1880,7 +1819,7 @@ GC_LobbyGameMode GC_LobbyGameMode : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_Lobby
       "RHS_USAF"
      }
     }
-    GC_Briefing "{B5A121641280B5A8}" {
+    GC_Briefing "{0C5688C5A27623B2}" {
      m_iOrder 5
      m_sTitle "Comsig"
      m_sContent "<p><b>Command</b><br/>The platoon leader commands. The platoon sergeant takes over if the platoon leader is lost.</p><p><b>Nets</b><br/>A '6 - Platoon Headquarters - 41.0 MHz<br/>A '1 - Medical Section - 42.0 MHz<br/>A 1'1 - 1st Squad - 43.0 MHz<br/>A 2'1 - 2nd Squad - 45.0 MHz<br/>A 3'1 - Weapons Squad - 47.0 MHz</p>"
@@ -1888,10 +1827,10 @@ GC_LobbyGameMode GC_LobbyGameMode : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_Lobby
       "RHS_USAF"
      }
     }
-    GC_Briefing "{F7FF178AE4F25AEB}" {
+    GC_Briefing "{0F9151B6DDB1C19E}" {
      m_iOrder 10
      m_sTitle "Mission Notes"
-     m_sContent "<p><b>Setup</b><br/>Five minutes. Until then nobody can leave the COP and the north bunker.</p><p><b>Respawns</b><br/>The platoon shares 15. The dead return together once a minute, by the portable toilets next to the south deck.</p><p><b>Sandbags</b><br/>Drop the bags in one spot, hold an entrenching tool and use the action on a bag. Bags within 7 metres count.<br/>- Short wall: 5 bags<br/>- Long wall: 7 bags<br/>- Chest-high wall: 10 bags<br/>- Full wall: 13 bags</p><p><b>Casualties</b><br/>Use the action on a wounded soldier to carry them, or unfold the litter next to them.</p><p><b>Defeat</b><br/>The insurgents take the COP, or 120 minutes pass, including setup. Casualties alone do not end the mission. The game master decides.</p><p><b>Mission</b><br/>Made by Fruz. All enemies are AI, and their number follows the number of players. Required mod: Buddy Carry and Litter.</p>"
+     m_sContent "<p><b>Setup</b><br/>Five minutes. Until then nobody can leave the COP and the north bunker.</p><p><b>Respawns</b><br/>The platoon shares 15. The dead return together once a minute, by the portable toilets next to the south deck.</p><p><b>Sandbags</b><br/>Drop the bags in one spot, hold an entrenching tool and use the action on a bag. Bags within 7 metres count.<br/>- Short wall: 5 bags<br/>- Long wall: 7 bags<br/>- Chest-high wall: 10 bags<br/>- Full wall: 13 bags</p><p><b>Casualties</b><br/>Use the action on a wounded soldier to carry them, or unfold the litter next to them.</p><p><b>Defeat</b><br/>The insurgents take the COP and nobody defends it for a minute. Casualties alone do not end the mission. The game master decides.</p><p><b>Time limit</b><br/>120 minutes, including setup.</p><p><b>Mission</b><br/>Made by Fruz. All enemies are AI, and their number follows the number of players. Required mod: Buddy Carry and Litter.</p>"
      m_aFactionKeys {
       "RHS_USAF"
      }
@@ -1905,7 +1844,7 @@ GC_LobbyGameMode GC_LobbyGameMode : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_Lobby
    m_bRandomStartingWeather 0
    m_bUsePredefineStartingTimeAndWeather 1
    m_aStartingWeatherAndTime {
-    SCR_TimeAndWeatherState "{EC7C7735BBC8E47C}" {
+    SCR_TimeAndWeatherState "{89AE26844EA2679F}" {
      m_sWeatherPresetName "Clear"
      m_iStartingHour 13
      m_iStartingMinutes 0
