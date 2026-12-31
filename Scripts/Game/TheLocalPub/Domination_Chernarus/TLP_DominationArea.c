@@ -22,6 +22,7 @@ class TLP_DominationArea : GC_MissionScript
 	protected ref TLP_BunkerHud m_BunkerHud;
 	protected vector m_vCentre;
 	protected int m_iSecured;
+	protected ref TLP_Chernodomi_SideObjectives m_Side;
 	protected int m_iObjectiveCount = 3;
 	protected int m_iDefenderCount = 110;
 	protected int m_iCaptured;
@@ -108,7 +109,7 @@ class TLP_DominationArea : GC_MissionScript
 
 	//------------------------------------------------------------------------------------------------
 	// Use the same GC notification path as the framework's player message action.
-	protected void NotifyAll(string message)
+	void NotifyAll(string message)
 	{
 		GC_AdminSession admin = GC_AdminSession.GetManager();
 		if (!admin)
@@ -227,6 +228,14 @@ class TLP_DominationArea : GC_MissionScript
 			return;
 
 		m_aCandidates.Copy(m_aAreas);
+		if (m_Side)
+		{
+			for (int candidate = m_aCandidates.Count() - 1; candidate >= 0; candidate--)
+			{
+				if (!m_Side.AllowsMain(m_aCandidates[candidate].GetOrigin()))
+					m_aCandidates.Remove(candidate);
+			}
+		}
 		// Filter only this pass. Retries stay local until the first AO is secured.
 		if (m_iSecured == 0)
 		{
@@ -437,8 +446,19 @@ class TLP_DominationArea : GC_MissionScript
 			Retry("objective circle registration");
 			return;
 		}
+		if (m_iSecured == 0)
+		{
+			m_Side = new TLP_Chernodomi_SideObjectives(this, m_Manager, m_Core, m_iDefenderCount);
+			m_Side.MainReady(m_vCentre);
+			PrintFormat("HVT TEST | First main AO at %1 difficulty=%2", m_vCentre, m_iDefenderCount);
+		}
 		if (m_iSecured > 0)
+		{
 			NotifyAll(string.Format("Objective %1 of %2 is marked on your map. Capture all three bunkers.", m_iSecured + 1, m_iObjectiveCount));
+			if (!m_Side)
+				m_Side = new TLP_Chernodomi_SideObjectives(this, m_Manager, m_Core, m_iDefenderCount);
+			m_Side.MainReady(m_vCentre);
+		}
 		GetGame().GetCallqueue().CallLater(Tick, 1000, true);
 	}
 
@@ -580,6 +600,8 @@ class TLP_DominationArea : GC_MissionScript
 		GetGame().GetCallqueue().CallLater(CleanupWave, 300000, false, m_Wave);
 		m_aAreas.RemoveItem(m_Area);
 		m_iSecured++;
+		if (m_Side)
+			m_Side.MainSecured(m_iSecured == m_iObjectiveCount);
 		if (m_iSecured == m_iObjectiveCount)
 		{
 			if (!m_Manager.CallFlag("DomVictory"))
