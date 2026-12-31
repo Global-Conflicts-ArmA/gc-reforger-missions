@@ -163,22 +163,6 @@ class TLP_Chernodomi_SideForce
 		return m_bActive && m_Manager && m_Manager.GetLobbyPhase() == SCR_EGameModeState.GAME;
 	}
 
-	//------------------------------------------------------------------------------------------------
-	int Survivors(bool vehicles = false)
-	{
-		if (m_bActive)
-			RecordLosses();
-		array<ref TLP_Chernodomi_SideSlot> roster = m_aTroops;
-		if (vehicles)
-			roster = m_aVehicles;
-		int count;
-		foreach (TLP_Chernodomi_SideSlot entry : roster)
-		{
-			if (!entry.Lost)
-				count++;
-		}
-		return count;
-	}
 
 	//------------------------------------------------------------------------------------------------
 	protected void Update()

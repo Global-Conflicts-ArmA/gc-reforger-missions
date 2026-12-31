@@ -13,19 +13,6 @@ class TLP_Chernodomi_HVT : TLP_Chernodomi_SideForce
 {
 	static const float RADIUS = 200;
 	static const ResourceName OFFICER = "{EB49D94E5D51B5FE}Prefabs/Characters/Factions/OPFOR/RHS_AFRF/2008/MSV/Character_AFRF_2008_PL.et";
-	ref map<string, int> Reasons = new map<string, int>();
-	bool Reject(string reason)
-	{
-		Reasons.Set(reason, Reasons.Get(reason) + 1);
-		return false;
-	}
-	void Report(string stage)
-	{
-		string summary;
-		foreach (string reason, int total : Reasons)
-			summary += " " + reason + "=" + total.ToString();
-		PrintFormat("HVT TEST | Rejected %1%2", stage, summary);
-	}
 	IEntity House;
 	bool Killed;
 	bool Invalid;
@@ -49,16 +36,12 @@ class TLP_Chernodomi_HVT : TLP_Chernodomi_SideForce
 		int strength = 8;
 		if (difficulty == 75)
 			strength = 4;
-		Reasons.Clear();
 		if (!Squad(1, strength, m_aTroops[0].Site, main, bearing))
 		{
-			Report("squad1 legs=" + m_aCircuit.Count().ToString());
 			return false;
 		}
-		Reasons.Clear();
 		if (difficulty >= 150 && !Squad(2, 8, m_aTroops[0].Site, main, bearing + Math.PI))
 		{
-			Report("squad2 legs=" + m_aCircuit.Count().ToString());
 			return false;
 		}
 
@@ -70,24 +53,16 @@ class TLP_Chernodomi_HVT : TLP_Chernodomi_SideForce
 			if (Position(seed, 22, false, main, leg))
 				m_aCircuit.Insert(leg);
 		}
-		Reasons.Clear();
 		if (m_aCircuit.Count() < 8 || !Squad(PATROL, 2, m_aCircuit[0], main, bearing))
 		{
-			Report("patrol legs=" + m_aCircuit.Count().ToString());
 			return false;
 		}
 
-		Reasons.Clear();
 		bool replaceUAZ, replaceBMP;
-		if (difficulty >= 125 && !Mount(4, "{0B4DEA8078B78A9B}Prefabs/Vehicles/Wheeled/UAZ469/UAZ469_PKM.et", main, replaceUAZ))
-		{
-			Report("UAZ legs=" + m_aCircuit.Count().ToString());
-		}
-		Reasons.Clear();
-		if (difficulty >= 200 && !Mount(5, "{6307F39383D2EEB9}Prefabs/Vehicles/Tracked/BMP1/BMP1_Green.et", main, replaceBMP))
-		{
-			Report("BMP legs=" + m_aCircuit.Count().ToString());
-		}
+		if (difficulty >= 125)
+			Mount(4, "{0B4DEA8078B78A9B}Prefabs/Vehicles/Wheeled/UAZ469/UAZ469_PKM.et", main, replaceUAZ);
+		if (difficulty >= 200)
+			Mount(5, "{6307F39383D2EEB9}Prefabs/Vehicles/Tracked/BMP1/BMP1_Green.et", main, replaceBMP);
 		// Reserve both vehicle sites before any replacement infantry take up space.
 		if (replaceUAZ)
 			ReplacementSquad(UAZ_FALLBACK, main, bearing + Math.PI * 0.5);
@@ -104,32 +79,20 @@ class TLP_Chernodomi_HVT : TLP_Chernodomi_SideForce
 			clearance = 6;
 		seed[1] = GetGame().GetWorld().GetSurfaceY(seed[0], seed[2]);
 		if (!SCR_WorldTools.FindEmptyTerrainPosition(site, seed, radius, clearance, 5))
-			return Reject("noSpace");
+			return false;
 		if (vector.DistanceXZ(site, m_Planner.m_vCentre) > RADIUS - 5 || vector.DistanceXZ(site, main) < MAIN_SEPARATION)
-			return Reject("radiusOrMain");
+			return false;
 		foreach (TLP_Chernodomi_SideSlot vehicle : m_aVehicles)
 		{
 			if (vector.DistanceXZ(site, vehicle.Site) < clearance + 6)
-				return Reject("vehicleSpacing");
+				return false;
 		}
 		foreach (TLP_Chernodomi_SideSlot unit : m_aTroops)
 		{
 			if (vector.DistanceXZ(site, unit.Site) < clearance + 1.5)
-				return Reject("unitSpacing");
+				return false;
 		}
-		if (m_Planner.ValidDeployment(site, false, mounted))
-			return true;
-		if (site[1] <= 0 || ChimeraWorldUtils.TryGetWaterSurfaceSimple(GetGame().GetWorld(), site))
-			return Reject("water");
-		if (vector.DistanceXZ(site, m_Planner.m_vCore) <= 1230)
-			return Reject("airfield");
-		if (!m_Planner.ClearOfPlayers(site, 180))
-			return Reject("player");
-		if (mounted && !m_Planner.Level(site))
-			return Reject("slope");
-		if (Math.AbsFloat(site[1] - GetGame().GetWorld().GetSurfaceY(site[0], site[2])) > 0.5)
-			return Reject("height");
-		return Reject("trees");
+		return m_Planner.ValidDeployment(site, false, mounted);
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -168,7 +131,6 @@ class TLP_Chernodomi_HVT : TLP_Chernodomi_SideForce
 	protected void ReplacementSquad(int id, vector main, float bearing)
 	{
 		int first = m_aTroops.Count();
-		Reasons.Clear();
 		for (int attempt; attempt < 4; attempt++)
 		{
 			float angle = bearing + attempt * Math.PI * 0.5;
@@ -177,14 +139,12 @@ class TLP_Chernodomi_HVT : TLP_Chernodomi_SideForce
 			{
 				for (int i = first; i < m_aTroops.Count(); i++)
 					m_aTroops[i].Optional = true;
-				PrintFormat("HVT TEST | Planned four replacement infantry for squad %1 at %2", id, m_aTroops[first].Site);
 				return;
 			}
 			// Discard partial plans before trying a different sector.
 			while (m_aTroops.Count() > first)
 				m_aTroops.Remove(m_aTroops.Count() - 1);
 		}
-		Report("replacement infantry " + id.ToString());
 	}
 
 	protected bool Mount(int squadId, ResourceName prefab, vector main, out bool exhausted)
@@ -390,7 +350,6 @@ class TLP_Chernodomi_HVT : TLP_Chernodomi_SideForce
 		if (!officer || !officer.GetCharacterController())
 			return false;
 		officer.GetCharacterController().SetDisableMovementControls(true);
-		PrintFormat("HVT TEST | Active officer at %1 troops=%2 vehicles=%3 legs=%4", officer.GetOrigin(), Survivors(), Survivors(true), m_aCircuit.Count());
 		return true;
 	}
 
@@ -451,20 +410,8 @@ class TLP_Chernodomi_SideObjectives
 	protected vector m_vPrevious;
 	protected bool m_bMainReady;
 	protected bool m_bFinished;
-	ref map<string, int> Reasons = new map<string, int>();
-	bool Reject(string reason)
-	{
-		Reasons.Set(reason, Reasons.Get(reason) + 1);
-		return false;
-	}
-	void Report(string stage)
-	{
-		string summary;
-		foreach (string reason, int total : Reasons)
-			summary += " " + reason + "=" + total.ToString();
-		PrintFormat("HVT TEST | Rejected %1%2", stage, summary);
-	}
-	protected int m_iDelay;
+	// Created once the second main objective is ready. Tick runs once per second in Game.
+	protected int m_iDelay = 600;
 	protected ref TLP_Chernodomi_Rewards m_Rewards;
 	protected ref array<IEntity> m_aHouses = {};
 	protected ref array<IEntity> m_aPreferred = {};
@@ -673,7 +620,7 @@ class TLP_Chernodomi_SideObjectives
 				break;
 		}
 		if (covered < 4)
-			return Reject("walls");
+			return false;
 		for (int i; i < 24; i++)
 		{
 			int axis = i % 2;
@@ -695,7 +642,7 @@ class TLP_Chernodomi_SideObjectives
 			if (world.TraceMove(passage, null) >= 1)
 				return true;
 		}
-		return Reject("entrance");
+		return false;
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -784,12 +731,9 @@ class TLP_Chernodomi_SideObjectives
 		}
 		m_aAttempted.Insert(index);
 		vector centre = m_aCentres[index];
-		Reasons.Clear();
-		PrintFormat("HVT TEST | Search %1 passIndex=%2 eligible=%3", centre, m_aAttempted.Count(), eligible.Count());
 		m_aHouses.Clear();
 		m_aPreferred.Clear();
 		GetGame().GetWorld().QueryEntitiesBySphere(centre, TLP_Chernodomi_HVT.RADIUS, Collect, null, EQueryEntitiesFlags.STATIC);
-		PrintFormat("HVT TEST | Candidates preferred=%1 other=%2", m_aPreferred.Count(), m_aHouses.Count());
 		vector site;
 		IEntity house;
 		// Sample without replacement. Give preferred shelters three chances in four.
@@ -807,12 +751,10 @@ class TLP_Chernodomi_SideObjectives
 				continue;
 			if (vector.DistanceXZ(site, centre) > TLP_Chernodomi_HVT.RADIUS)
 			{
-				Reject("radius");
 				continue;
 			}
 			if (vector.DistanceXZ(site, m_vMain) < TLP_Chernodomi_SideForce.MAIN_SEPARATION || vector.DistanceXZ(site, m_Core.GetOrigin()) <= 1150)
 			{
-				Reject("separation");
 				continue;
 			}
 			house = building;
@@ -822,7 +764,6 @@ class TLP_Chernodomi_SideObjectives
 		m_aPreferred.Clear();
 		if (!house)
 		{
-			Report("no eligible interior");
 			return;
 		}
 
@@ -834,14 +775,12 @@ class TLP_Chernodomi_SideObjectives
 			IEntity player = players.GetPlayerControlledEntity(id);
 			if (player && vector.DistanceXZ(player.GetOrigin(), site) < 180)
 			{
-				Report("player nearby");
 				return;
 			}
 		}
 
 		TLP_Chernodomi_HVT target = new TLP_Chernodomi_HVT();
 		target.House = house;
-		PrintFormat("HVT TEST | Valid structure %1", house.GetPrefabData().GetPrefabName());
 		if (!target.AddSoldier(TLP_Chernodomi_HVT.OFFICER, site, Math.RandomFloat(0, 360), 0)
 			|| !target.Plan(centre, m_Core.GetOrigin(), m_vMain, m_iDifficulty) || !target.Start(m_Manager, centre, m_vMain))
 			return;
@@ -851,13 +790,11 @@ class TLP_Chernodomi_SideObjectives
 			centre, 0, false, 38, 0, "Kill the HVT", null, SCR_EGameModeState.GAME, false, true, 0xFFFF0000);
 		if (!DrawRing(centre) || !m_Manager.UpsertBriefingMarker(marker))
 		{
-			Report("ring or marker");
 			HideMarker();
 			target.Stop();
 			return;
 		}
 		m_Target = target;
-		PrintFormat("HVT TEST | Marker at %1 officer=%2", centre, site);
 		m_vSite = centre;
 		m_aAttempted.Clear();
 		if (!m_aUsed.Contains(index))
@@ -879,7 +816,7 @@ class TLP_Chernodomi_SideObjectives
 		path.ToLower();
 		bool tent = IsTent(path);
 		if (!tent && (size[0] < 4 || size[2] < 4 || size[1] < 3))
-			return Reject("dimensions");
+			return false;
 
 		TraceParam ray = new TraceParam();
 		ray.Flags = TraceFlags.WORLD | TraceFlags.ENTS;
@@ -898,7 +835,6 @@ class TLP_Chernodomi_SideObjectives
 			point[1] = world.GetSurfaceY(point[0], point[2]);
 			if (ChimeraWorldUtils.TryGetWaterSurfaceSimple(world, point))
 			{
-				Reject("water");
 				continue;
 			}
 			ray.Start = point + vector.Up * 1.6;
@@ -906,17 +842,12 @@ class TLP_Chernodomi_SideObjectives
 			float hit = world.TraceMove(ray, null);
 			if (hit >= 1 || ray.TraceNorm[1] < 0.98)
 			{
-				if (hit >= 1)
-					Reject("floorMissing");
-				else
-					Reject("floorSlope");
 				continue;
 			}
 			vector floorPoint = vector.Lerp(ray.Start, ray.End, hit);
 			bool terrain = tent && !ray.TraceEnt && Math.AbsFloat(floorPoint[1] - point[1]) < 0.15;
 			if (!terrain && !PartOf(ray.TraceEnt, house))
 			{
-				Reject("floorOwner");
 				continue;
 			}
 			site = floorPoint + vector.Up * 0.05;
@@ -924,14 +855,12 @@ class TLP_Chernodomi_SideObjectives
 			body.End = site + vector.Up * 0.05;
 			if (world.TraceMove(body, null) < 1)
 			{
-				Reject("clearance");
 				continue;
 			}
 			ray.Start = site + vector.Up * 1.95;
 			ray.End = ray.Start + vector.Up * Math.Clamp(size[1], 3, 18);
 			if (world.TraceMove(ray, null) >= 1 || !PartOf(ray.TraceEnt, house))
 			{
-				Reject("roof");
 				continue;
 			}
 			if (HasEntrance(house, site, localPoint, low, high))

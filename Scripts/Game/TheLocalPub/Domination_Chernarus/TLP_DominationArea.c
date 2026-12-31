@@ -446,12 +446,6 @@ class TLP_DominationArea : GC_MissionScript
 			Retry("objective circle registration");
 			return;
 		}
-		if (m_iSecured == 0)
-		{
-			m_Side = new TLP_Chernodomi_SideObjectives(this, m_Manager, m_Core, m_iDefenderCount);
-			m_Side.MainReady(m_vCentre);
-			PrintFormat("HVT TEST | First main AO at %1 difficulty=%2", m_vCentre, m_iDefenderCount);
-		}
 		if (m_iSecured > 0)
 		{
 			NotifyAll(string.Format("Objective %1 of %2 is marked on your map. Capture all three bunkers.", m_iSecured + 1, m_iObjectiveCount));
