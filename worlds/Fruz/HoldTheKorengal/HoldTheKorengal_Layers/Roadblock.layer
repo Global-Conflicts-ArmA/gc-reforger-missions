@@ -1,0 +1,30 @@
+GenericEntity HK_ROADBLOCK : "{9C4B21E7D05A0008}worlds/Fruz/HoldTheKorengal/Prefabs/Korengal_Roadblock.et" {
+ coords 2920.000 11.641 2865.000
+ angles 0 0 0
+}
+GenericEntity HK_ROADBLOCK_CHARGE : "{B48D431A323D4564}Prefabs/Logic/Mission/Interaction.et" {
+ components {
+  GC_MissionInteractionComponent "{DCEC291493734CD4}" {
+   m_sActionName "Set a charge on the roadblock"
+   m_aFactions {
+    "RHS_USAF"
+   }
+   m_sRequiredFlag "RETROGRADE"
+   m_sCallFlag "CHARGE_SET"
+   m_bSingleUse 1
+  }
+  ActionsManagerComponent "{ADA66F0D5EA84AC2}" {
+   ActionContexts {
+    UserActionContext "{2E0FE192CFC14805}" {
+     Radius 4
+    }
+   }
+   additionalActions {
+    GC_MissionInteractionAction "{4F65BF8AFE944D18}" {
+     Duration 8
+    }
+   }
+  }
+ }
+ coords 2922.400 12.938 2864.500
+}
