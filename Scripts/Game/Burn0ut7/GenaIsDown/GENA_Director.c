@@ -29,7 +29,7 @@ class GENA_CrewMember
 	bool m_bSlotKilled;
 }
 
-//! Runs the story of the two helicopters. Both have a player crew, and nobody knows which one gets hit before
+//! Runs the story of the two helicopters. If both have a player crew, nobody knows which one gets hit before
 //! the match starts. The crew that gets away flies on for the platoon. The server decides everything; each crew member's own machine
 //! takes its seat, darkens the screen and leaves the seat again, because it owns that character.
 class GENA_Director : GenericEntity
@@ -146,6 +146,8 @@ class GENA_Director : GenericEntity
 	protected bool m_bExposed;
 	//! Somebody was in the helicopter that went down, even if nobody of them is left.
 	protected bool m_bHadCrew;
+	//! The match started without any crew. Whoever takes a crew slot later is already in the house.
+	protected bool m_bNobodyFlew;
 	//! The one that is hit and the one that gets away.
 	protected IEntity m_Hind;
 	protected IEntity m_Spared;
@@ -417,6 +419,9 @@ class GENA_Director : GenericEntity
 			}
 		}
 
+		if (m_bNobodyFlew && m_eStage == GENA_EStage.HOLDING)
+			ChooseLateCrew();
+
 		// Nobody changes seats in the air.
 		if (m_eStage == GENA_EStage.FLYING || m_eStage == GENA_EStage.CRASHED)
 			return;
@@ -434,6 +439,30 @@ class GENA_Director : GenericEntity
 		m_aSeats.Copy(seats);
 		Replication.BumpMe();
 		OnSeatsChanged();
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Nobody flew, so the first ones to take a crew slot are the ones to rescue, for as long as they stay.
+	protected void ChooseLateCrew()
+	{
+		if (m_iDowned >= 0 && CountCrew(m_iDowned) > 0)
+			return;
+
+		int downed = -1;
+		if (CountCrew(0) > 0)
+			downed = 0;
+		else if (CountCrew(1) > 0)
+			downed = 1;
+
+		if (downed == m_iDowned)
+			return;
+
+		m_iDowned = downed;
+		m_bHadCrew = downed >= 0;
+		foreach (GENA_CrewMember member : m_aCrew)
+			member.m_bHoused = false;
+
+		Replication.BumpMe();
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -456,6 +485,10 @@ class GENA_Director : GenericEntity
 			SetProtected(member.m_Character, false);
 			if (member.m_bHoused && member.m_Character)
 				m_aLeftBodies.Insert(member.m_Character);
+
+			// A late crew that died stays the crew, so that the rescue counts as failed.
+			if (member.m_bDead)
+				m_bNobodyFlew = false;
 
 			m_aCrew.RemoveItem(member);
 			member = null;
@@ -551,6 +584,7 @@ class GENA_Director : GenericEntity
 		PlaceBarricades();
 		if (m_aCrew.IsEmpty())
 		{
+			m_bNobodyFlew = true;
 			SetStage(GENA_EStage.HOLDING);
 			return;
 		}
@@ -633,9 +667,16 @@ class GENA_Director : GenericEntity
 	}
 
 	//------------------------------------------------------------------------------------------------
-	//! Always an even chance, no matter who sits in which helicopter.
+	//! An even chance if both helicopters have a player crew. Otherwise it is the one that has players, because
+	//! there would be nobody to rescue from the other one.
 	protected int ChooseDowned()
 	{
+		if (CountCrew(0) == 0)
+			return 1;
+
+		if (CountCrew(1) == 0)
+			return 0;
+
 		return Math.RandomInt(0, 2);
 	}
 
@@ -718,6 +759,23 @@ class GENA_Director : GenericEntity
 		BaseCompartmentSlot seat = FindSeat(hind, type);
 		if (seat)
 			seat.SpawnCharacterInCompartment(PILOT, m_AICrew);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Makes room for players who took the slots of the helicopter that gets away while it was in the air.
+	protected void RemoveAICrew()
+	{
+		if (!m_AICrew)
+			return;
+
+		array<AIAgent> agents = {};
+		m_AICrew.GetAgents(agents);
+		foreach (AIAgent agent : agents)
+		{
+			IEntity character = agent.GetControlledEntity();
+			if (character)
+				SCR_EntityHelper.DeleteEntityAndChildren(character);
+		}
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -897,6 +955,7 @@ class GENA_Director : GenericEntity
 				if (flight.GetClock() < flight.GetDuration() + SHUTDOWN_TIME || (!flight.IsSpunDown() && flight.GetClock() < flight.GetDuration() + LONGEST_SHUTDOWN))
 					return;
 
+				RemoveAICrew();
 				SCR_DamageManagerComponent.GetDamageManager(m_Spared).EnableDamageHandling(true);
 				flight.LetGo();
 				Print("GENA | the pilot has control");
