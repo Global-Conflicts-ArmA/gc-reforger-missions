@@ -1,4 +1,4 @@
-//! Iron Maple: helpers for places, spawning and orders.
+//! Lovely Stroll: helpers for places, spawning and orders.
 class GEORGE_IM_Tools
 {
 	static const ResourceName MOVE = "{750A8D1695BD6998}Prefabs/AI/Waypoints/AIWaypoint_Move.et";

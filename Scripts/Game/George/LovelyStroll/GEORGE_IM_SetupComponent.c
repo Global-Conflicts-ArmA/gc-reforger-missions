@@ -1,4 +1,4 @@
-[ComponentEditorProps(category: "GC Missions/Iron Maple", description: "Picks the area, the start and the enemy of Iron Maple for each match.")]
+[ComponentEditorProps(category: "GC Missions/Lovely Stroll", description: "Picks the area, the start and the enemy of Lovely Stroll for each match.")]
 class GEORGE_IM_SetupComponentClass : GC_LobbySetupGateComponentClass
 {
 }

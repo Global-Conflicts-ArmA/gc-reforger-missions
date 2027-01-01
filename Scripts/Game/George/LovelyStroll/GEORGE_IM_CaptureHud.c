@@ -86,7 +86,7 @@ class GEORGE_IM_CaptureCounter
 //! Three small hexagons in the corner that fill up while the platoon takes an objective, with room for one short line.
 class GEORGE_IM_CaptureHud
 {
-	protected static const ResourceName LAYOUT = "{6B1F4C92D07A35E8}worlds/George/IronMaple/UI/IM_CaptureHud.layout";
+	protected static const ResourceName LAYOUT = "{6B1F4C92D07A35E8}worlds/George/LovelyStroll/UI/IM_CaptureHud.layout";
 	protected static const int COLOR_BACK = 0x80101418;
 	protected static const int COLOR_EDGE = 0xB0E6E8EA;
 	protected static const int COLOR_GAIN = 0xE04A90D9;

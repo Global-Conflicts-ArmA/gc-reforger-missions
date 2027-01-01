@@ -1,5 +1,5 @@
 //! True once a share of all Russians that were brought into the world is dead.
-[BaseContainerProps(), BaseContainerCustomStringTitleField("Iron Maple: enemy losses")]
+[BaseContainerProps(), BaseContainerCustomStringTitleField("Lovely Stroll: enemy losses")]
 class GEORGE_IM_EnemyLossesScript : GC_MissionScript
 {
 	[Attribute("0.8", UIWidgets.EditBox, "Share of the enemy that has to be killed.", params: "0.01 1")]
@@ -14,7 +14,7 @@ class GEORGE_IM_EnemyLossesScript : GC_MissionScript
 }
 
 //! True once nobody of the platoon is left alive.
-[BaseContainerProps(), BaseContainerCustomStringTitleField("Iron Maple: platoon lost")]
+[BaseContainerProps(), BaseContainerCustomStringTitleField("Lovely Stroll: platoon lost")]
 class GEORGE_IM_PlatoonLostScript : GC_MissionScript
 {
 	//------------------------------------------------------------------------------------------------
@@ -26,7 +26,7 @@ class GEORGE_IM_PlatoonLostScript : GC_MissionScript
 }
 
 //! True once players have entered this many objectives.
-[BaseContainerProps(), BaseContainerCustomStringTitleField("Iron Maple: objectives entered")]
+[BaseContainerProps(), BaseContainerCustomStringTitleField("Lovely Stroll: objectives entered")]
 class GEORGE_IM_EnteredScript : GC_MissionScript
 {
 	[Attribute("1", UIWidgets.EditBox, "Objectives players must have entered.", params: "1 3")]
@@ -41,7 +41,7 @@ class GEORGE_IM_EnteredScript : GC_MissionScript
 }
 
 //! True while the Russian commander is in this state.
-[BaseContainerProps(), BaseContainerCustomStringTitleField("Iron Maple: commander state")]
+[BaseContainerProps(), BaseContainerCustomStringTitleField("Lovely Stroll: commander state")]
 class GEORGE_IM_CommanderScript : GC_MissionScript
 {
 	[Attribute("3", UIWidgets.ComboBox, "State of the commander.", enums: ParamEnumArray.FromEnum(GEORGE_IM_ECommander))]
@@ -56,7 +56,7 @@ class GEORGE_IM_CommanderScript : GC_MissionScript
 }
 
 //! Action: carries out one of the random events.
-[BaseContainerProps(), BaseContainerCustomStringTitleField("Iron Maple: event order")]
+[BaseContainerProps(), BaseContainerCustomStringTitleField("Lovely Stroll: event order")]
 class GEORGE_IM_EventOrderScript : GC_MissionScript
 {
 	[Attribute("0", UIWidgets.ComboBox, "What happens.", enums: ParamEnumArray.FromEnum(GEORGE_IM_EEventOrder))]
@@ -71,7 +71,7 @@ class GEORGE_IM_EventOrderScript : GC_MissionScript
 }
 
 //! Action: Russian vehicles with squads attack one objective.
-[BaseContainerProps(), BaseContainerCustomStringTitleField("Iron Maple: attack an objective")]
+[BaseContainerProps(), BaseContainerCustomStringTitleField("Lovely Stroll: attack an objective")]
 class GEORGE_IM_AttackScript : GC_MissionScript
 {
 	[Attribute("1", UIWidgets.EditBox, "Objective, counted from 1.", params: "1 3")]
@@ -89,7 +89,7 @@ class GEORGE_IM_AttackScript : GC_MissionScript
 }
 
 //! Action: tells the Russians that an objective was taken. A counterattack follows.
-[BaseContainerProps(), BaseContainerCustomStringTitleField("Iron Maple: objective taken")]
+[BaseContainerProps(), BaseContainerCustomStringTitleField("Lovely Stroll: objective taken")]
 class GEORGE_IM_ObjectiveTakenScript : GC_MissionScript
 {
 	[Attribute("1", UIWidgets.EditBox, "Objective, counted from 1.", params: "1 3")]
@@ -108,7 +108,7 @@ class GEORGE_IM_ObjectiveTakenScript : GC_MissionScript
 }
 
 //! True once a counterattack has set out.
-[BaseContainerProps(), BaseContainerCustomStringTitleField("Iron Maple: counterattack sent")]
+[BaseContainerProps(), BaseContainerCustomStringTitleField("Lovely Stroll: counterattack sent")]
 class GEORGE_IM_CounterattackSentScript : GC_MissionScript
 {
 	[Attribute("", UIWidgets.EditBox, "Name of the counterattack.")]
@@ -123,7 +123,7 @@ class GEORGE_IM_CounterattackSentScript : GC_MissionScript
 }
 
 //! True once all objectives were taken and the last attack is beaten or has had its time.
-[BaseContainerProps(), BaseContainerCustomStringTitleField("Iron Maple: attacks over")]
+[BaseContainerProps(), BaseContainerCustomStringTitleField("Lovely Stroll: attacks over")]
 class GEORGE_IM_AttacksOverScript : GC_MissionScript
 {
 	[Attribute("240", UIWidgets.EditBox, "Seconds after the last capture before the attack can count as beaten.", params: "0 3600")]
@@ -144,7 +144,7 @@ class GEORGE_IM_AttacksOverScript : GC_MissionScript
 }
 
 //! Action: shows the platoon one short line under the capture icons.
-[BaseContainerProps(), BaseContainerCustomStringTitleField("Iron Maple: short note")]
+[BaseContainerProps(), BaseContainerCustomStringTitleField("Lovely Stroll: short note")]
 class GEORGE_IM_NoteScript : GC_MissionScript
 {
 	[Attribute("", UIWidgets.EditBox, "Text of the note, one short sentence.")]
