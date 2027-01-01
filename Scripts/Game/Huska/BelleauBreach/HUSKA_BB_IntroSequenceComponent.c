@@ -19,6 +19,7 @@ class HUSKA_BB_IntroSequenceComponent : ScriptComponent
 	protected Widget m_wOverlay;
 	protected int m_iBindAttempts;
 	protected int m_iFadeStartTick;
+	protected bool m_bSawLobbyPhase;
 	protected bool m_bIntroStarted;
 
 	//------------------------------------------------------------------------------------------------
@@ -44,12 +45,15 @@ class HUSKA_BB_IntroSequenceComponent : ScriptComponent
 		m_LobbyManager = GC_LobbyManager.GetManager();
 		if (m_LobbyManager)
 		{
+			SCR_EGameModeState current = m_LobbyManager.GetLobbyPhase();
 			// Never replay the opening black screen for JIP clients joining mid-match.
-			if (m_LobbyManager.GetLobbyPhase() == SCR_EGameModeState.GAME)
+			if (current == SCR_EGameModeState.GAME)
 			{
 				m_LobbyManager = null;
 				return;
 			}
+			if (current == SCR_EGameModeState.SLOTTING || current == SCR_EGameModeState.BRIEFING)
+				m_bSawLobbyPhase = true;
 			m_LobbyManager.m_OnLobbyPhaseChanged.Insert(OnLobbyPhaseChanged);
 			return;
 		}
@@ -83,6 +87,12 @@ class HUSKA_BB_IntroSequenceComponent : ScriptComponent
 	//------------------------------------------------------------------------------------------------
 	protected void OnLobbyPhaseChanged(SCR_EGameModeState phase)
 	{
+		if (phase == SCR_EGameModeState.SLOTTING || phase == SCR_EGameModeState.BRIEFING)
+		{
+			m_bSawLobbyPhase = true;
+			return;
+		}
+
 		if (phase != SCR_EGameModeState.GAME || m_bIntroStarted)
 			return;
 
@@ -92,6 +102,10 @@ class HUSKA_BB_IntroSequenceComponent : ScriptComponent
 			m_LobbyManager.m_OnLobbyPhaseChanged.Remove(OnLobbyPhaseChanged);
 			m_LobbyManager = null;
 		}
+
+		// A client jumping directly from default PREGAME to GAME is receiving JIP state, not a live match start.
+		if (!m_bSawLobbyPhase)
+			return;
 
 		StartClientIntro();
 	}
