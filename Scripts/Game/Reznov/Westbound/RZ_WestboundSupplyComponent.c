@@ -25,13 +25,29 @@ class RZ_WestboundSupplyComponent : ScriptComponent
   ResourceName drum = "{D0EA2CB85EF196E4}Prefabs/Weapons/Magazines/MG34/Drum_792x57_MG34_50rnd_4Ball_1Tracer.et";
   if (Vehicle.Cast(owner))
   {
-   int loaded = 0;
-   for (int n=0; n<16; n++)
+   // The two HQ cars carry their spare drums in their placed storage slots.
+   array<IEntity> cargo = {};
+   inv.GetItems(cargo);
+   int spare;
+   foreach (IEntity entry : cargo)
    {
-    if (!inv.TrySpawnPrefabToStorage(drum,null)) break;
-    loaded++;
+    if (entry && entry.GetPrefabData() && entry.GetPrefabData().GetPrefabName() == drum)
+     spare++;
    }
-   PrintFormat("WB vehicle %1 spare drums %2",owner.GetName(),loaded);
+   array<BaseMagazineComponent> seen = {};
+   int loaded = MountedRounds(owner, seen);
+   // Count each magazine once, even when multiple muzzles share it.
+   int goal = 4000;
+   if (owner.GetName() == "WBHQTechnical2") goal = 3050;
+   if (owner.GetName() == "WBHQTechnical" || owner.GetName() == "WBHQTechnical2")
+   {
+    BaseInventoryStorageComponent car = BaseInventoryStorageComponent.Cast(owner.FindComponent(SCR_UniversalInventoryStorageComponent));
+    if (car && loaded == 50 && spare*50+loaded == goal-50)
+    {
+     if (inv.TrySpawnPrefabToStorage(drum,car)) spare++;
+    }
+   }
+   PrintFormat("WB car %1 drums %2 loaded %3",owner.GetName(),spare,loaded);
    return;
   }
   if (!SCR_ChimeraCharacter.Cast(owner))
@@ -112,6 +128,21 @@ class RZ_WestboundSupplyComponent : ScriptComponent
   if (m_bSniper && !binoculars)
    Stock(inv, null, "{30D6485A99328588}Prefabs/Items/Equipment/Binoculars/Binoculars_Dienatglas_6x30/Binoculars_Dienatglas_6x30.et", 1);
   Stock(inv, null, "{059A75CBD85137B0}Prefabs/Weapons/Magazines/Kar98k/Clip_792x57_Kar98k_5rnd_Ball_sP.et", 8 - clips);
+ }
+
+ protected int MountedRounds(IEntity part, array<BaseMagazineComponent> seen)
+ {
+  int total;
+  BaseWeaponComponent weapon = BaseWeaponComponent.Cast(part.FindComponent(BaseWeaponComponent));
+  if (weapon)
+  {
+   array<BaseMuzzleComponent> muzzles = {};
+   weapon.GetMuzzlesList(muzzles);
+   foreach (BaseMuzzleComponent muzzle : muzzles)
+    if (muzzle && muzzle.GetMagazine()) total += muzzle.GetMagazine().GetAmmoCount();
+  }
+  for (IEntity child = part.GetChildren(); child; child = child.GetSibling()) total += MountedRounds(child, seen);
+  return total;
  }
 
  protected void Stock(InventoryStorageManagerComponent inv, BaseInventoryStorageComponent storage, ResourceName prefab, int amount)
