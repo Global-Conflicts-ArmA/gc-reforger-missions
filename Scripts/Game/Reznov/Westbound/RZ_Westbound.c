@@ -27,12 +27,12 @@ class RZ_Westbound : GC_MissionScript
  protected ref RZ_WestboundFlight m_Flight;
  protected ref RZ_WestboundFlight m_Loss;
  protected ref RZ_WestboundFlight m_Duel;
- protected static const int SOUTH_GROUPS = 7;
+ protected static const int SOUTH_GROUPS = 5;
  protected int m_LodgeDue;
- protected ref array<int> m_WaveTimes = {360,600,840,1140,1440,1560,1680};
+ protected ref array<int> m_WaveTimes = {300,480,660,960,1140,1320,1500};
  // Same schedule in Workbench and live play, measured from game start.
- protected static const int EXTRACTION_DEADLINE = 45 * 60;
- protected static const int WITHDRAWAL_START = EXTRACTION_DEADLINE - 15 * 60;
+ protected static const int EXTRACTION_DEADLINE = 55 * 60;
+ protected static const int WITHDRAWAL_START = 30 * 60;
  protected static const int CONVOY_START_SECONDS = WITHDRAWAL_START - 90;
  protected static const int SOUTH_WAVES = 4;
  protected int m_SouthStarted;
@@ -79,7 +79,12 @@ class RZ_Westbound : GC_MissionScript
 		if (!m_Entry)
 			return false;
 
-		array<string> names = {"Corner", "Through", "East", "South", "Wood", "Trees", "Flank", "EastGoal", "SouthGoal", "NorthGoal", "Lane0", "Forest0", "Lane1", "Forest1", "Lane2", "Forest2", "Lane3", "Forest3", "Lane4", "Forest4", "Lane5", "Forest5", "Lane6", "Forest6", "Lane7", "Forest7", "Lane8", "Forest8", "Lane9", "Forest9", "SE1", "SE2", "SE3", "SE4", "SE5", "N1", "N2", "N3", "N4", "N5", "N6", "N7", "N8", "N9", "FieldGoal", "ExitStage0", "ExitStage1", "ExitField", "RearGoal", "NorthPursuit"};
+		array<string> names = {"Corner", "Through", "East", "South", "Wood", "Trees", "Flank", "EastGoal", "SouthGoal", "NorthGoal", "Lane0", "Forest0", "Lane1", "Forest1", "Lane2", "Forest2", "Lane3", "Forest3", "Lane4", "Forest4", "Lane5", "Forest5", "Lane6", "Forest6", "Lane7", "Forest7", "Lane8", "Forest8", "Lane9", "Forest9", "SE1", "SE2", "SE3", "SE4", "SE5", "N1", "N2", "N3", "N4", "N5", "N6", "N7", "N8", "N9", "ExitStage0", "ExitStage1", "ExitField", "RearGoal", "NorthPursuit", "TorcyGoal"};
+  for (int section=0;section<SOUTH_GROUPS;section++)
+  {
+   names.Insert("FieldBreach"+section.ToString());
+   names.Insert("FieldGoal"+section.ToString());
+  }
   for (int lane=0;lane<10;lane++) names.Insert("FieldLane"+lane.ToString());
 		foreach (string name : names)
 		{
@@ -92,6 +97,18 @@ class RZ_Westbound : GC_MissionScript
 			waypoint.SetOrigin(pos);
 		}
 
+        // Both inherited infantry factions can start allied. Scope this to Westbound GAME.
+        SCR_FactionManager fm = SCR_FactionManager.Cast(GetGame().GetFactionManager());
+        if (!fm) return false;
+        SCR_Faction heer = SCR_Faction.Cast(fm.GetFactionByKey("FH_HEERWW2"));
+        SCR_Faction soviets = SCR_Faction.Cast(fm.GetFactionByKey("FH_USSRWW2"));
+        if (!heer || !soviets || heer == soviets)
+        {
+            Print("Westbound: infantry factions unavailable", LogLevel.ERROR);
+            return false;
+        }
+        fm.SetFactionsHostile(heer, soviets);
+        PrintFormat("WBInfantry Heer friendly=%1 Soviet friendly=%2", heer.IsFactionFriendly(soviets), soviets.IsFactionFriendly(heer));
 		m_Manager = manager;
 		s_Active = this;
 		m_iResult = 0;
@@ -102,7 +119,7 @@ class RZ_Westbound : GC_MissionScript
   m_iEdgeLeft = 0;
   m_iWestLeft = 0;
   m_iNextAT = 180;
-  m_iNextShots = 18;
+  m_iNextShots = 120;
   m_iFieldStart = 0;
   m_iNextShells = 180;
   m_iShells = 0;
@@ -125,6 +142,8 @@ class RZ_Westbound : GC_MissionScript
 		m_aLastMovement.Clear();
 		m_bStarted = false;
 		m_bReleased = false;
+		m_AssaultNames.Clear();
+		m_NextPursuit = 0;
 		m_bTruckAtMSR = false;
 		m_bColumnFinished = false;
   m_ExitTriggered = false;
@@ -135,6 +154,12 @@ class RZ_Westbound : GC_MissionScript
 		m_aVehicles.Clear();
 		m_aTurned.Clear();
 		m_aExited.Clear();
+		m_UnloadAt = {0,0,0,0};
+		m_RiderMode.Clear();
+		m_Guards.Clear();
+		m_GuardTargets.Clear();
+		m_GuardGroups.Clear();
+		m_GuardRetry.Clear();
 		GetGame().GetCallqueue().Remove(Tick);
 		GetGame().GetCallqueue().CallLater(Tick, 500, true);
   m_Effects.ApplyMorning();
@@ -169,12 +194,13 @@ class RZ_Westbound : GC_MissionScript
    string truckName = "WBExtractTruck" + i.ToString();
    if (world.FindEntityByName(truckName)) continue;
    vector pos = bays[i];
-   pos[1] = world.GetSurfaceY(pos[0],pos[2]) + 0.25;
+   pos[1] = world.GetSurfaceY(pos[0],pos[2]);
    EntitySpawnParams parking = new EntitySpawnParams();
    parking.TransformMode = ETransformMode.WORLD;
    Math3D.AnglesToMatrix(tangents[i].VectorToAngles(),parking.Transform);
    parking.Transform[3] = pos;
    IEntity truck = GetGame().SpawnEntityPrefab(transport,world,parking);
+   AssignTruckSide(truck);
    if (!truck)
    {
     PrintFormat("Westbound failed to park %1",truckName,level:LogLevel.ERROR);
@@ -239,7 +265,8 @@ class RZ_Westbound : GC_MissionScript
 	//------------------------------------------------------------------------------------------------
 	protected bool Deploy(GC_PrefabSpawn request, vector pos, float yaw)
 	{
-		pos[1] = GetGame().GetWorld().GetSurfaceY(pos[0], pos[2]) + 0.25;
+		pos[1] = GetGame().GetWorld().GetSurfaceY(pos[0], pos[2]);
+		if (!GC_CrewedVehicleSpawn.Cast(request)) pos[1] = pos[1] + 0.25;
 		m_Entry.SetOrigin(pos);
 		m_Entry.SetYawPitchRoll(Vector(yaw, 0, 0));
 		if (m_Manager.GC_SpawnFromMissionAnchor(request, m_Entry))
@@ -264,10 +291,9 @@ class RZ_Westbound : GC_MissionScript
 
  protected vector EastLaneOrigin(int index)
  {
-  // Follow the bend of the smoke screen, about 50 m behind it.
-  int laneZ = 6315 + index * 30;
-  float screenX = 5953 - Math.Min((laneZ - 6290) * 0.21,50);
-  return Vector(screenX + 50, 0, laneZ);
+  // Wooded strip behind the smoke. Keep the approach lanes spread across the field.
+  array<vector> sites = {"6221 0 6331", "6217 0 6351", "6197 0 6353", "6207 0 6375", "6193 0 6377", "6189 0 6391", "6183 0 6421", "6183 0 6437", "6163 0 6435", "6161 0 6449"};
+  return sites[index];
  }
 
  protected bool SpawnLane(int lane)
@@ -292,6 +318,7 @@ class RZ_Westbound : GC_MissionScript
    group.m_aWaypoints = {approach, "WBNorthGoal"};
   }
   if (!Deploy(group, origin, yaw)) return false;
+  m_AssaultNames.Insert(group.m_sEntityName);
   AIGroup active = AIGroup.Cast(GetGame().GetWorld().FindEntityByName(group.m_sEntityName));
   if (active) m_aWaveGroups.Insert(active);
   else PrintFormat("Westbound missing group %1",group.m_sEntityName,level:LogLevel.ERROR);
@@ -365,9 +392,9 @@ class RZ_Westbound : GC_MissionScript
  };
  protected int m_PostIndex, m_PostActive;
  protected ref array<ResourceName> m_HeerRoles = {
-  "{3801E0D7B3EFC905}Prefabs/Characters/Factions/OPFOR/HEER/HEER_Infantry/Late/Character_FH_HEERWW2_Rifleman_KAR98_Infantry_Late.et",
-  "{B50131FC180FDA65}Prefabs/Characters/Factions/OPFOR/HEER/HEER_Infantry/Late/Character_FH_HEERWW2_SMG_Infantry_Late.et",
-  "{D39E173D592F3223}Prefabs/Characters/Factions/OPFOR/HEER/HEER_Infantry/Late/Character_FH_HEERWW2_MG_Infantry_Late.et"
+  "{A74B9F3DE3B10002}worlds/Reznov/Westbound/WBBlueRifleman_KAR98.et",
+  "{A74B9F3DE3B10007}worlds/Reznov/Westbound/WBBlueSMG.et",
+  "{A74B9F3DE3B10008}worlds/Reznov/Westbound/WBBlueMG.et"
  };
  protected void StaffTrenches()
  {
@@ -384,7 +411,8 @@ class RZ_Westbound : GC_MissionScript
    EntitySpawnParams sp = new EntitySpawnParams();
    sp.TransformMode = ETransformMode.WORLD;
    Math3D.AnglesToMatrix("90 0 0",sp.Transform);
-   sp.Transform[3] = m_TrenchPosts[index]+vector.Up*0.15;
+   // WBSouthStep pairs sit 0.32 m west of the surveyed floor positions.
+   sp.Transform[3] = m_TrenchPosts[index] + Vector(-0.32,0.68,0);
    IEntity soldier = GetGame().SpawnEntityPrefab(unit,GetGame().GetWorld(),sp);
    if (!soldier) continue;
    AIControlComponent ai = AIControlComponent.Cast(soldier.FindComponent(AIControlComponent));
@@ -414,16 +442,20 @@ class RZ_Westbound : GC_MissionScript
   }
   if (m_SESize == 0 || m_SELanes >= SOUTH_GROUPS) return;
   int due = m_SEDue;
-  // Spread seven five-man teams across the full original ten-lane frontage.
+  // Spread five five-man teams across the full original ten-lane frontage.
   int lane = Math.Round(9.0 * m_SELanes / (SOUTH_GROUPS-1));
   int count = m_SESize / SOUTH_GROUPS;
   GC_AIGroupSpawn group = new GC_AIGroupSpawn();
   group.m_sPrefab = Team(count);
   group.m_sEntityName = "WBFieldSE"+due.ToString()+"_"+lane.ToString();
   string approach = "WBFieldLane"+lane.ToString();
-  group.m_aWaypoints = {approach,"WBFieldGoal"};
-  vector site = Vector(5850+10*lane,0,5835-8*lane);
+  // Cross the trench lip before switching to a local search on the west side.
+  string section = m_SELanes.ToString();
+  group.m_aWaypoints = {approach,"WBFieldBreach"+section,"WBFieldGoal"+section};
+  array<vector> sites = {"5895 0 5709", "5933 0 5693", "5947 0 5699", "5985 0 5683", "5989 0 5667"};
+  vector site = sites[m_SELanes];
   if (!Deploy(group,site,-27)) return;
+  m_AssaultNames.Insert(group.m_sEntityName);
   AIGroup active = AIGroup.Cast(GetGame().GetWorld().FindEntityByName(group.m_sEntityName));
   if (active) m_SEGroups.Insert(active);
   m_SELanes++;
@@ -542,11 +574,10 @@ class RZ_Westbound : GC_MissionScript
    PrintFormat("Westbound wave %1: %2 infantry scheduled at %3",m_iWave,m_iTotal,m_iDue);
   }
   if (m_iState == 0) return;
-  if (now >= m_iNextSmoke)
+  // Two identical eastern screens per assault, at T-60 and T-25.
+  if (now >= m_iNextSmoke && now < m_iDue)
   {
    m_Effects.Salvo(1,m_iWave);
-   if (m_iWave >= 2) m_Effects.Salvo(3,m_iWave);
-   if (m_iWave == 5) m_Effects.Salvo(2,m_iWave);
    m_iNextSmoke = now + 35;
   }
   if (now < m_iDue) return;
@@ -583,6 +614,33 @@ class RZ_Westbound : GC_MissionScript
   m_iEdgeLeft = 6;
   m_iWestLeft = 0;
  }
+ // Keep all infantry lanes across wave resets. Smoke and air support use only the current wave.
+ protected ref array<string> m_AssaultNames = {};
+ protected int m_NextPursuit;
+
+ protected void PursueTorcy(int now)
+ {
+  if (now < m_NextPursuit) return;
+  m_NextPursuit = now + 20;
+  BaseWorld world = GetGame().GetWorld();
+  AIWaypoint goal = AIWaypoint.Cast(world.FindEntityByName("WBTorcyGoal"));
+  if (!goal) return;
+  array<string> orders = {"WBTorcyGoal"};
+  int redirected = 0;
+  foreach (string groupName : m_AssaultNames)
+  {
+   AIGroup group = AIGroup.Cast(world.FindEntityByName(groupName));
+   if (!group) continue;
+   array<AIWaypoint> assigned = {};
+   group.GetWaypoints(assigned);
+   if (assigned.Contains(goal)) continue;
+   array<AIGroup> current = {group};
+   if (CountWaveMembers(current) == 0) continue;
+   if (GC_WaypointOrders.Apply(group, orders, true)) redirected++;
+  }
+  if (redirected > 0) PrintFormat("Westbound | %1 surviving groups ordered to Torcy at %2", redirected, now);
+ }
+
  // Separate withdrawal reinforcements from the seven timed waves.
  protected int m_RearTeams, m_NorthTeams, m_ExitTeams, m_ExitProbe;
  protected bool m_ExitTriggered;
@@ -595,13 +653,13 @@ class RZ_Westbound : GC_MissionScript
   {
    team.m_sEntityName = "WBWithdrawNorth"+slot.ToString();
    string forest = "WBForest"+slot.ToString();
-   team.m_aWaypoints = {forest,"WBNorthPursuit"};
+   team.m_aWaypoints = {forest,"WBNorthPursuit","WBTorcyGoal"};
    return Deploy(team,Vector(5725+slot*30,0,6875),180);
   }
   int lane = slot*2;
   team.m_sEntityName = "WBWithdrawEast"+slot.ToString();
   string approach = "WBLane"+lane.ToString();
-  team.m_aWaypoints = {approach,"WBRearGoal"};
+  team.m_aWaypoints = {approach,"WBRearGoal","WBTorcyGoal"};
   return Deploy(team,EastLaneOrigin(lane),-90);
  }
 
@@ -792,6 +850,25 @@ class RZ_Westbound : GC_MissionScript
 					vehicle.m_sPrefab = m_sEscort;
 				vehicle.m_sEntityName = "WBVehicle" + j.ToString();
 				vehicle.m_aCrewGroups = {crew};
+				// Leave the driver alone in the road-order group. GC stops at the last available cargo seat.
+				if (j > 0)
+				{
+					// One independent post per seat so formation followers do not circle a leader.
+					for (int seat = 0; seat < 13; seat++)
+					{
+						GC_SpawnCrewGroup riders = new GC_SpawnCrewGroup();
+						riders.m_sGroupName = GuardName(j,seat);
+						riders.m_bDriver = false;
+						riders.m_bGunners = false;
+						riders.m_bPassengers = true;
+						int roll = Math.RandomInt(0,10);
+						int role = 0;
+						if (roll >= 6) role = 1;
+						if (roll == 9) role = 2;
+						riders.m_aCharacters = {m_HeerRoles[role]};
+						vehicle.m_aCrewGroups.Insert(riders);
+					}
+				}
 				if (!Deploy(vehicle, positions[j], headings[j]))
 				{
 					PrintFormat("Westbound convoy vehicle %1 unavailable", j);
@@ -803,6 +880,7 @@ class RZ_Westbound : GC_MissionScript
 					continue;
 				}
 				m_aVehicles.Insert(GetGame().GetWorld().FindEntityByName(vehicle.m_sEntityName));
+    if (j > 0) AssignTruckSide(m_aVehicles[j]);
 				m_aTurned.Insert(false);
 				m_aExited.Insert(false);
 				m_aLastPosition.Insert(positions[j]);
@@ -822,6 +900,20 @@ class RZ_Westbound : GC_MissionScript
 		// the vehicle combat activity from replacing the road orders with a dismount.
 		string name = "WBDriver" + index.ToString();
 		AIGroup driver = AIGroup.Cast(GetGame().GetWorld().FindEntityByName(name));
+		if (index > 0)
+		{
+			for (int seat = 0; seat < 13; seat++)
+			{
+				int key = index*13+seat;
+				AIGroup riders = AIGroup.Cast(GetGame().GetWorld().FindEntityByName(GuardName(index,seat)));
+				if (!riders) continue;
+				SCR_AIGroupUtilityComponent passengerAI = SCR_AIGroupUtilityComponent.Cast(riders.FindComponent(SCR_AIGroupUtilityComponent));
+				if (!passengerAI) continue;
+				if (!m_RiderMode.Contains(key)) m_RiderMode.Set(key, passengerAI.GetCombatModeExternal());
+				if (passengerAI.GetCombatModeExternal() != EAIGroupCombatMode.HOLD_FIRE)
+					passengerAI.SetCombatMode(EAIGroupCombatMode.HOLD_FIRE);
+			}
+		}
 		if (!driver) return;
 		SCR_AIGroupUtilityComponent utility = SCR_AIGroupUtilityComponent.Cast(driver.FindComponent(SCR_AIGroupUtilityComponent));
 		if (utility && utility.GetCombatModeExternal() != EAIGroupCombatMode.HOLD_FIRE)
@@ -841,7 +933,10 @@ class RZ_Westbound : GC_MissionScript
 		array<AIAgent> members = {};
 		driver.GetAgents(members);
 		if (members.Count() != 1 || !members[0]) return;
-		SCR_ChimeraCharacter unit = SCR_ChimeraCharacter.Cast(members[0].GetControlledEntity());
+		// Keep distant drivers active while the column is on the road.
+  members[0].PreventMaxLOD(5);
+  if (!members[0].IsAIActivated()) members[0].ActivateAI();
+  SCR_ChimeraCharacter unit = SCR_ChimeraCharacter.Cast(members[0].GetControlledEntity());
 		if (!unit || !unit.GetCharacterController() || unit.GetCharacterController().IsDead()) return;
 		SCR_CompartmentAccessComponent access = SCR_CompartmentAccessComponent.Cast(unit.FindComponent(SCR_CompartmentAccessComponent));
 		if (!access || access.IsGettingIn()) return;
@@ -936,6 +1031,152 @@ class RZ_Westbound : GC_MissionScript
 #endif
 	}
 
+	protected ref array<int> m_UnloadAt = {};
+	protected ref map<int, EAIGroupCombatMode> m_RiderMode = new map<int, EAIGroupCombatMode>();
+
+	// Stop short of the preceding truck. Never start unloading at the player extraction boundary.
+	protected bool DeployTownGuard(int index, IEntity truck)
+	{
+		int now = m_Manager.GetPhaseElapsedSeconds();
+		BaseWorld world = GetGame().GetWorld();
+		if (!m_UnloadAt[index])
+		{
+			if (vector.DistanceXZ(truck.GetOrigin(), "4776 0 6876") > 26 + index * 14) return false;
+			AIGroup driver = AIGroup.Cast(world.FindEntityByName("WBDriver"+index.ToString()));
+			if (driver)
+			{
+				array<AIWaypoint> road = {};
+				driver.GetWaypoints(road);
+				foreach (AIWaypoint point : road) driver.RemoveWaypoint(point);
+			}
+			m_UnloadAt[index] = now + 2;
+			PrintFormat("Westbound | Vehicle %1 reached Torcy marker approach %2 at %3",index,truck.GetOrigin(),now);
+		}
+		Physics body = truck.GetPhysics();
+		if (now < m_UnloadAt[index] || (body && body.GetVelocity().Length() > 0.8)) return false;
+		if (index == 0) return true;
+		int boarding = 0;
+		int deployed = 0;
+		for (int seat = 0; seat < 13; seat++)
+		{
+			int key = index*13+seat;
+			AIGroup riders = AIGroup.Cast(world.FindEntityByName(GuardName(index,seat)));
+			if (!riders) continue;
+			array<AIAgent> agents = {};
+			riders.GetAgents(agents);
+			if (agents.IsEmpty() || !agents[0]) continue;
+			SCR_ChimeraCharacter unit = SCR_ChimeraCharacter.Cast(agents[0].GetControlledEntity());
+			if (!unit || !unit.GetCharacterController() || unit.GetCharacterController().IsDead()) continue;
+			if (m_Guards.Contains(unit)) { deployed++; continue; }
+			SCR_AIGroupUtilityComponent utility = SCR_AIGroupUtilityComponent.Cast(riders.FindComponent(SCR_AIGroupUtilityComponent));
+			if (utility)
+			{
+				SCR_AIVehicleUsageComponent usage = SCR_AIVehicleUsageComponent.Cast(truck.FindComponent(SCR_AIVehicleUsageComponent));
+				if (usage) utility.RemoveUsableVehicle(usage);
+			}
+			CompartmentAccessComponent access = unit.GetCompartmentAccessComponent();
+			if (access && access.IsInCompartment())
+			{
+				boarding++;
+				if (boarding == 1) access.GetOutVehicle(EGetOutType.ANIMATED, -1, ECloseDoorAfterActions.INVALID, false);
+				continue;
+			}
+			if (utility && m_RiderMode.Contains(key)) utility.SetCombatMode(m_RiderMode.Get(key));
+			// A single move completes at the post. No search or patrol task remains.
+			vector target = m_TorcyLine[(index-1)*13+seat];
+			target[1] = world.GetSurfaceY(target[0],target[2]);
+			EntitySpawnParams sp = new EntitySpawnParams();
+			sp.TransformMode = ETransformMode.WORLD;
+			Math3D.AnglesToMatrix("90 0 0",sp.Transform);
+			sp.Transform[3] = target;
+			Resource move = Resource.Load("{750A8D1695BD6998}Prefabs/AI/Waypoints/AIWaypoint_Move.et");
+			AIWaypoint wp = AIWaypoint.Cast(GetGame().SpawnEntityPrefab(move,world,sp));
+			if (!wp) { boarding++; continue; }
+			wp.SetCompletionRadius(1.25);
+			riders.AddWaypoint(wp);
+			m_Guards.Insert(unit);
+			m_GuardTargets.Insert(target);
+			m_GuardGroups.Insert(riders);
+			m_GuardRetry.Insert(now + 45);
+			deployed++;
+		}
+		if (boarding == 0 && deployed < 13)
+		{
+			BaseCompartmentManagerComponent manager = BaseCompartmentManagerComponent.Cast(truck.FindComponent(BaseCompartmentManagerComponent));
+			array<BaseCompartmentSlot> seats = {};
+			if (manager) manager.GetCompartments(seats);
+			foreach (BaseCompartmentSlot slot : seats)
+			{
+				if (!slot || slot.GetType() != ECompartmentType.CARGO || !slot.IsOccupied()) continue;
+				SCR_ChimeraCharacter passenger = SCR_ChimeraCharacter.Cast(slot.GetOccupant());
+				if (!passenger || !passenger.GetCharacterController() || passenger.GetCharacterController().IsDead()) continue;
+				CompartmentAccessComponent passengerAccess = passenger.GetCompartmentAccessComponent();
+				if (!passengerAccess) continue;
+				passengerAccess.GetOutVehicle(EGetOutType.ANIMATED, -1, ECloseDoorAfterActions.INVALID, false);
+				boarding++;
+				break;
+			}
+		}
+		if (boarding > 0)
+		{
+			m_UnloadAt[index] = now + 2;
+			return false;
+		}
+		PrintFormat("Westbound | Truck %1 unloaded %2 guards at %3",index,deployed,now);
+		return true;
+	}
+
+	// North, centre, then south. Each truck takes thirteen surveyed positions.
+	protected ref array<vector> m_TorcyLine = {
+		"4836 0 6918", "4836 0 6914", "4836 0 6910", "4834 0 6906", "4836 0 6902", "4836 0 6898", "4836 0 6894", "4836 0 6890", "4836 0 6886", "4836 0 6882", "4838 0 6878", "4836 0 6874", "4836 0 6870",
+		"4836 0 6862", "4840 0 6858", "4840 0 6854", "4840 0 6850", "4840 0 6846", "4836 0 6842", "4836 0 6838", "4836 0 6834", "4836 0 6830", "4836 0 6826", "4832 0 6822", "4828 0 6818", "4828 0 6814",
+		"4836 0 6806", "4836 0 6802", "4836 0 6798", "4836 0 6794", "4836 0 6790", "4836 0 6786", "4838 0 6782", "4836 0 6778", "4836 0 6774", "4836 0 6770", "4836 0 6766", "4838 0 6762", "4838 0 6758"
+	};
+
+	protected string GuardName(int index, int seat)
+	{
+		return "WBRiders"+index.ToString()+"_"+seat.ToString();
+	}
+
+	protected ref array<SCR_ChimeraCharacter> m_Guards = {};
+	protected ref array<vector> m_GuardTargets = {};
+
+	protected ref array<AIGroup> m_GuardGroups = {};
+	protected ref array<int> m_GuardRetry = {};
+
+	protected void FaceTownGuards()
+	{
+		int now = m_Manager.GetPhaseElapsedSeconds();
+		foreach (int i, SCR_ChimeraCharacter unit : m_Guards)
+		{
+			if (!unit || m_GuardTargets[i] == vector.Zero) continue;
+			if (vector.DistanceXZ(unit.GetOrigin(),m_GuardTargets[i]) > 2.25)
+			{
+				// One retry for a guard blocked at the unloading point. Never loop the order.
+				AIGroup group = m_GuardGroups[i];
+				if (!group || m_GuardRetry[i] < 0 || now < m_GuardRetry[i]) continue;
+				m_GuardRetry[i] = -1;
+				if (!unit.GetCharacterController() || unit.GetCharacterController().IsDead()) continue;
+				EntitySpawnParams retry = new EntitySpawnParams();
+				retry.TransformMode = ETransformMode.WORLD;
+				Math3D.MatrixIdentity4(retry.Transform);
+				retry.Transform[3] = m_GuardTargets[i];
+				Resource res = Resource.Load("{750A8D1695BD6998}Prefabs/AI/Waypoints/AIWaypoint_Move.et");
+				AIWaypoint point = AIWaypoint.Cast(GetGame().SpawnEntityPrefab(res,GetGame().GetWorld(),retry));
+				if (!point) continue;
+				point.SetCompletionRadius(1.5);
+				array<AIWaypoint> prior = {};
+				group.GetWaypoints(prior);
+				foreach (AIWaypoint old : prior) group.RemoveWaypoint(old);
+				group.AddWaypoint(point);
+				continue;
+			}
+			// Face east once on arrival. Leave combat reactions to the AI.
+			unit.SetYawPitchRoll("90 0 0");
+			m_GuardTargets[i] = vector.Zero;
+		}
+	}
+
 	protected void TrackColumn()
 	{
 		int exited = 0;
@@ -954,7 +1195,7 @@ class RZ_Westbound : GC_MissionScript
 				}
 				vector pos = vehicle.GetOrigin();
 				SetColumnPace(index, vehicle, pos);
-				CheckProgress(index, pos);
+				if (!m_UnloadAt[index]) CheckProgress(index, pos);
                 // Index zero is the escort. Record the first covered truck crossing, even if it arrives early.
                 if (!m_bTruckAtMSR && index > 0 && vector.DistanceXZ(pos, "5706.71 0 6261.58") <= 12)
                 {
@@ -963,8 +1204,11 @@ class RZ_Westbound : GC_MissionScript
                 }
 				if (vector.DistanceXZ(pos, "5568.19 0 6300.83") <= 45)
 					m_aTurned[index] = true;
-				if (m_aTurned[index] && vector.DistanceXZ(pos, "4592 0 6532") <= 60)
+				if (DeployTownGuard(index,vehicle))
+				{
 					m_aExited[index] = true;
+					PrintFormat("Westbound | Vehicle %1 entered Torcy at %2",index,m_Manager.GetPhaseElapsedSeconds());
+				}
 			}
 			if (m_aExited[index])
 				exited++;
@@ -983,14 +1227,21 @@ class RZ_Westbound : GC_MissionScript
   m_WestGun = new RZ_LodgeGun();
   m_EastGun = new RZ_LodgeGun();
   // The original wedge now starts behind the ridge. Wait for it to clear the trees.
-  m_WestGun.Prepare("5730 134.93 5885",6.84,0,m_LodgeDue+45,m_sCrew,m_Effects);
-  m_EastGun.Prepare("5760 134.98 5880",15.07,3,m_LodgeDue+96,m_sCrew,m_Effects);
+  m_WestGun.Prepare("5700 134 5916",30.26,0,m_LodgeDue+45,m_sCrew,m_Effects);
+  m_EastGun.Prepare("5732 133 6016",93.65,3,m_LodgeDue+96,m_sCrew,m_Effects);
  }
 
  protected void LodgeFire(int now)
  {
   if (m_WestGun) m_WestGun.LodgeFire(now);
   if (m_EastGun) m_EastGun.LodgeFire(now);
+ }
+
+ protected void AssignTruckSide(IEntity truck)
+ {
+  if (!truck) return;
+  FactionAffiliationComponent side = FactionAffiliationComponent.Cast(truck.FindComponent(FactionAffiliationComponent));
+  if (side) side.SetAffiliatedFactionByKey("US");
  }
 
  protected void Tick()
@@ -1007,6 +1258,7 @@ class RZ_Westbound : GC_MissionScript
 		}
 
 		int now = m_Manager.GetPhaseElapsedSeconds();
+  if (m_Effects) m_Effects.SyncWestboundClock(now);
   if (now >= m_LodgeDue && m_Effects)
   {
    m_Effects.StartLodgeAdvance(now);
@@ -1027,7 +1279,7 @@ class RZ_Westbound : GC_MissionScript
    m_Effects.SkyFire();
    m_iNextAA = now+Math.RandomInt(5,16);
   }
-  if (now >= 180 && !m_Flight && m_Effects)
+  if (now >= 120 && !m_Flight && m_Effects)
   {
    m_Flight = new RZ_WestboundFlight();
    m_Flight.Start(m_sStuka,m_sCrew,m_Effects);
@@ -1074,11 +1326,10 @@ class RZ_Westbound : GC_MissionScript
    // One shared seed per exchange keeps direction and cadence in sync in co-op.
    int seed = Math.RandomInt(1,30001);
    m_Effects.Salvo(4,seed);
-   // Keep the 45-second exchanges. Alternate 67/68 seconds between starts after wave two.
-   if (now+135 <= m_WaveTimes[1]) m_iNextShots = now+135;
-   else if (now < m_WaveTimes[1]) m_iNextShots = Math.Max(now+67,m_WaveTimes[1]);
-   else if ((now-m_WaveTimes[1])%135 >= 67) m_iNextShots = now+68;
-   else m_iNextShots = now+67;
+   // 25% more starts per minute. Double the pace at wave two.
+   if (now+108 <= m_WaveTimes[1]) m_iNextShots = now+108;
+   else if (now < m_WaveTimes[1]) m_iNextShots = Math.Max(now+54,m_WaveTimes[1]);
+   else m_iNextShots = now+54;
    PrintFormat("Westbound firefight at %1 seed %2 next %3",now,seed,m_iNextShots);
   }
   if (!m_bReleased && now >= m_iNextShells && m_iEdgeLeft == 0 && m_iWestLeft == 0 && m_aFieldImpacts.IsEmpty())
@@ -1122,15 +1373,20 @@ class RZ_Westbound : GC_MissionScript
 		}
 		if (m_iColumn == 1 && !m_bColumnFinished)
 			TrackColumn();
+		if (!m_Guards.IsEmpty()) FaceTownGuards();
 		if (m_iResult != 0)
 			return;
 
 		// Withdrawal and pursuit start on time even if the convoy is delayed or lost.
-		if (now >= WITHDRAWAL_START) m_bReleased = true;
+		if (now >= WITHDRAWAL_START)
+		{
+			m_bReleased = true;
+			PursueTorcy(now);
+		}
 		ExitPush(now);
 
 		// A nonempty group must meet the exact threshold, regardless of convoy status.
-		if (m_iLiving > 0 && m_iHome * 100 >= m_iLiving * 85 && now <= EXTRACTION_DEADLINE)
+		if (m_bReleased && m_iLiving > 0 && m_iHome * 100 >= m_iLiving * 80 && now <= EXTRACTION_DEADLINE)
 			m_iResult = 4;
 		else if (now >= EXTRACTION_DEADLINE && m_iResult == 0)
 			m_iResult = 7;
@@ -1152,7 +1408,7 @@ class RZ_WestboundCheck : GC_MissionScript
 
 		if (state.m_iResult != 0)
 			return state.m_iResult == m_iCode;
-		return m_iCode == 2 && state.m_bReleased && state.m_bTruckAtMSR;
+		return m_iCode == 2 && state.m_bReleased;
 	}
 }
 
@@ -1181,20 +1437,22 @@ class RZ_LodgeGun
   Resource tankPrefab = Resource.Load("{8F6DB104F54AC9EE}worlds/Reznov/Westbound/WBEventPanzer.et");
   if (!tankPrefab || !tankPrefab.IsValid())
   {
-   Print("WBLodge event Panzer prefab unavailable",LogLevel.ERROR);
+   Print("WBLodge event Tiger prefab unavailable",LogLevel.ERROR);
    return;
   }
   EntitySpawnParams sp = new EntitySpawnParams();
   sp.TransformMode = ETransformMode.WORLD;
   Math3D.AnglesToMatrix(Vector(yaw,0,0),sp.Transform);
+  startPos[1] = world.GetSurfaceY(startPos[0],startPos[2]);
   sp.Transform[3] = startPos;
   m_LodgeTank = GetGame().SpawnEntityPrefab(tankPrefab,world,sp);
   if (!m_LodgeTank)
   {
-   PrintFormat("WBLodge failed to spawn Panzer at %1",startPos);
+   PrintFormat("WBLodge failed to spawn Tiger at %1",startPos);
    return;
   }
-  PrintFormat("WBLodge spawned Panzer at %1",startPos);
+  SCR_VehicleFactionAffiliationComponent allegiance = SCR_VehicleFactionAffiliationComponent.Cast(m_LodgeTank.FindComponent(SCR_VehicleFactionAffiliationComponent));
+  if (allegiance && allegiance.GetAffiliatedFaction()) PrintFormat("WBLodge spawned Tiger at %1 faction %2",startPos,allegiance.GetAffiliatedFaction().GetFactionKey());
   m_LodgeTarget = effects.LodgeTarget(first);
   if (!m_LodgeTarget) return;
   SCR_BaseCompartmentManagerComponent manager = SCR_BaseCompartmentManagerComponent.Cast(m_LodgeTank.FindComponent(SCR_BaseCompartmentManagerComponent));
@@ -1209,13 +1467,19 @@ class RZ_LodgeGun
    if (seat.GetType() == ECompartmentType.TURRET && station.GetPrefabData())
    {
     string prefab = station.GetPrefabData().GetPrefabName();
-    if (prefab.Contains("WBPanzerJTurret.et"))
+    if (prefab.Contains("TigerH1_Turret_Grey.et"))
     {
      m_LodgeSeat = seat;
      m_LodgeTurret = TurretControllerComponent.Cast(station.FindComponent(TurretControllerComponent));
     }
    }
-   if (!seat.GetOccupant() && seat.SpawnCharacterInCompartment(crew,m_LodgeGroup)) onboard++;
+   if (seat.GetOccupant()) continue;
+   if (seat.GetType() == ECompartmentType.PILOT)
+   {
+    m_DriverSeat = seat;
+    if (seat.SpawnCharacterInCompartment(crew,m_DriverGroup)) onboard++;
+   }
+   else if (seat.SpawnCharacterInCompartment(crew,m_LodgeGroup)) onboard++;
   }
   FindLodgeGun(m_LodgeTank);
   PrintFormat("WBLodge crew %1 of %2 turret %3",onboard,seats.Count(),m_LodgeTurret);
@@ -1233,7 +1497,7 @@ class RZ_LodgeGun
    {
     if (!gun || !gun.GetPrefabData()) continue;
     string path = gun.GetPrefabData().GetPrefabName();
-    if (!path.Contains("KwK40")) continue;
+    if (!path.Contains("Tiger1_cannon")) continue;
     m_LodgeTurret = control;
     m_LodgeSeat = control.GetCompartmentSlot();
     return;
@@ -1250,47 +1514,144 @@ class RZ_LodgeGun
  }
 
  protected vector m_FieldPost;
- protected bool m_Advancing, m_InPosition;
+ protected AIGroup m_DriverGroup;
+ protected BaseCompartmentSlot m_DriverSeat;
+ protected AIWaypoint m_Move;
+ protected bool m_InPosition, m_Stopped, m_Ordered;
+ protected int m_Settled, m_Returns;
+ protected SCR_ChimeraCharacter m_Pilot;
+ protected float m_EmptySince;
+
+ // Keep the original AI driver with this vehicle during the staged engagement.
+ protected bool CheckDriver(float elapsed)
+ {
+  if (!m_DriverSeat || !m_DriverGroup) return false;
+  IEntity occupant = m_DriverSeat.GetOccupant();
+  if (!m_Pilot || !m_Pilot.GetCharacterController() || m_Pilot.GetCharacterController().IsDead()) return false;
+  if (occupant == m_Pilot)
+  {
+   m_EmptySince = 0;
+   return true;
+  }
+  if (occupant || m_Returns >= 3 || GetGame().GetPlayerManager().GetPlayerIdFromControlledEntity(m_Pilot)>0) return false;
+  if (m_EmptySince == 0) m_EmptySince = elapsed;
+  if (elapsed-m_EmptySince > 8 || vector.DistanceXZ(m_LodgeTank.GetOrigin(),m_Pilot.GetOrigin()) > 15) return false;
+  SCR_CompartmentAccessComponent access = SCR_CompartmentAccessComponent.Cast(m_Pilot.FindComponent(SCR_CompartmentAccessComponent));
+  if (!access) return false;
+  if (access.IsGettingIn() || access.IsInCompartment()) return true;
+  if (!access.MoveInVehicle(m_LodgeTank,ECompartmentType.PILOT,false)) return true;
+  m_Returns++;
+  HoldFire(m_DriverGroup);
+  SCR_AIGroupUtilityComponent utility = SCR_AIGroupUtilityComponent.Cast(m_DriverGroup.FindComponent(SCR_AIGroupUtilityComponent));
+  SCR_AIVehicleUsageComponent usage = SCR_AIVehicleUsageComponent.Cast(m_LodgeTank.FindComponent(SCR_AIVehicleUsageComponent));
+  if (utility && usage && !utility.IsUsableVehicle(usage)) utility.AddUsableVehicle(usage);
+  if (!m_InPosition)
+  {
+   ParkTiger();
+   m_Move = null;
+   m_Ordered = false;
+   m_Settled = 0;
+  }
+  PrintFormat("WBTiger %1 driver returned at %2",m_First,elapsed);
+  return true;
+ }
  protected float m_AdvanceStart;
 
- // The mission clock sets a lower bound. Actual arrival releases the gun.
- void Advance()
+ // Let only the driver own the move order. The gun crew follows the event clock.
+ protected void HoldFire(AIGroup group)
  {
-  if (m_Advancing || m_InPosition || !m_LodgeTank || !m_LodgeTarget) return;
-  m_Advancing = true;
-  m_FieldPost = "5745 0 6010";
-  if (m_First == 3) m_FieldPost = "5795 0 6010";
-  m_AdvanceStart = GetGame().GetWorld().GetWorldTime();
-  DriveToPost();
+  if (!group) return;
+  SCR_AIGroupUtilityComponent utility = SCR_AIGroupUtilityComponent.Cast(group.FindComponent(SCR_AIGroupUtilityComponent));
+  if (utility) utility.SetCombatMode(EAIGroupCombatMode.HOLD_FIRE);
  }
 
- protected void DriveToPost()
+ protected void ParkTiger()
  {
-  if (!m_LodgeTank || !GetGame().InPlayMode()) return;
-  DamageManagerComponent health = DamageManagerComponent.Cast(m_LodgeTank.FindComponent(DamageManagerComponent));
-  if (health && health.GetState() == EDamageState.DESTROYED) return;
-  Physics body = m_LodgeTank.GetPhysics();
-  if (!body) return;
-  vector pos = m_LodgeTank.GetOrigin();
-  vector direction = m_FieldPost-pos;
-  direction[1] = 0;
-  float remaining = direction.Length();
-  float elapsed = (GetGame().GetWorld().GetWorldTime()-m_AdvanceStart)*0.001;
-  vector velocity = body.GetVelocity();
-  if (remaining <= 0.65)
+  if (m_DriverGroup && m_Move) m_DriverGroup.RemoveWaypoint(m_Move);
+  if (m_Move) SCR_EntityHelper.DeleteEntityAndChildren(m_Move);
+  CarControllerComponent car = CarControllerComponent.Cast(m_LodgeTank.FindComponent(CarControllerComponent));
+  if (car) car.SetPersistentHandBrake(true);
+ }
+
+ void Advance()
+ {
+  if (m_Stopped || !m_LodgeTank || (!m_InPosition && !m_LodgeTarget)) return;
+  BaseWorld world = GetGame().GetWorld();
+  if (m_AdvanceStart == 0)
   {
-   body.SetVelocity(Vector(0,velocity[1],0));
-   m_InPosition = true;
-   PrintFormat("WBPanzer %1 arrived at %2 after %3 s",m_First,pos,elapsed);
+   m_AdvanceStart = world.GetWorldTime();
+   m_FieldPost = "5756 0 6012";
+   if (m_First == 3) m_FieldPost = "5780 0 6013";
+   m_FieldPost[1] = world.GetSurfaceY(m_FieldPost[0],m_FieldPost[2]);
+   HoldFire(m_DriverGroup);
+   HoldFire(m_LodgeGroup);
    return;
   }
-  direction.Normalize();
-  float speed = Math.Min(5.0,0.6+elapsed*1.6);
-  speed = Math.Min(speed,Math.Sqrt(2.8*remaining));
-  direction *= speed;
-  direction[1] = velocity[1];
-  body.SetVelocity(direction);
-  GetGame().GetCallqueue().CallLater(DriveToPost,33,false);
+  float elapsed = (world.GetWorldTime()-m_AdvanceStart)*0.001;
+  if (elapsed < 2) return;
+  DamageManagerComponent health = DamageManagerComponent.Cast(m_LodgeTank.FindComponent(DamageManagerComponent));
+  if (health && health.GetState()==EDamageState.DESTROYED) { m_Stopped = true; return; }
+  if (m_InPosition)
+  {
+   if (elapsed > 200 || !CheckDriver(elapsed)) m_Stopped = true;
+   return;
+  }
+  if (!m_Pilot && m_DriverSeat && !m_Ordered) m_Pilot = SCR_ChimeraCharacter.Cast(m_DriverSeat.GetOccupant());
+  Physics body = m_LodgeTank.GetPhysics();
+  if (!body || elapsed > 150 || !CheckDriver(elapsed))
+  {
+   PrintFormat("WBTiger %1 stopped before arrival at %2 after %3",m_First,m_LodgeTank.GetOrigin(),elapsed);
+   ParkTiger();
+   m_Stopped = true;
+   return;
+  }
+  if (!m_DriverSeat.GetOccupant()) return;
+  if (!m_Ordered)
+  {
+   EntitySpawnParams sp = new EntitySpawnParams();
+   sp.TransformMode = ETransformMode.WORLD;
+   Math3D.MatrixIdentity4(sp.Transform);
+   sp.Transform[3] = m_FieldPost;
+   Resource move = Resource.Load("{750A8D1695BD6998}Prefabs/AI/Waypoints/AIWaypoint_Move.et");
+   if (!move || !move.IsValid()) { m_Stopped = true; return; }
+   m_Move = AIWaypoint.Cast(GetGame().SpawnEntityPrefab(move,world,sp));
+   if (!m_Move) { m_Stopped = true; return; }
+   m_Move.SetCompletionRadius(5);
+   CarControllerComponent car = CarControllerComponent.Cast(m_LodgeTank.FindComponent(CarControllerComponent));
+   ChimeraAIVehicleControlComponent control = ChimeraAIVehicleControlComponent.Cast(m_LodgeTank.FindComponent(ChimeraAIVehicleControlComponent));
+   if (car)
+   {
+    car.SetPersistentHandBrake(false);
+    car.ForceStartEngine();
+   }
+   m_Ordered = true;
+   m_DriverGroup.AddWaypoint(m_Move);
+   if (control && control.GetControlAIAgent())
+   {
+    AICarMovementComponent motion = AICarMovementComponent.Cast(control.GetControlAIAgent().FindComponent(AICarMovementComponent));
+    if (motion) motion.SetCruiseSpeed(16);
+   }
+  }
+  array<AIAgent> drivers = {};
+  m_DriverGroup.GetAgents(drivers);
+  foreach (AIAgent driver : drivers)
+  {
+   if (!driver) continue;
+   driver.PreventMaxLOD(5);
+   if (!driver.IsAIActivated()) driver.ActivateAI();
+  }
+  vector pos = m_LodgeTank.GetOrigin();
+  float remaining = vector.DistanceXZ(pos,m_FieldPost);
+  vector tr[4];
+  m_LodgeTank.GetTransform(tr);
+  vector up = tr[1];
+  float speed = body.GetVelocity().Length();
+  if (remaining > 12 || up[1] < 0.90 || speed > 0.65) { m_Settled = 0; return; }
+  m_Settled++;
+  if (m_Settled < 3) return;
+  ParkTiger();
+  m_InPosition = true;
+  PrintFormat("WBPanzer %1 arrived at %2 after %3 s",m_First,pos,elapsed);
  }
 
  void LodgeFire(int now)
@@ -1311,11 +1672,11 @@ class RZ_LodgeGun
   vector velocity = m_Effects.LodgeDestination(m_LodgeIndex) - m_LodgeTarget.GetOrigin();
   velocity[1] = 0;
   velocity.Normalize();
-  float lead = vector.DistanceXZ(target,m_LodgeTank.GetOrigin())/270.0;
+  float lead = vector.DistanceXZ(target,m_LodgeTank.GetOrigin())* (1000.0 / 360.0) / 773.0;
   if (m_First == 3)
-   lead = vector.DistanceXZ(target,m_LodgeTank.GetOrigin()) * m_Effects.EastSpeed(m_LodgeIndex) / 750.0;
+   lead = vector.DistanceXZ(target,m_LodgeTank.GetOrigin()) * m_Effects.EastSpeed(m_LodgeIndex) / 773.0;
   target += velocity*lead;
-  vector aim = m_LodgeTank.VectorToLocal(target-(m_LodgeTank.GetOrigin()+vector.Up*2.12)).VectorToAngles();
+  vector aim = m_LodgeTank.VectorToLocal(target-(m_LodgeTank.GetOrigin()+vector.Up*2.25)).VectorToAngles();
   vector rotation = aim*0.017453293;
   m_LodgeTurret.SetAimingAngles(rotation[0],rotation[1]);
   TurretComponent turret = m_LodgeTurret.GetTurretComponent();
@@ -1324,10 +1685,10 @@ class RZ_LodgeGun
   BaseWeaponManagerComponent weapons = m_LodgeTurret.GetWeaponManager();
   if (!weapons) return;
   vector muzzle[4];
-  vector pivot = m_LodgeTank.GetOrigin()+vector.Up*2.12;
+  vector pivot = m_LodgeTank.GetOrigin()+vector.Up*2.25;
   vector bore = target-pivot;
   bore.Normalize();
-  vector start = pivot+bore*4.25;
+  vector start = pivot+bore*5.2;
   if (weapons.GetCurrentMuzzleTransform(muzzle) && vector.Distance(muzzle[3],start)<1.75) start = muzzle[3];
   vector direction = target-start;
   direction.Normalize();
@@ -1337,7 +1698,7 @@ class RZ_LodgeGun
   params.Transform[3] = start+direction*0.45;
   m_NextLodgeRound = now+7;
   if (m_First == 3) m_NextLodgeRound = now+8;
-  Resource shell = Resource.Load("{F72D3704A00E7599}Prefabs/Weapons/Ammo/Ammo_75x495/Ammo_75x495_APCBCHE_Pzgr39.et");
+  Resource shell = Resource.Load("{F817439ADDC68A66}Prefabs/Weapons/Ammo/TigerH1/Ammo_PzGr.39.et");
   if (!shell || !shell.IsValid()) return;
   IEntity shot = GetGame().SpawnEntityPrefab(shell,GetGame().GetWorld(),params);
   if (!shot) return;
@@ -1350,7 +1711,7 @@ class RZ_LodgeGun
   if (m_LodgeShots >= m_LodgeLimit)
   {
    // Delay the staged kill by the KwK projectile's flight time.
-   int travelMs = Math.Max(1,Math.Round(1000*vector.Distance(start,target)/750));
+   int travelMs = Math.Max(1,Math.Round(1000*vector.Distance(start,target)/773));
    GetGame().GetCallqueue().CallLater(m_Effects.DestroyLodgeTank,travelMs,false,m_LodgeIndex);
    m_LodgeIndex++;
    m_LodgeShots = 0;
