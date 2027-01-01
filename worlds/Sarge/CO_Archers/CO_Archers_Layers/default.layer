@@ -1,0 +1,281 @@
+SCR_AIWorld GC_MissionAIWorld : "{01DC74137CFDDB6A}Prefabs/AI/SCR_AIWorld_Arland.et" {
+ components {
+  NavmeshWorldComponent "{5584F30E67F617AD}" {
+   NavmeshSettings NavmeshWorld "{50FC63BEBE3973C5}" {
+    NavmeshFilesConfig BaseNavmeshFilesConfig "{60B8A2995A7E8BC2}" {
+     NavmeshFile "{7FADC4D5123F81EA}NavMesh/Bad_Orb_soldiers.nmn"
+    }
+   }
+  }
+  NavmeshWorldComponent "{5584F30EEFEE1223}" {
+   NavmeshSettings ChimeraNavmeshWorld "{50FC63BEBE3973C5}" {
+    NavmeshFilesConfig BaseNavmeshFilesConfig "{60B8A299509CF377}" {
+     NavmeshFile "{551533FBA5E01BC6}NavMesh/Bad_Orb_btrlike.nmn"
+    }
+   }
+  }
+  NavmeshWorldComponent "{5C8C9B750D124A63}" {
+   NavmeshSettings NavmeshWorld "{5C8C9B750B60C6E2}" {
+    NavmeshFilesConfig BaseNavmeshFilesConfig "{5C90B7788942D4B8}" {
+     NavmeshFile "{FF19B45E169B591F}NavMesh/Bad_Orb_lowres.nmn"
+    }
+   }
+  }
+ }
+ coords 0 0 0
+}
+GC_LobbyGameMode GC_LobbyGameMode : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_LobbyGameMode.et" {
+ components {
+  GC_LobbyManager "{6A137A39106A4973}" {
+   m_aObjectives {
+    GC_MissionObjective "{6B20A00000000017}" {
+     m_sId "archers_tanks"
+     m_sFaction "US"
+     m_sTitle "Primary – Destroy at least 5 of 6 front-line T-72Bs"
+     m_bRequiredForVictory 0
+     m_iWeight 0
+     m_bHidden 1
+    }
+    GC_MissionObjective "{6B20A00000000018}" {
+     m_sId "archers_btrs"
+     m_sFaction "US"
+     m_sTitle "Secondary – Destroy at least 8 of 10 rear-area BTR-70s"
+     m_bRequiredForVictory 0
+     m_iWeight 0
+     m_bHidden 1
+    }
+   }
+   m_aMissionEvents {
+    GC_Event "{6B20A00000000019}" {
+     m_sName "Prepare Archers debrief objectives"
+     m_aActions {
+      GC_CustomScriptAction "{6B20A0000000001A}" {
+       m_Script SARGE_ArchersDebrief "{6B20A0000000001B}" {
+       }
+      }
+     }
+    }
+    GC_Event "{6B20A00000000001}" {
+     m_sName "Primary - front line tanks"
+     m_aConditions {
+      GC_ConditionCount "{6B20A00000000002}" {
+       m_iComparison 0
+       m_iRequiredCount 4
+       m_aConditions {
+        GC_EntityDamageCondition "{6B20A00000000003}" {
+         m_sEntityName "T72B_Green1"
+        }
+        GC_EntityDamageCondition "{6B20A00000000004}" {
+         m_sEntityName "T72B_Green2"
+        }
+        GC_EntityDamageCondition "{6B20A00000000005}" {
+         m_sEntityName "T72B_Green3"
+        }
+        GC_EntityDamageCondition "{6B20A00000000006}" {
+         m_sEntityName "T72B_Green4"
+        }
+        GC_EntityDamageCondition "{6B20A00000000007}" {
+         m_sEntityName "T72B_Green5"
+        }
+        GC_EntityDamageCondition "{6B20A00000000008}" {
+         m_sEntityName "T72B_Green6"
+        }
+       }
+      }
+     }
+     m_aActions {
+      GC_ObjectiveAction "{6B20A00000000009}" {
+       m_sObjective "archers_tanks"
+       m_eChange COMPLETE
+      }
+     }
+    }
+    GC_Event "{6B20A0000000000A}" {
+     m_sName "Secondary - BTR company"
+     m_aConditions {
+      GC_ConditionCount "{6B20A0000000000B}" {
+       m_iComparison 0
+       m_iRequiredCount 7
+       m_aConditions {
+        GC_EntityDamageCondition "{6B20A0000000000C}" {
+         m_sEntityName "r_rear_btr_1"
+        }
+        GC_EntityDamageCondition "{6B20A0000000000D}" {
+         m_sEntityName "r_rear_btr_2"
+        }
+        GC_EntityDamageCondition "{6B20A0000000000E}" {
+         m_sEntityName "r_rear_btr_3"
+        }
+        GC_EntityDamageCondition "{6B20A0000000000F}" {
+         m_sEntityName "r_rear_btr_4"
+        }
+        GC_EntityDamageCondition "{6B20A00000000010}" {
+         m_sEntityName "r_rear_btr_5"
+        }
+        GC_EntityDamageCondition "{6B20A00000000011}" {
+         m_sEntityName "r_rear_btr_6"
+        }
+        GC_EntityDamageCondition "{6B20A00000000012}" {
+         m_sEntityName "r_rear_btr_7"
+        }
+        GC_EntityDamageCondition "{6B20A00000000013}" {
+         m_sEntityName "r_rear_btr_8"
+        }
+        GC_EntityDamageCondition "{6B20A00000000014}" {
+         m_sEntityName "r_rear_btr_9"
+        }
+        GC_EntityDamageCondition "{6B20A00000000015}" {
+         m_sEntityName "r_rear_btr_10"
+        }
+       }
+      }
+     }
+     m_aActions {
+      GC_ObjectiveAction "{6B20A00000000016}" {
+       m_sObjective "archers_btrs"
+       m_eChange COMPLETE
+      }
+     }
+    }
+    GC_Event "{6B3A16B99A57A1CA}" {
+     m_sName "Casualties 90%"
+     m_aConditions {
+      GC_CasualtiesCondition "{6B3A16B991811EC3}" {
+       m_aFactions {
+        "US"
+       }
+       m_fCasualtyRatio 0.9
+      }
+     }
+     m_aActions {
+      GC_EndMissionAction "{6B3A16B95F3F94FA}" {
+       m_iResult "Mission failed"
+      }
+     }
+    }
+    GC_Event "{6B3A16A90CF4DDD7}" {
+     m_sName "Time Limit 35m"
+     m_aConditions {
+      GC_TimerCondition "{6B3A16A910423142}" {
+       m_sTimerName "timesup"
+       m_fSeconds 2100
+      }
+     }
+     m_aActions {
+      GC_EndMissionAction "{6B3A16A97600F3FF}" {
+       m_sMessage "Time Limit"
+      }
+     }
+    }
+   }
+   m_aBriefings {
+    GC_Briefing "{6B1B08C24EED69C2}" {
+     m_sTitle "CO 8 Archers"
+     m_sContent "A US Army AH-64 platoon counter-attacks a Soviet motor rifle push before dawn."\
+     ""\
+     "<h2>Objectives</h2>"\
+     "• Primary: Destroy the enemy tanks at the front line."\
+     "• Secondary: Destroy the BTR company staged in the enemy rear."
+     m_eShowAtGameModeState SLOTTING
+     m_bInvertGameModeState 1
+    }
+    GC_Briefing "{6B1B08DFCFFCA07C}" {
+     m_iOrder 1
+     m_sTitle "Situation"
+     m_sContent "<b>Date and time:</b> 20 June, Current Time 0320 hours, sunrise 0415"\
+     "<b>Weather:</b> Overcast"\
+     ""\
+     "<h2>General</h2>"\
+     "A Soviet motor rifle battalion is attacking west along the highway. Friendly mechanized infantry is delaying it but cannot stop the tanks alone."\
+     ""\
+     "<h2>Friendly forces</h2>"\
+     "• <b>Wolfpack:</b> AH-64Ds holding at Kassel."\
+     "• <b>Ground forces:</b> Mechanized Infantry around grid 008 039, 3 km to your north."\
+     ""\
+     "Enemy infantry is close. Identify your target before firing."
+     m_eShowAtGameModeState SLOTTING
+    }
+    GC_Briefing "{6B1B08DFD909F708}" {
+     m_iOrder 2
+     m_sTitle "Enemy Forces"
+     m_sContent "<h2>Front line</h2>"\
+     "• T-72Bs near the overpass, around grids 013 042 and 015 045."\
+     "• BMPs and infantry leading the attack."\
+     ""\
+     "<h2>Rear area</h2>"\
+     "• A BTR company was spotted assembling near the highway leaving Western Bad Orb."\
+     "• Supply areas around grids 026 046, 034 037 and 036 049."\
+     "• Recon units screening the flanks of the enemy movement."\
+     ""\
+     "<h2>Air defense</h2>"\
+     "• ZU-23 guns between the front and the rear area."\
+     "• Igla missile teams at the front, and along the highway."
+     m_eShowAtGameModeState SLOTTING
+    }
+    GC_Briefing "{6B1B08DFD1765E99}" {
+     m_iOrder 3
+     m_sTitle "Mission"
+     m_sContent "Wolfpack destroys the Soviet tanks at the front line to stop the breakthrough, then strikes the BTR company in the rear before it can join the attack."\
+     ""\
+     "<b>Primary:</b> destroy 75% T-72Bs."\
+     "<b>Secondary:</b> destroy at least 75% of the BTR-70s."\
+     ""\
+     "Complete objectives NLT 0355L."
+     m_eShowAtGameModeState SLOTTING
+    }
+    GC_Briefing "{6B383844E4A243CF}" {
+     m_iOrder 4
+     m_sTitle "Execution"
+     m_sContent "<h2>Phase 1: Front line</h2>"\
+     "Fly north to the friendly line and destroy the T-72s near the overpass."\
+     ""\
+     "<h2>Phase 2: BTR company</h2>"\
+     "Push east and destroy the BTR-70s. Suppress air defenses on the way in."\
+     ""\
+     "<h2>Targets of opportunity</h2>"\
+     "The headquarters and supply dumps, if you have ammunition left. Not required."
+     m_eShowAtGameModeState SLOTTING
+    }
+    GC_Briefing "{6B383844F962F870}" {
+     m_iOrder 5
+     m_sTitle "Support and Signal"
+     m_sContent "<h2>Resupply</h2>"\
+     "There is no rearm or refuel point."\
+     ""\
+     "<h2>Callsigns</h2>"\
+     "• Wolfpack 2-1"\
+     "• Wolfpack 2-2"\
+     "• Wolfpack 2-3"\
+     "• Wolfpack 2-4"
+     m_eShowAtGameModeState SLOTTING
+    }
+    GC_Briefing "{6B383844FE864B76}" {
+     m_iOrder 6
+     m_sTitle "Notes"
+     m_sContent "The debrief shows both objective results. Completing them does not end the mission."\
+     ""\
+     "Time limit is 35 minutes at 0355 Local time."\
+     ""\
+     "Mission by Sarge"
+     m_eShowAtGameModeState SLOTTING
+    }
+   }
+  }
+  SCR_TimeAndWeatherHandlerComponent "{6B71E9A8B1A8C501}" {
+   m_iStartingHours 3
+   m_iStartingMinutes 20
+   m_bUsePredefineStartingTimeAndWeather 1
+   m_aStartingWeatherAndTime {
+    SCR_TimeAndWeatherState "{6B1B08C8720BCDFA}" {
+     m_sWeatherPresetName "Overcast"
+     m_iStartingHour 3
+     m_iStartingMinutes 20
+    }
+   }
+   m_bDateOverride 1
+   m_iDay 20
+   m_iMonth 6
+  }
+ }
+ coords 0 0 0
+}
