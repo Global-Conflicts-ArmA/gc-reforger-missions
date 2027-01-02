@@ -27,11 +27,39 @@ SCR_AIWorld GC_MissionAIWorld : "{01DC74137CFDDB6A}Prefabs/AI/SCR_AIWorld_Arland
 GC_LobbyGameMode GC_LobbyGameMode : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_LobbyGameMode.et" {
  components {
   GC_LobbyManager "{6A137A39106A4973}" {
+   m_aObjectives {
+    GC_MissionObjective "{6B20A00000000017}" {
+     m_sId "archers_tanks"
+     m_sFaction "US"
+     m_sTitle "Primary – Destroy at least 5 of 6 front-line T-72Bs"
+     m_bRequiredForVictory 0
+     m_iWeight 0
+     m_bHidden 1
+    }
+    GC_MissionObjective "{6B20A00000000018}" {
+     m_sId "archers_btrs"
+     m_sFaction "US"
+     m_sTitle "Secondary – Destroy at least 8 of 10 rear-area BTR-70s"
+     m_bRequiredForVictory 0
+     m_iWeight 0
+     m_bHidden 1
+    }
+   }
    m_aMissionEvents {
+    GC_Event "{6B20A00000000019}" {
+     m_sName "Prepare Archers debrief objectives"
+     m_aActions {
+      GC_CustomScriptAction "{6B20A0000000001A}" {
+       m_Script SARGE_ArchersDebrief "{6B20A0000000001B}" {
+       }
+      }
+     }
+    }
     GC_Event "{6B20A00000000001}" {
      m_sName "Primary - front line tanks"
      m_aConditions {
       GC_ConditionCount "{6B20A00000000002}" {
+       m_iComparison 0
        m_iRequiredCount 4
        m_aConditions {
         GC_EntityDamageCondition "{6B20A00000000003}" {
@@ -56,9 +84,9 @@ GC_LobbyGameMode GC_LobbyGameMode : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_Lobby
       }
      }
      m_aActions {
-      GC_MessageAction "{6B20A00000000009}" {
-       m_sTitle "PRIMARY OBJECTIVE COMPLETE"
-       m_sMessage "The enemy tanks at the front line have been destroyed."
+      GC_ObjectiveAction "{6B20A00000000009}" {
+       m_sObjective "archers_tanks"
+       m_eChange COMPLETE
       }
      }
     }
@@ -66,6 +94,7 @@ GC_LobbyGameMode GC_LobbyGameMode : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_Lobby
      m_sName "Secondary - BTR company"
      m_aConditions {
       GC_ConditionCount "{6B20A0000000000B}" {
+       m_iComparison 0
        m_iRequiredCount 7
        m_aConditions {
         GC_EntityDamageCondition "{6B20A0000000000C}" {
@@ -102,9 +131,9 @@ GC_LobbyGameMode GC_LobbyGameMode : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_Lobby
       }
      }
      m_aActions {
-      GC_MessageAction "{6B20A00000000016}" {
-       m_sTitle "SECONDARY OBJECTIVE COMPLETE"
-       m_sMessage "The BTR company has been destroyed."
+      GC_ObjectiveAction "{6B20A00000000016}" {
+       m_sObjective "archers_btrs"
+       m_eChange COMPLETE
       }
      }
     }
@@ -223,7 +252,7 @@ GC_LobbyGameMode GC_LobbyGameMode : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_Lobby
     GC_Briefing "{6B383844FE864B76}" {
      m_iOrder 6
      m_sTitle "Notes"
-     m_sContent "A message appears when each objective is complete. Does not end mission when both are complete."\
+     m_sContent "The debrief shows both objective results. Completing them does not end the mission."\
      ""\
      "Time limit is 35 minutes at 0355 Local time."\
      ""\
