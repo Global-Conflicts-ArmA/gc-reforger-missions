@@ -1,0 +1,344 @@
+SCR_AIWorld GC_MissionAIWorld : "{672531FAC0834C06}Prefabs/AI/SCR_AIWorld_Cain.et" {
+ coords 0 0 0
+}
+GC_LobbyGameMode GC_LobbyGameMode : "{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_LobbyGameMode.et" {
+ components {
+  GC_LobbyManager "{6A137A39106A4973}" {
+   m_aMissionEvents {
+    GC_Event "{6B0D00CCCEBFA964}" {
+     m_sName "blu win"
+     m_aConditions {
+      GC_AreaCondition "{6B0D00CCC4810CA1}" {
+       m_Targets GC_NamedAreaTargets "{6B0D00CC22903274}" {
+        m_aNames {
+         "drone_1"
+         "drone_2"
+         "drone_3"
+         "drone_4"
+         "drone_5"
+        }
+       }
+       m_sArea "blu_destination"
+       m_Requirement GC_AreaCount "{6B0D00CC04AA9C1A}" {
+        m_iRequiredCount 2
+       }
+      }
+     }
+     m_aActions {
+      GC_EndMissionAction "{6B0D00CC688FA1AD}" {
+       m_iResult "Faction victory"
+       m_aWinningFactions {
+        "GC_CDF"
+       }
+       m_sMessage "CDF captured the drones"
+       m_bAnnounceOnly 1
+      }
+     }
+    }
+    GC_Event "{6B0D00CC7F74A190}" {
+     m_sName "red_win"
+     m_aConditions {
+      GC_AreaCondition "{6B0D00CC7F74A160}" {
+       m_Targets GC_NamedAreaTargets "{6B0D00CC7F74A162}" {
+        m_aNames {
+         "drone_1"
+         "drone_2"
+         "drone_3"
+         "drone_4"
+         "drone_5"
+        }
+       }
+       m_sArea "red_destination"
+       m_Requirement GC_AreaCount "{6B0D00CC7F74A165}" {
+        m_iRequiredCount 2
+       }
+      }
+     }
+     m_aActions {
+      GC_EndMissionAction "{6B0D00CC7F74A167}" {
+       m_iResult "Faction victory"
+       m_aWinningFactions {
+        "GC_SEPARATIST"
+       }
+       m_sMessage "Separatists captured the drones"
+       m_bAnnounceOnly 1
+      }
+     }
+    }
+    GC_Event "{6B0E1B473AA5D03E}" {
+     m_sName "blu dead"
+     m_aConditions {
+      GC_CasualtiesCondition "{6B0E1B473DBC0887}" {
+       m_aFactions {
+        "GC_CDF"
+       }
+      }
+     }
+     m_aActions {
+      GC_EndMissionAction "{6B0E1B470BC5C866}" {
+       m_iResult "Faction defeat"
+       m_aWinningFactions {
+        "GC_CDF"
+       }
+       m_sMessage "All CDF are dead"
+      }
+     }
+    }
+    GC_Event "{6B0E1B4712BD5914}" {
+     m_sName "red dead"
+     m_aConditions {
+      GC_CasualtiesCondition "{6B0E1B4712BD5AE2}" {
+       m_aFactions {
+        "GC_SEPARATIST"
+       }
+      }
+     }
+     m_aActions {
+      GC_EndMissionAction "{6B0E1B4712BD5AE8}" {
+       m_iResult "Faction defeat"
+       m_aWinningFactions {
+        "GC_SEPARATIST"
+       }
+       m_sMessage "All OPFOR are dead"
+      }
+     }
+    }
+    GC_Event "{6C5A1E07B3D24300}" {
+     m_sName "time limit blu won"
+     m_aConditions {
+      GC_TimerCondition "{6C5A1E07B3D24301}" {
+       m_fSeconds 1800
+      }
+      GC_MissionEventCondition "{6C5A1E07B3D24302}" {
+       m_sEventName "blu win"
+      }
+     }
+     m_aActions {
+      GC_EndMissionAction "{6C5A1E07B3D24309}" {
+       m_iResult "Faction victory"
+       m_aWinningFactions {
+        "GC_CDF"
+       }
+      }
+     }
+    }
+    GC_Event "{6C5A1E07B3D24310}" {
+     m_sName "time limit red won"
+     m_aConditions {
+      GC_TimerCondition "{6C5A1E07B3D24311}" {
+       m_fSeconds 1800
+      }
+      GC_MissionEventCondition "{6C5A1E07B3D24312}" {
+       m_sEventName "red_win"
+      }
+     }
+     m_aActions {
+      GC_EndMissionAction "{6C5A1E07B3D24319}" {
+       m_iResult "Faction victory"
+       m_aWinningFactions {
+        "GC_SEPARATIST"
+       }
+      }
+     }
+    }
+    GC_Event "{6C5A1E07B3D24320}" {
+     m_sName "time limit draw"
+     m_aConditions {
+      GC_TimerCondition "{6C5A1E07B3D24321}" {
+       m_fSeconds 1800
+      }
+      GC_MissionEventCondition "{6C5A1E07B3D24322}" {
+       m_sEventName "blu win"
+       m_bRequireFalse 1
+      }
+      GC_MissionEventCondition "{6C5A1E07B3D24323}" {
+       m_sEventName "red_win"
+       m_bRequireFalse 1
+      }
+     }
+     m_aActions {
+      GC_EndMissionAction "{6C5A1E07B3D24329}" {
+       m_iResult "Faction draw"
+       m_aWinningFactions {
+        "GC_CDF"
+        "GC_SEPARATIST"
+       }
+      }
+     }
+    }
+    GC_RandomEventGroup "{6C434F1FCBA116C0}" {
+     m_sName "illum_random"
+     m_aConditions {
+      GC_TimerCondition "{6C43E4B561F660FC}" {
+       m_sTimerName "illum_start"
+       m_fSeconds 180
+      }
+      GC_TimerCondition "{6C4319826F1B18D7}" {
+       m_sTimerName "illum_next"
+       m_fSeconds 45
+       m_fRandomMaxSeconds 90
+      }
+     }
+     m_aEvents {
+      GC_Event "{6C436D0FEAC3F777}" {
+       m_sName "illum_fm_1"
+       m_aActions {
+        GC_SpawnAction "{6C430FD0AD1E37CA}" {
+         m_Spawn GC_PrefabSpawn "{6C43A8B6ECC375F4}" {
+          m_sPrefab "{5C44DBD7E2978B22}PrefabsEditable/EffectsModules/Flares/EffectModule_UGL_Flare_White.et"
+          m_sLocation "fm_1"
+         }
+        }
+        GC_TimerAction "{6C43194AC0E21A8B}" {
+         m_sTimerName "illum_next"
+        }
+       }
+       m_Advanced GC_EventOptions "{6C43C90D08C2D8E2}" {
+        m_bRepeatable 1
+       }
+      }
+      GC_Event "{6C433ACD12C22462}" {
+       m_sName "illum_fm_2"
+       m_aActions {
+        GC_SpawnAction "{6C43B4A1E7BE8382}" {
+         m_Spawn GC_PrefabSpawn "{6C43D8FC68CC7381}" {
+          m_sPrefab "{5C44DBD7E2978B22}PrefabsEditable/EffectsModules/Flares/EffectModule_UGL_Flare_White.et"
+          m_sLocation "fm_2"
+         }
+        }
+        GC_TimerAction "{6C437A4D99B99331}" {
+         m_sTimerName "illum_next"
+        }
+       }
+       m_Advanced GC_EventOptions "{6C43F7D1176569E5}" {
+        m_bRepeatable 1
+       }
+      }
+      GC_Event "{6C43DCBE6D7AF303}" {
+       m_sName "illum_fm_3"
+       m_aActions {
+        GC_SpawnAction "{6C43F875E96475F2}" {
+         m_Spawn GC_PrefabSpawn "{6C43056633089B6D}" {
+          m_sPrefab "{5C44DBD7E2978B22}PrefabsEditable/EffectsModules/Flares/EffectModule_UGL_Flare_White.et"
+          m_sLocation "fm_3"
+         }
+        }
+        GC_TimerAction "{6C43811763E55588}" {
+         m_sTimerName "illum_next"
+        }
+       }
+       m_Advanced GC_EventOptions "{6C43AC1DDF5A917E}" {
+        m_bRepeatable 1
+       }
+      }
+      GC_Event "{6C4380DD78AC3361}" {
+       m_sName "illum_fm_4"
+       m_aActions {
+        GC_SpawnAction "{6C43AC0A24F80275}" {
+         m_Spawn GC_PrefabSpawn "{6C43E9CE4D5B98B7}" {
+          m_sPrefab "{5C44DBD7E2978B22}PrefabsEditable/EffectsModules/Flares/EffectModule_UGL_Flare_White.et"
+          m_sLocation "fm_4"
+         }
+        }
+        GC_TimerAction "{6C433CF92A8A9AD8}" {
+         m_sTimerName "illum_next"
+        }
+       }
+       m_Advanced GC_EventOptions "{6C43A40A90D4A7EA}" {
+        m_bRepeatable 1
+       }
+      }
+      GC_Event "{6C43D5717BEE8E2A}" {
+       m_sName "illum_fm_5"
+       m_aActions {
+        GC_SpawnAction "{6C43E596AFDBD23E}" {
+         m_Spawn GC_PrefabSpawn "{6C43173E28F0B8D1}" {
+          m_sPrefab "{5C44DBD7E2978B22}PrefabsEditable/EffectsModules/Flares/EffectModule_UGL_Flare_White.et"
+          m_sLocation "fm_5"
+         }
+        }
+        GC_TimerAction "{6C430411A20FF53E}" {
+         m_sTimerName "illum_next"
+        }
+       }
+       m_Advanced GC_EventOptions "{6C4317B0EDAD9A8A}" {
+        m_bRepeatable 1
+       }
+      }
+      GC_Event "{6C43EFF813E58D57}" {
+       m_sName "illum_fm_6"
+       m_aActions {
+        GC_SpawnAction "{6C43489B9F656050}" {
+         m_Spawn GC_PrefabSpawn "{6C43829F2B712DE8}" {
+          m_sPrefab "{5C44DBD7E2978B22}PrefabsEditable/EffectsModules/Flares/EffectModule_UGL_Flare_White.et"
+          m_sLocation "fm_6"
+         }
+        }
+        GC_TimerAction "{6C43E491636E1275}" {
+         m_sTimerName "illum_next"
+        }
+       }
+       m_Advanced GC_EventOptions "{6C43D6211ED117DA}" {
+        m_bRepeatable 1
+       }
+      }
+     }
+     m_Advanced GC_EventOptions "{6C43E5D6CF6FBBB9}" {
+      m_bRepeatable 1
+     }
+    }
+   }
+   m_aBriefings {
+    GC_Briefing "{6B0E1B4F75FCD7FD}" {
+     m_sTitle "Knife Fight"
+     m_sContent "Blufor SF Team attempt to steal supply from the Opfor Rifle Platoon."\
+     ""\
+     "Bring 3 'drone caches' to your team's spawn to win."
+    }
+    GC_Briefing "{6B0E1B4EF23E422A}" {
+     m_iOrder 1
+     m_sTitle "Mission"
+     m_sContent "Enemy forces were seen stashing ammo cans and marking them with IR strobes. Recover at least 3 of these ammo cans and bring to the truck at our insertion point. Be aware, the enemy tends to saturate an area with illumination flares when operating at night."
+     m_aFactionKeys {
+      "GC_CDF"
+     }
+     m_eShowAtGameModeState BRIEFING
+    }
+    GC_Briefing "{6B0E1B4CD75D26D3}" {
+     m_iOrder 1
+     m_sTitle "Mission"
+     m_sContent "Our drone team withdrew from this area when contact got close and left our expensive drones behind! Thankfully they marked the locations and placed MS2000 strobes on them. Return at least 3 boxes to our car at our start location."\
+     ""\
+     "Expect illumination support from the nearby mortar team soon."
+     m_aFactionKeys {
+      "GC_SEPARATIST"
+     }
+     m_eShowAtGameModeState BRIEFING
+    }
+    GC_Briefing "{6C4448C3DEFE49E3}" {
+     m_iOrder 5
+     m_sTitle "Notes"
+     m_sContent "Objective boxes are 81mm mortar boxes that you can carry."\
+     ""\
+     "Timelimit of 30 minutes."\
+     ""\
+     ""\
+     "Mission by Sarge"
+    }
+   }
+  }
+  SCR_TimeAndWeatherHandlerComponent "{6B71E9A8B1A8C501}" {
+   m_iStartingHours 19
+   m_iStartingMinutes 45
+   m_bDateOverride 1
+   m_iYear 2014
+  }
+ }
+ coords 0 0 0
+ {
+  PerceptionManager "6B0D00CD922F03E8" {
+   ID "A79C4E0A43DEB826"
+   Flags 0x200003 0
+  }
+ }
+}
